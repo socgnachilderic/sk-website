@@ -1,0 +1,64 @@
+[package]
+name = "sk-web"
+description = "Website: Leptos server-side rendering with hydration"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "sk-web"
+path = "src/main.rs"
+required-features = ["ssr"]
+
+[dependencies]
+icondata.workspace = true
+leptos.workspace = true
+leptos_icons.workspace = true
+leptos_meta.workspace = true
+leptos_router.workspace = true
+serde.workspace = true
+
+# Browser only
+console_error_panic_hook = { workspace = true, optional = true }
+wasm-bindgen = { workspace = true, optional = true }
+
+# Server only
+anyhow = { workspace = true, optional = true }
+axum = { workspace = true, optional = true }
+dotenvy = { workspace = true, optional = true }
+identity_application = { workspace = true, optional = true }
+identity_infrastructure = { workspace = true, optional = true }
+leptos_axum = { workspace = true, optional = true }
+sk_kernel = { workspace = true, optional = true }
+sqlx = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true }
+tracing = { workspace = true, optional = true }
+tracing-subscriber = { workspace = true, optional = true }
+
+[features]
+hydrate = ["leptos/hydrate", "dep:console_error_panic_hook", "dep:wasm-bindgen"]
+ssr = [
+    "leptos/ssr",
+    "leptos_meta/ssr",
+    "leptos_router/ssr",
+    "dep:anyhow",
+    "dep:axum",
+    "dep:dotenvy",
+    "dep:identity_application",
+    "dep:identity_infrastructure",
+    "dep:leptos_axum",
+    "dep:sk_kernel",
+    "dep:sqlx",
+    "dep:tokio",
+    "dep:tracing",
+    "dep:tracing-subscriber",
+]
+
+[lints]
+workspace = true

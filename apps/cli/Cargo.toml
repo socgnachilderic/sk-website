@@ -1,0 +1,32 @@
+[package]
+name = "sk-cli"
+description = "Administration command line: database migrations and seeding"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "sk-cli"
+path = "src/main.rs"
+
+[dependencies]
+identity_application.workspace = true
+identity_domain.workspace = true
+identity_infrastructure.workspace = true
+sk_kernel.workspace = true
+
+anyhow.workspace = true
+clap.workspace = true
+dotenvy.workspace = true
+serde.workspace = true
+serde_norway.workspace = true
+sqlx.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

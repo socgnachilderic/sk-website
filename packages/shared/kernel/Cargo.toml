@@ -1,0 +1,15 @@
+[package]
+name = "sk_kernel"
+description = "Conventions shared by every bounded context: CQRS handlers and repository errors"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+
+[lints]
+workspace = true

@@ -1,28 +1,109 @@
 [workspace]
-resolver = "2"
-
+resolver = "3"
 members = [
-    "sk_website_domain",
-    "sk_website_application",
-    "sk_website_infrastructure",
-    
-    "sk_website_presentation/cli",
-    "sk_website_presentation/web",
-]
+    # Shared kernel: conventions common to every bounded context
+    "packages/shared/kernel",
 
-default-members = [
-    "sk_website_presentation/web"
+    # Identity bounded context
+    "packages/bc/identity/domain",
+    "packages/bc/identity/application",
+    "packages/bc/identity/infrastructure",
+
+    # Applications (presentation layer)
+    "apps/web",
+    "apps/cli",
 ]
 
 [workspace.package]
-edition = "2021"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93"
 authors = ["SOCGNA Childéric <socgnachilderic@proton.me>"]
-description = "My personal Website"
-readme = "./README.md"
+license = "MIT"
+publish = false
 
 [workspace.dependencies]
-async-trait = "0.1.79"
-chrono = { version = "0.4.37", features = ["serde"] }
-dotenv = "0.15.0"
-serde = { version = "1.0.197", features = ["derive"] }
-uuid = { version = "1.8.0", features = ["serde", "v4"] }
+# Internal crates
+sk_kernel = { path = "packages/shared/kernel" }
+identity_domain = { path = "packages/bc/identity/domain" }
+identity_application = { path = "packages/bc/identity/application" }
+identity_infrastructure = { path = "packages/bc/identity/infrastructure" }
+
+# Domain & application
+chrono = { version = "0.4.46", default-features = false, features = ["std", "clock"] }
+serde = { version = "1.0.228", features = ["derive"] }
+thiserror = "2.0.21"
+uuid = { version = "1.29.3", features = ["v4"] }
+validator = "0.21.0"
+
+# Infrastructure
+sqlx = { version = "0.9.1", default-features = false, features = [
+    "chrono",
+    "derive",
+    "macros",
+    "migrate",
+    "postgres",
+    "runtime-tokio",
+    "tls-rustls",
+    "uuid",
+] }
+
+# Applications
+anyhow = "1.0.105"
+axum = "0.8.9"
+clap = { version = "4.6.10", features = ["derive", "env"] }
+console_error_panic_hook = "0.1.7"
+dotenvy = "0.15.7"
+icondata = { version = "0.7.0", default-features = false, features = ["ionicons"] }
+leptos = "0.8"
+leptos_axum = "0.8"
+leptos_icons = "0.7.1"
+leptos_meta = "0.8"
+leptos_router = "0.8"
+serde_norway = "0.9.42"
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+wasm-bindgen = "0.2.130"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Leptos components are called through the `view!` macro, never directly.
+must_use_candidate = "allow"
+# Crate names already carry the bounded context (`identity_domain::User`).
+module_name_repetitions = "allow"
+unwrap_used = "deny"
+dbg_macro = "deny"
+todo = "deny"
+print_stdout = "warn"
+
+# Size-optimised profile for the WebAssembly bundle (used by cargo-leptos).
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[[workspace.metadata.leptos]]
+name = "sk-website"
+bin-package = "sk-web"
+lib-package = "sk-web"
+site-root = "target/site"
+site-pkg-dir = "pkg"
+tailwind-input-file = "apps/web/style/main.css"
+assets-dir = "apps/web/public"
+site-addr = "127.0.0.1:3100"
+reload-port = 3101
+browserquery = "defaults"
+env = "DEV"
+bin-features = ["ssr"]
+bin-default-features = false
+lib-features = ["hydrate"]
+lib-default-features = false
+lib-profile-release = "wasm-release"
