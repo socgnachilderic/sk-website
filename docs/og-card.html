@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carte de partage · SOCGNA KOUYEM Childéric</title>
+<style>
+  @font-face { font-family: "Familjen Grotesk"; font-weight: 400 700; font-display: swap; src: url("../apps/web/public/fonts/familjen-grotesk-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Familjen Grotesk"; font-weight: 400 700; font-display: swap; src: url("../apps/web/public/fonts/familjen-grotesk-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: "Albert Sans"; font-weight: 100 900; font-display: swap; src: url("../apps/web/public/fonts/albert-sans-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Albert Sans"; font-weight: 100 900; font-display: swap; src: url("../apps/web/public/fonts/albert-sans-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: "Mrs Saint Delafield"; font-weight: 400; font-display: swap; src: url("../apps/web/public/fonts/mrs-saint-delafield-400-latin.woff2") format("woff2"); }
+  @font-face { font-family: "Martian Mono"; font-weight: 100 800; font-display: swap; src: url("../apps/web/public/fonts/martian-mono-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Martian Mono"; font-weight: 100 800; font-display: swap; src: url("../apps/web/public/fonts/martian-mono-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2C60-2C7F, U+A720-A7FF; }
+
+  :root { --bg: #F7F7F4; --ink: #111110; --ink-2: #55534E; --line: #D8D6D0; --accent: #D7261E; --surface: #FFFFFF; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body { background: var(--bg); color: var(--ink); font-family: "Albert Sans", sans-serif; -webkit-font-smoothing: antialiased;
+    background-image: linear-gradient(rgba(17,17,16,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(17,17,16,.09) 1px, transparent 1px), linear-gradient(rgba(17,17,16,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(17,17,16,.05) 1px, transparent 1px);
+    background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px; }
+  .sheet { position: absolute; inset: 28px; border: 1.5px solid var(--ink); display: grid; grid-template-rows: 1fr 84px; }
+  .main { display: grid; grid-template-columns: 1.15fr 1fr; padding: 48px 56px 0; gap: 24px; }
+  .layer { font: 500 15px/1 "Martian Mono", monospace; text-transform: uppercase; letter-spacing: .03em; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+  .layer::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+  h1 { font: 700 66px/1.02 "Familjen Grotesk", sans-serif; margin-top: 26px; letter-spacing: -.01em; }
+  p { font-size: 25px; line-height: 1.4; color: var(--ink-2); margin-top: 20px; max-width: 26ch; }
+  .foot { display: grid; grid-template-columns: auto 1fr auto; border-top: 1.5px solid var(--ink); background: var(--bg); }
+  .foot > * { display: flex; align-items: center; padding: 0 28px; }
+  .foot > * + * { border-left: 1px solid var(--line); }
+  .foot svg { height: 34px; }
+  .note { font: 500 14px/1.6 "Martian Mono", monospace; text-transform: uppercase; letter-spacing: .03em; color: var(--ink-2); }
+  .avail { font-size: 19px; font-weight: 600; gap: 12px; }
+  .avail i { width: 11px; height: 11px; border-radius: 50%; background: #1F7A4D; }
+  .art { width: 100%; height: 100%; overflow: visible; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="main">
+    <div>
+      <span class="layer">Planche 01 · Accueil</span>
+      <h1>SOCGNA KOUYEM Childéric</h1>
+      <p>Ingénieur logiciel et architecte. Des systèmes métier conçus avec leurs utilisateurs, codés et suivis en production.</p>
+    </div>
+    <svg class="art" viewBox="0 0 460 420" aria-hidden="true">
+      <path d="M40 40H330a60 60 0 0 1 60 60V330a60 60 0 0 1-60 60H120" fill="none" stroke="#D8D6D0" stroke-width="16" stroke-linecap="round"/>
+      <path d="M40 40H330a60 60 0 0 1 60 60V210" fill="none" stroke="#D7261E" stroke-width="4" stroke-linecap="round"/>
+      <g fill="#FFFFFF" stroke="#111110" stroke-width="3">
+        <rect x="70" y="80" width="220" height="104" rx="14"/>
+        <rect x="70" y="214" width="220" height="80" rx="14"/>
+      </g>
+      <g fill="#111110"><circle cx="92" cy="102" r="5"/><circle cx="108" cy="102" r="5"/><circle cx="124" cy="102" r="5"/></g>
+      <rect x="92" y="148" width="96" height="18" rx="9" fill="#D7261E"/>
+      <g fill="none" stroke="#111110" stroke-width="2" stroke-dasharray="5 5"><rect x="88" y="240" width="56" height="38" rx="6"/><rect x="152" y="240" width="56" height="38" rx="6"/><rect x="216" y="240" width="56" height="38" rx="6"/></g>
+      <text x="88" y="232" font-family="Martian Mono, monospace" font-size="12" fill="#55534E">domaine</text>
+      <path d="M70 330h220M70 323v14M290 323v14" stroke="#D7261E" stroke-width="2" fill="none"/>
+      <text x="180" y="356" text-anchor="middle" font-family="Martian Mono, monospace" font-size="13" fill="#B81F17">sur mesure</text>
+      <ellipse cx="390" cy="236" rx="16" ry="5" fill="#111110" opacity=".12"/>
+      <circle cx="390" cy="210" r="17" fill="#D7261E" stroke="#111110" stroke-width="3"/>
+      <circle cx="384" cy="204" r="5" fill="#FFFFFF" opacity=".85"/>
+    </svg>
+  </div>
+  <div class="foot">
+    <span><svg viewBox="0 3 141 85" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M26.06 40.42A11.5 11.5 0 0 0 5.5 47.5C5.5 61.5 28.5 56.5 28.5 70.5A11.5 11.5 0 0 1 7.94 77.58"/><path d="M46.5 9V82"/><path d="M58 60 77 36M58 60l22 22"/><path d="M134.85 42.55A22.5 22.5 0 1 0 134.85 75.46"/></g><circle cx="58" cy="60" r="8" fill="var(--accent)"/></svg></span>
+    <span class="avail"><i></i>Disponible pour un nouveau poste, à l'écoute pour une mission</span>
+    <span class="note">Dessiné sur papier<br>forgé en Rust</span>
+  </div>
+</div>
+</body>
+</html>
