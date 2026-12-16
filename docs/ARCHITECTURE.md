@@ -9,7 +9,7 @@ un tableau de bord, et que des recruteurs peuvent explorer avec un compte dédi�
 
 | Domaine | Ce que le site permet |
 |---|---|
-| Vitrine 3D | Page d'accueil immersive : un personnage 3D dans son bureau, animé au défilement, et une section « À propos » en hologramme. |
+| Vitrine 3D | Page d'accueil qui raconte « le voyage d'une requête » au défilement, guidée par un personnage 3D à l'image du propriétaire. |
 | Profil et CV | Plusieurs présentations des mêmes expériences, selon la candidature visée. |
 | Projets | Les projets en cours et passés, gérés depuis l'administration. |
 | Blog | Articles et commentaires. |
@@ -68,6 +68,8 @@ apps/
     style/main.css            Tailwind CSS 4
     public/                   images et fichiers statiques
   cli/                        sk-cli : migrations et seed
+prototypes/
+  figurine/                   personnage 3D : script Blender, pipeline glTF, page de mesure three.js
 docs/
 ```
 
@@ -87,6 +89,21 @@ docs/
   compilation, pour que le projet compile sans base de données ; des tests
   d'intégration les exécutent sur un vrai PostgreSQL.
 - **Migrations embarquées.** `sk-cli migrate` les applique ; aucun outil externe.
+- **3D : three.js piloté par Leptos.** Le personnage de l'accueil est rendu par
+  three.js, chargé à la demande sur l'accueil seulement, derrière une frontière
+  `wasm-bindgen` réduite : monter la scène, jouer une animation, regarder un
+  point, changer de thème, tout libérer. Le texte, rendu par le serveur, ne
+  l'attend jamais : une image fixe s'affiche d'abord et la 3D prend le relais une
+  fois prête. three.js plutôt que three-d (en Rust), qui ne gère ni le skinning,
+  ni les fondus entre animations, ni la compression meshopt. Le code JavaScript
+  est assemblé et minifié par esbuild, un exécutable autonome : pas de Node.
+- **Personnage produit par script.** Un script Blender versionné construit le
+  personnage (une seule maille déformée par un squelette de neuf os, les
+  animations repos, salut et frappe au clavier, une forme pour la main qui sort
+  de la poche), puis gltfpack le quantifie et le compresse (meshopt). Le rendu
+  utilise des matcaps : le téléphone n'a aucune lumière à calculer. Mesuré sur le
+  prototype : 478 Kio transférés en tout (modèle 320, code 138), personnage
+  affiché en 1,9 s en 4G, fluide sur mobile.
 - **Icônes en Rust.** `leptos_icons` + `icondata` (Ionicons) remplacent le plugin
   Tailwind en JavaScript : la chaîne de construction n'a plus besoin de Node.
 - **Qualité.** Clippy `pedantic` activé sur tout le workspace, `unsafe` interdit,

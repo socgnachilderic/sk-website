@@ -14,7 +14,7 @@ La recherche d'emploi en cours rend le premier problème urgent. Le second vient
 
 Un site personnel multipage, en français et en anglais, qui sert à la fois de vitrine, d'outil de candidature et d'espace de collaboration.
 
-- **Une vitrine qui marque les esprits.** La page d'accueil raconte « le voyage d'une requête » : une bille parcourt un circuit dessiné comme une planche d'architecte, de l'interface jusqu'aux données, puis revient avec la réponse. Chaque étape présente une facette du métier du propriétaire, guidée par une figurine 3D à son image. Le décor change selon la saison.
+- **Une vitrine qui marque les esprits.** La page d'accueil raconte « le voyage d'une requête » : une bille parcourt un circuit dessiné comme une planche d'architecte, de l'interface jusqu'aux données, puis revient avec la réponse. Chaque étape présente une facette du métier du propriétaire, guidée par un personnage 3D à son image. Le décor change selon la saison.
 - **Des projets présentés en profondeur.** Chaque projet est une étude de cas : l'essentiel en 30 secondes pour un premier tri, puis le dossier complet pour un expert (contexte, contribution personnelle, architecture, décisions, difficultés, résultats).
 - **Un CV adapté à chaque candidature.** Le propriétaire tient un catalogue unique de son parcours et compose en quelques minutes une présentation pour chaque candidature. Il invite le recruteur, qui la consulte sur le site ou la télécharge en PDF, et il voit ce que le recruteur a consulté.
 - **Des contenus de référence.** Des articles et des ateliers de programmation, avec code, formules et diagrammes, que les membres peuvent commenter.
@@ -39,7 +39,7 @@ Un site personnel multipage, en français et en anglais, qui sert à la fois de 
 ### Vitrine et navigation
 
 - US-1 : En tant que visiteur, je veux voir à l'arrivée sur l'accueil qui est le propriétaire, ce qu'il fait et s'il est disponible, afin de savoir en quelques secondes si le site me concerne.
-- US-2 : En tant que visiteur, je veux suivre une requête de bout en bout pendant que je fais défiler l'accueil (interface, API, domaine, données, retour, réponse), la figurine du propriétaire me guidant d'une étape à l'autre, afin de découvrir son métier comme une histoire.
+- US-2 : En tant que visiteur, je veux suivre une requête de bout en bout pendant que je fais défiler l'accueil (interface, API, domaine, données, retour, réponse), le personnage 3D du propriétaire me guidant d'une étape à l'autre, afin de découvrir son métier comme une histoire.
 - US-3 : En tant que visiteur, je veux voir la méthode de travail du propriétaire, du besoin à la production, sur une page dédiée, afin de comprendre comment il conduit un projet.
 - US-4 : En tant que visiteur, je veux voir si le propriétaire est disponible pour un nouveau poste et pour une mission, avec la date de mise à jour, afin de savoir si le contacter maintenant.
 - US-5 : En tant que propriétaire, je veux mettre à jour mes disponibilités (poste, mission) depuis l'administration, afin que l'accueil dise toujours vrai.
@@ -166,7 +166,7 @@ Un site personnel multipage, en français et en anglais, qui sert à la fois de 
 2. Un recruteur invité ouvre sa présentation en un clic depuis l'e-mail d'invitation, sans créer de mot de passe.
 3. Le résumé d'une étude de cas est visible sans faire défiler, sur ordinateur comme sur mobile.
 4. Le texte de la page d'accueil s'affiche en moins de 2 secondes sur un mobile en 4G, avant la fin du chargement de la 3D.
-5. La scène 3D est chargée en moins de 5 secondes sur un mobile en 4G et s'anime à au moins 30 images par seconde.
+5. La 3D de l'accueil pèse au plus 3 Mo, code compris, se charge en moins de 5 secondes sur un mobile en 4G et s'anime à au moins 30 images par seconde.
 6. 100 % des pages publiques existent en français et en anglais.
 7. La présentation d'un recruteur se télécharge en PDF, fidèle à la page.
 8. Les outils de mesure standards donnent au moins 95/100 en accessibilité et en référencement sur les pages publiques.
@@ -208,6 +208,8 @@ Un site personnel multipage, en français et en anglais, qui sert à la fois de 
 ### Accueil et identité
 
 - L'accueil se lit comme une planche d'architecte : papier quadrillé, traits de crayon, cotes et outils de dessin (équerre, compas, loupe) apparaissent au fil du voyage de la requête.
+- Le guide est un personnage 3D stylisé à l'image du propriétaire : lunettes, cheveux courts dégradés, chemise noire ouverte sur un tee-shirt blanc, montre au poignet gauche et bracelet vermillon au droit, seule touche de couleur. Il se tient au repos, salue, tape au clavier et suit le pointeur du regard.
+- Une image fixe du personnage s'affiche d'abord ; la 3D la remplace une fois chargée. L'image reste seule si le visiteur économise ses données, si sa connexion est lente, si son appareil ne peut pas afficher la 3D ou s'il a demandé de réduire les animations.
 - Le titre de l'accueil s'écrit et s'efface en boucle, au crayon et à la gomme, en alternant quatre phrases ; il reste fixe si le visiteur a demandé de réduire les animations.
 - Chaque étape du voyage porte une citation (littérature, philosophie, histoire, technologie, textes religieux), avec son auteur, son œuvre et sa date ; une citation traduite le précise.
 - Sur ordinateur, la barre de navigation repose en bas du premier écran comme le cartouche d'une planche, puis se fixe en haut une fois l'accueil dépassé ; sur mobile et sur les autres pages, elle reste en haut.
@@ -258,7 +260,7 @@ Un site personnel multipage, en français et en anglais, qui sert à la fois de 
 
 **Risques**
 
-- **La 3D :** son poids et sa fluidité sur mobile restent à prouver ; un prototype doit précéder le plan.
+- **La 3D :** le prototype a levé le risque de poids et de fluidité (478 Kio en tout, personnage affiché en 1,9 s en 4G, stable sur mobile) ; reste à l'intégrer au voyage de la requête sans alourdir la page.
 - **L'éditeur par blocs :** c'est l'une des plus grosses pièces du projet ; il sera livré par étapes, en commençant par le texte, les titres, les listes, les images et le code.
 - **Le calendrier :** la recherche d'emploi impose de mettre en ligne tôt une version utile aux recruteurs, sans attendre l'espace client.
 
@@ -267,15 +269,16 @@ Un site personnel multipage, en français et en anglais, qui sert à la fois de 
 - Un fournisseur d'e-mails transactionnels, pour les invitations, les liens de connexion et les notifications.
 - Un VPS et un stockage de fichiers.
 - Les comptes GitHub et Google, pour la connexion des membres.
+- La tête du personnage 3D, « Base Mesh – 01 » de Ncubate Studios, sous licence CC BY 4.0 : elle est créditée sur le site.
 
 **Hypothèses**
 
-- Le propriétaire fournit ses photos (de face et de profil) et celles de la pièce voulue, pour le personnage et la scène 3D.
+- Le propriétaire fournit ses photos (de face et de profil), qui servent de référence au personnage 3D.
 - Le propriétaire fournit le contenu : expériences, projets, textes. Le site les met en forme, il ne les invente pas.
 
 **À décider plus tard**
 
-- La figurine 3D : son poids, sa fluidité et sa place exacte dans le voyage de la requête, à valider par un prototype.
+- La place exacte du personnage 3D dans le voyage de la requête : ce qu'il fait à chaque étape.
 
 - La façon de transformer les diagrammes écrits en texte en images.
 - Les détails de l'export PDF.
