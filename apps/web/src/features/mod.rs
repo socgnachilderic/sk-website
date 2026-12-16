@@ -2,4 +2,3 @@
 //! the components that display them.
 
 pub(crate) mod profile;
-pub(crate) mod resume;

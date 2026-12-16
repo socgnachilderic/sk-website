@@ -1,23 +1,55 @@
-//! Server-only wiring: builds the use case handlers once at start-up and
-//! shares them with the server functions through the Leptos context.
+//! Server-only wiring: the dependency container, the site settings and the
+//! Axum router around the Leptos application.
 
-use std::sync::Arc;
+mod caching;
+mod config;
+mod seo;
+mod state;
 
-use identity_application::queries::GetOwnerProfileHandler;
-use identity_infrastructure::postgres::PgUserRepository;
-use sqlx::PgPool;
+use axum::Router;
+use axum::middleware;
+use axum::routing::get;
+use leptos::prelude::*;
+use leptos_axum::{LeptosRoutes, file_and_error_handler_with_context, generate_route_list};
+use tower_http::compression::CompressionLayer;
 
-/// Dependency container, cloned into every request.
-#[derive(Debug, Clone)]
-pub struct AppState {
-    pub(crate) get_owner_profile: Arc<GetOwnerProfileHandler<PgUserRepository>>,
-}
+use crate::app::{App, shell};
+use caching::CachePolicy;
+pub use config::{InvalidOrigin, SiteConfig};
+pub use state::AppState;
 
-impl AppState {
-    pub fn new(pool: PgPool) -> Self {
-        let users = Arc::new(PgUserRepository::new(pool));
-        Self {
-            get_owner_profile: Arc::new(GetOwnerProfileHandler::new(users)),
-        }
-    }
+/// The whole site: pages, server functions, static files and the answers for
+/// crawlers, with compression and cache headers.
+pub fn router(state: AppState, options: LeptosOptions) -> Router {
+    let provide_state = {
+        let state = state.clone();
+        move || provide_context(state.clone())
+    };
+    let origin = state.site().origin().to_owned();
+    let sitemap_origin = origin.clone();
+    let policy = CachePolicy {
+        hashed_bundle: options.hash_files,
+    };
+
+    Router::new()
+        .route("/", get(seo::language_redirect))
+        .route(
+            "/robots.txt",
+            get(move || async move { seo::robots(&origin) }),
+        )
+        .route(
+            "/sitemap.xml",
+            get(move || async move { seo::sitemap(&sitemap_origin) }),
+        )
+        .leptos_routes_with_context(&options, generate_route_list(App), provide_state.clone(), {
+            let options = options.clone();
+            move || shell(options.clone())
+        })
+        .fallback(file_and_error_handler_with_context(provide_state, shell))
+        .layer(middleware::from_fn_with_state(
+            policy,
+            caching::cache_control,
+        ))
+        .layer(CompressionLayer::new())
+        .with_state(options)
 }

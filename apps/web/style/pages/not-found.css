@@ -1,0 +1,139 @@
+/* The drawn 404: an outlined « 404 » traced in pencil then filled, a
+   dimension line, a broken rail and the marble that fell off it. */
+
+@layer components {
+  .sheet-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--nav-height);
+  }
+  .sheet-top span {
+    font: 500 10.5px/1 var(--font-mono);
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+
+  .lost {
+    display: grid;
+    place-items: center;
+    min-height: calc(100svh - var(--nav-height));
+    padding: 24px 0 64px;
+  }
+  .lost-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 56px;
+    align-items: center;
+  }
+  .lost h1 {
+    margin: 18px 0;
+    font-size: clamp(2.4rem, 4.6vw, 4.2rem);
+    line-height: 1.04;
+  }
+  .lost p {
+    max-width: 42ch;
+    margin-bottom: 28px;
+    font-size: 1.1rem;
+    color: var(--ink-2);
+  }
+
+  .lost-drawing {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .lost-drawing .digits,
+  .lost-drawing .digits-fill {
+    font: 700 210px/1 var(--font-display);
+  }
+  .lost-drawing .digits {
+    fill: none;
+    stroke: var(--ink);
+    /* Half the line stays visible around the fill laid over it. */
+    stroke-width: 5;
+    stroke-linejoin: round;
+    stroke-dasharray: 1600;
+    stroke-dashoffset: 1600;
+    animation: draw 2.4s var(--ease) .2s forwards;
+  }
+  .lost-drawing .digits-fill {
+    fill: var(--surface);
+    opacity: 0;
+    animation: fade-in .6s var(--ease) 1.9s forwards;
+  }
+  .lost-drawing .rail {
+    stroke-width: 10;
+  }
+  .lost-drawing .rail-done {
+    stroke-width: 3;
+    opacity: .6;
+  }
+  .lost-drawing .rail-break {
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .lost-drawing .falling {
+    animation: fall 1.4s cubic-bezier(.5, 0, .75, 0) 1s both;
+  }
+  .lost-drawing .falling-shadow {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: grow 1.4s cubic-bezier(.5, 0, .75, 0) 1s both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lost-drawing .digits {
+      stroke-dashoffset: 0;
+    }
+    .lost-drawing .digits-fill {
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 920px) {
+    .lost-grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .lost-drawing {
+      order: -1;
+      max-width: 480px;
+    }
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fall {
+  0% { transform: translate(-70px, -104px); }
+  55% { transform: translate(-20px, -60px); }
+  80% { transform: translate(0, 0); }
+  90% { transform: translate(4px, -10px); }
+  100% { transform: none; }
+}
+
+@keyframes grow {
+  from {
+    transform: scale(.3);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: .13;
+  }
+}

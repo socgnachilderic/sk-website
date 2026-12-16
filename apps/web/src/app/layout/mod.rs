@@ -1,0 +1,16 @@
+//! The frame shared by the pages: header, footer, head metadata, and the
+//! guard that waits for the owner's identity.
+
+mod footer;
+mod header;
+mod language_menu;
+mod page_meta;
+mod theme_toggle;
+mod with_owner;
+
+pub(crate) use footer::SiteFooter;
+pub(crate) use header::SiteHeader;
+use language_menu::LanguageMenu;
+pub(crate) use page_meta::PageMeta;
+use theme_toggle::ThemeToggle;
+pub(crate) use with_owner::WithOwner;

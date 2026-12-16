@@ -1,0 +1,28 @@
+/* Shown when a page cannot be built: the logo and a calm message. */
+
+@layer components {
+  .unavailable {
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    padding-block: 64px;
+  }
+  .unavailable .layout-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 640px;
+  }
+  .unavailable .logo-mark {
+    height: 40px;
+    align-self: flex-start;
+  }
+  .unavailable h1 {
+    font-size: clamp(2rem, 3.6vw, 3.2rem);
+    line-height: 1.05;
+  }
+  .unavailable p {
+    max-width: 46ch;
+    color: var(--ink-2);
+  }
+}

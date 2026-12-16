@@ -17,9 +17,7 @@ path = "src/main.rs"
 required-features = ["ssr"]
 
 [dependencies]
-icondata.workspace = true
 leptos.workspace = true
-leptos_icons.workspace = true
 leptos_meta.workspace = true
 leptos_router.workspace = true
 serde.workspace = true
@@ -27,6 +25,7 @@ serde.workspace = true
 # Browser only
 console_error_panic_hook = { workspace = true, optional = true }
 wasm-bindgen = { workspace = true, optional = true }
+web-sys = { workspace = true, optional = true, features = ["HtmlDocument"] }
 
 # Server only
 anyhow = { workspace = true, optional = true }
@@ -38,11 +37,17 @@ leptos_axum = { workspace = true, optional = true }
 sk_kernel = { workspace = true, optional = true }
 sqlx = { workspace = true, optional = true }
 tokio = { workspace = true, optional = true }
+tower-http = { workspace = true, optional = true }
 tracing = { workspace = true, optional = true }
 tracing-subscriber = { workspace = true, optional = true }
 
 [features]
-hydrate = ["leptos/hydrate", "dep:console_error_panic_hook", "dep:wasm-bindgen"]
+hydrate = [
+    "leptos/hydrate",
+    "dep:console_error_panic_hook",
+    "dep:wasm-bindgen",
+    "dep:web-sys",
+]
 ssr = [
     "leptos/ssr",
     "leptos_meta/ssr",
@@ -56,9 +61,14 @@ ssr = [
     "dep:sk_kernel",
     "dep:sqlx",
     "dep:tokio",
+    "dep:tower-http",
     "dep:tracing",
     "dep:tracing-subscriber",
 ]
+
+[dev-dependencies]
+serde_json.workspace = true
+tokio.workspace = true
 
 [lints]
 workspace = true

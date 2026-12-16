@@ -1,0 +1,99 @@
+use leptos::prelude::*;
+use leptos_meta::{Link, Meta, Title};
+
+use crate::app::routes::Page;
+use crate::shared::i18n::{Lang, use_lang, use_messages};
+
+/// Size of the share cards in `public/og/`.
+const SHARE_IMAGE_SIZE: (u32, u32) = (1200, 630);
+
+/// The `<head>` of a page: title and description, then, for a page of the
+/// route table, its canonical address, its translations and the link preview.
+/// Any other page (an error) is kept out of search engines.
+#[component]
+pub(crate) fn PageMeta(
+    /// The document title.
+    #[prop(into)]
+    title: Signal<String>,
+    /// The page shown; `None` for a page that must not be indexed.
+    page: Option<Page>,
+) -> impl IntoView {
+    let t = use_messages();
+    let description = move || t.get().meta.description;
+
+    view! {
+        <Title text=title />
+        <Meta name="description" content=description />
+        {match page {
+            Some(page) => view! { <Indexable page title /> }.into_any(),
+            None => view! { <Meta name="robots" content="noindex" /> }.into_any(),
+        }}
+    }
+}
+
+#[component]
+fn Indexable(page: Page, title: Signal<String>) -> impl IntoView {
+    let t = use_messages();
+    let lang = use_lang();
+    let origin = site_origin();
+    let address = {
+        let origin = origin.clone();
+        move |path: &str| format!("{origin}{path}")
+    };
+    let canonical = {
+        let address = address.clone();
+        move || address(page.path(lang.get()))
+    };
+    let share_image = {
+        let origin = origin.clone();
+        move || format!("{origin}/og/{}.png", lang.get().code())
+    };
+    let other_locales = move || {
+        Lang::ALL
+            .into_iter()
+            .filter(|other| *other != lang.get())
+            .map(|other| view! { <Meta property="og:locale:alternate" content=other.locale() /> })
+            .collect_view()
+    };
+
+    view! {
+        // `<Link>` attributes are not reactive: rebuild the tag with the language.
+        {
+            let canonical = canonical.clone();
+            move || view! { <Link rel="canonical" href=canonical() /> }
+        }
+        {Lang::ALL
+            .into_iter()
+            .map(|lang| {
+                view! { <Link rel="alternate" hreflang=lang.code() href=address(page.path(lang)) /> }
+            })
+            .collect_view()}
+        <Link rel="alternate" hreflang="x-default" href=format!("{origin}/") />
+        <Meta property="og:type" content="website" />
+        <Meta property="og:url" content=canonical />
+        <Meta property="og:title" content=title />
+        <Meta property="og:description" content=move || t.get().meta.share_description />
+        <Meta property="og:locale" content=move || lang.get().locale() />
+        {other_locales}
+        <Meta property="og:image" content=share_image />
+        <Meta property="og:image:width" content=SHARE_IMAGE_SIZE.0.to_string() />
+        <Meta property="og:image:height" content=SHARE_IMAGE_SIZE.1.to_string() />
+        <Meta property="og:image:alt" content=move || t.get().meta.share_image_alt />
+        <Meta name="twitter:card" content="summary_large_image" />
+    }
+}
+
+/// Scheme and host of the public site, without a trailing slash: from the
+/// configuration on the server, from the address bar in the browser.
+fn site_origin() -> String {
+    #[cfg(feature = "ssr")]
+    {
+        use_context::<crate::server::AppState>()
+            .map(|state| state.site().origin().to_owned())
+            .unwrap_or_default()
+    }
+    #[cfg(not(feature = "ssr"))]
+    {
+        window().location().origin().unwrap_or_default()
+    }
+}

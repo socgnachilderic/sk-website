@@ -1,0 +1,62 @@
+/* The drawing vocabulary shared by the illustrations: rails, modules of the
+   circuit, dimension lines, mono labels and the vermilion marble. */
+
+@layer components {
+  .rail {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 16;
+    stroke-linecap: round;
+  }
+  .rail-done {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  .module rect {
+    fill: var(--surface);
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+  .ink {
+    fill: var(--ink);
+  }
+  .accent {
+    fill: var(--accent);
+  }
+  .draft rect {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-dasharray: 5 5;
+  }
+  .label,
+  .note {
+    font: 500 11px/1 var(--font-mono);
+    fill: var(--ink-2);
+  }
+  .dimension {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+  .dimension.dashed {
+    stroke-dasharray: 3 4;
+  }
+  .dimension-label {
+    font: 500 12px/1 var(--font-mono);
+    fill: var(--accent-ink);
+  }
+  .marble {
+    fill: var(--accent);
+  }
+  .marble-highlight {
+    fill: #FFFFFF;
+    opacity: .55;
+  }
+  .shadow {
+    fill: var(--ink);
+    opacity: .13;
+  }
+}

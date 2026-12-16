@@ -1,0 +1,66 @@
+/* Home page, first screen: who the owner is, beside a sheet of the drawing
+   board. The scroll-driven journey of a request comes in a later phase. */
+
+@layer components {
+  .hero {
+    display: grid;
+    align-items: center;
+    min-height: min(760px, calc(100svh - var(--nav-height)));
+    padding-block: clamp(48px, 8vw, 96px);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: clamp(32px, 6vw, 88px);
+    align-items: center;
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .hero-copy .lede {
+    max-width: 46ch;
+    font-size: clamp(1.08rem, 1.4vw, 1.25rem);
+    color: var(--ink-2);
+  }
+
+  .hero-drawing {
+    width: 100%;
+    max-width: 460px;
+    height: auto;
+    justify-self: end;
+    overflow: visible;
+  }
+  .hero-drawing .label {
+    font-size: 12px;
+  }
+  .hero-drawing .dimension {
+    stroke-width: 2;
+  }
+  .hero-drawing .dimension-label {
+    font-size: 13px;
+  }
+  .hero-drawing .marble {
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+  .hero-drawing .marble-highlight {
+    opacity: .85;
+  }
+
+  @media (max-width: 920px) {
+    .hero {
+      min-height: 0;
+    }
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-drawing {
+      max-width: 360px;
+      justify-self: center;
+    }
+  }
+}

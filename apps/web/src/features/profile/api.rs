@@ -5,11 +5,11 @@
 
 use leptos::prelude::*;
 
-use super::OwnerProfile;
+use super::OwnerIdentity;
 
-/// Reads the owner profile; `None` until the owner has been registered.
+/// Reads the owner's public identity; `None` until the owner is registered.
 #[server]
-pub(crate) async fn fetch_owner_profile() -> Result<Option<OwnerProfile>, ServerFnError> {
+pub(crate) async fn fetch_owner_identity() -> Result<Option<OwnerIdentity>, ServerFnError> {
     use identity_application::queries::GetOwnerProfile;
     use sk_kernel::QueryHandler;
 
@@ -27,5 +27,5 @@ pub(crate) async fn fetch_owner_profile() -> Result<Option<OwnerProfile>, Server
             ServerFnError::new("cannot read the owner profile")
         })?;
 
-    Ok(owner.map(OwnerProfile::from))
+    Ok(owner.map(OwnerIdentity::from))
 }

@@ -1,0 +1,60 @@
+/* The bar at the top of every page: 72px, tightening to 60px with a rule
+   once the page scrolls. */
+
+@layer components {
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: var(--nav-height);
+    background: color-mix(in oklab, var(--bg) 86%, transparent);
+    backdrop-filter: saturate(1.2) blur(12px);
+    border-bottom: 1px solid transparent;
+    transition: height .3s var(--ease), border-color .3s var(--ease), background-color .35s var(--ease);
+  }
+  .nav.scrolled {
+    height: 60px;
+    border-bottom-color: var(--line);
+  }
+
+  .nav-row {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .nav .logo span {
+    padding-left: 12px;
+    border-left: 1px solid var(--line);
+    font: 700 15px/1.3 var(--font-display);
+    letter-spacing: -.01em;
+  }
+  .nav .logo small {
+    display: block;
+    font: 500 12px/1.35 var(--font-sans);
+    letter-spacing: 0;
+    color: var(--ink-2);
+  }
+
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav .icon-btn {
+    width: 38px;
+    height: 38px;
+    background: var(--tint);
+  }
+  .nav .icon-btn:hover {
+    background: var(--tint-strong);
+  }
+
+  @media (max-width: 560px) {
+    .nav .logo span {
+      display: none;
+    }
+  }
+}

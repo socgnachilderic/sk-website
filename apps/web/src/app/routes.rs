@@ -1,0 +1,88 @@
+//! The route table: every page and its address in each language.
+//!
+//! Components never write a path by hand, they ask this table, so changing an
+//! address is a one-line change. The router in [`super::root`] declares the
+//! same addresses; a test checks that both agree.
+
+use crate::shared::i18n::Lang;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Page {
+    Home,
+}
+
+impl Page {
+    pub(crate) const ALL: [Self; 1] = [Self::Home];
+
+    pub(crate) fn path(self, lang: Lang) -> &'static str {
+        match (self, lang) {
+            (Self::Home, Lang::Fr) => "/fr",
+            (Self::Home, Lang::En) => "/en",
+        }
+    }
+
+    /// The page and language an address leads to, if the table knows it.
+    pub(crate) fn locate(path: &str) -> Option<(Self, Lang)> {
+        let path = match path.trim_end_matches('/') {
+            "" => "/",
+            trimmed => trimmed,
+        };
+        Self::ALL
+            .into_iter()
+            .flat_map(|page| Lang::ALL.map(|lang| (page, lang)))
+            .find(|(page, lang)| page.path(*lang) == path)
+    }
+}
+
+/// The address of the page on screen in another language: the same page when
+/// the table knows it, otherwise the same address under the other language.
+pub(crate) fn translate_path(path: &str, to: Lang) -> String {
+    if let Some((page, _)) = Page::locate(path) {
+        return page.path(to).to_owned();
+    }
+    let rest = Lang::from_path(path).map_or(path, |from| &path[1 + from.code().len()..]);
+    format!("/{}{}", to.code(), rest.trim_end_matches('/'))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_page_is_found_at_its_own_address() {
+        for page in Page::ALL {
+            for lang in Lang::ALL {
+                assert_eq!(Page::locate(page.path(lang)), Some((page, lang)));
+            }
+        }
+    }
+
+    #[test]
+    fn every_address_starts_with_its_language() {
+        for page in Page::ALL {
+            for lang in Lang::ALL {
+                assert_eq!(Lang::from_path(page.path(lang)), Some(lang), "{page:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn locate_ignores_a_trailing_slash() {
+        assert_eq!(Page::locate("/fr/"), Some((Page::Home, Lang::Fr)));
+        assert_eq!(Page::locate("/"), None);
+        assert_eq!(Page::locate("/de"), None);
+    }
+
+    #[test]
+    fn translate_path_keeps_the_page() {
+        assert_eq!(translate_path("/fr", Lang::En), "/en");
+        assert_eq!(translate_path("/en/", Lang::Fr), "/fr");
+    }
+
+    #[test]
+    fn translate_path_moves_an_unknown_address_to_the_other_language() {
+        assert_eq!(translate_path("/fr/nowhere", Lang::En), "/en/nowhere");
+        assert_eq!(translate_path("/nowhere/", Lang::Fr), "/fr/nowhere");
+        assert_eq!(translate_path("/", Lang::Fr), "/fr");
+    }
+}

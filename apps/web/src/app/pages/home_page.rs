@@ -1,49 +1,26 @@
 use leptos::prelude::*;
 
-use crate::features::profile::{About, Hero, fetch_owner_profile};
-use crate::features::resume::{Resume, Services, Stats};
-use crate::shared::components::organisms::Navbar;
+use crate::app::layout::{PageMeta, SiteFooter, SiteHeader, WithOwner};
+use crate::app::routes::Page;
+use crate::features::profile::{Hero, OwnerIdentity};
+use crate::shared::i18n::{fill, use_messages};
 
 #[component]
 pub(crate) fn HomePage() -> impl IntoView {
-    let owner = OnceResource::new(fetch_owner_profile());
+    let t = use_messages();
 
     view! {
-        <Suspense fallback=|| view! { <p class="layout-container py-20">"Loading…"</p> }>
-            {move || Suspend::new(async move {
-                match owner.await {
-                    Ok(Some(profile)) => {
-                        view! {
-                            <Hero profile=profile.clone() />
-                            <Navbar />
-                            <main>
-                                <About profile />
-                                <Resume />
-                                <Stats />
-                                <Services />
-                            </main>
-                        }
-                            .into_any()
-                    }
-                    Ok(None) => {
-                        view! {
-                            <p class="layout-container py-20">
-                                "The website owner has not been registered yet: run "
-                                <code>"sk-cli seed"</code>"."
-                            </p>
-                        }
-                            .into_any()
-                    }
-                    Err(_) => {
-                        view! {
-                            <p class="layout-container py-20">
-                                "The page could not be loaded. Please try again later."
-                            </p>
-                        }
-                            .into_any()
-                    }
-                }
-            })}
-        </Suspense>
+        <WithOwner render=move |owner: OwnerIdentity| {
+            let name = owner.full_name();
+            let title = Signal::derive(move || fill(t.get().meta.home_title, "name", &name));
+            view! {
+                <PageMeta title page=Some(Page::Home) />
+                <SiteHeader owner=owner.clone() />
+                <main id="content" tabindex="-1">
+                    <Hero owner=owner.clone() />
+                </main>
+                <SiteFooter owner />
+            }
+        } />
     }
 }

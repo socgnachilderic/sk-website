@@ -1,0 +1,70 @@
+/* The foot of every page: an introduction column, link columns, then a single
+   base row. */
+
+@layer components {
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding-block: clamp(64px, 8vw, 104px) 40px;
+    font-size: .95rem;
+  }
+
+  .foot {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+  .foot p {
+    max-width: 32ch;
+    margin-top: 14px;
+    color: var(--ink-2);
+  }
+  .foot .logo-mark {
+    height: 38px;
+  }
+  .foot .colophon {
+    font-size: .88rem;
+  }
+  .foot .colophon a {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .foot h2 {
+    margin-bottom: 12px;
+    font-size: .95rem;
+    letter-spacing: -.01em;
+  }
+  .foot ul {
+    display: grid;
+    gap: 8px;
+  }
+  .foot ul a {
+    color: var(--ink-2);
+    text-decoration: none;
+    background: var(--pencil) 0 100% / 0 7px no-repeat;
+    padding-bottom: 5px;
+    transition: background-size .45s var(--ease), color .2s;
+  }
+  .foot ul a:hover {
+    color: var(--ink);
+    background-size: 100% 7px;
+  }
+
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px 24px;
+    margin-top: 72px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    font-size: .88rem;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 920px) {
+    .foot {
+      grid-template-columns: 1fr;
+    }
+  }
+}

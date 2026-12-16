@@ -1,3 +1,5 @@
-//! Building blocks reused across features, organised by atomic design.
+//! Building blocks reused across the site: the language layer and the visual
+//! atoms.
 
 pub(crate) mod components;
+pub(crate) mod i18n;

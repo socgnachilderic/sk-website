@@ -1,0 +1,58 @@
+/* Pill buttons in vermilion, round icon buttons on pressed paper. */
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 24px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font: 700 16px/1 var(--font-display);
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 8px 18px -8px var(--shadow-color);
+    transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 22px -8px var(--shadow-color);
+  }
+  .btn svg {
+    width: 18px;
+    height: 18px;
+    transition: transform .3s var(--ease);
+  }
+  .btn:hover svg {
+    transform: translateX(3px);
+  }
+
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--bg-2);
+    color: var(--ink);
+    transition: background-color .2s;
+  }
+  .icon-btn:hover {
+    background: var(--line);
+  }
+  .icon-btn svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  /* The theme switch shows the sun by day, the moon by night. */
+  .theme .moon,
+  :root[data-theme="dark"] .theme .sun {
+    display: none;
+  }
+  :root[data-theme="dark"] .theme .moon {
+    display: block;
+  }
+}
