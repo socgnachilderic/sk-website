@@ -129,7 +129,7 @@ docs/
   ralenti quatre fois).
 - **Deux langues, une adresse par langue.** Chaque page existe en français et en
   anglais, sous `/fr/…` et `/en/…` ; seul ce préfixe change, les segments
-  sont en anglais dans les deux langues (`/fr/sign-in`, `/en/sign-in`), comme
+  sont en anglais dans les deux langues (`/fr/admin/account`, `/en/admin/account`), comme
   les ancres de l'accueil (`#method`). Une table de
   routes typée donne l'adresse de chaque page dans chaque langue : aucun
   composant n'écrit de chemin à la main, et un test vérifie que le routeur sert
@@ -176,7 +176,7 @@ docs/
   attend un fournisseur. En développement, `LOG_SIGN_IN_CODES=true` écrit les
   codes dans le journal (refusé si `SITE_URL` est en HTTPS). L'administration
   reste réservée au propriétaire. `sk-cli passkey-link`
-  émet un lien à usage unique valable 15 minutes (`/auth/link/…`, sans langue :
+  émet un lien à usage unique valable 15 minutes (`/admin/auth/link/…`, sans langue :
   il redirige vers la langue du compte). L'ouvrir ne le consomme pas, un
   scanner de courriel peut le suivre sans dommage : le secret passe dans un
   cookie et sort de l'adresse, et c'est l'enregistrement de la passkey qui le
@@ -199,9 +199,17 @@ docs/
   Le port `IdentityProvider` ne connaît que « qui s'est connecté » : remplacer
   Casdoor, c'est un autre adaptateur et un autre nom de fournisseur. Les
   passkeys restent au site, sur son propre domaine.
+- **L'administration sous `/admin`.** Tout ce qui est privé vit sous
+  `/fr/admin/…` : l'entrée `/fr/admin` (vers le compte, ou la connexion), la
+  connexion `/fr/admin/auth/sign-in`, l'installation `/fr/admin/auth/setup`, le
+  compte `/fr/admin/account` et les écrans d'administration. Cette connexion
+  sert au propriétaire et aux recruteurs autorisés ; les autres utilisateurs
+  (clients…) auront plus tard la leur, hors de `/admin`. Une fois connecté, on
+  n'atteint plus aucun formulaire de connexion avant de se déconnecter : il
+  mène au compte. `robots.txt` interdit `/admin/`.
 - **Installation par l'administration.** Tant que le site n'a pas de
-  propriétaire, les pages publiques restent indisponibles et les pages privées
-  (connexion, compte, administration) mènent à `/fr/setup` : le premier
+  propriétaire, les pages publiques restent indisponibles et les pages de
+  l'administration mènent à `/fr/admin/auth/setup` : le premier
   formulaire rempli crée le propriétaire, chez Casdoor aussi (`add-user`), le
   lie et ouvre sa session. Si Casdoor a déjà un utilisateur avec cet email, son
   mot de passe le prouve et les deux sont liés ; Casdoor n'est jamais écrasé.

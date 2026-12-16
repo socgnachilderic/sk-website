@@ -33,7 +33,7 @@ pub(super) fn robots(origin: &str) -> Response {
 }
 
 fn robots_txt(origin: &str) -> String {
-    let mut body = String::from("User-agent: *\nDisallow: /api/\nDisallow: /auth/\n");
+    let mut body = String::from("User-agent: *\nDisallow: /api/\nDisallow: /admin/\n");
     for page in Page::ALL.into_iter().filter(|page| !page.is_public()) {
         for lang in Locale::ALL {
             _ = writeln!(body, "Disallow: {}", page.path(lang));
@@ -90,7 +90,7 @@ mod tests {
         let xml = sitemap_xml("https://example.com");
         let public = Page::ALL.iter().filter(|page| page.is_public()).count();
         assert_eq!(xml.matches("<url>").count(), public * Locale::ALL.len());
-        assert!(!xml.contains("/fr/account"));
+        assert!(!xml.contains("/admin"));
         assert!(xml.contains("<loc>https://example.com/fr</loc>"));
         assert!(xml.contains(r#"hreflang="en" href="https://example.com/en""#));
         assert!(xml.contains(r#"hreflang="x-default" href="https://example.com/""#));
@@ -101,10 +101,11 @@ mod tests {
     fn robots_keep_crawlers_out_of_private_pages() {
         let robots = robots_txt("https://example.com");
         for path in [
-            "/auth/",
-            "/fr/sign-in",
-            "/en/setup",
-            "/en/account",
+            "/admin/",
+            "/en/admin",
+            "/fr/admin/auth/sign-in",
+            "/en/admin/auth/setup",
+            "/en/admin/account",
             "/fr/admin/availability",
         ] {
             assert!(robots.contains(&format!("Disallow: {path}\n")), "{path}");

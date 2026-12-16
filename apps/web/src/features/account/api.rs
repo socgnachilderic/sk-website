@@ -365,3 +365,20 @@ pub(crate) async fn set_up_owner(
             .await,
     )
 }
+
+/// Whether a session is open. A signed-in visitor has no sign-in form to fill
+/// in until they sign out: a page rendered on the server is sent to the
+/// account.
+#[server]
+pub(crate) async fn signed_in_already(language: String) -> Result<bool, ServerFnError> {
+    use crate::app::routes::Page;
+    use crate::i18n::Locale;
+    use crate::server::session;
+
+    let signed_in = !matches!(session::actor().await?, sk_kernel::Actor::Visitor);
+    if signed_in {
+        let lang = Locale::from_code(&language).unwrap_or(Locale::FALLBACK);
+        leptos_axum::redirect(Page::Account.path(lang));
+    }
+    Ok(signed_in)
+}

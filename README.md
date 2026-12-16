@@ -28,7 +28,7 @@ Le site est servi sur <http://localhost:3100>. Les passkeys exigent un nom de
 domaine : ouvrez `localhost`, pas `127.0.0.1`. Sans empreinte dans les noms de
 fichiers (`LEPTOS_HASH_FILES=false`), chaque reconstruction est servie aussitôt.
 
-La connexion (`/fr/sign-in`) demande l'email ou le téléphone du compte, puis un
+L'administration est sous `/fr/admin`. La connexion (`/fr/admin/auth/sign-in`) demande l'email ou le téléphone du compte, puis un
 mot de passe, un code reçu ou une passkey. En développement, lancer le serveur
 avec `LOG_SIGN_IN_CODES=true` écrit les codes dans le journal au lieu de les
 envoyer ; en production, `SMTP_URL` et `MAIL_FROM` envoient ceux demandés par
@@ -40,8 +40,9 @@ son utilisateur. Si Casdoor ne répond pas (pas de réseau, instance arrêtée),
 site prend le relais : il garde une copie du dernier mot de passe accepté et
 envoie ses propres codes. Sans `IDP_TYPE`, le site se connecte seul.
 
-Sur une base vide, ouvrir la connexion (`/fr/sign-in`) mène à l'installation
-(`/fr/setup`) : le formulaire crée le compte propriétaire, chez Casdoor aussi.
+Sur une base vide, ouvrir `/fr/admin` mène à l'installation
+(`/fr/admin/auth/setup`) : le formulaire crée le compte propriétaire, chez
+Casdoor aussi.
 
 Pour enregistrer une première passkey sur le compte du propriétaire, imprimer
 le lien suivant puis l'ouvrir dans les 15 minutes :

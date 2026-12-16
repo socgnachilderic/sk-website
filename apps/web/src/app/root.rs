@@ -5,7 +5,8 @@ use leptos_router::{SsrMode, path};
 
 use super::layout::DraftingAids;
 use super::pages::{
-    AccountPage, AdminAvailabilityPage, HomePage, NotFoundPage, SetUpPage, SignInPage,
+    AccountPage, AdminAvailabilityPage, AdminEntrance, HomePage, NotFoundPage, SetUpPage,
+    SignInPage,
 };
 use crate::features::profile::provide_owner;
 use crate::shared::i18n::LanguageScope;
@@ -66,12 +67,22 @@ pub fn App() -> impl IntoView {
                     <Routes fallback=NotFoundPage>
                         <Route path=path!("/fr") view=HomePage ssr=SsrMode::Async />
                         <Route path=path!("/en") view=HomePage ssr=SsrMode::Async />
-                        <Route path=path!("/fr/sign-in") view=SignInPage />
-                        <Route path=path!("/en/sign-in") view=SignInPage />
-                        <Route path=path!("/fr/setup") view=SetUpPage ssr=SsrMode::Async />
-                        <Route path=path!("/en/setup") view=SetUpPage ssr=SsrMode::Async />
-                        <Route path=path!("/fr/account") view=AccountPage ssr=SsrMode::Async />
-                        <Route path=path!("/en/account") view=AccountPage ssr=SsrMode::Async />
+                        <Route path=path!("/fr/admin") view=AdminEntrance />
+                        <Route path=path!("/en/admin") view=AdminEntrance />
+                        <Route
+                            path=path!("/fr/admin/auth/sign-in")
+                            view=SignInPage
+                            ssr=SsrMode::Async
+                        />
+                        <Route
+                            path=path!("/en/admin/auth/sign-in")
+                            view=SignInPage
+                            ssr=SsrMode::Async
+                        />
+                        <Route path=path!("/fr/admin/auth/setup") view=SetUpPage ssr=SsrMode::Async />
+                        <Route path=path!("/en/admin/auth/setup") view=SetUpPage ssr=SsrMode::Async />
+                        <Route path=path!("/fr/admin/account") view=AccountPage ssr=SsrMode::Async />
+                        <Route path=path!("/en/admin/account") view=AccountPage ssr=SsrMode::Async />
                         <Route
                             path=path!("/fr/admin/availability")
                             view=AdminAvailabilityPage

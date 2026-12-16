@@ -49,7 +49,7 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
             get(move || async move { seo::sitemap(&sitemap_origin) }),
         )
         .route(
-            "/auth/link/{secret}",
+            "/admin/auth/link/{secret}",
             get(move |secret, headers| auth_link::open(link_state.clone(), secret, headers)),
         )
         .leptos_routes_with_context(&options, generate_route_list(App), provide_state.clone(), {

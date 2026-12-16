@@ -11,6 +11,7 @@ mod passkey;
 pub(crate) use api::{
     fetch_account, renew_recovery_codes, request_sign_in_code, set_password, set_up_owner,
     sign_in_with_one_time_code, sign_in_with_password, sign_in_with_recovery_code, sign_out,
+    signed_in_already,
 };
 pub(crate) use flows::{register_passkey, sign_in_with_passkey};
 pub(crate) use model::{AccessFailure, AccountView, OwnerSetup, PasskeyView};

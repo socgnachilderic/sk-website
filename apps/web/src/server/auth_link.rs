@@ -1,4 +1,4 @@
-//! `/auth/link/{secret}`: the sign-in link printed by `sk-cli passkey-link`.
+//! `/admin/auth/link/{secret}`: the sign-in link printed by `sk-cli passkey-link`.
 //!
 //! Opening it does not use it (a mail scanner may follow links): the secret
 //! moves into a short-lived cookie, out of the address bar and of any

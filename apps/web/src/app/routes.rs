@@ -31,6 +31,8 @@ impl HomeSection {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Page {
     Home,
+    /// `/admin`, the way in: it leads to the account, or to signing in.
+    Admin,
     SignIn,
     SetUp,
     Account,
@@ -38,8 +40,9 @@ pub(crate) enum Page {
 }
 
 impl Page {
-    pub(crate) const ALL: [Self; 5] = [
+    pub(crate) const ALL: [Self; 6] = [
         Self::Home,
+        Self::Admin,
         Self::SignIn,
         Self::SetUp,
         Self::Account,
@@ -50,12 +53,14 @@ impl Page {
         match (self, lang) {
             (Self::Home, Locale::fr) => "/fr",
             (Self::Home, Locale::en) => "/en",
-            (Self::SignIn, Locale::fr) => "/fr/sign-in",
-            (Self::SignIn, Locale::en) => "/en/sign-in",
-            (Self::SetUp, Locale::fr) => "/fr/setup",
-            (Self::SetUp, Locale::en) => "/en/setup",
-            (Self::Account, Locale::fr) => "/fr/account",
-            (Self::Account, Locale::en) => "/en/account",
+            (Self::Admin, Locale::fr) => "/fr/admin",
+            (Self::Admin, Locale::en) => "/en/admin",
+            (Self::SignIn, Locale::fr) => "/fr/admin/auth/sign-in",
+            (Self::SignIn, Locale::en) => "/en/admin/auth/sign-in",
+            (Self::SetUp, Locale::fr) => "/fr/admin/auth/setup",
+            (Self::SetUp, Locale::en) => "/en/admin/auth/setup",
+            (Self::Account, Locale::fr) => "/fr/admin/account",
+            (Self::Account, Locale::en) => "/en/admin/account",
             (Self::AdminAvailability, Locale::fr) => "/fr/admin/availability",
             (Self::AdminAvailability, Locale::en) => "/en/admin/availability",
         }

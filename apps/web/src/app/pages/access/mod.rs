@@ -1,5 +1,7 @@
-//! Signing in: a sheet with the form, beside tracing paper where the sign-in
-//! is drawn as a sequence diagram while it happens.
+//! The way into the administration, under `/admin/auth`: signing in, a sheet
+//! with the form beside tracing paper where the sign-in is drawn as a
+//! sequence diagram while it happens, and the setup while the site has no
+//! owner. A signed-in visitor finds no form here until they sign out.
 
 mod sequence;
 mod setup;
@@ -13,13 +15,14 @@ use leptos::html::Input;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_icons::Icon;
+use leptos_router::components::Redirect;
 use leptos_router::hooks::use_query_map;
 
 use crate::app::layout::Desk;
 use crate::app::routes::Page;
 use crate::features::account::{
     AccessFailure, request_sign_in_code, sign_in_with_one_time_code, sign_in_with_passkey,
-    sign_in_with_password, sign_in_with_recovery_code,
+    sign_in_with_password, sign_in_with_recovery_code, signed_in_already,
 };
 use crate::i18n::{Locale, scope_locale, t_string, td_string, use_i18n};
 use crate::shared::browser;
@@ -164,12 +167,24 @@ pub(crate) fn SignInPage() -> impl IntoView {
     };
     let script = Signal::derive(move || Script::SignIn(sign_in.method.get()));
     let trace = Signal::derive(move || sign_in.trace());
+    let session = Resource::new(
+        || (),
+        move |()| signed_in_already(i18n.get_locale_untracked().code().to_owned()),
+    );
 
     view! {
         <Desk
             title=|locale, name| td_string!(locale, sign_in.title, name = name).to_string()
             sheet=|locale| td_string!(locale, sign_in.sheet)
         >
+            <Suspense>
+                {move || Suspend::new(async move {
+                    // The server already redirected a page it rendered.
+                    if session.await.unwrap_or(false) {
+                        let account = Page::Account.path(i18n.get_locale_untracked());
+                        return view! { <Redirect path=account /> }.into_any();
+                    }
+                    view! {
             <section class="access">
                 <div class="access-sheet">
                     <h1>{move || t_string!(i18n, sign_in.heading)}</h1>
@@ -185,8 +200,20 @@ pub(crate) fn SignInPage() -> impl IntoView {
                     <Sequence script trace />
                 </div>
             </section>
+                    }
+                        .into_any()
+                })}
+            </Suspense>
         </Desk>
     }
+}
+
+/// `/admin`: the account, which leads a visitor to signing in, and to the
+/// setup while the site has no owner.
+#[component]
+pub(crate) fn AdminEntrance() -> impl IntoView {
+    let i18n = use_i18n();
+    view! { <Redirect path=Page::Account.path(i18n.get_locale_untracked()) /> }
 }
 
 /// Where the sheet is torn from the tracing paper, along a pencil line.

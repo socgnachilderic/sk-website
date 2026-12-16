@@ -5,7 +5,7 @@ mod home;
 mod not_found_page;
 mod unavailable_page;
 
-pub(crate) use access::{SetUpPage, SignInPage};
+pub(crate) use access::{AdminEntrance, SetUpPage, SignInPage};
 pub(crate) use account_page::AccountPage;
 pub(crate) use admin_availability_page::AdminAvailabilityPage;
 pub(crate) use home::HomePage;
