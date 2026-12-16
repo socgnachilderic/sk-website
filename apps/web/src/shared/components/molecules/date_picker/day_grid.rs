@@ -5,26 +5,9 @@ use leptos::html::Div;
 use leptos::prelude::*;
 
 use super::calendar::{sheet, shifted, today};
+use super::focus::focus_cell;
 use crate::i18n::use_i18n;
 use crate::shared::i18n::{Date, weekday_name};
-
-/// Puts the focus on the day in hand, once it is drawn.
-pub(super) fn focus_day(grid: NodeRef<Div>, draft: RwSignal<Date>) {
-    #[cfg(feature = "hydrate")]
-    request_animation_frame(move || {
-        use wasm_bindgen::JsCast;
-        let selector = format!("[data-day=\"{}\"]", draft.get_untracked().iso());
-        if let Some(day) = grid
-            .get_untracked()
-            .and_then(|grid| grid.query_selector(&selector).ok().flatten())
-            .and_then(|day| day.dyn_into::<web_sys::HtmlElement>().ok())
-        {
-            let _ = day.focus();
-        }
-    });
-    #[cfg(not(feature = "hydrate"))]
-    let _ = (grid, draft);
-}
 
 /// The day reached from `day` by a key, if the key moves.
 fn moved(day: Date, key: &str) -> Option<Date> {
@@ -62,7 +45,7 @@ pub(super) fn DayGrid(
         } else if let Some(day) = moved(draft.get_untracked(), &event.key()) {
             event.prevent_default();
             draft.set(day);
-            focus_day(grid, draft);
+            focus_cell(grid, day.iso());
         }
     };
     let day_cell = move |day: Date, shown: Date, today: Option<Date>| {
@@ -71,7 +54,7 @@ pub(super) fn DayGrid(
             <button
                 type="button"
                 role="gridcell"
-                data-day=day.iso()
+                data-cell=day.iso()
                 tabindex=if in_hand { "0" } else { "-1" }
                 class="date-day"
                 class:outside=day.month != shown.month

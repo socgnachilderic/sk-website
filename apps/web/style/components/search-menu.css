@@ -1,0 +1,80 @@
+/* A button that shows what is picked, and the menu it opens: a search field
+   over the list of every choice. */
+
+@layer components {
+  .search-menu {
+    position: relative;
+  }
+  .search-menu-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    min-height: 50px;
+    padding: 0 12px 0 16px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: 600 1rem/1 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .15s;
+  }
+  .search-menu-button:hover,
+  .search-menu.open .search-menu-button {
+    background: var(--tint);
+  }
+  .search-menu-button:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+  }
+  .search-menu-chevron {
+    display: grid;
+    color: var(--ink-2);
+    transition: rotate .2s var(--ease);
+  }
+  .search-menu-chevron svg {
+    width: 16px;
+    height: 16px;
+  }
+  .search-menu.open .search-menu-chevron {
+    rotate: 180deg;
+  }
+
+  .search-menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+  }
+  .search-menu-panel {
+    position: absolute;
+    z-index: 31;
+    top: calc(100% + 8px);
+    left: -1px;
+    width: min(340px, calc(100vw - 40px));
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: 0 30px 60px -28px var(--shadow-color);
+    animation: unroll .18s var(--ease) both;
+  }
+  .search-menu.above .search-menu-panel {
+    top: auto;
+    bottom: calc(100% + 8px);
+  }
+  .search-menu-panel .combobox > input,
+  .setup-form .search-menu-panel .combobox > input {
+    min-height: 42px;
+    padding-block: 10px;
+    border-radius: 10px;
+    font-size: .95rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .search-menu-panel {
+      animation: none;
+    }
+  }
+}

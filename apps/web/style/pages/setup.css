@@ -1,8 +1,8 @@
 /* The setup: the whole screen is the drawing board. On the left the sheet,
-   its title block at the top and the form as four numbered groups, each
-   with its drafting balloon; on the right, tracing paper from edge to edge,
-   where the setup is drawn while the sheet is filled in, over the bill of
-   parts. */
+   one screen high: its title block, the title, the steps in a row as
+   drafting balloons on a line, the step in hand and the way on. On the
+   right, tracing paper from edge to edge, where the setup is drawn while the
+   steps are filled in, over the bill of parts that reads the sheet back. */
 
 @layer components {
   .setup-board {
@@ -17,7 +17,8 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 0 clamp(20px, 4vw, 64px) clamp(40px, 6vw, 88px);
+    min-height: 100dvh;
+    padding: 0 clamp(20px, 4vw, 64px);
   }
   .setup-sheet:focus {
     outline: none;
@@ -43,10 +44,13 @@
   }
 
   .setup-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     width: 100%;
-    max-width: 620px;
+    max-width: 640px;
     margin: 0 auto;
-    padding-top: clamp(40px, 8vh, 96px);
+    padding: clamp(24px, 5vh, 56px) 0 clamp(20px, 4vh, 40px);
   }
   .setup-kicker {
     display: flex;
@@ -67,124 +71,190 @@
     color: var(--accent-ink);
     font-weight: 700;
   }
-  .setup-body h1 {
+  .setup-intro h1 {
     position: relative;
     width: fit-content;
-    margin-top: 18px;
-    font: 700 clamp(3rem, 6.4vw, 5.4rem)/.95 var(--font-display);
+    margin-top: 14px;
+    font: 700 clamp(2.6rem, 4.6vw, 4rem)/.95 var(--font-display);
     letter-spacing: -.035em;
   }
-  .setup-body h1::after {
+  .setup-intro h1::after {
     content: "";
     position: absolute;
     left: 2%;
     right: -4%;
-    bottom: -10px;
-    height: 12px;
+    bottom: -9px;
+    height: 10px;
     background: var(--pencil) center / 100% 100% no-repeat;
   }
   .setup-lede {
-    max-width: 46ch;
-    margin-top: 30px;
-    font-size: 1.08rem;
-    line-height: 1.6;
+    max-width: 52ch;
+    margin-top: 24px;
+    line-height: 1.55;
     color: var(--ink-2);
   }
 
-  /* The form: four groups strung on a dimension line. */
-  .setup-form {
-    margin-top: clamp(36px, 6vh, 64px);
+  /* The steps in a row: balloons on a line that inks as they are done. */
+  .stepper {
+    margin-top: clamp(28px, 5vh, 48px);
   }
-  .setup-form fieldset {
+  .stepper ol {
     display: grid;
-    gap: 0;
-    min-width: 0;
-    border: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    list-style: none;
   }
-  .setup-form fieldset:disabled .setup-group {
-    opacity: .6;
-    transition: opacity .3s var(--ease);
-  }
-  .setup-group {
+  .stepper-step {
     position: relative;
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    column-gap: 22px;
-    padding-bottom: 44px;
   }
-  /* The line running from one balloon to the next. */
-  .setup-group::before {
+  /* The line to the next balloon. */
+  .stepper-step:not(:last-child)::after {
     content: "";
     position: absolute;
-    top: 44px;
-    bottom: 0;
-    left: 21px;
-    border-left: 1.5px dashed var(--line);
+    top: 19px;
+    left: 46px;
+    right: 6px;
+    border-top: 1.5px dashed var(--line);
+    transition: border-color .3s var(--ease);
   }
-  .setup-group.done::before {
-    border-left-style: solid;
-    border-left-color: var(--ink);
+  .stepper-step.done:not(:last-child)::after {
+    border-top-style: solid;
+    border-top-color: var(--ink);
   }
-  .setup-group-head {
+  .stepper-step button {
     display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: 44px auto auto 1fr;
-    column-gap: 22px;
-    align-items: center;
-    margin-bottom: 20px;
+    justify-items: start;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
   }
-  .setup-group-number {
+  .stepper-step button:disabled {
+    cursor: default;
+  }
+  .stepper-step button:focus-visible {
+    outline: none;
+  }
+  .stepper-step button:focus-visible .stepper-balloon {
+    box-shadow: 0 0 0 4px var(--tint);
+  }
+  .stepper-balloon {
+    position: relative;
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 1.5px solid var(--ink);
+    width: 40px;
+    height: 40px;
+    border: 1.5px solid var(--line);
     border-radius: 50%;
     background: var(--surface);
-    font: 600 13px/1 var(--font-mono);
-    transition: background-color .3s var(--ease), color .3s var(--ease);
+    font: 600 12px/1 var(--font-mono);
+    transition: border-color .25s var(--ease), background-color .25s var(--ease), color .25s var(--ease);
   }
-  .setup-group.done .setup-group-number {
+  .stepper-step:is(.current, .done) .stepper-balloon {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .stepper-step.current .stepper-balloon {
     background: var(--ink);
     color: var(--surface);
   }
-  .setup-group-head h2 {
-    font: 700 1.45rem/1.1 var(--font-display);
-    letter-spacing: -.02em;
+  .stepper-step.current .stepper-balloon::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+    background: var(--accent);
   }
-  .setup-group-check {
+  .stepper-tick {
+    position: absolute;
+    inset: 0;
     display: grid;
     place-items: center;
-    width: 22px;
-    height: 22px;
-    margin-left: -12px;
     border-radius: 50%;
     background: var(--ok);
     color: var(--surface);
     opacity: 0;
-    transform: scale(.4);
+    transform: scale(.5);
     transition: opacity .25s var(--ease), transform .35s var(--ease);
   }
-  .setup-group-check svg {
-    width: 13px;
-    height: 13px;
+  .stepper-tick svg {
+    width: 16px;
+    height: 16px;
     stroke-width: 3;
   }
-  .setup-group.done .setup-group-check {
+  .stepper-step.done:not(.current) .stepper-tick {
     opacity: 1;
     transform: none;
   }
-  .setup-group-head p {
-    grid-column: 2 / -1;
-    margin-top: 4px;
-    font-size: .92rem;
+  .stepper-step.done:not(.current) .stepper-number {
+    opacity: 0;
+  }
+  .stepper-title {
+    font: 600 .92rem/1.2 var(--font-sans);
+    transition: color .25s var(--ease);
+  }
+  .stepper-step:is(.current, .done) .stepper-title {
+    color: var(--ink);
+  }
+  .stepper-step button:not(:disabled):hover .stepper-title {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .stepper-count {
+    display: none;
+  }
+
+  /* The step in hand, sliding in from the side it comes from. */
+  .setup-form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin-top: clamp(24px, 4vh, 40px);
+  }
+  .setup-form fieldset {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    border: 0;
+  }
+  .setup-form fieldset:disabled .setup-steps {
+    opacity: .6;
+    transition: opacity .3s var(--ease);
+  }
+  .setup-steps {
+    flex: 1;
+  }
+  .setup-step:not([hidden]) {
+    animation: step-in .32s var(--ease) both;
+  }
+  .setup-step.back:not([hidden]) {
+    animation-name: step-back;
+  }
+  .setup-step-hint {
+    margin-bottom: 18px;
+    font-size: .95rem;
     color: var(--ink-2);
   }
   .setup-fields {
     display: grid;
-    grid-column: 2;
     grid-template-columns: 1fr 1fr;
-    gap: 6px 14px;
+    gap: 4px 14px;
+  }
+  @keyframes step-in {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes step-back {
+    from { opacity: 0; transform: translateX(-24px); }
+    to { opacity: 1; transform: none; }
   }
 
   .setup-field {
@@ -316,36 +386,30 @@
     transform: none;
   }
 
-  /* The phone: the dial code and the number in one field. */
+  /* The phone: the dial code's button and the number in one field. */
   .phone-field {
     position: relative;
     display: grid;
-    grid-template-columns: 132px minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: stretch;
   }
-  .phone-field > input,
-  .phone-dial .combobox > input {
-    min-height: 50px;
-    border: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
+  .phone-field > .search-menu {
+    border-right: 1px solid var(--line);
+  }
+  .phone-field > .search-menu > .search-menu-button {
+    height: 100%;
+    border-radius: 11px 0 0 11px;
   }
   .phone-field > input {
+    min-height: 50px;
     padding: 14px 44px 14px 16px;
+    border: 0;
+    background: transparent;
     color: var(--ink);
     font: inherit;
     font-variant-numeric: tabular-nums;
     letter-spacing: .02em;
     outline: none;
-  }
-  .phone-dial {
-    border-right: 1px solid var(--line);
-  }
-  .phone-dial .combobox > input {
-    font-weight: 600;
-  }
-  .phone-dial .combobox-list {
-    min-width: 300px;
   }
 
   /* The strength of the password, four marks. */
@@ -393,31 +457,33 @@
     color: var(--ink-2);
   }
 
-  /* Sending. */
-  .setup-submit {
+  /* The way on: back on the left, on or create on the right. */
+  .setup-nav {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 14px 22px;
-    margin-left: 66px;
+    gap: 16px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
   }
-  .setup-submit .btn {
-    padding: 18px 28px;
-    font-size: 17px;
+  .setup-nav .gone {
+    visibility: hidden;
   }
-  .setup-submit .btn .spinner {
+  .setup-nav .btn[type="submit"] {
+    margin-left: auto;
+  }
+  .setup-nav .btn .spinner {
     display: none;
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
     border: 2px solid currentColor;
     border-right-color: transparent;
     border-radius: 50%;
     animation: spin .8s linear infinite;
   }
-  .setup-submit .btn.loading .spinner {
+  .setup-nav .btn.loading .spinner {
     display: block;
   }
-  .setup-submit .btn.loading svg {
+  .setup-nav .btn.loading svg {
     display: none;
   }
   .setup-form fieldset:disabled .btn {
@@ -425,12 +491,22 @@
     cursor: progress;
   }
   .setup-note {
+    flex: 1;
     max-width: 30ch;
-    font-size: .86rem;
+    margin-left: auto;
+    font-size: .84rem;
+    line-height: 1.4;
     color: var(--ink-2);
+    text-align: right;
+  }
+  .setup-note.gone {
+    display: none;
+  }
+  .setup-note:not(.gone) + .btn {
+    margin-left: 0 !important;
   }
   .setup-form .failure {
-    margin: 18px 0 0 66px;
+    margin: 0 0 14px;
     color: var(--accent-ink);
   }
   .setup-form .failure:empty {
@@ -480,15 +556,26 @@
     opacity: 1;
   }
 
-  /* The bill of parts, as in the corner of a drawing. */
+  /* While the sheet is filled in, the marble rests where the first arrow
+     is drawn to, and moves on with it. */
+  .message .marble.resting {
+    animation: breathe 2.4s var(--ease) infinite;
+    transition: transform .6s var(--ease);
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .55; }
+  }
+
+  /* The bill of parts, as in the corner of a drawing, reading the sheet
+     back. */
   .bill {
     justify-self: end;
-    width: min(100%, 340px);
+    width: min(100%, 380px);
     border: 1.5px solid var(--ink);
     border-collapse: collapse;
     background: var(--surface);
     font: 500 11px/1 var(--font-mono);
-    text-transform: uppercase;
     letter-spacing: .03em;
   }
   .bill caption {
@@ -498,21 +585,55 @@
     background: var(--ink);
     color: var(--surface);
     text-align: left;
+    text-transform: uppercase;
     caption-side: top;
   }
   .bill td {
     padding: 9px 10px;
     border-top: 1px solid var(--line);
     color: var(--ink-2);
+    vertical-align: top;
   }
   .bill td:first-child {
+    position: relative;
     width: 3ch;
     border-right: 1px solid var(--line);
   }
   .bill td:last-child {
     text-align: right;
+    text-transform: uppercase;
+    white-space: nowrap;
   }
-  .bill tr.done td {
+  .bill-part {
+    display: block;
+    text-transform: uppercase;
+  }
+  .bill-value {
+    display: block;
+    max-width: 24ch;
+    margin-top: 5px;
+    overflow: hidden;
+    font: 400 12px/1.25 var(--font-sans);
+    letter-spacing: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink-2);
+  }
+  .bill tr.current {
+    background: var(--tint);
+  }
+  .bill tr.current td:first-child::before {
+    content: "";
+    position: absolute;
+    top: 12px;
+    left: -9px;
+    border: 5px solid transparent;
+    border-left-color: var(--accent);
+  }
+  .bill tr:is(.done, .current) td {
+    color: var(--ink);
+  }
+  .bill tr:is(.done, .current) .bill-value {
     color: var(--ink);
   }
   .bill tr.done td:last-child {
@@ -521,7 +642,8 @@
   }
 
   /* On a tablet or a phone, the tracing paper becomes a band above the
-     sheet, without the bill: the balloons already tell it. */
+     sheet, without the bill; the steps keep their balloons and say which
+     one is in hand, and the way on stays at the bottom of the screen. */
   @media (max-width: 960px) {
     .setup-board {
       grid-template-columns: 1fr;
@@ -543,52 +665,76 @@
     }
   }
   @media (max-width: 600px) {
+    .setup-trace {
+      padding: 4px 20px 0;
+    }
+    .setup-trace .sequence {
+      width: min(100%, 250px);
+    }
     .setup-top {
       grid-template-columns: auto 1fr;
     }
     .setup-cartouche {
       display: none;
     }
-    .setup-group {
-      grid-template-columns: 1fr;
+    .setup-lede {
+      font-size: .95rem;
     }
-    .setup-group::before {
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .stepper ol {
+      display: flex;
+      gap: 26px;
+    }
+    .stepper-step:not(:last-child)::after {
+      top: 16px;
+      left: 34px;
+      right: -24px;
+    }
+    .stepper-balloon {
+      width: 34px;
+      height: 34px;
+    }
+    .stepper-title {
       display: none;
     }
-    .setup-group-head {
-      grid-template-columns: 36px auto 1fr;
-      column-gap: 14px;
-    }
-    .setup-group-number {
-      width: 36px;
-      height: 36px;
-    }
-    .setup-group-check {
-      margin-left: -4px;
-    }
-    .setup-group-head p {
-      grid-column: 1 / -1;
+    .stepper-count {
+      display: block;
+      margin-left: auto;
+      font: 500 10.5px/1 var(--font-mono);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--ink-2);
     }
     .setup-fields {
-      grid-column: 1;
       grid-template-columns: 1fr;
     }
-    .setup-submit,
-    .setup-form .failure {
-      margin-left: 0;
+    .setup-nav {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      margin: 0 -20px;
+      padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+      background: var(--surface);
     }
-    .setup-submit .btn {
-      width: 100%;
-      justify-content: center;
+    .setup-note {
+      display: none;
     }
     .phone-field {
-      grid-template-columns: 112px minmax(0, 1fr);
+      grid-template-columns: 116px minmax(0, 1fr);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .setup-submit .btn .spinner {
+    .setup-nav .btn .spinner {
       animation-duration: 2.4s;
+    }
+    .setup-step:not([hidden]),
+    .message .marble.resting {
+      animation: none;
     }
   }
 }

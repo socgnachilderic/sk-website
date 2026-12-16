@@ -1,11 +1,11 @@
 //! The country, searched as it is typed. Picking one resets the city and
 //! brings its dial code to the phone, unless one was picked there by hand.
 
+use icondata_lu::LuGlobe;
 use leptos::prelude::*;
-use leptos_use::signal_debounced;
 
-use super::DEBOUNCE_MS;
 use super::choices::dial_choice;
+use super::search::{kept, search_text};
 use super::sheet::{Sheet, use_sheet};
 use crate::features::account::SetupField;
 use crate::features::geography::search_countries;
@@ -37,7 +37,6 @@ fn follow() {
         {
             let flag = country.lead.as_deref().unwrap_or_default();
             let dial = dial_choice(&country.key, dial_code, flag, Some(country.label.clone()));
-            sheet.dial_query.set(dial.label.clone());
             sheet.dial.set(Some(dial));
         }
         if code.is_some() {
@@ -62,29 +61,30 @@ pub(super) fn CountryPicker() -> impl IntoView {
     let sheet = use_sheet();
     let i18n = use_i18n();
     follow();
-    let text: Signal<String> = signal_debounced(sheet.country_query, DEBOUNCE_MS);
+    let search = search_text(sheet.country_query, sheet.country);
     let countries = LocalResource::new(move || {
         let language = i18n.get_locale().code().to_owned();
-        let text = text.get();
-        async move { search_countries(language, text).await.unwrap_or_default() }
+        let text = search.get();
+        async move {
+            match text {
+                Some(text) => {
+                    let found = search_countries(language, text).await.unwrap_or_default();
+                    Some(found.into_iter().take(40).map(Choice::from).collect())
+                }
+                None => None,
+            }
+        }
     });
-    let choices = Signal::derive(move || {
-        countries
-            .get()
-            .unwrap_or_default()
-            .into_iter()
-            .take(40)
-            .map(Choice::from)
-            .collect()
-    });
+    let (choices, searching) = kept(countries);
 
     view! {
         <Combobox
             id="country"
             query=sheet.country_query
             choices
-            searching=Signal::derive(move || countries.get().is_none())
+            searching
             picked=sheet.country
+            icon=LuGlobe
             placeholder=Signal::derive(move || t_string!(i18n, setup.country_placeholder).to_owned())
             nothing=Signal::derive(move || t_string!(i18n, setup.nothing).to_owned())
             invalid=sheet.wrong(SetupField::Country)

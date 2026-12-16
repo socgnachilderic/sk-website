@@ -1,32 +1,33 @@
-//! A numbered group of the sheet, with its drafting balloon, ticked once
-//! complete.
+//! A step of the sheet: its fields, shown alone while it is the one in hand.
+//! The others stay in the page, hidden and inert, so what they hold and
+//! what they watch go on.
 
-use icondata_lu::LuCheck;
 use leptos::prelude::*;
-use leptos_icons::Icon;
 
+use super::sheet::use_sheet;
 use crate::i18n::{Locale, use_i18n};
 
-/// A numbered group of the sheet, ticked once complete.
 #[component]
 pub(super) fn Group(
-    number: &'static str,
+    /// Which step this is, from 0.
+    index: usize,
     title: fn(Locale) -> &'static str,
     hint: fn(Locale) -> &'static str,
-    done: Signal<bool>,
     children: Children,
 ) -> impl IntoView {
+    let sheet = use_sheet();
     let i18n = use_i18n();
+    let away = move || sheet.step.get() != index;
     view! {
-        <section class="setup-group" class:done=done>
-            <header class="setup-group-head">
-                <span class="setup-group-number">{number}</span>
-                <h2>{move || title(i18n.get_locale())}</h2>
-                <span class="setup-group-check" aria-hidden="true">
-                    <Icon icon=LuCheck />
-                </span>
-                <p>{move || hint(i18n.get_locale())}</p>
-            </header>
+        <section
+            class="setup-step"
+            class:back=move || !sheet.forward.get()
+            hidden=away
+            inert=away
+            aria-labelledby=format!("setup-step-{index}")
+        >
+            <h2 class="sr-only" id=format!("setup-step-{index}")>{move || title(i18n.get_locale())}</h2>
+            <p class="setup-step-hint">{move || hint(i18n.get_locale())}</p>
             <div class="setup-fields">{children()}</div>
         </section>
     }

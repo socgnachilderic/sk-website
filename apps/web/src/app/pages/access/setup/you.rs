@@ -11,7 +11,7 @@ use crate::i18n::td_string;
 use crate::shared::components::{DatePicker, today};
 
 #[component]
-pub(super) fn YouGroup(done: Signal<bool>) -> impl IntoView {
+pub(super) fn YouGroup() -> impl IntoView {
     let sheet = use_sheet();
     let latest = Signal::derive(today);
     Effect::new(move |_| {
@@ -21,10 +21,9 @@ pub(super) fn YouGroup(done: Signal<bool>) -> impl IntoView {
     });
     view! {
         <Group
-            number="01"
+            index=0
             title=|l| td_string!(l, setup.groups.you)
             hint=|l| td_string!(l, setup.groups.you_hint)
-            done
         >
             <Field id="first-name" label=|l| td_string!(l, setup.first_name) field=SetupField::FirstName>
                 <TextInput id="first-name" value=sheet.first_name field=SetupField::FirstName icon=LuUserRound autocomplete="given-name" />
@@ -41,6 +40,7 @@ pub(super) fn YouGroup(done: Signal<bool>) -> impl IntoView {
                     value=sheet.birthdate
                     latest
                     opens_years_back=30
+                    years_first=true
                     invalid=sheet.wrong(SetupField::Birthdate)
                     described_by="birthdate-problem"
                 />

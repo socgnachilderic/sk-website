@@ -10,6 +10,9 @@ use crate::i18n::use_i18n;
 /// page when it cannot be read. While the site has no owner yet, a public
 /// page is unavailable too, and a private one (`set_up`) leads to the setup
 /// page: the administration is where the owner is created.
+///
+/// A transition rather than a suspense, so that a resource of the page
+/// reloading later never takes the page down and up again.
 #[component]
 pub(crate) fn WithOwner<F, V>(render: F, #[prop(optional)] set_up: bool) -> impl IntoView
 where
@@ -20,7 +23,7 @@ where
     let i18n = use_i18n();
 
     view! {
-        <Suspense>
+        <Transition>
             {move || {
                 let render = render.clone();
                 Suspend::new(async move {
@@ -39,6 +42,6 @@ where
                     }
                 })
             }}
-        </Suspense>
+        </Transition>
     }
 }

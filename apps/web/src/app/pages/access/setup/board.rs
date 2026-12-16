@@ -1,15 +1,18 @@
-//! The board: the sheet with its form, the tracing paper with the drawing.
+//! The board: the sheet with its steps, the tracing paper with the drawing
+//! and the bill of parts.
 
 use leptos::prelude::*;
 
 use super::super::TornEdge;
 use super::super::sequence::{Script, Sequence, Trace};
+use super::STEPS;
 use super::bill::BillOfParts;
 use super::contact::ContactGroup;
 use super::password::PasswordGroup;
 use super::place::PlaceGroup;
 use super::sheet::Sheet;
-use super::submit::{SubmitRow, send};
+use super::stepper::Stepper;
+use super::submit::{StepNav, advance};
 use super::top::SheetTop;
 use super::you::YouGroup;
 use crate::app::layout::PageMeta;
@@ -23,15 +26,14 @@ pub(super) fn SetUpBoard() -> impl IntoView {
     provide_context(sheet);
     let busy = Signal::derive(move || sheet.pending.get() || sheet.granted.get());
     let done = Signal::derive(move || sheet.groups());
-    let group = move |index: usize| Signal::derive(move || done.get()[index]);
     let trace = Signal::derive(move || {
         let filled = done.get().iter().filter(|done| **done).count();
         let by_provider = sheet.failure.get() == Some(AccessFailure::ProviderAccountTaken);
-        Trace::set_up(sheet.progress(), filled, 4, by_provider)
+        Trace::set_up(sheet.progress(), filled, STEPS, by_provider)
     });
     let submit = move |event: leptos::ev::SubmitEvent| {
         event.prevent_default();
-        send(&sheet, i18n.get_locale_untracked());
+        advance(&sheet, i18n.get_locale_untracked());
     };
 
     view! {
@@ -40,20 +42,25 @@ pub(super) fn SetUpBoard() -> impl IntoView {
             <main class="setup-sheet" id="content" tabindex="-1">
                 <SheetTop />
                 <div class="setup-body">
-                    <p class="setup-kicker">
-                        <span>"00"</span>
-                        {move || t_string!(i18n, setup.kicker)}
-                    </p>
-                    <h1>{move || t_string!(i18n, setup.heading)}</h1>
-                    <p class="setup-lede">{move || t_string!(i18n, setup.body)}</p>
+                    <header class="setup-intro">
+                        <p class="setup-kicker">
+                            <span>"00"</span>
+                            {move || t_string!(i18n, setup.kicker)}
+                        </p>
+                        <h1>{move || t_string!(i18n, setup.heading)}</h1>
+                        <p class="setup-lede">{move || t_string!(i18n, setup.body)}</p>
+                    </header>
+                    <Stepper done />
                     <form class="setup-form" novalidate on:submit=submit>
                         <fieldset disabled=busy aria-busy=move || busy.get().to_string()>
                             <legend class="sr-only">{move || t_string!(i18n, setup.heading)}</legend>
-                            <YouGroup done=group(0) />
-                            <ContactGroup done=group(1) />
-                            <PlaceGroup done=group(2) />
-                            <PasswordGroup done=group(3) />
-                            <SubmitRow />
+                            <div class="setup-steps">
+                                <YouGroup />
+                                <ContactGroup />
+                                <PlaceGroup />
+                                <PasswordGroup />
+                            </div>
+                            <StepNav />
                         </fieldset>
                     </form>
                 </div>

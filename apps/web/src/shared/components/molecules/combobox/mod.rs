@@ -1,25 +1,21 @@
 //! A text field that suggests what to pick, as the ARIA combobox pattern
 //! describes it: type to filter, arrows to move, Enter to pick, Escape to
 //! close. What it suggests comes from its parent, which searches as it likes
-//! (a debounced server function for places).
+//! (a debounced server function for places). The list unrolls under the
+//! field, or over it when the page has no room left below; inline, it stays
+//! open under the field, as in a menu.
 
 mod choice;
 mod list;
+mod machine;
 
+use leptos::html::{Input, Ul};
 use leptos::prelude::*;
+use leptos_icons::Icon;
 
 pub(crate) use choice::Choice;
 use list::{ChoiceList, option_id};
-
-/// The option reached from `active` by an arrow, among `count`.
-fn step(active: Option<usize>, count: usize, down: bool) -> usize {
-    match (active, down) {
-        (None, true) => 0,
-        (None, false) => count - 1,
-        (Some(index), true) => (index + 1) % count,
-        (Some(index), false) => (index + count - 1) % count,
-    }
-}
+use machine::Machine;
 
 #[component]
 pub(crate) fn Combobox(
@@ -31,12 +27,24 @@ pub(crate) fn Combobox(
     /// Whether a search is under way.
     #[prop(into)]
     searching: Signal<bool>,
-    /// What was picked; typing again forgets it.
+    /// What was picked; typing again forgets it, unless inline.
     picked: RwSignal<Option<Choice>>,
     #[prop(into)] placeholder: Signal<String>,
     /// Said in the list when the search found nothing.
     #[prop(into)]
     nothing: Signal<String>,
+    /// The line icon in the field while nothing picked shows its own lead.
+    #[prop(optional)]
+    icon: Option<icondata_core::Icon>,
+    /// The list stays open under the field, and picking clears the field.
+    #[prop(optional)]
+    inline: bool,
+    /// Takes the focus once drawn, as in a menu just opened.
+    #[prop(optional)]
+    autofocus: bool,
+    /// Called on Escape, inline.
+    #[prop(optional)]
+    on_escape: Option<Callback<()>>,
     #[prop(into, optional)] disabled: Signal<bool>,
     #[prop(into, optional)] invalid: Signal<bool>,
     /// The id of the message that describes the field, when it is wrong.
@@ -46,44 +54,50 @@ pub(crate) fn Combobox(
     #[prop(into, optional)]
     label: MaybeProp<String>,
 ) -> impl IntoView {
-    let open = RwSignal::new(false);
-    let active = RwSignal::new(None::<usize>);
-    let expanded = Signal::derive(move || open.get() && !disabled.get());
-    let pick = Callback::new(move |choice: Choice| {
-        query.set(choice.label.clone());
-        picked.set(Some(choice));
-        open.set(false);
-        active.set(None);
-    });
-    let keydown = move |event: leptos::ev::KeyboardEvent| {
-        let count = choices.with(Vec::len);
-        match event.key().as_str() {
-            key @ ("ArrowDown" | "ArrowUp") if count > 0 => {
-                event.prevent_default();
-                open.set(true);
-                active.update(|active| *active = Some(step(*active, count, key == "ArrowDown")));
-            }
-            "Enter" if open.get() => {
-                let choice = active
-                    .get()
-                    .and_then(|index| choices.with(|all| all.get(index).cloned()));
-                if let Some(choice) = choice {
-                    event.prevent_default();
-                    pick.run(choice);
-                }
-            }
-            "Escape" if open.get() => {
-                event.prevent_default();
-                open.set(false);
-            }
-            _ => {}
-        }
+    let machine = Machine {
+        id,
+        inline,
+        query,
+        choices,
+        picked,
+        open: RwSignal::new(inline),
+        above: RwSignal::new(false),
+        active: RwSignal::new(None),
+        field: NodeRef::<Input>::new(),
+        list: NodeRef::<Ul>::new(),
+        on_escape,
     };
+    let Machine {
+        open,
+        above,
+        active,
+        field,
+        list,
+        ..
+    } = machine;
+    let expanded = Signal::derive(move || open.get() && !disabled.get());
+    let pick = Callback::new(move |choice: Choice| machine.pick(choice));
+    Effect::new(move |_| {
+        if autofocus && let Some(field) = field.get() {
+            let _ = field.focus();
+        }
+    });
     let lead = move || picked.with(|picked| picked.as_ref().and_then(|choice| choice.lead.clone()));
+    let shows_lead = move || !inline && lead().is_some();
 
     view! {
-        <div class="combobox" class:open=expanded class:picked=move || picked.with(Option::is_some)>
-            {move || lead().map(|lead| view! { <span class="combobox-lead" aria-hidden="true">{lead}</span> })}
+        <div
+            class="combobox"
+            class:open=expanded
+            class:above=move || above.get()
+            class:inline=inline
+            class:with-icon=icon.is_some()
+        >
+            <span class="combobox-icon" aria-hidden="true">
+                <Show when=shows_lead fallback=move || icon.map(|icon| view! { <Icon icon /> })>
+                    <span class="combobox-lead">{lead}</span>
+                </Show>
+            </span>
             <input
                 id=id
                 name=id
@@ -94,37 +108,24 @@ pub(crate) fn Combobox(
                 aria-autocomplete="list"
                 aria-controls=format!("{id}-choices")
                 aria-expanded=move || expanded.get().to_string()
-                aria-activedescendant=move || active.get().map(|index| option_id(id, index))
+                aria-activedescendant=move || active.get().map(|key| option_id(id, &key))
                 aria-invalid=move || invalid.get().then_some("true")
                 aria-describedby=described_by
                 aria-label=move || label.get()
                 placeholder=placeholder
                 disabled=disabled
+                node_ref=field
                 prop:value=move || query.get()
-                on:input=move |event| {
-                    query.set(event_target_value(&event));
-                    picked.set(None);
-                    active.set(None);
-                    open.set(true);
+                on:input=move |event| machine.typed(event_target_value(&event))
+                on:focus=move |_| machine.unroll()
+                on:blur=move |_| {
+                    if !inline {
+                        open.set(false);
+                    }
                 }
-                on:focus=move |_| open.set(true)
-                on:blur=move |_| open.set(false)
-                on:keydown=keydown
+                on:keydown=move |event| machine.keydown(&event)
             />
-            <ChoiceList id choices searching picked active nothing expanded pick />
+            <ChoiceList id choices searching picked active nothing expanded list pick />
         </div>
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn arrows_wrap_around_the_list() {
-        assert_eq!(step(None, 3, true), 0);
-        assert_eq!(step(None, 3, false), 2);
-        assert_eq!(step(Some(2), 3, true), 0);
-        assert_eq!(step(Some(0), 3, false), 2);
     }
 }

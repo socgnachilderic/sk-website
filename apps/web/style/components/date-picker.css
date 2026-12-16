@@ -1,6 +1,6 @@
-/* The calendar sheet: the month and the year as two pills, a tear-off tile
-   with the day in hand, a week from Monday, Sundays in vermilion and today
-   underlined in pencil. */
+/* The calendar sheet: a tear-off tile with the day in hand, a caption that
+   switches between the days, the months and the years, a week from Monday,
+   Sundays in vermilion and today underlined in pencil. */
 
 @layer components {
   .date-picker {
@@ -87,41 +87,141 @@
     box-shadow: 0 40px 70px -30px var(--shadow-color);
     animation: unroll .24s var(--ease) both;
   }
+  .date-panel.above {
+    top: auto;
+    bottom: calc(100% + 8px);
+  }
   .date-panel-head {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 12px 16px;
-    align-items: start;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
   }
   .date-panel-title {
     font: 700 1.55rem/1.05 var(--font-display);
     letter-spacing: -.02em;
   }
   .date-panel-head .calendar-tile {
-    grid-row: span 2;
-    margin-top: -6px;
+    margin: -6px 0 -10px;
     rotate: 4deg;
   }
-  .date-panel-lists {
-    display: flex;
-    gap: 8px;
+
+  /* The caption: what the sheet shows, between the arrows that turn it. */
+  .date-caption {
+    display: grid;
+    grid-template-columns: 36px 1fr 36px;
+    align-items: center;
+    gap: 6px;
   }
-  .date-panel-lists select {
-    appearance: none;
-    padding: 9px 30px 9px 13px;
+  .date-turn,
+  .date-switch {
+    display: grid;
+    place-items: center;
+    height: 36px;
     border: 0;
     border-radius: 10px;
-    background:
-      linear-gradient(45deg, transparent 50%, var(--ink-2) 50%) right 15px center / 5px 5px no-repeat,
-      linear-gradient(-45deg, transparent 50%, var(--ink-2) 50%) right 10px center / 5px 5px no-repeat,
-      var(--bg-2);
+    background: none;
     color: var(--ink);
-    font: 600 14px/1 var(--font-sans);
     cursor: pointer;
+    transition: background-color .15s;
   }
-  .date-panel-lists select:focus-visible {
+  .date-turn:hover,
+  .date-switch:hover {
+    background: var(--tint);
+  }
+  .date-turn svg {
+    width: 18px;
+    height: 18px;
+  }
+  .date-switch {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    font: 600 15px/1 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .date-switch:first-letter {
+    text-transform: uppercase;
+  }
+  .date-switch svg {
+    width: 15px;
+    height: 15px;
+    color: var(--ink-2);
+    transition: rotate .2s var(--ease);
+  }
+  .date-switch.open svg {
+    rotate: 180deg;
+  }
+  .date-turn:focus-visible,
+  .date-switch:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 2px;
+  }
+
+  /* The cells of the view shown: days, months or years. */
+  .date-view {
+    min-height: 282px;
+  }
+  .date-view > * {
+    animation: view-in .2s var(--ease) both;
+  }
+  .date-cells {
+    display: grid;
+    gap: 6px;
+  }
+  .date-cells.years {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .date-cells.months {
+    grid-template-columns: repeat(3, 1fr);
+    padding-top: 4px;
+  }
+  .date-cell {
+    position: relative;
+    height: 50px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--ink);
+    font: 500 14px/1 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+  }
+  .date-cells.years .date-cell {
+    height: 48px;
+  }
+  .date-cells.months .date-cell {
+    height: 64px;
+  }
+  .date-cell:hover {
+    background: var(--tint);
+  }
+  .date-cell.today::after {
+    content: "";
+    position: absolute;
+    left: 30%;
+    right: 30%;
+    bottom: 9px;
+    height: 5px;
+    background: var(--pencil) center / 100% 100% no-repeat;
+  }
+  .date-cell.in-hand {
+    background: var(--ink);
+    color: var(--surface);
+    font-weight: 600;
+  }
+  .date-cell:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .date-cell:disabled {
+    opacity: .25;
+    cursor: not-allowed;
+  }
+  @keyframes view-in {
+    from { opacity: 0; transform: scale(.97); }
+    to { opacity: 1; transform: none; }
   }
 
   .date-grid {
@@ -197,7 +297,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .date-panel {
+    .date-panel,
+    .date-view > * {
       animation: none;
     }
   }

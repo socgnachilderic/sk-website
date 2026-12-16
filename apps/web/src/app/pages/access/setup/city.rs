@@ -1,11 +1,11 @@
 //! The city: one of the country's, the largest first, searched as it is
 //! typed; closed until a country is picked.
 
+use icondata_lu::LuMapPin;
 use leptos::prelude::*;
-use leptos_use::signal_debounced;
 
-use super::DEBOUNCE_MS;
 use super::country::country_code;
+use super::search::{kept, search_text};
 use super::sheet::use_sheet;
 use crate::features::account::SetupField;
 use crate::features::geography::search_cities;
@@ -16,25 +16,22 @@ use crate::shared::components::{Choice, Combobox};
 pub(super) fn CityPicker() -> impl IntoView {
     let sheet = use_sheet();
     let i18n = use_i18n();
-    let text: Signal<String> = signal_debounced(sheet.city_query, DEBOUNCE_MS);
+    let search = search_text(sheet.city_query, sheet.city);
     let cities = LocalResource::new(move || {
         let country = country_code(&sheet);
-        let text = text.get();
+        let text = search.get();
         async move {
-            match country {
-                Some(country) => search_cities(country, text).await.unwrap_or_default(),
-                None => Vec::new(),
+            match (country, text) {
+                (Some(country), Some(text)) => {
+                    let found = search_cities(country, text).await.unwrap_or_default();
+                    Some(found.into_iter().map(Choice::from).collect())
+                }
+                (None, _) => Some(Vec::new()),
+                (Some(_), None) => None,
             }
         }
     });
-    let choices = Signal::derive(move || {
-        cities
-            .get()
-            .unwrap_or_default()
-            .into_iter()
-            .map(Choice::from)
-            .collect()
-    });
+    let (choices, searching) = kept(cities);
     Effect::new(move |_| {
         if sheet.city.with(Option::is_some) {
             sheet.corrected(SetupField::City);
@@ -54,7 +51,8 @@ pub(super) fn CityPicker() -> impl IntoView {
             id="city"
             query=sheet.city_query
             choices
-            searching=Signal::derive(move || cities.get().is_none())
+            searching
+            icon=LuMapPin
             picked=sheet.city
             placeholder
             nothing=Signal::derive(move || t_string!(i18n, setup.nothing).to_owned())

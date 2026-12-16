@@ -6,7 +6,7 @@ use leptos::prelude::*;
 use super::super::Progress;
 use super::choices::dial_choice;
 use super::focus::field_of;
-use super::{DEFAULT_REGION, MIN_PASSWORD};
+use super::{DEFAULT_REGION, MIN_PASSWORD, STEPS};
 use crate::features::account::{AccessFailure, OwnerSetup, PhoneShape, SetupField};
 use crate::shared::components::Choice;
 use crate::shared::i18n::Date;
@@ -32,6 +32,11 @@ pub(super) struct Sheet {
     pub(super) city_query: RwSignal<String>,
     pub(super) password: RwSignal<String>,
     pub(super) again: RwSignal<String>,
+    /// The step on screen, from 0, and the furthest one reached.
+    pub(super) step: RwSignal<usize>,
+    pub(super) reached: RwSignal<usize>,
+    /// Whether the last move between steps went forward.
+    pub(super) forward: RwSignal<bool>,
     pub(super) failure: RwSignal<Option<AccessFailure>>,
     pub(super) pending: RwSignal<bool>,
     pub(super) granted: RwSignal<bool>,
@@ -52,7 +57,7 @@ impl Sheet {
             job_title: RwSignal::new(String::new()),
             birthdate: RwSignal::new(None),
             email: RwSignal::new(String::new()),
-            dial_query: RwSignal::new(dial.label.clone()),
+            dial_query: RwSignal::new(String::new()),
             dial: RwSignal::new(Some(dial)),
             dial_chosen: RwSignal::new(false),
             phone: RwSignal::new(String::new()),
@@ -63,6 +68,9 @@ impl Sheet {
             city_query: RwSignal::new(String::new()),
             password: RwSignal::new(String::new()),
             again: RwSignal::new(String::new()),
+            step: RwSignal::new(0),
+            reached: RwSignal::new(0),
+            forward: RwSignal::new(true),
             failure: RwSignal::new(None),
             pending: RwSignal::new(false),
             granted: RwSignal::new(false),
@@ -99,7 +107,7 @@ impl Sheet {
 
     /// Which of the four groups are complete: you, reaching you, where,
     /// access.
-    pub(super) fn groups(self) -> [bool; 4] {
+    pub(super) fn groups(self) -> [bool; STEPS] {
         let filled = |value: RwSignal<String>| value.with(|value| !value.trim().is_empty());
         [
             filled(self.first_name)
@@ -115,36 +123,46 @@ impl Sheet {
         ]
     }
 
-    /// The first field the sheet can tell is wrong before sending it.
-    pub(super) fn first_gap(self) -> Option<AccessFailure> {
+    /// The first field of `step` the sheet can tell is wrong before
+    /// sending it.
+    pub(super) fn gap_in(self, step: usize) -> Option<AccessFailure> {
         let blank = |value: RwSignal<String>| value.with(|value| value.trim().is_empty());
         let invalid = |field| Some(AccessFailure::Invalid(field));
-        if blank(self.first_name) {
-            invalid(SetupField::FirstName)
-        } else if blank(self.last_name) {
-            invalid(SetupField::LastName)
-        } else if blank(self.job_title) {
-            invalid(SetupField::JobTitle)
-        } else if self.birthdate.with(Option::is_none) {
-            invalid(SetupField::Birthdate)
-        } else if !self.email.with(|email| email.contains('@')) {
-            invalid(SetupField::Email)
-        } else if !self.phone_shape.with(|shape| shape.valid) {
-            invalid(SetupField::Phone)
-        } else if self.country.with(Option::is_none) {
-            invalid(SetupField::Country)
-        } else if self.city.with(Option::is_none) {
-            invalid(SetupField::City)
-        } else if self
-            .password
-            .with(|password| password.chars().count() < MIN_PASSWORD)
-        {
-            Some(AccessFailure::WeakPassword)
-        } else if self.password.get() != self.again.get() {
-            Some(AccessFailure::PasswordsDiffer)
-        } else {
-            None
+        match step {
+            0 if blank(self.first_name) => invalid(SetupField::FirstName),
+            0 if blank(self.last_name) => invalid(SetupField::LastName),
+            0 if blank(self.job_title) => invalid(SetupField::JobTitle),
+            0 if self.birthdate.with(Option::is_none) => invalid(SetupField::Birthdate),
+            1 if !self.email.with(|email| email.contains('@')) => invalid(SetupField::Email),
+            1 if !self.phone_shape.with(|shape| shape.valid) => invalid(SetupField::Phone),
+            2 if self.country.with(Option::is_none) => invalid(SetupField::Country),
+            2 if self.city.with(Option::is_none) => invalid(SetupField::City),
+            3 if self
+                .password
+                .with(|password| password.chars().count() < MIN_PASSWORD) =>
+            {
+                Some(AccessFailure::WeakPassword)
+            }
+            3 if self.password.get() != self.again.get() => Some(AccessFailure::PasswordsDiffer),
+            _ => None,
         }
+    }
+
+    /// The first field of the whole sheet it can tell is wrong.
+    pub(super) fn first_gap(self) -> Option<AccessFailure> {
+        (0..STEPS).find_map(|step| self.gap_in(step))
+    }
+
+    /// Shows `step`, reached from the one on screen.
+    pub(super) fn go_to(self, step: usize) {
+        let from = self.step.get_untracked();
+        if step == from {
+            return;
+        }
+        self.forward.set(step > from);
+        self.step.set(step);
+        self.reached
+            .update(|reached| *reached = (*reached).max(step));
     }
 
     pub(super) fn setup(self) -> OwnerSetup {

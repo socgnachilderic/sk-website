@@ -14,6 +14,7 @@
 @import "./components/availability.css";
 @import "./components/combobox.css";
 @import "./components/date-picker.css";
+@import "./components/search-menu.css";
 @import "./pages/desk.css";
 @import "./pages/sign-in.css";
 @import "./pages/setup.css";

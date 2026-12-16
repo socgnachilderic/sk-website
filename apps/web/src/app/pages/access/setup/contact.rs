@@ -11,14 +11,13 @@ use crate::features::account::SetupField;
 use crate::i18n::td_string;
 
 #[component]
-pub(super) fn ContactGroup(done: Signal<bool>) -> impl IntoView {
+pub(super) fn ContactGroup() -> impl IntoView {
     let sheet = use_sheet();
     view! {
         <Group
-            number="02"
+            index=1
             title=|l| td_string!(l, setup.groups.contact)
             hint=|l| td_string!(l, setup.groups.contact_hint)
-            done
         >
             <Field id="email" label=|l| td_string!(l, setup.email) field=SetupField::Email wide=true>
                 <TextInput id="email" value=sheet.email field=SetupField::Email icon=LuAtSign kind="email" autocomplete="email" />

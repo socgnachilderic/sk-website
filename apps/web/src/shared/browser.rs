@@ -187,6 +187,34 @@ mod imp {
             .and_then(|height| height.as_f64())
             .unwrap_or_default()
     }
+    /// Whether a panel `needed` pixels high, unrolled under `anchor`, would
+    /// fit better above it: too little room below, more above.
+    pub(crate) fn opens_above(anchor: &Element, needed: f64) -> bool {
+        let rect = anchor.get_bounding_client_rect();
+        let below = viewport_height() - rect.bottom();
+        below < needed && rect.top() > below
+    }
+
+    /// Scrolls `list` just enough for `item`, one of its rows, to be seen.
+    pub(crate) fn keep_in_view(list: &Element, item: &Element) {
+        let (frame, row) = (
+            list.get_bounding_client_rect(),
+            item.get_bounding_client_rect(),
+        );
+        let scrolled = f64::from(list.scroll_top());
+        let shift = if row.top() < frame.top() {
+            row.top() - frame.top()
+        } else if row.bottom() > frame.bottom() {
+            row.bottom() - frame.bottom()
+        } else {
+            return;
+        };
+        #[allow(
+            clippy::cast_possible_truncation,
+            reason = "a scroll offset in pixels, far below the range of an i32"
+        )]
+        list.set_scroll_top((scrolled + shift).round() as i32);
+    }
 }
 
 #[cfg(not(feature = "hydrate"))]
@@ -198,6 +226,12 @@ mod imp {
     pub(crate) fn bounds(_element: &Element) -> (f64, f64, f64, f64) {
         (0.0, 0.0, 0.0, 0.0)
     }
+
+    pub(crate) fn opens_above(_anchor: &Element, _needed: f64) -> bool {
+        false
+    }
+
+    pub(crate) fn keep_in_view(_list: &Element, _item: &Element) {}
 
     pub(crate) fn media_matches(_query: &str) -> bool {
         false

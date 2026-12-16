@@ -4,8 +4,9 @@
 //! in.
 //!
 //! The whole screen is the drawing board ([`board`]): the sheet with the form
-//! in four numbered groups, and tracing paper where the setup is drawn while
-//! the groups are filled in, then sent.
+//! in four steps, one on screen at a time, and tracing paper where the setup
+//! is drawn while the steps are filled in, then sent, over the bill of parts
+//! that reads back what was typed.
 
 mod bill;
 mod board;
@@ -20,7 +21,9 @@ mod group;
 mod password;
 mod phone;
 mod place;
+mod search;
 mod sheet;
+mod stepper;
 mod submit;
 mod top;
 mod you;
@@ -40,17 +43,24 @@ pub(super) const DEBOUNCE_MS: f64 = 220.0;
 /// The country the phone is dialled in until another is picked.
 pub(super) const DEFAULT_REGION: (&str, u16, &str) = ("CM", 237, "🇨🇲");
 
+/// How many steps the sheet has: you, reaching you, where, access.
+pub(super) const STEPS: usize = 4;
+
 /// The shortest password the site accepts.
 pub(super) const MIN_PASSWORD: usize = 12;
 
 /// The setup page, or the way to signing in once the site has its owner.
+///
+/// A transition rather than a suspense: the board searches places and lays
+/// numbers out with resources of its own, and a suspense would take the
+/// whole page down and up again each time one of them reloads.
 #[component]
 pub(crate) fn SetUpPage() -> impl IntoView {
     let owner = use_owner();
     let i18n = use_i18n();
 
     view! {
-        <Suspense>
+        <Transition>
             {move || Suspend::new(async move {
                 match owner.await {
                     Ok(None) => view! { <SetUpBoard /> }.into_any(),
@@ -61,6 +71,6 @@ pub(crate) fn SetUpPage() -> impl IntoView {
                     Err(_) => view! { <UnavailablePage /> }.into_any(),
                 }
             })}
-        </Suspense>
+        </Transition>
     }
 }

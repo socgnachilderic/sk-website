@@ -1,5 +1,7 @@
-/* A field that suggests: the list unrolls under it like a strip of tracing
-   paper, the option in hand on a tint, the one picked marked in vermilion. */
+/* A field that suggests. A slot on the left always holds a line icon, or
+   the flag of what is picked, so the text never shifts. The list unrolls
+   under the field, or over it near the bottom of the screen: the row in
+   hand on a tint, the one picked ticked on the right. */
 
 @layer components {
   .combobox {
@@ -9,18 +11,37 @@
   .combobox > input {
     width: 100%;
   }
-  .combobox.picked:has(> .combobox-lead) > input {
-    padding-left: 46px;
-  }
-  .combobox > .combobox-lead {
+  .combobox-icon {
     position: absolute;
     top: 50%;
-    left: 15px;
+    left: 16px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 20px;
     translate: 0 -50%;
-    font-size: 19px;
-    line-height: 1;
+    color: var(--ink-2);
     pointer-events: none;
   }
+  .combobox-icon:empty {
+    display: none;
+  }
+  .combobox-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  .combobox:focus-within .combobox-icon {
+    color: var(--ink);
+  }
+  .combobox:has(.combobox-icon:not(:empty)) > input,
+  .setup-form .combobox:has(.combobox-icon:not(:empty)) > input {
+    padding-left: 46px;
+  }
+  .combobox-lead {
+    font-size: 18px;
+    line-height: 1;
+  }
+
   .combobox-list {
     position: absolute;
     z-index: 30;
@@ -29,13 +50,19 @@
     min-width: 100%;
     max-height: 288px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 6px;
     border: 1px solid var(--line);
     border-radius: 14px;
     background: var(--surface);
     box-shadow: 0 24px 48px -24px var(--shadow-color);
     list-style: none;
-    animation: unroll .22s var(--ease) both;
+    animation: unroll .18s var(--ease) both;
+  }
+  .combobox.above .combobox-list {
+    top: auto;
+    bottom: calc(100% + 6px);
+    transform-origin: bottom;
   }
   .combobox-list[hidden] {
     display: none;
@@ -43,8 +70,9 @@
   .combobox-list li {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
+    gap: 12px;
+    min-height: 42px;
+    padding: 8px 10px 8px 12px;
     border-radius: 9px;
     cursor: pointer;
     white-space: nowrap;
@@ -53,33 +81,70 @@
   .combobox-list li.active {
     background: var(--tint);
   }
-  .combobox-list li[aria-selected="true"] {
-    box-shadow: inset 3px 0 0 var(--accent);
-    font-weight: 600;
+  .combobox-list .combobox-lead:empty {
+    display: none;
   }
-  .combobox-list .combobox-lead {
-    font-size: 18px;
-    line-height: 1;
-  }
+  /* The label keeps its room, the detail gives way first. */
   .combobox-label {
+    flex: none;
+    max-width: 70%;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .combobox-detail {
+    min-width: 0;
     margin-left: auto;
     padding-left: 16px;
-    font: 500 11px/1 var(--font-mono);
+    overflow: hidden;
+    font: 500 11px/1.2 var(--font-mono);
+    text-overflow: ellipsis;
     color: var(--ink-2);
   }
+  .combobox-tick {
+    display: grid;
+    flex: none;
+    width: 16px;
+    color: var(--ink);
+    visibility: hidden;
+  }
+  .combobox-label + .combobox-tick {
+    margin-left: auto;
+  }
+  .combobox-tick svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.5;
+  }
+  .combobox-list li[aria-selected="true"] {
+    font-weight: 600;
+  }
+  .combobox-list li[aria-selected="true"] .combobox-tick {
+    visibility: visible;
+  }
   .combobox-note {
-    padding: 12px;
+    min-height: 0 !important;
+    padding: 12px !important;
     font: 500 11px/1.4 var(--font-mono);
     color: var(--ink-2);
-    cursor: default;
+    cursor: default !important;
+  }
+  .combobox-note:hover {
+    background: none !important;
+  }
+
+  /* Inline, as in a menu: the list stays under the field, in the flow. */
+  .combobox.inline .combobox-list {
+    position: static;
+    max-height: 264px;
+    margin-top: 6px;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    animation: none;
   }
 
   @keyframes unroll {
-    from { opacity: 0; transform: translateY(-4px) scaleY(.96); transform-origin: top; }
+    from { opacity: 0; transform: translateY(-4px) scaleY(.97); }
     to { opacity: 1; transform: none; }
   }
   @media (prefers-reduced-motion: reduce) {

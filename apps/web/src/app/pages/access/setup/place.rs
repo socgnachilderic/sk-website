@@ -10,13 +10,12 @@ use crate::features::account::SetupField;
 use crate::i18n::td_string;
 
 #[component]
-pub(super) fn PlaceGroup(done: Signal<bool>) -> impl IntoView {
+pub(super) fn PlaceGroup() -> impl IntoView {
     view! {
         <Group
-            number="03"
+            index=2
             title=|l| td_string!(l, setup.groups.place)
             hint=|l| td_string!(l, setup.groups.place_hint)
-            done
         >
             <Field id="country" label=|l| td_string!(l, setup.country) field=SetupField::Country>
                 <CountryPicker />

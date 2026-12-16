@@ -1,22 +1,32 @@
-//! A day picked on a calendar sheet: the month and the year as two lists, a
-//! week from Monday, Sundays in vermilion, today underlined in pencil, and
-//! the day in hand on a tear-off calendar tile. Arrows move by day and week,
-//! Page Up and Page Down by month, Enter picks, Escape closes.
+//! A day picked on a calendar sheet that shows, in turn, a page of years,
+//! the months of a year and the days of a month: the caption switches
+//! between them and its arrows turn the pages. The day in hand sits on a
+//! tear-off calendar tile, Sundays are in vermilion and today is underlined
+//! in pencil. Arrows move through the cells, Page Up and Page Down by month,
+//! Enter picks, Escape closes. A birth date starts from the years.
 
 mod calendar;
+mod caption;
 mod day_grid;
-mod month_year;
+mod focus;
+mod month_grid;
+mod panel;
+mod year_grid;
 
-use leptos::html::Div;
+use leptos::html::{Button, Div};
 use leptos::prelude::*;
 
 use super::super::atoms::CalendarTile;
 use crate::i18n::{t_string, use_i18n};
+use crate::shared::browser;
 use crate::shared::i18n::Date;
-use calendar::shifted;
 pub(crate) use calendar::today;
-use day_grid::DayGrid;
-use month_year::MonthYearLists;
+use calendar::{View, cell_key, shifted};
+use focus::focus_cell;
+use panel::CalendarPanel;
+
+/// About how tall the open sheet is, to tell whether it fits under its field.
+const PANEL_HEIGHT: f64 = 470.0;
 
 #[component]
 pub(crate) fn DatePicker(
@@ -25,57 +35,78 @@ pub(crate) fn DatePicker(
     /// The last day that can be picked.
     #[prop(into)]
     latest: Signal<Option<Date>>,
-    /// How many years back the year list goes from `latest`.
-    #[prop(default = 100)]
-    years: i32,
-    /// When nothing is picked yet, the sheet opens on January this many
-    /// years before `latest`.
+    /// When nothing is picked yet, the sheet opens this many years before
+    /// `latest`.
     #[prop(default = 0)]
     opens_years_back: i32,
+    /// When nothing is picked yet, the sheet opens on the years, as a birth
+    /// date asks.
+    #[prop(optional)]
+    years_first: bool,
     #[prop(into, optional)] disabled: Signal<bool>,
     #[prop(into, optional)] invalid: Signal<bool>,
     #[prop(optional)] described_by: Option<&'static str>,
 ) -> impl IntoView {
     let i18n = use_i18n();
     let open = RwSignal::new(false);
+    let above = RwSignal::new(false);
+    let view = RwSignal::new(View::Days);
     // The day in hand while the sheet is open.
     let draft = RwSignal::new(Date {
         year: 2000,
         month: 1,
         day: 1,
     });
+    let field = NodeRef::<Button>::new();
     let grid = NodeRef::<Div>::new();
     let panel = format!("{id}-calendar");
 
-    let allowed = Signal::derive(move || {
-        let day = draft.get();
-        latest
-            .get()
-            .is_none_or(|latest| day.epoch_days() <= latest.epoch_days())
+    let cell_in_hand = move || cell_key(draft.get_untracked(), view.get_untracked());
+    let close = Callback::new(move |()| {
+        open.set(false);
+        if let Some(field) = field.get_untracked() {
+            let _ = field.focus();
+        }
     });
     let show = move |_| {
-        let start = value.get_untracked().or_else(|| {
-            latest.get_untracked().map(|latest| {
-                shifted(
-                    Date {
-                        month: 1,
-                        day: 1,
-                        ..latest
-                    },
-                    -12 * opens_years_back,
-                )
-            })
+        let picked = value.get_untracked();
+        let start = picked.or_else(|| {
+            latest
+                .get_untracked()
+                .map(|latest| shifted(latest, -12 * opens_years_back))
         });
         if let Some(start) = start {
             draft.set(start);
         }
+        view.set(if picked.is_none() && years_first {
+            View::Years
+        } else {
+            View::Days
+        });
+        above.set(
+            field
+                .get_untracked()
+                .is_some_and(|field| browser::opens_above(&field, PANEL_HEIGHT)),
+        );
         open.set(true);
-        day_grid::focus_day(grid, draft);
+        focus_cell(grid, cell_in_hand());
     };
+    // A new view takes the focus to its cell in hand.
+    Effect::new(move |previous: Option<View>| {
+        let shown = view.get();
+        if previous.is_some_and(|previous| previous != shown) {
+            focus_cell(grid, cell_in_hand());
+        }
+        shown
+    });
     let confirm = Callback::new(move |()| {
-        if allowed.get_untracked() {
-            value.set(Some(draft.get_untracked()));
-            open.set(false);
+        let day = draft.get_untracked();
+        if latest
+            .get_untracked()
+            .is_none_or(|latest| day.epoch_days() <= latest.epoch_days())
+        {
+            value.set(Some(day));
+            close.run(());
         }
     });
     let written = move || value.get().map(|day| day.written(i18n.get_locale()));
@@ -93,6 +124,7 @@ pub(crate) fn DatePicker(
                 aria-invalid=move || invalid.get().then_some("true")
                 aria-describedby=described_by
                 disabled=disabled
+                node_ref=field
                 on:click=show
             >
                 <span>
@@ -103,39 +135,17 @@ pub(crate) fn DatePicker(
                 <CalendarTile day=Signal::derive(move || value.get().map(|day| day.day)) />
             </button>
             <Show when=move || open.get()>
-                <div class="date-backdrop" on:click=move |_| open.set(false)></div>
-                <div
+                <CalendarPanel
                     id=panel.clone()
-                    class="date-panel"
-                    role="dialog"
-                    aria-label=move || t_string!(i18n, dates.picker.title)
-                    on:keydown=move |event| {
-                        if event.key() == "Escape" {
-                            event.prevent_default();
-                            open.set(false);
-                        }
-                    }
-                >
-                    <header class="date-panel-head">
-                        <p class="date-panel-title">{move || t_string!(i18n, dates.picker.title)}</p>
-                        <CalendarTile day=Signal::derive(move || Some(draft.get().day)) large=true />
-                        <MonthYearLists draft latest years />
-                    </header>
-                    <DayGrid draft value latest grid confirm />
-                    <footer class="date-panel-foot">
-                        <button type="button" class="btn btn-ghost btn-sm" on:click=move |_| open.set(false)>
-                            {move || t_string!(i18n, dates.picker.cancel)}
-                        </button>
-                        <button
-                            type="button"
-                            class="btn btn-sm"
-                            disabled=move || !allowed.get()
-                            on:click=move |_| confirm.run(())
-                        >
-                            {move || t_string!(i18n, dates.picker.confirm)}
-                        </button>
-                    </footer>
-                </div>
+                    draft
+                    view
+                    value
+                    latest
+                    grid
+                    above
+                    close
+                    confirm
+                />
             </Show>
         </div>
     }

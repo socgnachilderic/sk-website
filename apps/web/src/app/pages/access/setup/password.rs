@@ -30,7 +30,7 @@ fn strength(password: &str) -> usize {
 }
 
 #[component]
-pub(super) fn PasswordGroup(done: Signal<bool>) -> impl IntoView {
+pub(super) fn PasswordGroup() -> impl IntoView {
     let sheet = use_sheet();
     let i18n = use_i18n();
     let shown = RwSignal::new(false);
@@ -53,10 +53,9 @@ pub(super) fn PasswordGroup(done: Signal<bool>) -> impl IntoView {
 
     view! {
         <Group
-            number="04"
+            index=3
             title=|l| td_string!(l, setup.groups.access)
             hint=|l| td_string!(l, setup.groups.access_hint)
-            done
         >
             <Field id="new-password" label=|l| td_string!(l, setup.password) field=SetupField::Password wide=true>
                 <span class="setup-input">

@@ -75,7 +75,7 @@ apps/
     src/app/                  document HTML, routeur, table des routes, cadre des pages, pages
     src/features/<contexte>/  présentation d'un contexte : view models, server functions, composants
     src/shared/i18n/          langues : langue de l'adresse, négociation, dates ; textes dans locales/ (leptos_i18n)
-    src/shared/components/    éléments réutilisables, en atomic design : atoms/ (logo, icônes, tuile de calendrier), molecules/ (combobox, sélecteur de date) ; un composant par fichier
+    src/shared/components/    éléments réutilisables, en atomic design : atoms/ (logo, icônes, tuile de calendrier), molecules/ (combobox, menu de recherche, sélecteur de date) ; un composant par fichier
     src/shared/browser.rs     accès au navigateur (minuteries, défilement, SVG), inertes côté serveur
     src/server/               côté serveur : AppState, réglages, routeur Axum, cookies de session, lien de connexion, robots et plan du site, cache
     style/                    Tailwind CSS 4 : jetons du design, un fichier par composant et par page
@@ -221,17 +221,26 @@ docs/
   Casdoor absent, le compte vit sur le site seul. L'index unique du
   propriétaire ferme l'installation dès qu'elle a réussi. `sk-cli seed` reste
   l'autre voie, pour la production.
-- **Une feuille d'installation sans saisie libre.** La page d'installation
-  occupe tout l'écran, sans en-tête du site : à gauche la feuille, en quatre
-  groupes numérotés (vous, vous joindre, où, accès), à droite le calque où la
-  séquence se dessine à mesure que la feuille se remplit, avec sa
-  nomenclature. Le pays et la ville sont choisis dans des listes cherchées sur
-  le serveur pendant la frappe (avec un délai de 220 ms) ; le pays choisi
-  apporte son indicatif. Le numéro est mis en forme et vérifié par le serveur
-  (phonenumber) selon le pays de l'indicatif. La date de naissance se choisit
-  sur un calendrier. Pendant l'envoi, la feuille est verrouillée et le bouton
-  tourne ; un refus ramène le curseur sur le champ en cause. Le lieu est
-  enregistré avec les noms dans la langue de la page.
+- **Une feuille d'installation en étapes, sans saisie libre.** La page
+  d'installation occupe tout l'écran, sans en-tête du site, et ne défile pas :
+  à gauche la feuille en quatre étapes horizontales (vous, vous joindre, où,
+  accès), une seule à l'écran, chacune vérifiée avant d'ouvrir la suivante ;
+  à droite le calque où la bille avance sur la séquence à chaque étape faite,
+  et la nomenclature qui relit ce qui a été saisi. L'étape n'est pas dans
+  l'adresse : un rechargement repart du début plutôt que d'une étape vide.
+  Le pays et la ville sont choisis dans des listes cherchées sur le serveur
+  pendant la frappe (avec un délai de 220 ms) ; le pays choisi apporte son
+  indicatif, qu'un menu de recherche permet de changer. Le numéro est mis en
+  forme et vérifié par le serveur (phonenumber). La date de naissance se
+  choisit sur un calendrier qui commence par les années. Pendant l'envoi, la
+  feuille est verrouillée et le bouton tourne ; un refus rouvre l'étape en
+  cause, le curseur dans le champ. Le lieu est enregistré avec les noms dans
+  la langue de la page.
+- **Transition plutôt que suspense autour des pages.** Le garde du
+  propriétaire et la page d'installation attendent leurs données dans une
+  `Transition` : un `Suspense` suit aussi les ressources lues plus bas, et
+  retirait puis remettait toute la page chaque fois qu'une recherche se
+  relançait.
 - **Disponibilités datées.** Le propriétaire règle depuis l'administration sa
   disponibilité pour un nouveau poste et pour une mission (disponible, à
   l'écoute, indisponible). L'accueil l'affiche avec sa date, et l'aperçu des

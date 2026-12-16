@@ -48,6 +48,15 @@ pub(super) fn arrow(index: usize, message: Message, trace: Signal<Trace>) -> imp
     };
     let refused = move || trace.get().refused == Some(index);
     let current = move || trace.get().current == Some(index);
+    // While the sheet is filled in, the marble rests where the arrow is
+    // drawn to, and moves on with it.
+    let resting = move || {
+        trace
+            .get()
+            .partial
+            .filter(|(partial, _)| *partial == index)
+            .map(|(_, percent)| f64::from(percent) / 100.0)
+    };
 
     view! {
         <g class=state class:reply=message.reply style=drawn>
@@ -70,6 +79,17 @@ pub(super) fn arrow(index: usize, message: Message, trace: Signal<Trace>) -> imp
                     cy=y
                     r="5.5"
                     style=format!("--run: {}px", end - from)
+                />
+            </Show>
+            <Show when=move || resting().is_some()>
+                <circle
+                    class="marble resting"
+                    cx=from
+                    cy=y
+                    r="5.5"
+                    style=move || {
+                        format!("transform: translateX({}px)", (end - from) * resting().unwrap_or_default())
+                    }
                 />
             </Show>
         </g>

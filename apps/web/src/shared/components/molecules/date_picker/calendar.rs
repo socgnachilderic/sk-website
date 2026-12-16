@@ -38,6 +38,49 @@ pub(super) fn shifted(date: Date, months: i32) -> Date {
     }
 }
 
+/// What the sheet shows: the days of a month, the months of a year, or a
+/// page of years.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum View {
+    Days,
+    Months,
+    Years,
+}
+
+/// The key of the cell holding `day` in `view`, as its `data-cell` gives
+/// it.
+pub(super) fn cell_key(day: Date, view: View) -> String {
+    match view {
+        View::Days => day.iso(),
+        View::Months => day.month.to_string(),
+        View::Years => day.year.to_string(),
+    }
+}
+
+/// How many years a page of years holds, four to a row.
+pub(super) const YEARS_PER_PAGE: i32 = 20;
+
+/// The first year of the page holding `year`.
+pub(super) fn first_of_page(year: i32) -> i32 {
+    year - year.rem_euclid(YEARS_PER_PAGE)
+}
+
+/// Whether `date`'s month and year come after `latest`'s.
+pub(super) fn month_after(date: Date, latest: Option<Date>) -> bool {
+    latest.is_some_and(|latest| (date.year, date.month) > (latest.year, latest.month))
+}
+
+/// How many cells a key moves in a grid `columns` wide, if it moves.
+pub(super) fn step_of_key(key: &str, columns: i32) -> Option<i32> {
+    match key {
+        "ArrowLeft" => Some(-1),
+        "ArrowRight" => Some(1),
+        "ArrowUp" => Some(-columns),
+        "ArrowDown" => Some(columns),
+        _ => None,
+    }
+}
+
 /// The 42 days of a six-week sheet for the month of `date`, from Monday.
 pub(super) fn sheet(date: Date) -> Vec<Date> {
     let first = Date { day: 1, ..date };
@@ -53,6 +96,21 @@ mod tests {
 
     fn date(year: i32, month: u32, day: u32) -> Date {
         Date { year, month, day }
+    }
+
+    #[test]
+    fn years_come_by_pages_of_twenty() {
+        assert_eq!(first_of_page(1996), 1980);
+        assert_eq!(first_of_page(2000), 2000);
+        assert_eq!(first_of_page(2019), 2000);
+    }
+
+    #[test]
+    fn a_month_is_after_another_by_year_then_month() {
+        let latest = Some(date(2026, 12, 16));
+        assert!(!month_after(date(2026, 12, 31), latest));
+        assert!(month_after(date(2027, 1, 1), latest));
+        assert!(!month_after(date(2030, 1, 1), None));
     }
 
     #[test]

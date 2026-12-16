@@ -262,7 +262,9 @@
       "month": "Month",
       "year": "Year",
       "cancel": "Cancel",
-      "confirm": "Confirm"
+      "confirm": "Confirm",
+      "previous": "Previous",
+      "next": "Next"
     }
   },
   "availability": {
@@ -453,6 +455,12 @@
       "phone": "This number does not exist in the country picked.",
       "country": "Pick a country from the list.",
       "city": "Pick a city of that country from the list."
-    }
+    },
+    "next": "Continue",
+    "back": "Back",
+    "steps": "Steps",
+    "step_of": "Step {{ step }} of {{ total }}",
+    "dial_search": "Country or dial code",
+    "blank": "—"
   }
 }

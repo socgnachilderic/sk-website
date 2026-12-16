@@ -1,14 +1,16 @@
-//! The phone's dial code: every country, searched by name or by code.
+//! The phone's dial code: a button with the flag and the code, opening every
+//! country, searched by name or by code.
 
 use leptos::prelude::*;
 use leptos_use::signal_debounced;
 
 use super::DEBOUNCE_MS;
 use super::choices::dial_choice;
+use super::search::kept;
 use super::sheet::use_sheet;
 use crate::features::geography::search_countries;
 use crate::i18n::{t_string, use_i18n};
-use crate::shared::components::Combobox;
+use crate::shared::components::SearchMenu;
 
 #[component]
 pub(super) fn DialPicker() -> impl IntoView {
@@ -17,48 +19,37 @@ pub(super) fn DialPicker() -> impl IntoView {
     let text: Signal<String> = signal_debounced(sheet.dial_query, DEBOUNCE_MS);
     let dials = LocalResource::new(move || {
         let language = i18n.get_locale().code().to_owned();
-        let picked = sheet
-            .dial
-            .with(|dial| dial.as_ref().map(|dial| dial.label.clone()));
-        // Once picked, the field shows `+237`: every country is listed again.
         let text = text.get();
-        let text = if picked.as_deref() == Some(text.as_str()) {
-            String::new()
-        } else {
-            text
-        };
-        async move { search_countries(language, text).await.unwrap_or_default() }
+        async move {
+            let found = search_countries(language, text).await.unwrap_or_default();
+            Some(
+                found
+                    .into_iter()
+                    .map(|country| {
+                        dial_choice(
+                            &country.code,
+                            country.dial_code,
+                            &country.flag,
+                            Some(country.name),
+                        )
+                    })
+                    .collect(),
+            )
+        }
     });
-    let choices = Signal::derive(move || {
-        dials
-            .get()
-            .unwrap_or_default()
-            .into_iter()
-            .take(40)
-            .map(|country| {
-                dial_choice(
-                    &country.code,
-                    country.dial_code,
-                    &country.flag,
-                    Some(country.name),
-                )
-            })
-            .collect()
-    });
-    let label = Signal::derive(move || t_string!(i18n, setup.dial).to_owned());
+    let (choices, searching) = kept(dials);
 
     view! {
-        <div class="phone-dial">
-            <Combobox
-                id="phone-dial"
-                query=sheet.dial_query
-                choices
-                searching=Signal::derive(move || dials.get().is_none())
-                picked=sheet.dial
-                placeholder=label
-                nothing=Signal::derive(move || t_string!(i18n, setup.nothing).to_owned())
-                label
-            />
-        </div>
+        <SearchMenu
+            id="phone-dial"
+            search_id="phone-dial-search"
+            query=sheet.dial_query
+            choices
+            searching
+            picked=sheet.dial
+            label=Signal::derive(move || t_string!(i18n, setup.dial).to_owned())
+            placeholder=Signal::derive(move || t_string!(i18n, setup.dial_search).to_owned())
+            nothing=Signal::derive(move || t_string!(i18n, setup.nothing).to_owned())
+        />
     }
 }

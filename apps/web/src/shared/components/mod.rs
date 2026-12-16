@@ -7,4 +7,4 @@ mod atoms;
 mod molecules;
 
 pub(crate) use atoms::{ArrowIcon, ChevronIcon, Logo, MoonIcon, SunIcon};
-pub(crate) use molecules::{Choice, Combobox, DatePicker, today};
+pub(crate) use molecules::{Choice, Combobox, DatePicker, SearchMenu, today};

@@ -31,6 +31,23 @@ pub(super) fn field_of(failure: AccessFailure) -> Option<SetupField> {
     }
 }
 
+/// The step holding the field a failure is about.
+pub(super) fn step_of(failure: AccessFailure) -> Option<usize> {
+    field_of(failure).map(|field| match field {
+        SetupField::FirstName
+        | SetupField::LastName
+        | SetupField::JobTitle
+        | SetupField::Birthdate => 0,
+        SetupField::Email | SetupField::Phone => 1,
+        SetupField::Country | SetupField::City => 2,
+        SetupField::Password => 3,
+    })
+}
+
+/// The first control of each step, where the cursor goes when it opens.
+pub(super) const FIRST_CONTROLS: [&str; super::STEPS] =
+    ["first-name", "email", "country", "new-password"];
+
 /// Where the cursor goes for a failure: the password typed again when the
 /// two differ, else the control of the field it is about.
 pub(super) fn control_of(failure: AccessFailure) -> Option<&'static str> {
