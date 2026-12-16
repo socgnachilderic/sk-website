@@ -1,7 +1,9 @@
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use identity_application::ports::{IdentityProvider, ProviderError, ProviderIdentity};
+use identity_application::ports::{
+    IdentityProvider, NewProviderUser, ProviderError, ProviderIdentity,
+};
 use identity_domain::access::{Identifier, ProviderLink};
 
 /// Stops asking a provider that just failed to answer, for a while: during an
@@ -55,7 +57,10 @@ impl<P: IdentityProvider> Guarded<P> {
                 }
                 *away_until = Some(Instant::now() + self.pause);
             }
-            _ => {
+            other => {
+                if let Err(ProviderError::Refused(reason)) = other {
+                    tracing::info!(provider = self.provider.name(), %reason, "identity provider refused");
+                }
                 if away_until.take().is_some() {
                     tracing::info!(provider = self.provider.name(), "identity provider back");
                 }
@@ -95,6 +100,11 @@ impl<P: IdentityProvider> IdentityProvider for Guarded<P> {
     ) -> Result<ProviderIdentity, ProviderError> {
         self.resting()?;
         self.note(self.provider.sign_in_with_code(identifier, code).await)
+    }
+
+    async fn register(&self, user: &NewProviderUser) -> Result<ProviderIdentity, ProviderError> {
+        self.resting()?;
+        self.note(self.provider.register(user).await)
     }
 
     async fn set_password(&self, link: &ProviderLink, password: &str) -> Result<(), ProviderError> {

@@ -197,6 +197,24 @@
     background: var(--accent);
   }
 
+  /* The setup sheet: the profile in pairs of fields. */
+  .setup-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+  }
+  .setup-field {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+  }
+  @media (max-width: 560px) {
+    .setup-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
   .sign-in-actions {
     display: flex;
     flex-wrap: wrap;

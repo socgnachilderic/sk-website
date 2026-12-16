@@ -103,6 +103,7 @@ mod tests {
         for path in [
             "/auth/",
             "/fr/sign-in",
+            "/en/setup",
             "/en/account",
             "/fr/admin/availability",
         ] {

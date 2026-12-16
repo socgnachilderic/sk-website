@@ -4,7 +4,9 @@ use leptos_router::components::{Route, Router, Routes};
 use leptos_router::{SsrMode, path};
 
 use super::layout::DraftingAids;
-use super::pages::{AccountPage, AdminAvailabilityPage, HomePage, NotFoundPage, SignInPage};
+use super::pages::{
+    AccountPage, AdminAvailabilityPage, HomePage, NotFoundPage, SetUpPage, SignInPage,
+};
 use crate::features::profile::provide_owner;
 use crate::shared::i18n::LanguageScope;
 
@@ -66,6 +68,8 @@ pub fn App() -> impl IntoView {
                         <Route path=path!("/en") view=HomePage ssr=SsrMode::Async />
                         <Route path=path!("/fr/sign-in") view=SignInPage />
                         <Route path=path!("/en/sign-in") view=SignInPage />
+                        <Route path=path!("/fr/setup") view=SetUpPage ssr=SsrMode::Async />
+                        <Route path=path!("/en/setup") view=SetUpPage ssr=SsrMode::Async />
                         <Route path=path!("/fr/account") view=AccountPage ssr=SsrMode::Async />
                         <Route path=path!("/en/account") view=AccountPage ssr=SsrMode::Async />
                         <Route

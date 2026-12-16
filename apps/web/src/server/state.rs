@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use identity_application::commands::{
     CredentialsHandler, PasskeyEnrolmentHandler, RenewRecoveryCodesHandler, SessionHandler,
-    SetPasswordHandler, SignInHandler,
+    SetPasswordHandler, SetUpHandler, SignInHandler,
 };
 use identity_application::queries::{
     AccessQueryHandler, GetAccessOverviewHandler, GetOwnerProfileHandler,
@@ -36,6 +36,7 @@ pub struct AppState {
     pub(crate) sessions: Arc<SessionHandler<Access>>,
     pub(crate) credentials: Arc<CredentialsHandler<Accounts, Access, CodeDelivery, Provider>>,
     pub(crate) set_password: Arc<SetPasswordHandler<Access, Provider>>,
+    pub(crate) set_up: Arc<SetUpHandler<Accounts, Access, Provider>>,
     pub(crate) renew_recovery_codes: Arc<RenewRecoveryCodesHandler<Access>>,
     pub(crate) get_availabilities: Arc<GetAvailabilitiesHandler<PgAvailabilityRepository>>,
     pub(crate) state_availability: Arc<StateAvailabilityHandler<PgAvailabilityRepository>>,
@@ -73,6 +74,11 @@ impl AppState {
                 accounts.clone(),
                 access.clone(),
                 ceremony,
+            )),
+            set_up: Arc::new(SetUpHandler::new(
+                accounts.clone(),
+                access.clone(),
+                provider.clone(),
             )),
             credentials: Arc::new(CredentialsHandler::new(
                 accounts,

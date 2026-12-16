@@ -40,6 +40,9 @@ son utilisateur. Si Casdoor ne répond pas (pas de réseau, instance arrêtée),
 site prend le relais : il garde une copie du dernier mot de passe accepté et
 envoie ses propres codes. Sans `IDP_TYPE`, le site se connecte seul.
 
+Sur une base vide, ouvrir la connexion (`/fr/sign-in`) mène à l'installation
+(`/fr/setup`) : le formulaire crée le compte propriétaire, chez Casdoor aussi.
+
 Pour enregistrer une première passkey sur le compte du propriétaire, imprimer
 le lien suivant puis l'ouvrir dans les 15 minutes :
 

@@ -199,6 +199,15 @@ docs/
   Le port `IdentityProvider` ne connaît que « qui s'est connecté » : remplacer
   Casdoor, c'est un autre adaptateur et un autre nom de fournisseur. Les
   passkeys restent au site, sur son propre domaine.
+- **Installation par l'administration.** Tant que le site n'a pas de
+  propriétaire, les pages publiques restent indisponibles et les pages privées
+  (connexion, compte, administration) mènent à `/fr/setup` : le premier
+  formulaire rempli crée le propriétaire, chez Casdoor aussi (`add-user`), le
+  lie et ouvre sa session. Si Casdoor a déjà un utilisateur avec cet email, son
+  mot de passe le prouve et les deux sont liés ; Casdoor n'est jamais écrasé.
+  Casdoor absent, le compte vit sur le site seul. L'index unique du
+  propriétaire ferme l'installation dès qu'elle a réussi. `sk-cli seed` reste
+  l'autre voie, pour la production.
 - **Disponibilités datées.** Le propriétaire règle depuis l'administration sa
   disponibilité pour un nouveau poste et pour une mission (disponible, à
   l'écoute, indisponible). L'accueil l'affiche avec sa date, et l'aperçu des

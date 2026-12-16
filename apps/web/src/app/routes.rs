@@ -32,14 +32,16 @@ impl HomeSection {
 pub(crate) enum Page {
     Home,
     SignIn,
+    SetUp,
     Account,
     AdminAvailability,
 }
 
 impl Page {
-    pub(crate) const ALL: [Self; 4] = [
+    pub(crate) const ALL: [Self; 5] = [
         Self::Home,
         Self::SignIn,
+        Self::SetUp,
         Self::Account,
         Self::AdminAvailability,
     ];
@@ -50,6 +52,8 @@ impl Page {
             (Self::Home, Locale::en) => "/en",
             (Self::SignIn, Locale::fr) => "/fr/sign-in",
             (Self::SignIn, Locale::en) => "/en/sign-in",
+            (Self::SetUp, Locale::fr) => "/fr/setup",
+            (Self::SetUp, Locale::en) => "/en/setup",
             (Self::Account, Locale::fr) => "/fr/account",
             (Self::Account, Locale::en) => "/en/account",
             (Self::AdminAvailability, Locale::fr) => "/fr/admin/availability",

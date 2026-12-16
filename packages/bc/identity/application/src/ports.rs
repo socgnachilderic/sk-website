@@ -150,6 +150,23 @@ pub struct ProviderIdentity {
     pub email: Option<String>,
 }
 
+/// A user to create at the identity provider.
+#[derive(Clone)]
+pub struct NewProviderUser {
+    pub email: identity_domain::value_objects::Email,
+    pub first_name: String,
+    pub last_name: String,
+    pub password: String,
+}
+
+impl std::fmt::Debug for NewProviderUser {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("NewProviderUser")
+            .field("email", &self.email)
+            .finish_non_exhaustive()
+    }
+}
+
 /// Why an identity provider did not recognise the user.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ProviderError {
@@ -196,6 +213,17 @@ pub trait IdentityProvider: Send + Sync {
         &self,
         identifier: &Identifier,
         code: &str,
+    ) -> impl std::future::Future<Output = Result<ProviderIdentity, ProviderError>> + Send;
+
+    /// Creates a user at the provider, then signs it in to learn who it is.
+    ///
+    /// # Errors
+    ///
+    /// [`ProviderError::Refused`] when the provider already has a user with
+    /// this email address, or refuses the password.
+    fn register(
+        &self,
+        user: &NewProviderUser,
     ) -> impl std::future::Future<Output = Result<ProviderIdentity, ProviderError>> + Send;
 
     /// Replaces the password of a linked user.

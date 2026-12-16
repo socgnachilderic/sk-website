@@ -3,6 +3,7 @@ mod enrolment;
 mod recovery_codes;
 mod register_member;
 mod register_owner;
+mod set_up;
 mod sign_in;
 
 pub use credentials::{
@@ -16,6 +17,7 @@ pub use enrolment::{
 pub use recovery_codes::{RenewRecoveryCodes, RenewRecoveryCodesHandler};
 pub use register_member::{RegisterMember, RegisterMemberHandler};
 pub use register_owner::{RegisterOwner, RegisterOwnerHandler};
+pub use set_up::{SetUpHandler, SetUpOwner};
 pub use sign_in::{
     FinishSignIn, SessionHandler, SignInHandler, SignInWithRecoveryCode, SignOut, StartSignIn,
 };

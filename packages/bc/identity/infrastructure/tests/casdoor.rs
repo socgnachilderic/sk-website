@@ -9,8 +9,9 @@ use axum::extract::{Query, State};
 use axum::http::StatusCode;
 use axum::routing::{get, post};
 use axum::{Form, Json, Router};
-use identity_application::ports::{IdentityProvider, ProviderError};
+use identity_application::ports::{IdentityProvider, NewProviderUser, ProviderError};
 use identity_domain::access::Identifier;
+use identity_domain::value_objects::Email;
 use identity_infrastructure::identity_provider::{Casdoor, CasdoorSettings, Guarded};
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -20,6 +21,7 @@ const PASSWORD: &str = "casdoor pass";
 #[derive(Default)]
 struct Calls {
     login: AtomicUsize,
+    added: AtomicUsize,
 }
 
 async fn login(
@@ -60,6 +62,22 @@ async fn userinfo() -> Json<Value> {
     Json(json!({ "sub": "7f1c", "preferred_username": "ada", "email": "ada@example.com" }))
 }
 
+async fn get_user(Query(query): Query<HashMap<String, String>>) -> Json<Value> {
+    let data = if query.get("email").map(String::as_str) == Some("ada@example.com") {
+        json!({ "name": "ada", "email": "ada@example.com" })
+    } else {
+        Value::Null
+    };
+    Json(json!({ "status": "ok", "msg": "", "data": data }))
+}
+
+async fn add_user(State(calls): State<Arc<Calls>>, Json(user): Json<Value>) -> Json<Value> {
+    calls.added.fetch_add(1, Ordering::SeqCst);
+    assert_eq!(user["name"], "grace.hopper");
+    assert_eq!(user["owner"], "people");
+    Json(json!({ "status": "ok", "msg": "", "data": "Affected" }))
+}
+
 async fn send_code(Form(form): Form<HashMap<String, String>>) -> Json<Value> {
     if form.get("dest").map(String::as_str) == Some("ada@example.com") {
         Json(json!({ "status": "ok", "msg": "" }))
@@ -76,6 +94,8 @@ async fn stand_in() -> (String, Arc<Calls>) {
         .route("/api/login/oauth/access_token", post(token))
         .route("/api/userinfo", get(userinfo))
         .route("/api/send-verification-code", post(send_code))
+        .route("/api/get-user", get(get_user))
+        .route("/api/add-user", post(add_user))
         .route(
             "/broken/api/login",
             post(|| async { StatusCode::BAD_GATEWAY }),
@@ -174,4 +194,29 @@ async fn an_away_provider_is_left_alone_for_a_while() {
     assert!(matches!(first, Err(ProviderError::Unreachable(_))));
     assert!(matches!(second, Err(ProviderError::Unreachable(_))));
     assert_eq!(calls.login.load(Ordering::SeqCst), 1);
+}
+
+fn new_user(email: &str) -> NewProviderUser {
+    NewProviderUser {
+        email: Email::parse(email).expect("a valid email"),
+        first_name: "Grace".to_owned(),
+        last_name: "Hopper".to_owned(),
+        password: PASSWORD.to_owned(),
+    }
+}
+
+#[tokio::test]
+async fn casdoor_creates_a_user_it_does_not_have_yet() {
+    let (origin, calls) = stand_in().await;
+    let casdoor = casdoor(&origin);
+
+    let taken = casdoor.register(&new_user("ada@example.com")).await;
+    // The stand-in only signs Ada in: creating Grace is what is checked here.
+    let created = casdoor
+        .register(&new_user("grace.hopper@example.com"))
+        .await;
+
+    assert!(matches!(taken, Err(ProviderError::Refused(_))));
+    assert!(matches!(created, Err(ProviderError::Refused(_))));
+    assert_eq!(calls.added.load(Ordering::SeqCst), 1);
 }

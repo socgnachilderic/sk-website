@@ -2,6 +2,7 @@
 //! is drawn as a sequence diagram while it happens.
 
 mod sequence;
+mod setup;
 
 use std::time::Duration;
 
@@ -24,7 +25,8 @@ use crate::i18n::{Locale, scope_locale, t_string, td_string, use_i18n};
 use crate::shared::browser;
 use crate::shared::components::ArrowIcon;
 use crate::shared::hydration::use_hydrated;
-use sequence::{Sequence, Trace};
+use sequence::{Script, Sequence, Trace};
+pub(crate) use setup::SetUpPage;
 
 /// How the person proves who they are, once they have named their account.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -160,7 +162,7 @@ pub(crate) fn SignInPage() -> impl IntoView {
         code_sent: RwSignal::new(false),
         identifier: RwSignal::new(String::new()),
     };
-    let method = Signal::derive(move || sign_in.method.get());
+    let script = Signal::derive(move || Script::SignIn(sign_in.method.get()));
     let trace = Signal::derive(move || sign_in.trace());
 
     view! {
@@ -179,14 +181,22 @@ pub(crate) fn SignInPage() -> impl IntoView {
                     <RecoveryCodeForm sign_in />
                 </div>
                 <div class="access-trace">
-                    <svg class="torn-edge" viewBox="0 0 28 400" preserveAspectRatio="none" aria-hidden="true">
-                        <path class="paper" d="M0 0H12C22 34 4 70 13 110S24 182 11 226 3 300 15 342 10 386 12 400H0Z" />
-                        <path class="pencil" d="M12 0C22 34 4 70 13 110S24 182 11 226 3 300 15 342 10 386 12 400" />
-                    </svg>
-                    <Sequence method trace />
+                    <TornEdge />
+                    <Sequence script trace />
                 </div>
             </section>
         </Desk>
+    }
+}
+
+/// Where the sheet is torn from the tracing paper, along a pencil line.
+#[component]
+fn TornEdge() -> impl IntoView {
+    view! {
+        <svg class="torn-edge" viewBox="0 0 28 400" preserveAspectRatio="none" aria-hidden="true">
+            <path class="paper" d="M0 0H12C22 34 4 70 13 110S24 182 11 226 3 300 15 342 10 386 12 400H0Z" />
+            <path class="pencil" d="M12 0C22 34 4 70 13 110S24 182 11 226 3 300 15 342 10 386 12 400" />
+        </svg>
     }
 }
 

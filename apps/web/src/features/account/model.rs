@@ -23,6 +23,10 @@ pub(crate) enum AccessFailure {
     DeliveryFailed,
     WeakPassword,
     PasswordProviderAway,
+    ProfileInvalid,
+    PasswordsDiffer,
+    AlreadySetUp,
+    ProviderAccountTaken,
     Busy,
     Unexpected,
 }
@@ -48,6 +52,12 @@ impl AccessFailure {
             Self::WeakPassword => td_string!(locale, sign_in.errors.weak_password),
             Self::PasswordProviderAway => {
                 td_string!(locale, sign_in.errors.password_provider_away)
+            }
+            Self::ProfileInvalid => td_string!(locale, sign_in.errors.profile_invalid),
+            Self::PasswordsDiffer => td_string!(locale, sign_in.errors.passwords_differ),
+            Self::AlreadySetUp => td_string!(locale, sign_in.errors.already_set_up),
+            Self::ProviderAccountTaken => {
+                td_string!(locale, sign_in.errors.provider_account_taken)
             }
             Self::Busy => td_string!(locale, sign_in.errors.busy),
             Self::Unexpected => td_string!(locale, sign_in.errors.unexpected),
@@ -106,6 +116,9 @@ impl From<identity_application::IdentityError> for AccessFailure {
                 tracing::error!(%error, "a sign-in code could not be sent");
                 Self::DeliveryFailed
             }
+            IdentityError::OwnerAlreadyExists => Self::AlreadySetUp,
+            IdentityError::ProviderAccountTaken => Self::ProviderAccountTaken,
+            IdentityError::EmailAlreadyUsed(_) => Self::ProfileInvalid,
             IdentityError::Provider(error) => {
                 tracing::warn!(%error, "the identity provider did not change a password");
                 Self::PasswordProviderAway
@@ -220,5 +233,37 @@ mod tests {
             AccessFailure::from_link_reason("forged"),
             AccessFailure::LinkUnknown
         );
+    }
+}
+
+/// What the setup page sends: the owner's profile and password, as typed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct OwnerSetup {
+    pub(crate) first_name: String,
+    pub(crate) last_name: String,
+    pub(crate) job_title: String,
+    pub(crate) birthdate: String,
+    pub(crate) email: String,
+    pub(crate) phone: String,
+    pub(crate) country: String,
+    pub(crate) city: String,
+    pub(crate) password: String,
+}
+
+#[cfg(feature = "ssr")]
+impl OwnerSetup {
+    /// The profile, every field checked by its value object.
+    pub(crate) fn profile(&self) -> Result<identity_domain::Profile, AccessFailure> {
+        use identity_domain::value_objects::{Email, JobTitle, Location, PersonName};
+
+        let invalid = |_| AccessFailure::ProfileInvalid;
+        Ok(identity_domain::Profile {
+            name: PersonName::new(&self.first_name, &self.last_name).map_err(invalid)?,
+            job_title: JobTitle::new(&self.job_title).map_err(invalid)?,
+            birthdate: self.birthdate.parse().map_err(invalid)?,
+            email: Email::parse(&self.email).map_err(invalid)?,
+            phone_number: self.phone.parse().map_err(invalid)?,
+            location: Location::new(&self.country, &self.city).map_err(invalid)?,
+        })
     }
 }

@@ -46,6 +46,11 @@ pub enum IdentityError {
     #[error(transparent)]
     Provider(#[from] ProviderError),
 
+    /// The identity provider already has a user with this email address, and
+    /// the password given is not theirs.
+    #[error("the identity provider already has a user with this email and another password")]
+    ProviderAccountTaken,
+
     #[error("unknown or already used recovery code")]
     InvalidRecoveryCode,
 

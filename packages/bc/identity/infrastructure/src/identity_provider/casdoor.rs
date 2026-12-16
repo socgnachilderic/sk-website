@@ -8,7 +8,9 @@ use std::time::Duration;
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use identity_application::ports::{IdentityProvider, ProviderError, ProviderIdentity};
+use identity_application::ports::{
+    IdentityProvider, NewProviderUser, ProviderError, ProviderIdentity,
+};
 use identity_domain::access::{Identifier, ProviderLink};
 use reqwest::{Client, RequestBuilder};
 use serde::Deserialize;
@@ -234,6 +236,57 @@ impl IdentityProvider for Casdoor {
             .await
     }
 
+    /// Creates the user with the application's credentials, unless the
+    /// organization already has one with this email address, then signs it
+    /// in.
+    async fn register(&self, user: &NewProviderUser) -> Result<ProviderIdentity, ProviderError> {
+        let settings = &self.settings;
+        let email = user.email.as_str();
+        let existing: Answer = read(
+            self.http
+                .get(self.url("api/get-user"))
+                .basic_auth(&settings.client_id, Some(&settings.client_secret))
+                .query(&[("owner", settings.organization.as_str()), ("email", email)]),
+        )
+        .await?;
+        if accepted(existing)?.is_some_and(|user| !user.is_null()) {
+            return Err(ProviderError::Refused(
+                "a user already has this email".to_owned(),
+            ));
+        }
+        let body = serde_json::json!({
+            "owner": settings.organization,
+            "name": username_from(email),
+            "type": "normal-user",
+            "createdTime": chrono::Utc::now().to_rfc3339(),
+            "displayName": format!("{} {}", user.first_name, user.last_name),
+            "firstName": user.first_name,
+            "lastName": user.last_name,
+            "email": email,
+            "password": user.password,
+            "signupApplication": settings.application,
+        });
+        let added: Answer = read(
+            self.http
+                .post(self.url("api/add-user"))
+                .basic_auth(&settings.client_id, Some(&settings.client_secret))
+                .json(&body),
+        )
+        .await?;
+        // Casdoor answers `ok` with `Unaffected` when the name is taken.
+        if accepted(added)?
+            .as_ref()
+            .and_then(serde_json::Value::as_str)
+            != Some("Affected")
+        {
+            return Err(ProviderError::Refused(
+                "the user could not be created".to_owned(),
+            ));
+        }
+        self.sign_in_with_password(&Identifier::Email(user.email.clone()), &user.password)
+            .await
+    }
+
     async fn set_password(&self, link: &ProviderLink, password: &str) -> Result<(), ProviderError> {
         let answer: Answer = read(
             self.http
@@ -282,6 +335,17 @@ fn accepted(answer: Answer) -> Result<Option<serde_json::Value>, ProviderError> 
         return Err(ProviderError::Unreachable(answer.msg));
     }
     Err(ProviderError::Refused(answer.msg))
+}
+
+/// A Casdoor user name from an email address: its local part, in the letters,
+/// digits, dots, dashes and underscores Casdoor accepts.
+fn username_from(email: &str) -> String {
+    let local = email.split('@').next().unwrap_or(email);
+    local
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
+        .collect::<String>()
+        .to_lowercase()
 }
 
 /// 32 random bytes, for a PKCE verifier or a state.

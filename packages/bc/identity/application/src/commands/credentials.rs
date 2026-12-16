@@ -108,6 +108,11 @@ impl<A: AccountRepository, X: AccessRepository, S, P: IdentityProvider>
                 .map(|account| account.id()),
         };
         let Some(account) = account else {
+            tracing::warn!(
+                provider,
+                subject = %identity.subject,
+                "the identity provider let in a user the site has no account for"
+            );
             return Ok(None);
         };
         let link = ProviderLink::new(account, provider, &identity.subject, &identity.username)?;

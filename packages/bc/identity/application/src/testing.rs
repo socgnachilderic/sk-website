@@ -20,8 +20,8 @@ use uuid::Uuid;
 
 use crate::ports::{
     CeremonyError, CeremonyId, Challenge, CodeMessage, DeliveryError, IdentityProvider,
-    NewCredential, OneTimeCodeSender, PasskeyCeremony, ProviderError, ProviderIdentity,
-    UsedPasskey,
+    NewCredential, NewProviderUser, OneTimeCodeSender, PasskeyCeremony, ProviderError,
+    ProviderIdentity, UsedPasskey,
 };
 
 /// A poisoned lock only means another test thread panicked.
@@ -498,6 +498,7 @@ pub(crate) struct FakeProvider {
     away: AtomicBool,
     codes_sent: Mutex<usize>,
     passwords_set: Mutex<Vec<String>>,
+    registered: Mutex<Vec<String>>,
 }
 
 #[derive(Debug, Clone)]
@@ -525,6 +526,10 @@ impl FakeProvider {
 
     pub(crate) fn codes_sent(&self) -> usize {
         *lock(&self.codes_sent)
+    }
+
+    pub(crate) fn registered(&self, email: &str) -> bool {
+        lock(&self.registered).iter().any(|known| known == email)
     }
 
     pub(crate) fn passwords_set(&self) -> Vec<String> {
@@ -583,6 +588,23 @@ impl IdentityProvider for FakeProvider {
             return Err(ProviderError::Refused("wrong code".to_owned()));
         }
         Ok(Self::identity(&user))
+    }
+
+    async fn register(&self, user: &NewProviderUser) -> Result<ProviderIdentity, ProviderError> {
+        if self.away.load(Ordering::SeqCst) {
+            return Err(ProviderError::Unreachable("taken away".to_owned()));
+        }
+        let email = user.email.as_str().to_owned();
+        if lock(&self.user)
+            .as_ref()
+            .is_some_and(|known| known.identifier == email)
+        {
+            return Err(ProviderError::Refused("the email is taken".to_owned()));
+        }
+        lock(&self.registered).push(email.clone());
+        self.knows(&email, &user.password);
+        self.sign_in_with_password(&Identifier::Email(user.email.clone()), &user.password)
+            .await
     }
 
     async fn set_password(

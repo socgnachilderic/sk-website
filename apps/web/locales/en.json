@@ -305,7 +305,11 @@
       "weak_password": "The password needs 12 to 128 characters.",
       "password_provider_away": "Your password is kept by the identity service, which cannot change it right now. Try again in a few minutes.",
       "busy": "Too many sign-ins in progress. Try again in a few minutes.",
-      "unexpected": "An incident prevents signing in. Try again in a few minutes."
+      "unexpected": "An incident prevents signing in. Try again in a few minutes.",
+      "profile_invalid": "Check the fields: the email, the phone with its dial code (+237 690000000) and the birth date.",
+      "passwords_differ": "The two passwords are not the same.",
+      "already_set_up": "The site already has its owner. Sign in.",
+      "provider_account_taken": "The identity service already has an account with this email, and this is not its password. Type that account's password."
     },
     "granted": "Signed in",
     "show_password": "Show the password",
@@ -329,7 +333,11 @@
       "challenge": "challenge",
       "sign": "sign",
       "signature": "signature",
-      "refused": "✕ refused"
+      "refused": "✕ refused",
+      "caption_setup": "sequence · setup",
+      "profile": "profile + password",
+      "create": "create",
+      "created": "account created"
     }
   },
   "account": {
@@ -374,5 +382,24 @@
     "saved": "Saved.",
     "back_to_account": "Back to the account",
     "failed": "Saving failed. Try again."
+  },
+  "setup": {
+    "title": "Setup · skc",
+    "home_link": "Home",
+    "sheet": "SKC · sheet 00 / setup",
+    "heading": "Setup",
+    "body": "The site has no owner yet. This account will be it, with every right, and will be created at the identity service too.",
+    "first_name": "First name",
+    "last_name": "Last name",
+    "job_title": "Title",
+    "email": "Email",
+    "phone": "Phone",
+    "country": "Country",
+    "city": "City",
+    "birthdate": "Birth date",
+    "password": "Password",
+    "password_again": "Password, again",
+    "password_hint": "12 characters at least. If the identity service already has an account with this email, type its password: the two will be linked.",
+    "button": "Create the owner account"
   }
 }

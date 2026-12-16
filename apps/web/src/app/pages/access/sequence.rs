@@ -1,5 +1,5 @@
-//! The sign-in drawn as a sequence diagram on tracing paper: who talks to
-//! whom for the method chosen, inked as the sign-in goes, with the vermilion
+//! Signing in, or setting the site up, drawn as a sequence diagram on
+//! tracing paper: who talks to whom for the method chosen, inked as the sign-in goes, with the vermilion
 //! marble carrying the request on the step in progress. It only illustrates:
 //! the form says everything in words.
 
@@ -57,21 +57,31 @@ fn session(_: Locale) -> &'static str {
     "200 · session"
 }
 
-impl Method {
+/// What the diagram tells: a sign-in by one of the methods, or the setup.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Script {
+    SignIn(Method),
+    SetUp,
+}
+
+impl Script {
     /// Whom the site turns to.
     fn third(self, locale: Locale) -> &'static str {
         match self {
-            Self::Password => td_string!(locale, sign_in.trace.identity),
-            Self::Code => td_string!(locale, sign_in.trace.inbox),
-            Self::Passkey => td_string!(locale, sign_in.trace.device),
+            Self::SignIn(Method::Password) | Self::SetUp => {
+                td_string!(locale, sign_in.trace.identity)
+            }
+            Self::SignIn(Method::Code) => td_string!(locale, sign_in.trace.inbox),
+            Self::SignIn(Method::Passkey) => td_string!(locale, sign_in.trace.device),
         }
     }
 
     fn caption(self, locale: Locale) -> &'static str {
         match self {
-            Self::Password => td_string!(locale, sign_in.trace.caption_password),
-            Self::Code => td_string!(locale, sign_in.trace.caption_code),
-            Self::Passkey => td_string!(locale, sign_in.trace.caption_passkey),
+            Self::SignIn(Method::Password) => td_string!(locale, sign_in.trace.caption_password),
+            Self::SignIn(Method::Code) => td_string!(locale, sign_in.trace.caption_code),
+            Self::SignIn(Method::Passkey) => td_string!(locale, sign_in.trace.caption_passkey),
+            Self::SetUp => td_string!(locale, sign_in.trace.caption_setup),
         }
     }
 
@@ -100,10 +110,17 @@ impl Method {
             call(You, Site, |l| td_string!(l, sign_in.trace.signature)),
             reply(Site, You, session),
         ];
+        const SET_UP: [Message; 4] = [
+            call(You, Site, |l| td_string!(l, sign_in.trace.profile)),
+            call(Site, Third, |l| td_string!(l, sign_in.trace.create)),
+            reply(Third, Site, |l| td_string!(l, sign_in.trace.created)),
+            reply(Site, You, session),
+        ];
         match self {
-            Self::Password => &PASSWORD,
-            Self::Code => &CODE,
-            Self::Passkey => &PASSKEY,
+            Self::SignIn(Method::Password) => &PASSWORD,
+            Self::SignIn(Method::Code) => &CODE,
+            Self::SignIn(Method::Passkey) => &PASSKEY,
+            Self::SetUp => &SET_UP,
         }
     }
 }
@@ -138,7 +155,7 @@ impl Trace {
     /// typed or not, the code sent or not.
     pub(super) fn of(method: Method, progress: Progress, identified: bool, sent: bool) -> Self {
         let waiting = identified.then_some(0);
-        let all = method.messages().len();
+        let all = Script::SignIn(method).messages().len();
         match (method, progress) {
             (_, Progress::Granted) => Self::at(all, None),
             (Method::Code, Progress::Idle) if sent => Self::at(3, Some(3)),
@@ -153,17 +170,29 @@ impl Trace {
     }
 }
 
+impl Trace {
+    /// The drawing for the setup at `progress`.
+    pub(super) fn set_up(progress: Progress) -> Self {
+        match progress {
+            Progress::Idle => Self::at(0, Some(0)),
+            Progress::Asking => Self::at(1, Some(1)),
+            Progress::Refused => Self::refused(2),
+            Progress::Granted => Self::at(4, None),
+        }
+    }
+}
+
 const TOP: f64 = 112.0;
 const STEP: f64 = 54.0;
 
 /// The diagram, on the tracing paper beside the form.
 #[component]
-pub(super) fn Sequence(method: Signal<Method>, trace: Signal<Trace>) -> impl IntoView {
+pub(super) fn Sequence(script: Signal<Script>, trace: Signal<Trace>) -> impl IntoView {
     let i18n = use_i18n();
 
     let drawing = move || {
-        let method = method.get();
-        let messages = method.messages();
+        let script = script.get();
+        let messages = script.messages();
         #[allow(
             clippy::cast_precision_loss,
             reason = "a handful of arrows, far below the precision of an f64"
@@ -172,7 +201,7 @@ pub(super) fn Sequence(method: Signal<Method>, trace: Signal<Trace>) -> impl Int
         let heads = [
             (Lane::You, td_string!(i18n.get_locale(), sign_in.trace.you)),
             (Lane::Site, "skc"),
-            (Lane::Third, method.third(i18n.get_locale())),
+            (Lane::Third, script.third(i18n.get_locale())),
         ]
         .map(|(lane, name)| {
             let x = lane.x();
@@ -200,7 +229,7 @@ pub(super) fn Sequence(method: Signal<Method>, trace: Signal<Trace>) -> impl Int
     view! {
         <figure class="sequence" aria-hidden="true">
             {drawing}
-            <figcaption>{move || method.get().caption(i18n.get_locale())}</figcaption>
+            <figcaption>{move || script.get().caption(i18n.get_locale())}</figcaption>
         </figure>
     }
 }
@@ -290,7 +319,7 @@ mod tests {
     fn a_sign_in_granted_inks_every_arrow() {
         for method in Method::ALL {
             let trace = Trace::of(method, Progress::Granted, true, true);
-            assert_eq!(trace.inked, method.messages().len());
+            assert_eq!(trace.inked, Script::SignIn(method).messages().len());
             assert_eq!(trace.current, None);
         }
     }
@@ -301,7 +330,7 @@ mod tests {
             for sent in [false, true] {
                 let trace = Trace::of(method, Progress::Refused, true, sent);
                 let refused = trace.refused.expect("an arrow is refused");
-                assert!(refused < method.messages().len());
+                assert!(refused < Script::SignIn(method).messages().len());
             }
         }
     }

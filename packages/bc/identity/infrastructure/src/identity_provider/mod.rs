@@ -10,7 +10,9 @@ use std::time::Duration;
 
 pub use casdoor::{Casdoor, CasdoorSettings, InvalidCasdoor};
 pub use guard::Guarded;
-use identity_application::ports::{IdentityProvider, ProviderError, ProviderIdentity};
+use identity_application::ports::{
+    IdentityProvider, NewProviderUser, ProviderError, ProviderIdentity,
+};
 use identity_domain::access::{Identifier, ProviderLink};
 
 /// The provider the configuration names, or none: the site's own mechanism
@@ -67,6 +69,13 @@ impl IdentityProvider for ConfiguredProvider {
     ) -> Result<ProviderIdentity, ProviderError> {
         match self {
             Self::Casdoor(provider) => provider.sign_in_with_code(identifier, code).await,
+            Self::None => Err(Self::none()),
+        }
+    }
+
+    async fn register(&self, user: &NewProviderUser) -> Result<ProviderIdentity, ProviderError> {
+        match self {
+            Self::Casdoor(provider) => provider.register(user).await,
             Self::None => Err(Self::none()),
         }
     }

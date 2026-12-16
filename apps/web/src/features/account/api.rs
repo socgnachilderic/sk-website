@@ -9,7 +9,7 @@
 
 use leptos::prelude::*;
 
-use super::model::{AccessFailure, AccountView, ChallengeView};
+use super::model::{AccessFailure, AccountView, ChallengeView, OwnerSetup};
 
 /// What the account page shows. Sends a visitor without a session or a
 /// sign-in link to the sign-in page.
@@ -338,4 +338,30 @@ pub(crate) async fn sign_out() -> Result<(), ServerFnError> {
     }
     session::send(&session::clear(session::SESSION, state.site().is_secure()));
     Ok(())
+}
+
+/// Sets the site up while it has no owner: the person filling in the setup
+/// page becomes it, at the identity provider too, and is signed in.
+#[server]
+pub(crate) async fn set_up_owner(
+    setup: OwnerSetup,
+) -> Result<Result<(), AccessFailure>, ServerFnError> {
+    use identity_application::commands::SetUpOwner;
+    use sk_kernel::CommandHandler;
+
+    use crate::server::session::app_state;
+
+    let profile = match setup.profile() {
+        Ok(profile) => profile,
+        Err(failure) => return Ok(Err(failure)),
+    };
+    signed_in(
+        app_state()?
+            .set_up
+            .handle(SetUpOwner {
+                profile,
+                password: setup.password,
+            })
+            .await,
+    )
 }
