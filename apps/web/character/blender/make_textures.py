@@ -169,6 +169,9 @@ MATCAPS = {
     "paper": ("#FFFFFF", "#D9D7CF", "#FFFFFF", 0.06),
     "skin": ("#93624A", "#55301F", "#A06C54", 0.06),
     "vermilion": ("#F2483A", "#A81B12", "#FF6A58", 0.08),
+    # The night outfit (web page only): a red shirt, cream trousers and buttons.
+    "shirt-night": ("#E0402F", "#7E140D", "#F25C49", 0.05),
+    "trousers-night": ("#F1ECE2", "#9F988B", "#FFFFFF", 0.04),
 }
 
 

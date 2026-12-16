@@ -28,8 +28,18 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { MATCAPS, MODEL } from "./assets.js";
 
 const BORROWED_MATCAP = { hair: "skin", glasses: "ink" }; // tinted by their vertex colours
-// The dark cloth would vanish on the night page: it is lifted at night.
-const NIGHT_LIFT = { ink: 1.7, shirt: 1.7, trousers: 1.7, leather: 1.5 };
+// The night outfit: the black cloth would vanish on the dark page, so the
+// shirt turns red and the trousers cream, like the page's accent and ink. The
+// buttons follow the trousers, the bracelet turns dark against the red sleeve,
+// and the dark pieces left (belt, shoes, glasses) are lifted to stay readable.
+const NIGHT = {
+  shirt: { matcap: "shirt-night" },
+  trousers: { matcap: "trousers-night" },
+  button: { matcap: "trousers-night" },
+  vermilion: { matcap: "ink", lift: 1.4 },
+  ink: { lift: 1.4 },
+  leather: { lift: 1.5 },
+};
 const FACE = { rest: 0, blinkHalf: 1, blinkClosed: 2, happy: 3, focus: 4 }; // tiles of the 4 x 4 sprite sheet
 const MOOD = {
   Idle: { face: FACE.rest, look: 1.0 },
@@ -106,11 +116,12 @@ export async function mount(canvas, { schema = false, still = false } = {}) {
     const night = isNight();
     for (const material of materials.values()) {
       const matcap = material.userData.matcap;
-      material.matcap = chalk ? matcaps.chalk : matcaps[matcap];
+      const dress = night ? (NIGHT[matcap] ?? {}) : {};
+      material.matcap = matcaps[chalk ? "chalk" : (dress.matcap ?? matcap)];
       // The vertex colours carry the hair's tint and the occlusion: the
       // architect's view is a bare outline.
       material.vertexColors = !chalk && material.userData.tinted;
-      material.color = new Color().setScalar(!chalk && night ? (NIGHT_LIFT[matcap] ?? 1) : 1);
+      material.color = new Color().setScalar(chalk ? 1 : (dress.lift ?? 1));
       material.needsUpdate = true;
     }
   };
