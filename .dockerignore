@@ -1,0 +1,13 @@
+# Only the sources needed to build the site go into the image.
+/target/
+/.git/
+/.brain/
+/.claude/
+/.impeccable/
+/.idea/
+/.vscode/
+/docs/
+/prototypes/
+/deploy/
+.env
+sk-config.yaml
