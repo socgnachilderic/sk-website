@@ -1,0 +1,5 @@
+# Third-party tools (fetch.sh) and build outputs (build.sh)
+/tools/
+/build/
+/web/dist/
+__pycache__/
