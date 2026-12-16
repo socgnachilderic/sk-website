@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOCGNA Childéric — Ingénieur logiciel et architecte</title>
+<style>
+  @font-face { font-family: "Bricolage Grotesque"; font-weight: 200 800; font-display: swap; src: url("../apps/web/public/fonts/bricolage-grotesque-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Bricolage Grotesque"; font-weight: 200 800; font-display: swap; src: url("../apps/web/public/fonts/bricolage-grotesque-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap; src: url("../apps/web/public/fonts/hanken-grotesk-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap; src: url("../apps/web/public/fonts/hanken-grotesk-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2C60-2C7F, U+A720-A7FF; }
+
+  :root {
+    color-scheme: light;
+    --bg: #F3F2EF;
+    --bg-2: #E8E7E3;
+    --surface: #FFFFFF;
+    --ink: #111110;
+    --ink-2: #55534E;
+    --line: #D9D7D2;
+    --accent: #D7261E;
+    --accent-deep: #A81C15;
+    --on-accent: #FFFFFF;
+    --accent-ink: #B81F17;
+    --shadow-color: rgba(17,17,16,.22);
+    --holo-bg: #111110;
+    --s-floor: #E4E2DC;
+    --s-slab-l: #CFCCC5;
+    --s-slab-r: #BFBCB4;
+    --s-wall-l: #EAE8E3;
+    --s-wall-r: #F7F6F3;
+    --s-wall-top: #D6D3CD;
+    --s-edge-l: #CAC7C0;
+    --s-edge-r: #BBB8B0;
+    --s-rug-2: #EE7A6C;
+    --s-rug-3: #F6B5AA;
+    --s-white: #FFFFFF;
+    --s-pale: #E3E0DA;
+    --s-pale-2: #D0CCC4;
+    --s-obj: #1E1D1B;
+    --s-code: #D8D5CE;
+    --s-note: #FFFFFF;
+    --s-mon-top: #3A3935;
+    --s-mon-front: #1E1D1B;
+    --s-mon-side: #121110;
+    --s-cloth-1: #3A3935;
+    --s-cloth-2: #2A2926;
+    --s-cloth-3: #1C1B19;
+    --s-shadow: #111110;
+    --holo-ink: #EFEBE3;
+    --holo-ink-2: #A29D93;
+    --holo-line: #EFEBE3;
+    --holo-accent: #FF6A52;
+    --radius: 18px;
+    --shadow: 0 10px 30px -12px var(--shadow-color);
+    --ease: cubic-bezier(.16, 1, .3, 1);
+    --font-display: "Bricolage Grotesque", sans-serif;
+    --font-body: "Hanken Grotesk", sans-serif;
+    --wrap: min(1200px, 100% - 2 * clamp(20px, 5vw, 56px));
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+      --bg: #0E0D0B;
+      --bg-2: #171614;
+      --surface: #1C1B18;
+      --ink: #EFEBE3;
+      --ink-2: #A29D93;
+      --line: #2C2A26;
+      --accent: #F0402F;
+      --accent-deep: #B8301F;
+      --on-accent: #0E0D0B;
+      --accent-ink: #FF6A52;
+      --shadow-color: rgba(0,0,0,.5);
+      --holo-bg: #151412;
+      --s-floor: #262420;
+      --s-slab-l: #1B1A17;
+      --s-slab-r: #141310;
+      --s-wall-l: #2D2B27;
+      --s-wall-r: #37342F;
+      --s-wall-top: #423F39;
+      --s-edge-l: #211F1C;
+      --s-edge-r: #191815;
+      --s-rug-2: #B8301F;
+      --s-rug-3: #7A2418;
+      --s-white: #D6D1C7;
+      --s-pale: #9A958B;
+      --s-pale-2: #77736B;
+      --s-obj: #0A0908;
+      --s-code: #D8D5CE;
+      --s-note: #E6E1D7;
+      --s-mon-top: #3E3C37;
+      --s-mon-front: #161513;
+      --s-mon-side: #0C0B0A;
+      --s-cloth-1: #5A5650;
+      --s-cloth-2: #46433E;
+      --s-cloth-3: #34322E;
+      --s-shadow: #000000;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #0E0D0B;
+      --bg-2: #171614;
+      --surface: #1C1B18;
+      --ink: #EFEBE3;
+      --ink-2: #A29D93;
+      --line: #2C2A26;
+      --accent: #F0402F;
+      --accent-deep: #B8301F;
+      --on-accent: #0E0D0B;
+      --accent-ink: #FF6A52;
+      --shadow-color: rgba(0,0,0,.5);
+      --holo-bg: #151412;
+      --s-floor: #262420;
+      --s-slab-l: #1B1A17;
+      --s-slab-r: #141310;
+      --s-wall-l: #2D2B27;
+      --s-wall-r: #37342F;
+      --s-wall-top: #423F39;
+      --s-edge-l: #211F1C;
+      --s-edge-r: #191815;
+      --s-rug-2: #B8301F;
+      --s-rug-3: #7A2418;
+      --s-white: #D6D1C7;
+      --s-pale: #9A958B;
+      --s-pale-2: #77736B;
+      --s-obj: #0A0908;
+      --s-code: #D8D5CE;
+      --s-note: #E6E1D7;
+      --s-mon-top: #3E3C37;
+      --s-mon-front: #161513;
+      --s-mon-side: #0C0B0A;
+      --s-cloth-1: #5A5650;
+      --s-cloth-2: #46433E;
+      --s-cloth-3: #34322E;
+      --s-shadow: #000000;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; transition: background-color .35s var(--ease), color .35s var(--ease); background: var(--bg); color: var(--ink); font: 500 17px/1.6 var(--font-body); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--accent); color: var(--on-accent); }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; border-radius: 6px; }
+  h1, h2, h3 { font-family: var(--font-display); margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+  p { margin: 0; text-wrap: pretty; }
+  .wrap { width: var(--wrap); margin-inline: auto; }
+
+  /* Top bar */
+  .bar { position: sticky; top: 0; z-index: 20; background: color-mix(in oklab, var(--bg) 88%, transparent); backdrop-filter: saturate(1.2) blur(10px); }
+  .bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 76px; gap: 24px; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font: 700 17px/1 var(--font-display); }
+  .brand svg { width: 38px; height: 38px; flex: none; }
+  .links { display: flex; align-items: center; gap: 30px; list-style: none; margin: 0; padding: 0; font-weight: 700; font-size: 16px; }
+  .links a { text-decoration: none; padding: 6px 0; background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 3px no-repeat; transition: background-size .35s var(--ease); }
+  .links a:hover, .links a[aria-current="page"] { background-size: 100% 3px; }
+  .tools { display: flex; align-items: center; gap: 10px; }
+  .lang { display: flex; padding: 4px; border-radius: 999px; background: var(--bg-2); font: 700 14px/1 var(--font-display); }
+  .lang a { padding: 8px 11px; border-radius: 999px; text-decoration: none; color: var(--ink-2); }
+  .lang a[aria-current="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 6px -2px var(--shadow-color); }
+  .round { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 14px -6px var(--shadow-color); }
+  .round-menu { display: none; }
+  .round-theme { background: var(--bg-2); color: var(--ink); box-shadow: none; transition: background-color .2s; }
+  .round-theme:hover { background: var(--line); }
+  .round-theme .moon, :root[data-theme="dark"] .round-theme .sun { display: none; }
+  :root[data-theme="dark"] .round-theme .moon { display: block; }
+  .round svg { width: 22px; height: 22px; }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; gap: 10px; font: 700 16px/1 var(--font-display); text-decoration: none; padding: 17px 26px; border-radius: 999px; transition: transform .25s var(--ease), box-shadow .25s var(--ease), background-color .2s; }
+  .btn svg { width: 18px; height: 18px; transition: transform .3s var(--ease); }
+  .btn-primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 8px 18px -8px var(--shadow-color); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 22px -8px var(--shadow-color); }
+  .btn-primary:hover svg, .btn-text:hover svg { transform: translateX(3px); }
+  .btn-text { padding-inline: 0; color: var(--ink); }
+  .btn-text:hover { color: var(--accent-ink); }
+
+  /* Hero */
+  .hero { padding-block: clamp(24px, 4vw, 48px) clamp(56px, 8vw, 104px); }
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(24px, 4vw, 56px); }
+  .hero h1 { font-size: clamp(2.6rem, 5.4vw, 5rem); line-height: 1.04; font-weight: 800; }
+  .hero h1 span { display: block; }
+  .hero .lede { margin-top: 22px; font-size: clamp(1.05rem, 1.35vw, 1.25rem); line-height: 1.55; color: var(--ink-2); max-width: 30ch; }
+  .hero .actions { margin-top: 34px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+  .scene { position: relative; aspect-ratio: 6 / 5; }
+  .scene svg { width: 100%; height: 100%; overflow: visible; }
+  .scene .note { position: absolute; right: 0; bottom: 0; font-size: 13px; color: var(--ink-2); background: var(--bg-2); padding: 6px 12px; border-radius: 999px; }
+  .scene .rise { transform-box: fill-box; animation: rise 1s var(--ease) both; animation-delay: calc(var(--i, 0) * 80ms); }
+  @keyframes rise { from { transform: translateY(14px); } }
+
+  /* About: hologram */
+  .holo { background: var(--holo-bg); color: var(--holo-ink); border-block: 1px solid var(--line); padding-block: clamp(64px, 9vw, 120px); position: relative; overflow: hidden; }
+  .holo::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, color-mix(in oklab, var(--holo-line) 5%, transparent) 0 1px, transparent 1px 4px); pointer-events: none; }
+  .holo .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .holo-figure svg { width: 100%; max-width: 440px; display: block; margin-inline: auto; }
+  .holo h2 { font-size: clamp(2rem, 3.6vw, 3.2rem); line-height: 1.08; font-weight: 800; }
+  .holo .bio { margin-top: 18px; font-size: 1.1rem; color: var(--holo-ink-2); max-width: 58ch; }
+  .panels { margin-top: 34px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .panel { border: 1px solid color-mix(in oklab, var(--holo-line) 28%, transparent); border-radius: var(--radius); padding: 20px 22px; background: color-mix(in oklab, var(--holo-line) 4%, transparent); }
+  .panel h3 { font-size: 1rem; font-weight: 700; color: var(--holo-accent); letter-spacing: 0; }
+  .panel ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+  .panel li { display: grid; grid-template-columns: 4.8rem 1fr; gap: 12px; align-items: baseline; }
+  .panel li b { font: 800 1.35rem/1 var(--font-display); color: var(--holo-ink); font-variant-numeric: tabular-nums; min-width: 3.2ch; }
+  .panel li span { color: var(--holo-ink-2); font-size: .98rem; line-height: 1.4; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { font-size: .9rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--holo-line) 30%, transparent); color: var(--holo-ink); }
+
+  /* Projects */
+  section.block { padding-block: clamp(72px, 10vw, 128px); }
+  .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; margin-bottom: clamp(32px, 5vw, 56px); }
+  .head h2 { font-size: clamp(2rem, 3.8vw, 3.4rem); line-height: 1.06; font-weight: 800; max-width: 16ch; }
+  .head p { max-width: 42ch; color: var(--ink-2); }
+  .project { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding-block: clamp(28px, 4vw, 44px); border-top: 1px solid var(--line); }
+  .project:nth-of-type(even) .shot { order: 2; }
+  .shot { border-radius: 22px; aspect-ratio: 16 / 10; background: var(--surface); box-shadow: var(--shadow); outline: 1px solid var(--line); outline-offset: -1px; overflow: hidden; position: relative; }
+  .shot svg { width: 100%; height: 100%; display: block; }
+  .project h3 { font-size: clamp(1.5rem, 2.4vw, 2.1rem); line-height: 1.15; font-weight: 800; }
+  .project .pitch { margin-top: 12px; color: var(--ink-2); max-width: 48ch; }
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 22px 0 0; }
+  .facts dt { font-size: .85rem; color: var(--ink-2); font-weight: 600; }
+  .facts dd { margin: 2px 0 0; font-weight: 700; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .tag { font-size: .88rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: var(--bg-2); }
+  .project .btn { margin-top: 24px; }
+  .sample { display: inline-block; margin-top: 14px; font-size: .85rem; font-weight: 600; color: var(--ink-2); border: 1px dashed var(--ink-2); border-radius: 999px; padding: 4px 10px; }
+
+  /* Path */
+  .path { background: var(--bg-2); }
+  .timeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; position: relative; }
+  .timeline::before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 3px; background: var(--ink); border-radius: 3px; }
+  .timeline li { position: relative; padding: 40px 18px 0 0; }
+  .timeline li::before { content: ""; position: absolute; left: 0; top: 2px; width: 21px; height: 21px; border-radius: 50%; background: var(--bg-2); border: 3px solid var(--ink); }
+  .timeline li.now::before { background: var(--accent); }
+  .timeline time { font: 700 .95rem/1 var(--font-display); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+  .timeline h3 { margin-top: 10px; font-size: 1.12rem; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+  .timeline p { margin-top: 8px; font-size: .95rem; color: var(--ink-2); line-height: 1.5; }
+
+  /* Contact close */
+  section.block.close { padding-bottom: clamp(40px, 5vw, 64px); }
+  .close .card { background: var(--ink); color: var(--bg); border-radius: 28px; padding: clamp(32px, 6vw, 72px); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: center; }
+  .close h2 { font-size: clamp(2rem, 4vw, 3.6rem); line-height: 1.05; font-weight: 800; color: var(--bg); }
+  .close p { margin-top: 14px; color: color-mix(in oklab, var(--bg) 70%, var(--ink)); max-width: 44ch; }
+  .close .actions { display: flex; flex-wrap: wrap; gap: 12px 18px; justify-content: flex-end; }
+  .close .btn-primary, .close .btn-primary:hover { box-shadow: none; }
+  .close .btn-text { color: var(--bg); }
+  .close .btn-text:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+  footer { padding-block: 36px 48px; color: var(--ink-2); font-size: .95rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+  /* Mobile menu */
+  .sheet { display: none; }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .links { display: none; }
+    .round-menu { display: grid; }
+    .round-mail { display: none; }
+    .hero .wrap, .holo .wrap, .project, .close .card { grid-template-columns: 1fr; }
+    .hero .lede { max-width: 40ch; }
+    .scene { order: 2; max-width: 620px; width: 100%; margin-inline: auto; }
+    .holo-figure { order: 2; }
+    .holo-figure svg { max-width: 320px; }
+    .project:nth-of-type(even) .shot { order: 0; }
+    .close .actions { justify-content: flex-start; }
+    .timeline { grid-template-columns: 1fr; gap: 28px; padding-left: 36px; }
+    .timeline::before { left: 9px; right: auto; top: 0; bottom: 0; width: 3px; height: auto; }
+    .timeline li { padding: 0; }
+    .timeline li::before { left: -36px; top: 0; }
+    .sheet[data-open="true"] { display: block; position: fixed; inset: 76px 0 auto; background: var(--bg); padding: 12px clamp(20px, 5vw, 56px) 28px; box-shadow: 0 20px 30px -20px var(--shadow-color); z-index: 19; }
+    .sheet ul { list-style: none; margin: 0; padding: 0; display: grid; }
+    .sheet a { display: block; padding: 16px 0; font: 700 1.4rem/1.2 var(--font-display); text-decoration: none; border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 560px) {
+    body { font-size: 16px; }
+    .brand span { display: none; }
+    .note-label { display: none; }
+    .panels { grid-template-columns: 1fr; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .btn:not(.btn-text) { padding: 16px 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="SOCGNA Childéric, accueil">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="var(--ink)"/><path d="M12 15.5 20 11l8 4.5v9L20 29l-8-4.5z" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 15.5 20 20l8-4.5M20 20v9" fill="none" stroke="var(--bg)" stroke-width="2.4" stroke-linejoin="round"/></svg>
+      <span>SOCGNA Childéric</span>
+    </a>
+    <nav aria-label="Navigation principale">
+      <ul class="links">
+        <li><a href="#projets">Projets</a></li>
+        <li><a href="#apropos">À propos</a></li>
+        <li><a href="#parcours">Parcours</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Ateliers</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <div class="lang" role="group" aria-label="Langue"><a href="#" aria-current="true" lang="fr">FR</a><a href="#" lang="en">EN</a></div>
+      <button class="round round-theme" type="button" aria-label="Activer le thème sombre" aria-pressed="false"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+      <a class="round round-mail" href="#contact" aria-label="Me contacter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></a>
+      <button class="round round-menu" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="sheet" id="menu" data-open="false">
+  <ul><li><a href="#projets">Projets</a></li><li><a href="#apropos">À propos</a></li><li><a href="#parcours">Parcours</a></li><li><a href="#">Blog</a></li><li><a href="#">Ateliers</a></li><li><a href="#contact">Contact</a></li></ul>
+</div>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hello">
+    <div class="wrap">
+      <div>
+        <h1 id="hello" class="rise"><span>Bonjour,</span><span>je suis Childéric.</span></h1>
+        <p class="lede rise" style="--i:1">Ingénieur logiciel et architecte. Je conçois des systèmes métier qui tiennent en production, et je les code.</p>
+        <div class="actions rise" style="--i:2">
+          <a class="btn btn-primary" href="#projets">Voir mes projets <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-text" href="#contact">Me contacter</a>
+        </div>
+      </div>
+
+      <div class="scene" role="img" aria-label="Illustration provisoire : Childéric de dos, assis à son bureau devant deux écrans de code, un tableau de liège et une étagère au mur.">
+        <svg viewBox="0 0 600 500" aria-hidden="true"><g class="rise" style="--i:0"><polygon points="83.5,358.2 300.0,483.2 300.0,472.0 83.5,347.0" fill="var(--s-slab-l)"/><polygon points="516.5,358.2 300.0,483.2 300.0,472.0 516.5,347.0" fill="var(--s-slab-r)"/><polygon points="300.0,222.0 516.5,347.0 300.0,472.0 83.5,347.0" fill="var(--s-floor)"/><polygon points="300.0,222.0 83.5,347.0 83.5,162.0 300.0,37.0" fill="var(--s-wall-l)"/><polygon points="300.0,222.0 516.5,347.0 516.5,162.0 300.0,37.0" fill="var(--s-wall-r)"/><polygon points="300.0,28.2 524.1,157.6 516.5,162.0 300.0,37.0 83.5,162.0 75.9,157.6" fill="var(--s-wall-top)"/><polygon points="75.9,353.9 83.5,358.2 83.5,162.0 75.9,157.6" fill="var(--s-edge-l)"/><polygon points="524.1,353.9 516.5,358.2 516.5,162.0 524.1,157.6" fill="var(--s-edge-r)"/></g><g class="rise" style="--i:1"><polygon points="300.0,279.0 445.1,362.8 300.0,446.5 154.9,362.8" fill="var(--accent)"/><polygon points="300.0,296.5 414.7,362.8 300.0,429.0 185.3,362.8" fill="var(--s-rug-2)"/><polygon points="300.0,314.0 384.4,362.8 300.0,411.5 215.6,362.8" fill="var(--s-rug-3)"/></g><g class="rise" style="--i:2"><polygon points="187.4,164.5 206.9,175.8 206.9,171.2 187.4,160.0" fill="var(--s-pale)"/><polygon points="280.5,133.2 206.9,175.8 206.9,171.2 280.5,128.8" fill="var(--s-pale-2)"/><polygon points="261.0,117.5 280.5,128.8 206.9,171.2 187.4,160.0" fill="var(--s-white)"/><polygon points="249.6,127.1 263.2,135.0 263.2,111.2 249.6,103.4" fill="var(--s-obj)"/><polygon points="270.8,130.6 263.2,135.0 263.2,111.2 270.8,106.9" fill="var(--s-obj)"/><polygon points="257.1,99.0 270.8,106.9 263.2,111.2 249.6,103.4" fill="var(--s-white)"/><polygon points="242.0,131.5 255.6,139.4 255.6,119.4 242.0,111.5" fill="var(--accent)"/><polygon points="262.1,135.6 255.6,139.4 255.6,119.4 262.1,115.6" fill="var(--accent)"/><polygon points="248.5,107.8 262.1,115.6 255.6,119.4 242.0,111.5" fill="var(--s-white)"/><polygon points="231.2,137.8 244.8,145.6 244.8,119.4 231.2,111.5" fill="var(--s-obj)"/><polygon points="254.5,140.0 244.8,145.6 244.8,119.4 254.5,113.8" fill="var(--s-obj)"/><polygon points="240.9,105.9 254.5,113.8 244.8,119.4 231.2,111.5" fill="var(--s-white)"/><polygon points="224.7,141.5 238.3,149.4 238.3,131.9 224.7,124.0" fill="var(--s-code)"/><polygon points="243.7,146.2 238.3,149.4 238.3,131.9 243.7,128.8" fill="var(--s-code)"/><polygon points="230.1,120.9 243.7,128.8 238.3,131.9 224.7,124.0" fill="var(--s-white)"/><polygon points="200.4,157.5 211.2,163.8 211.2,153.2 200.4,147.0" fill="var(--s-pale)"/><polygon points="222.1,157.5 211.2,163.8 211.2,153.2 222.1,147.0" fill="var(--s-pale)"/><polygon points="211.2,140.8 222.1,147.0 211.2,153.2 200.4,147.0" fill="var(--s-white)"/><path d="M211.2 147.0c-14-8-16-22-8-30 6 10 8 18 8 30Zm0 0c10-12 24-12 30-4-12 2-20 2-30 4Z" fill="#3E8E5A"/></g><g class="rise" style="--i:3"><polygon points="364.5,119.8 490.1,192.2 490.1,157.2 364.5,84.8" fill="#8A6440"/><polygon points="367.3,118.9 486.4,187.6 486.4,158.6 367.3,89.9" fill="#C99A6B"/><polygon points="372.3,116.5 404.8,135.2 404.8,116.5 372.3,97.8" fill="var(--s-note)"/><text transform="matrix(0.866 0.5 0 1 376.6 114.6)" font-family="Bricolage Grotesque" font-weight="700" font-size="10" fill="var(--s-obj)" class="note-label">DDD</text><circle cx="401.3" cy="117.2" r="3.2" fill="var(--accent)"/><polygon points="409.1,136.5 448.1,159.0 448.1,140.2 409.1,117.8" fill="var(--s-code)"/><text transform="matrix(0.866 0.5 0 1 413.4 134.6)" font-family="Bricolage Grotesque" font-weight="700" font-size="10" fill="var(--s-obj)" class="note-label">CQRS</text><circle cx="444.6" cy="141.0" r="3.2" fill="var(--accent)"/><polygon points="452.4,165.2 482.7,182.8 482.7,164.0 452.4,146.5" fill="var(--s-rug-2)"/><text transform="matrix(0.866 0.5 0 1 456.7 163.4)" font-family="Bricolage Grotesque" font-weight="700" font-size="10" fill="var(--s-obj)" class="note-label">Rust</text><circle cx="479.3" cy="164.8" r="3.2" fill="var(--accent)"/></g><g class="rise" style="--i:4"><polygon points="336.8,248.0 488.4,335.5 412.6,379.2 261.0,291.8" fill="var(--s-shadow)" opacity="0.14"/><polygon points="330.7,256.8 336.8,260.2 336.8,189.0 330.7,185.5" fill="var(--s-pale)"/><polygon points="342.9,256.8 336.8,260.2 336.8,189.0 342.9,185.5" fill="var(--s-pale-2)"/><polygon points="336.8,182.0 342.9,185.5 336.8,189.0 330.7,185.5" fill="var(--s-pale)"/><polygon points="467.1,335.5 473.2,339.0 473.2,267.8 467.1,264.2" fill="var(--s-pale)"/><polygon points="479.3,335.5 473.2,339.0 473.2,267.8 479.3,264.2" fill="var(--s-pale-2)"/><polygon points="473.2,260.8 479.3,264.2 473.2,267.8 467.1,264.2" fill="var(--s-pale)"/><polygon points="270.1,291.8 276.2,295.2 276.2,224.0 270.1,220.5" fill="var(--s-pale)"/><polygon points="282.2,291.8 276.2,295.2 276.2,224.0 282.2,220.5" fill="var(--s-pale-2)"/><polygon points="276.2,217.0 282.2,220.5 276.2,224.0 270.1,220.5" fill="var(--s-pale)"/><polygon points="406.5,370.5 412.6,374.0 412.6,302.8 406.5,299.2" fill="var(--s-pale)"/><polygon points="418.6,370.5 412.6,374.0 412.6,302.8 418.6,299.2" fill="var(--s-pale-2)"/><polygon points="412.6,295.8 418.6,299.2 412.6,302.8 406.5,299.2" fill="var(--s-pale)"/><polygon points="263.2,219.5 414.7,307.0 414.7,300.8 263.2,213.2" fill="var(--s-pale)"/><polygon points="488.4,264.5 414.7,307.0 414.7,300.8 488.4,258.2" fill="var(--s-pale-2)"/><polygon points="336.8,170.8 488.4,258.2 414.7,300.8 263.2,213.2" fill="var(--s-white)"/></g><g class="rise" style="--i:5"><polygon points="349.8,198.2 371.4,210.8 371.4,208.8 349.8,196.2" fill="var(--s-obj)"/><polygon points="382.3,204.5 371.4,210.8 371.4,208.8 382.3,202.5" fill="var(--s-mon-side)"/><polygon points="360.6,190.0 382.3,202.5 371.4,208.8 349.8,196.2" fill="var(--s-mon-top)"/><polygon points="362.4,198.5 367.5,201.5 367.5,183.5 362.4,180.5" fill="var(--s-obj)"/><polygon points="371.4,199.2 367.5,201.5 367.5,183.5 371.4,181.2" fill="var(--s-mon-side)"/><polygon points="366.2,178.2 371.4,181.2 367.5,183.5 362.4,180.5" fill="var(--s-mon-top)"/><polygon points="334.6,172.0 386.6,202.0 386.6,160.8 334.6,130.8" fill="var(--s-mon-front)"/><polygon points="390.9,199.5 386.6,202.0 386.6,160.8 390.9,158.2" fill="var(--s-mon-side)"/><polygon points="339.0,128.2 390.9,158.2 386.6,160.8 334.6,130.8" fill="var(--s-mon-top)"/><path d="M339.8 141.5L356.1 150.9" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/><path d="M339.8 148.2L371.2 166.4" stroke="var(--s-code)" stroke-width="4" stroke-linecap="round"/><path d="M345.2 158.1L364.7 169.4" stroke="var(--s-white)" stroke-width="4" stroke-linecap="round"/><path d="M345.2 164.9L358.2 172.4" stroke="var(--s-code)" stroke-width="4" stroke-linecap="round"/><path d="M339.8 168.5L366.9 184.1" stroke="var(--s-rug-2)" stroke-width="4" stroke-linecap="round"/><polygon points="410.4,233.2 432.1,245.8 432.1,243.8 410.4,231.2" fill="var(--s-obj)"/><polygon points="442.9,239.5 432.1,245.8 432.1,243.8 442.9,237.5" fill="var(--s-mon-side)"/><polygon points="421.2,225.0 442.9,237.5 432.1,243.8 410.4,231.2" fill="var(--s-mon-top)"/><polygon points="423.0,233.5 428.2,236.5 428.2,218.5 423.0,215.5" fill="var(--s-obj)"/><polygon points="432.1,234.2 428.2,236.5 428.2,218.5 432.1,216.2" fill="var(--s-mon-side)"/><polygon points="426.9,213.2 432.1,216.2 428.2,218.5 423.0,215.5" fill="var(--s-mon-top)"/><polygon points="395.3,207.0 447.2,237.0 447.2,195.8 395.3,165.8" fill="var(--s-mon-front)"/><polygon points="451.6,234.5 447.2,237.0 447.2,195.8 451.6,193.2" fill="var(--s-mon-side)"/><polygon points="399.6,163.2 451.6,193.2 447.2,195.8 395.3,165.8" fill="var(--s-mon-top)"/><path d="M400.5 176.5L416.7 185.9" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/><path d="M400.5 183.2L431.8 201.4" stroke="var(--s-code)" stroke-width="4" stroke-linecap="round"/><path d="M405.9 193.1L425.4 204.4" stroke="var(--s-white)" stroke-width="4" stroke-linecap="round"/><path d="M405.9 199.9L418.9 207.4" stroke="var(--s-code)" stroke-width="4" stroke-linecap="round"/><path d="M400.5 203.5L427.5 219.1" stroke="var(--s-rug-2)" stroke-width="4" stroke-linecap="round"/><polygon points="330.3,219.5 390.9,254.5 390.9,252.0 330.3,217.0" fill="var(--s-pale-2)"/><polygon points="406.1,245.8 390.9,254.5 390.9,252.0 406.1,243.2" fill="var(--s-pale-2)"/><polygon points="345.5,208.2 406.1,243.2 390.9,252.0 330.3,217.0" fill="var(--s-white)"/><polygon points="400.7,261.4 409.3,266.4 409.3,263.4 400.7,258.4" fill="var(--s-pale-2)"/><polygon points="421.2,259.5 409.3,266.4 409.3,263.4 421.2,256.5" fill="var(--s-pale-2)"/><polygon points="412.6,251.5 421.2,256.5 409.3,263.4 400.7,258.4" fill="var(--s-white)"/><polygon points="441.8,260.1 451.6,265.8 451.6,253.2 441.8,247.6" fill="var(--accent)"/><polygon points="461.3,260.1 451.6,265.8 451.6,253.2 461.3,247.6" fill="var(--accent-deep)"/><polygon points="451.6,242.0 461.3,247.6 451.6,253.2 441.8,247.6" fill="var(--s-rug-2)"/></g><g class="rise" style="--i:6"><polygon points="300.0,319.2 352.0,349.2 297.8,380.5 245.9,350.5" fill="var(--s-shadow)" opacity="0.16"/><polygon points="295.7,347.0 300.0,349.5 300.0,309.5 295.7,307.0" fill="var(--s-obj)"/><polygon points="304.3,347.0 300.0,349.5 300.0,309.5 304.3,307.0" fill="var(--s-cloth-3)"/><polygon points="300.0,304.5 304.3,307.0 300.0,309.5 295.7,307.0" fill="var(--s-obj)"/><polygon points="256.7,307.0 300.0,332.0 300.0,324.5 256.7,299.5" fill="var(--s-cloth-2)"/><polygon points="343.3,307.0 300.0,332.0 300.0,324.5 343.3,299.5" fill="var(--s-cloth-3)"/><polygon points="300.0,274.5 343.3,299.5 300.0,324.5 256.7,299.5" fill="var(--s-cloth-1)"/><polygon points="295.7,287.0 321.6,302.0 321.6,292.0 295.7,277.0" fill="var(--s-cloth-2)"/><polygon points="347.6,287.0 321.6,302.0 321.6,292.0 347.6,277.0" fill="var(--s-cloth-3)"/><polygon points="321.7,262.0 347.6,277.0 321.6,292.0 295.7,277.0" fill="var(--s-cloth-1)"/><polygon points="319.5,320.8 343.3,334.5 343.3,285.8 319.5,272.0" fill="var(--s-cloth-2)"/><polygon points="349.8,330.8 343.3,334.5 343.3,285.8 349.8,282.0" fill="var(--s-cloth-3)"/><polygon points="326.0,268.2 349.8,282.0 343.3,285.8 319.5,272.0" fill="var(--s-cloth-2)"/><path d="M290.3 231.4Q318.4 230.1 344.4 220.1" fill="none" stroke="var(--s-cloth-1)" stroke-width="15" stroke-linecap="round"/><circle cx="344.4" cy="220.1" r="7" fill="#7A4A2C"/><path d="M322.7 250.1Q350.9 248.9 376.9 238.9" fill="none" stroke="var(--s-cloth-1)" stroke-width="15" stroke-linecap="round"/><circle cx="376.9" cy="238.9" r="7" fill="#7A4A2C"/><polygon points="267.5,298.2 302.2,318.2 302.2,258.2 267.5,238.2" fill="var(--s-cloth-1)"/><polygon points="330.3,302.0 302.2,318.2 302.2,258.2 330.3,242.0" fill="var(--s-cloth-2)"/><polygon points="295.7,222.0 330.3,242.0 302.2,258.2 267.5,238.2" fill="var(--s-cloth-1)"/><rect x="290.0" y="225.2" width="20" height="16" rx="6" fill="#7A4A2C"/><ellipse cx="275.9" cy="220.4" rx="6" ry="9" fill="#7A4A2C"/><ellipse cx="321.9" cy="220.4" rx="6" ry="9" fill="#7A4A2C"/><circle cx="298.9" cy="216.4" r="24" fill="#1E1611"/><path d="M282.9 204.4c6-7 12-10 16-10s10 3 16 10" fill="none" stroke="#3A2B21" stroke-width="4" stroke-linecap="round"/><polygon points="253.5,301.4 296.8,326.4 296.8,286.4 253.5,261.4" fill="var(--s-cloth-2)"/><polygon points="302.2,323.2 296.8,326.4 296.8,286.4 302.2,283.2" fill="var(--s-cloth-3)"/><polygon points="258.9,258.2 302.2,283.2 296.8,286.4 253.5,261.4" fill="var(--s-cloth-1)"/></g></svg>
+        <span class="note">Illustration provisoire, remplacée par la scène 3D</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="holo" id="apropos" aria-labelledby="about-title">
+    <div class="wrap">
+      <div class="holo-figure" aria-hidden="true">
+        <svg viewBox="0 0 420 460" fill="none" stroke="var(--holo-line)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <g stroke-opacity=".9">
+            <ellipse cx="210" cy="400" rx="150" ry="34"/>
+            <ellipse cx="210" cy="400" rx="110" ry="24" stroke-opacity=".55"/>
+            <path d="M60 400v18c0 19 67 34 150 34s150-15 150-34v-18" stroke-opacity=".5"/>
+          </g>
+          <g stroke-opacity=".85">
+            <circle cx="210" cy="118" r="40"/>
+            <ellipse cx="210" cy="118" rx="16" ry="40" stroke-opacity=".5"/>
+            <path d="M172 104h76M171 132h78" stroke-opacity=".45"/>
+            <path d="M198 156v16M222 156v16"/>
+            <path d="M150 196c10-18 34-26 60-26s50 8 60 26l8 104H142Z"/>
+            <path d="M146 232h128M144 266h132" stroke-opacity=".4"/>
+            <path d="M210 170v130" stroke-opacity=".35"/>
+            <path d="M150 198c-22 14-30 46-26 82l4 22M270 198c22 14 30 46 26 82l-4 22"/>
+            <path d="M142 300h136l-6 70h-124Z" stroke-opacity=".7"/>
+            <path d="M162 370l-6 26M258 370l6 26" stroke-opacity=".7"/>
+          </g>
+          <g stroke="var(--holo-accent)" stroke-opacity=".95">
+            <rect x="300" y="70" width="104" height="62" rx="10"/>
+            <path d="M314 92h56M314 108h76M314 120h40" stroke-opacity=".6"/>
+            <path d="M300 112 252 128" stroke-dasharray="3 5" stroke-opacity=".6"/>
+            <rect x="12" y="214" width="96" height="58" rx="10"/>
+            <path d="M26 236h46M26 250h66M26 262h34" stroke-opacity=".6"/>
+            <path d="M108 248 142 240" stroke-dasharray="3 5" stroke-opacity=".6"/>
+          </g>
+          <path d="M70 384 40 70M350 384l30-314" stroke-opacity=".15"/>
+        </svg>
+      </div>
+      <div>
+        <h2 id="about-title">Un ingénieur qui pense en systèmes, et qui code.</h2>
+        <p class="bio">Depuis plus de cinq ans, je conçois, modernise et mets en production des applications métier. Technical Lead puis consultant, j'interviens de l'analyse des règles métier et de la modélisation des données jusqu'aux API, à l'intégration et à l'exploitation, en restant directement impliqué dans le développement.</p>
+        <div class="panels">
+          <div class="panel">
+            <h3>En chiffres</h3>
+            <ul>
+              <li><b>5+</b><span>années d'applications métier en production</span></li>
+              <li><b>4</b><span>développeurs encadrés comme Technical Lead</span></li>
+              <li><b>−40 %</b><span>de temps de diagnostic des incidents</span></li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>Ce que je pratique</h3>
+            <div class="chips"><span class="chip">DDD</span><span class="chip">Architecture hexagonale</span><span class="chip">CQRS</span><span class="chip">Java · Kotlin · Spring</span><span class="chip">Python</span><span class="chip">TypeScript · React</span><span class="chip">Rust</span><span class="chip">PostgreSQL</span><span class="chip">Docker · CI/CD</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="projets" aria-labelledby="projects-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="projects-title">Ce que j'ai construit, et pourquoi.</h2>
+        <p>Chaque projet est une étude de cas : le contexte, ma contribution, les décisions et leurs alternatives, puis les résultats.</p>
+      </div>
+
+      <article class="project">
+        <div class="shot" aria-hidden="true">
+          <svg viewBox="0 0 640 400"><rect width="640" height="400" fill="var(--surface)"/>
+            <g font-family="Bricolage Grotesque" font-weight="700" font-size="17">
+              <rect x="64" y="70" width="156" height="72" rx="12" fill="var(--accent)"/><text x="84" y="113" fill="var(--on-accent)">identity</text>
+              <rect x="242" y="70" width="156" height="72" rx="12" fill="var(--bg-2)"/><text x="262" y="113" fill="var(--ink)">resume</text>
+              <rect x="420" y="70" width="156" height="72" rx="12" fill="var(--bg-2)"/><text x="440" y="113" fill="var(--ink)">portfolio</text>
+              <rect x="64" y="176" width="512" height="56" rx="12" fill="var(--bg-2)"/><text x="86" y="210" fill="var(--ink)">application · cas d'usage</text>
+              <rect x="64" y="252" width="512" height="56" rx="12" fill="var(--ink)"/><text x="86" y="286" fill="var(--bg)">infrastructure · PostgreSQL · web</text>
+            </g>
+            <path d="M142 142v34M320 142v34M498 142v34M320 232v20" stroke="var(--ink-2)" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h3>Ce site, en Rust de bout en bout</h3>
+          <p class="pitch">Une plateforme personnelle découpée en contextes métier, dont le compilateur fait respecter les frontières, rendue côté serveur puis hydratée dans le navigateur.</p>
+          <dl class="facts">
+            <div><dt>Rôle</dt><dd>Conception et développement</dd></div>
+            <div><dt>Période</dt><dd>2026, en cours</dd></div>
+            <div><dt>Équipe</dt><dd>1 personne</dd></div>
+            <div><dt>État</dt><dd>En développement</dd></div>
+          </dl>
+          <div class="tags"><span class="tag">Rust</span><span class="tag">Leptos</span><span class="tag">Axum</span><span class="tag">PostgreSQL</span><span class="tag">DDD</span></div>
+          <a class="btn btn-primary" href="#">Lire l'étude de cas <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </article>
+
+      <article class="project">
+        <div class="shot" aria-hidden="true">
+          <svg viewBox="0 0 640 400"><rect width="640" height="400" fill="var(--surface)"/>
+            <g font-family="Bricolage Grotesque" font-weight="700" font-size="16">
+              <rect x="40" y="70" width="150" height="48" rx="12" fill="var(--bg-2)"/><text x="60" y="100" fill="var(--ink)">API</text>
+              <rect x="40" y="134" width="150" height="48" rx="12" fill="var(--bg-2)"/><text x="60" y="164" fill="var(--ink)">Workers</text>
+              <rect x="40" y="198" width="150" height="48" rx="12" fill="var(--bg-2)"/><text x="60" y="228" fill="var(--ink)">Front-end</text>
+              <rect x="246" y="118" width="150" height="80" rx="12" fill="var(--accent)"/><text x="268" y="164" fill="var(--on-accent)">Collecte</text>
+              <rect x="452" y="70" width="150" height="56" rx="12" fill="var(--ink)"/><text x="474" y="104" fill="var(--bg)">Index</text>
+              <rect x="452" y="146" width="150" height="56" rx="12" fill="var(--bg-2)"/><text x="474" y="180" fill="var(--ink)">Recherche</text>
+              <rect x="452" y="222" width="150" height="56" rx="12" fill="var(--accent)"/><text x="474" y="256" fill="var(--on-accent)">Alertes</text>
+              <text x="40" y="330" font-family="Hanken Grotesk" font-weight="600" font-size="15" fill="var(--ink-2)">Sources → collecte → index → recherche et alertes</text>
+            </g>
+            <path d="M190 94h28v64h28M190 158h56M190 222h28v-64M396 158h28v-60h28M424 158v16h28M424 158v92h28" fill="none" stroke="var(--ink-2)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h3>Plateforme centralisée d'analyse des logs</h3>
+          <p class="pitch">Collecte, recherche et analyse des logs applicatifs pour diagnostiquer plus vite les incidents de production.</p>
+          <dl class="facts">
+            <div><dt>Rôle</dt><dd>Technical Lead</dd></div>
+            <div><dt>Résultat</dt><dd>−40 % de temps de diagnostic</dd></div>
+          </dl>
+          <div class="tags"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">React</span><span class="tag">Docker</span></div>
+          <span class="sample">Aperçu : nom du projet et détails à valider avant publication</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block path" id="parcours" aria-labelledby="path-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="path-title">Mon parcours</h2>
+        <p>Du frontend à l'architecture, toujours au contact du code et des utilisateurs.</p>
+      </div>
+      <ol class="timeline">
+        <li><time>2021</time><h3>Diplôme d'ingénieur</h3><p>Génie informatique, systèmes d'information.</p></li>
+        <li><time>2021 – 2022</time><h3>Développeur frontend React</h3><p>Marketplace de plus de 10 000 produits, intégration du paiement.</p></li>
+        <li><time>2022 – 2025</time><h3>Technical Lead</h3><p>Architecture de référence adoptée sur plusieurs projets, équipe de 4 développeurs.</p></li>
+        <li><time>2025 – 2026</time><h3>Ingénieur full stack</h3><p>Systèmes distribués : API, messagerie asynchrone, équipements physiques.</p></li>
+        <li class="now"><time>2026 –</time><h3>Consultant en systèmes d'information</h3><p>Modernisation d'applications métier, conteneurisation, CI/CD.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block close" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <div class="card">
+        <div>
+          <h2 id="contact-title">Un poste, un projet ? Parlons-en.</h2>
+          <p>Je réponds aux recruteurs et aux porteurs de projet, en français ou en anglais.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="#">Me contacter <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-text" href="#">Voir mon CV</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><span>SOCGNA Childéric</span><span>Mentions légales</span></div>
+</footer>
+
+<script>
+  const root = document.documentElement;
+  const toggle = document.querySelector(".round-theme");
+  const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const sync = () => { const dark = isDark(); root.dataset.theme = dark ? "dark" : "light"; toggle.setAttribute("aria-pressed", String(dark)); toggle.setAttribute("aria-label", dark ? "Activer le thème clair" : "Activer le thème sombre"); };
+  sync();
+  toggle.addEventListener("click", () => { root.dataset.theme = isDark() ? "light" : "dark"; try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {} sync(); });
+  const button = document.querySelector(".round-menu");
+  const sheet = document.getElementById("menu");
+  button.addEventListener("click", () => {
+    const open = sheet.dataset.open !== "true";
+    sheet.dataset.open = String(open);
+    button.setAttribute("aria-expanded", String(open));
+    button.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
+  });
+  sheet.addEventListener("click", (e) => { if (e.target.closest("a")) { sheet.dataset.open = "false"; button.setAttribute("aria-expanded", "false"); } });
+</script>
+</body>
+</html>

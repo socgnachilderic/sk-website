@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype : le voyage d'une requête</title>
+<style>
+  @font-face { font-family: "Bricolage Grotesque"; font-weight: 200 800; font-display: swap; src: url("../apps/web/public/fonts/bricolage-grotesque-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Bricolage Grotesque"; font-weight: 200 800; font-display: swap; src: url("../apps/web/public/fonts/bricolage-grotesque-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap; src: url("../apps/web/public/fonts/hanken-grotesk-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap; src: url("../apps/web/public/fonts/hanken-grotesk-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2C60-2C7F, U+A720-A7FF; }
+
+  :root {
+    color-scheme: light;
+    --bg: #F3F2EF; --bg-2: #E8E7E3; --surface: #FFFFFF; --ink: #111110; --ink-2: #55534E; --line: #D9D7D2;
+    --side: #CFCCC5; --accent: #D7261E; --accent-deep: #A81C15; --on-accent: #FFFFFF; --accent-ink: #B81F17;
+    --shadow-color: rgba(17,17,16,.22);
+    --schema-bg: #111110; --schema-line: #EFEBE3; --schema-ink-2: #A29D93;
+    --skin: #7A4A2C; --hair: #1E1611; --cloth: #1E1D1B;
+    --ease: cubic-bezier(.16, 1, .3, 1);
+    --font-display: "Bricolage Grotesque", sans-serif;
+    --font-body: "Hanken Grotesk", sans-serif;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0E0D0B; --bg-2: #171614; --surface: #1C1B18; --ink: #EFEBE3; --ink-2: #A29D93; --line: #2C2A26;
+    --side: #0A0908; --accent: #F0402F; --accent-deep: #B8301F; --on-accent: #0E0D0B; --accent-ink: #FF6A52;
+    --shadow-color: rgba(0,0,0,.5); --schema-bg: #151412; --cloth: #46433E;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #0E0D0B; --bg-2: #171614; --surface: #1C1B18; --ink: #EFEBE3; --ink-2: #A29D93; --line: #2C2A26;
+      --side: #0A0908; --accent: #F0402F; --accent-deep: #B8301F; --on-accent: #0E0D0B; --accent-ink: #FF6A52;
+      --shadow-color: rgba(0,0,0,.5); --schema-bg: #151412; --cloth: #46433E;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 500 17px/1.6 var(--font-body); -webkit-font-smoothing: antialiased; transition: background-color .35s var(--ease), color .35s var(--ease); }
+  ::selection { background: var(--accent); color: var(--on-accent); }
+  :focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; border-radius: 6px; }
+  h1, h2 { font-family: var(--font-display); margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+  p { margin: 0; text-wrap: pretty; }
+  a { color: inherit; }
+
+  .bar { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; padding-inline: clamp(20px, 4vw, 48px); background: color-mix(in oklab, var(--bg) 88%, transparent); backdrop-filter: blur(10px); }
+  .brand { display: flex; align-items: center; gap: 10px; font: 700 16px/1 var(--font-display); text-decoration: none; }
+  .brand svg { width: 34px; height: 34px; }
+  .proto { font-size: 13px; color: var(--ink-2); }
+  .round { width: 42px; height: 42px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; background: var(--bg-2); color: var(--ink); }
+  .round svg { width: 20px; height: 20px; }
+  .round .moon, :root[data-theme="dark"] .round .sun { display: none; }
+  :root[data-theme="dark"] .round .moon { display: block; }
+
+  .journey { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 56px); padding-inline: clamp(20px, 5vw, 64px); max-width: 1320px; margin-inline: auto; }
+  .stage { position: sticky; top: 64px; height: calc(100vh - 64px); display: grid; place-items: center; order: 2; }
+  .stage svg { width: 100%; max-height: calc(100vh - 110px); overflow: visible; }
+  .chapters { order: 1; padding-block: 18vh 46vh; }
+  .chapter { min-height: 88vh; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+  .chapter .layer::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; background: var(--line); vertical-align: 1px; transition: background-color .4s var(--ease); }
+  .chapter.is-active .layer::before { background: var(--accent); }
+  .layer { font: 700 14px/1 var(--font-display); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+  h1 { font-size: clamp(2.6rem, 5vw, 4.6rem); line-height: 1.03; font-weight: 800; }
+  h2 { font-size: clamp(1.9rem, 3.2vw, 3rem); line-height: 1.06; font-weight: 800; }
+  .chapter p { color: var(--ink-2); max-width: 44ch; font-size: 1.08rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; font: 700 16px/1 var(--font-display); text-decoration: none; padding: 16px 24px; border-radius: 999px; background: var(--accent); color: var(--on-accent); box-shadow: 0 8px 18px -8px var(--shadow-color); transition: transform .25s var(--ease); }
+  .btn:hover { transform: translateY(-2px); }
+  .link { font: 700 16px/1 var(--font-display); text-decoration: none; }
+  .link:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .hint { font-size: 14px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+  .hint i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .figures { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 8px 32px; margin: 4px 0 0; }
+  .figures b { display: block; font: 800 1.6rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .figures span { font-size: .9rem; color: var(--ink-2); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font-size: .88rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: var(--bg-2); }
+  .drawers { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 46ch; }
+  .drawers a { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 14px 18px; border-radius: 14px; background: var(--surface); outline: 1px solid var(--line); text-decoration: none; transition: transform .25s var(--ease); }
+  .drawers a:hover { transform: translateX(6px); }
+  .drawers b { font: 700 1.02rem/1.3 var(--font-display); }
+  .drawers small { grid-column: 1; color: var(--ink-2); font-size: .88rem; }
+  .drawers em { grid-row: 1 / 3; grid-column: 2; align-self: center; font-style: normal; color: var(--accent-ink); font-weight: 700; }
+  .log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .98rem; }
+  .log li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 12px; color: var(--ink-2); }
+  .log time { font: 700 .95rem/1.6 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  /* Stage drawing */
+  .s-bg { fill: var(--bg); transition: fill .6s var(--ease); }
+  .m { fill: var(--surface); stroke: var(--ink); stroke-width: 2; transition: fill .6s var(--ease), stroke .6s var(--ease); }
+  .side { fill: var(--side); transition: opacity .6s var(--ease); }
+  .ink { fill: var(--ink); transition: fill .6s var(--ease); }
+  .ink-2 { fill: var(--ink-2); transition: fill .6s var(--ease); }
+  .soft { fill: var(--bg-2); transition: fill .6s var(--ease), stroke .6s; }
+  .rail { fill: none; stroke: var(--line); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; transition: stroke .6s var(--ease); }
+  .rail-done { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+  .lbl { font: 700 13px/1 var(--font-display); fill: var(--ink-2); transition: fill .6s var(--ease); }
+  .screen-text { font: 800 19px/1 var(--font-display); fill: var(--ink); transition: opacity .4s var(--ease); }
+  .marble { fill: var(--accent); }
+  .marble-hi { fill: #FFFFFF; opacity: .55; }
+  .marble-shadow { fill: var(--ink); opacity: .14; }
+
+  .outl { stroke: var(--ink); stroke-width: 1.5; }
+  .dash { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .cloth { fill: var(--cloth); stroke: transparent; stroke-width: 1.5; transition: fill .6s var(--ease), stroke .6s; }
+  .screen-text.code { fill: var(--accent-ink); }
+  .stage.schema .screen-text { fill: var(--schema-line); }
+  .stage.schema .screen-text.code { fill: var(--accent); }
+  .stage.schema .cloth { fill: transparent; stroke: var(--schema-line); }
+  /* Schema mode: the domain chapter reveals the architect's view */
+  .stage.schema .s-bg { fill: var(--schema-bg); }
+  .stage.schema .m, .stage.schema .soft { fill: transparent; stroke: var(--schema-line); stroke-width: 1.5; }
+  .stage.schema .side { opacity: 0; }
+  .stage.schema .ink, .stage.schema .ink-2 { fill: var(--schema-line); }
+  .stage.schema .lbl { fill: var(--schema-ink-2); }
+  .stage.schema .rail { stroke: color-mix(in oklab, var(--schema-line) 25%, transparent); }
+  .stage.schema .marble-shadow { opacity: 0; }
+  .ctx-line { opacity: 0; transition: opacity .6s var(--ease); }
+  .stage.schema .ctx-line { opacity: 1; }
+  .stage-frame { fill: none; stroke: var(--line); stroke-width: 1; }
+
+  /* Chapter moments */
+  .block { transition: transform .9s var(--ease); transform-box: fill-box; }
+  .b1 { transform: translate(-14px, -10px) rotate(-9deg); }
+  .b2 { transform: translate(12px, -14px) rotate(7deg); }
+  .b3 { transform: translate(-6px, 12px) rotate(4deg); }
+  .stage[data-step="1"] .block, .stage[data-step="2"] .block, .stage[data-step="3"] .block, .stage[data-step="4"] .block, .stage[data-step="5"] .block, .stage[data-step="6"] .block { transform: none; }
+  .cube { opacity: 0; transform-box: fill-box; }
+  .stage[data-step="2"] .cube { animation: bounce 2.4s var(--ease) infinite; }
+  .stage[data-step="2"] .err { animation: err 2.4s var(--ease) infinite; }
+  .err { opacity: 0; }
+  @keyframes bounce { 0% { opacity: 0; transform: translate(-70px, 0) rotate(0); } 15% { opacity: 1; } 40% { transform: translate(-8px, 0) rotate(40deg); } 70% { opacity: 1; transform: translate(-60px, 26px) rotate(-30deg); } 100% { opacity: 0; transform: translate(-80px, 40px) rotate(-50deg); } }
+  @keyframes err { 0%, 35% { opacity: 0; } 45%, 80% { opacity: 1; } 100% { opacity: 0; } }
+  .drawer { transition: transform .8s var(--ease); }
+  .stage[data-step="4"] .drawer-1 { transform: translateX(46px); }
+  .tick { fill: var(--line); stroke: var(--ink); stroke-width: 1.5; transition: fill .4s var(--ease); }
+  .tick.on { fill: var(--accent); }
+  .hello, .ok { transition: opacity .5s var(--ease); }
+  .ok { opacity: 0; }
+  .stage[data-step="6"] .ok { opacity: 1; }
+  .stage[data-step="6"] .hello { opacity: 0; }
+  .arm { transform-box: fill-box; transform-origin: 10% 90%; transition: transform .5s var(--ease); }
+  .figure:hover .arm, .stage[data-step="0"] .figure .arm { animation: wave 1.6s var(--ease) 2; }
+  .stage[data-step="6"] .arm { transform: rotate(-150deg); }
+  @keyframes wave { 0%, 100% { transform: rotate(-120deg); } 50% { transform: rotate(-160deg); } }
+  .figure { cursor: pointer; }
+  .eyes { transition: transform .2s; }
+
+  @media (max-width: 900px) {
+    .journey { grid-template-columns: 1fr; gap: 0; }
+    .stage { order: 0; top: 64px; height: 46vh; z-index: 5; background: var(--bg); }
+    .stage svg { max-height: calc(46vh - 12px); }
+    .chapters { order: 1; padding-block: 4vh 34vh; }
+    .chapter { min-height: 70vh; }
+    .proto { display: none; }
+    .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; }
+    .log li { grid-template-columns: 6.6rem 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="#top" aria-label="SOCGNA Childéric, accueil"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="var(--ink)"/><path d="M12 15.5 20 11l8 4.5v9L20 29l-8-4.5z" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 15.5 20 20l8-4.5M20 20v9" fill="none" stroke="var(--bg)" stroke-width="2.4" stroke-linejoin="round"/></svg><span>SOCGNA Childéric</span></a>
+  <span class="proto">Prototype 2D du scénario, la version finale sera en 3D</span>
+  <button class="round" type="button" aria-label="Activer le thème sombre" aria-pressed="false"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+</header>
+
+<main class="journey" id="top">
+  <div class="stage" data-step="0" aria-hidden="true">
+    <svg viewBox="0 0 600 780">
+      <rect class="s-bg" x="-40" y="-20" width="680" height="820" rx="28"/>
+
+      <!-- rails: the request goes down, the response comes back up the right side -->
+      <path id="track" class="rail" d="M200 214 C200 262 172 282 172 330 C172 362 300 352 420 352 C470 352 420 470 300 486 C228 496 230 560 240 640 C246 690 420 712 520 700 C540 698 540 680 540 640 L540 150 C540 112 470 104 342 118"/>
+      <path id="done" class="rail-done" d="M200 214"/>
+
+      <!-- 0 and 6: the browser -->
+      <g>
+        <rect class="side" x="66" y="54" width="268" height="172" rx="18"/>
+        <rect class="m" x="60" y="44" width="268" height="172" rx="18"/>
+        <path class="m" d="M60 76h268" fill="none"/>
+        <circle class="ink-2" cx="82" cy="60" r="5"/><circle class="ink-2" cx="98" cy="60" r="5"/><circle class="ink-2" cx="114" cy="60" r="5"/>
+        <rect class="soft" x="138" y="53" width="168" height="14" rx="7"/>
+        <g class="hello"><text class="screen-text" x="84" y="122">Bonjour,</text><text class="screen-text" x="84" y="148">je suis Childéric.</text><rect x="84" y="166" width="96" height="24" rx="12" fill="var(--accent)"/></g>
+        <g class="ok"><text class="screen-text code" x="84" y="122">200 OK</text><text class="screen-text" x="84" y="150">Parlons-en.</text><rect x="84" y="166" width="120" height="24" rx="12" fill="var(--accent)"/></g>
+      </g>
+
+      <!-- the figurine -->
+      <g class="figure" transform="translate(366 118)">
+        <ellipse class="marble-shadow" cx="26" cy="104" rx="30" ry="7"/>
+        <rect class="cloth" x="6" y="46" width="40" height="52" rx="16"/>
+        <rect class="arm cloth" x="40" y="50" width="12" height="38" rx="6"/>
+        <rect class="cloth" x="0" y="52" width="12" height="36" rx="6"/>
+        <circle cx="26" cy="26" r="24" fill="var(--skin)"/>
+        <path d="M3 22c2-16 14-22 23-22s21 6 23 22c-8-6-16-8-23-8S11 16 3 22Z" fill="var(--hair)"/>
+        <g class="eyes"><circle cx="18" cy="30" r="2.6" fill="var(--hair)"/><circle cx="34" cy="30" r="2.6" fill="var(--hair)"/></g>
+        <path d="M19 38c4 3 10 3 14 0" fill="none" stroke="var(--hair)" stroke-width="2" stroke-linecap="round"/>
+      </g>
+
+      <!-- 1: the component workshop -->
+      <g>
+        <rect class="side" x="56" y="270" width="200" height="118" rx="16"/>
+        <rect class="m" x="50" y="262" width="200" height="118" rx="16"/>
+        <text class="lbl" x="66" y="284">interface</text>
+        <rect class="block b1 soft outl" x="66" y="296" width="56" height="26" rx="13"/>
+        <rect class="block b2 soft outl" x="130" y="296" width="100" height="26" rx="8"/>
+        <rect class="block b3 soft outl" x="66" y="330" width="164" height="36" rx="8"/>
+      </g>
+
+      <!-- 2: the API gate -->
+      <g>
+        <rect class="side" x="406" y="300" width="20" height="96" rx="6"/>
+        <rect class="side" x="456" y="300" width="20" height="96" rx="6"/>
+        <rect class="m" x="402" y="292" width="20" height="96" rx="6"/>
+        <rect class="m" x="452" y="292" width="20" height="96" rx="6"/>
+        <rect class="m" x="394" y="280" width="86" height="18" rx="6"/>
+        <text class="lbl" x="404" y="270">API</text>
+        <rect class="cube" x="372" y="340" width="20" height="20" rx="4" fill="var(--ink-2)"/>
+        <g class="err"><rect x="330" y="296" width="44" height="24" rx="6" fill="var(--accent)"/><text x="339" y="313" style="font:800 13px var(--font-display);fill:var(--on-accent)">400</text></g>
+      </g>
+
+      <!-- 3: the domain with its bounded contexts -->
+      <g>
+        <rect class="side" x="62" y="438" width="356" height="120" rx="18"/>
+        <rect class="m" x="56" y="430" width="356" height="120" rx="18"/>
+        <text class="lbl" x="72" y="452">domaine</text>
+        <rect class="soft dash" x="72" y="462" width="98" height="74" rx="10"/>
+        <rect class="soft dash" x="184" y="462" width="98" height="74" rx="10"/>
+        <rect class="soft dash" x="296" y="462" width="100" height="74" rx="10"/>
+        <g class="ctx-line"><text class="lbl" x="82" y="528">identité</text><text class="lbl" x="194" y="528">CV</text><text class="lbl" x="306" y="528">projets</text>
+          <path d="M170 499h14M282 499h14" stroke="var(--schema-line)" stroke-width="1.5" stroke-dasharray="2 4"/></g>
+      </g>
+
+      <!-- 4: the data drawers -->
+      <g>
+        <rect class="side" x="144" y="602" width="210" height="150" rx="16"/>
+        <rect class="m" x="138" y="594" width="210" height="150" rx="16"/>
+        <text class="lbl" x="152" y="616">données</text>
+        <g class="drawer drawer-1"><rect class="m" x="152" y="626" width="182" height="32" rx="8"/><rect class="ink" x="230" y="639" width="26" height="6" rx="3"/></g>
+        <g class="drawer"><rect class="m" x="152" y="664" width="182" height="32" rx="8"/><rect class="ink" x="230" y="677" width="26" height="6" rx="3"/></g>
+        <g class="drawer"><rect class="m" x="152" y="702" width="182" height="32" rx="8"/><rect class="ink" x="230" y="715" width="26" height="6" rx="3"/></g>
+      </g>
+
+      <!-- 5: log ticks along the return rail -->
+      <g id="ticks">
+        <circle class="tick" cx="540" cy="600" r="7"/><circle class="tick" cx="540" cy="500" r="7"/><circle class="tick" cx="540" cy="400" r="7"/><circle class="tick" cx="540" cy="300" r="7"/><circle class="tick" cx="540" cy="200" r="7"/>
+        <text class="lbl" x="490" y="604">2021</text><text class="lbl" x="490" y="504">2022</text><text class="lbl" x="490" y="404">2025</text><text class="lbl" x="490" y="304">2026</text><text class="lbl" x="482" y="204">today</text>
+      </g>
+
+      <!-- the request -->
+      <g id="marble">
+        <ellipse class="marble-shadow" cx="0" cy="13" rx="11" ry="4"/>
+        <circle class="marble" r="12"/>
+        <circle class="marble-hi" cx="-4" cy="-4" r="3.5"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="chapters">
+    <section class="chapter" data-anchor="200,214">
+      <h1>Bonjour, je suis Childéric.</h1>
+      <p>Ingénieur logiciel et architecte. Je conçois des systèmes métier qui tiennent en production, et je les code.</p>
+      <div class="actions"><a class="btn" href="#projets">Voir mes projets</a><a class="link" href="#contact">Me contacter</a></div>
+      <span class="hint"><i></i>Faites défiler : suivez la requête.</span>
+    </section>
+
+    <section class="chapter" data-anchor="172,330">
+      <span class="layer">1 · l'interface</span>
+      <h2>Tout commence par ce que l'on voit.</h2>
+      <p>Je suis un développeur frontend qui fait du backend. Le détail d'une interface compte autant pour moi que la solidité du système qu'elle cache.</p>
+    </section>
+
+    <section class="chapter" data-anchor="437,352">
+      <span class="layer">2 · l'API</span>
+      <h2>Un contrat, pas une promesse.</h2>
+      <p>Chaque requête est vérifiée à l'entrée : format, droits, sécurité. Ce qui ne respecte pas le contrat ne va pas plus loin.</p>
+    </section>
+
+    <section class="chapter" data-anchor="300,486">
+      <span class="layer">3 · le domaine</span>
+      <h2>Le cœur : les règles métier.</h2>
+      <p>Depuis plus de cinq ans, je modélise des domaines métier et je les découpe en contextes clairs, de l'analyse jusqu'à la production.</p>
+      <div class="figures"><div><b>5+</b><span>ans en production</span></div><div><b>4</b><span>développeurs encadrés</span></div><div><b>−40&#8239;%</b><span>temps de diagnostic</span></div></div>
+      <div class="chips"><span class="chip">DDD</span><span class="chip">CQRS</span><span class="chip">Architecture hexagonale</span><span class="chip">Rust</span><span class="chip">Kotlin · Spring</span><span class="chip">TypeScript · React</span></div>
+    </section>
+
+    <section class="chapter" id="projets" data-anchor="240,640">
+      <span class="layer">4 · les données</span>
+      <h2>Ce que j'ai construit.</h2>
+      <ul class="drawers">
+        <li><a href="#"><b>Ce site, en Rust de bout en bout</b><small>Conception et développement · 2026</small><em>Ouvrir</em></a></li>
+        <li><a href="#"><b>Plateforme centralisée d'analyse des logs</b><small>Technical Lead · aperçu à valider</small><em>Ouvrir</em></a></li>
+      </ul>
+    </section>
+
+    <section class="chapter" data-anchor="540,400">
+      <span class="layer">5 · le retour</span>
+      <h2>Le chemin parcouru.</h2>
+      <ol class="log">
+        <li><time>2021</time>Diplôme d'ingénieur</li>
+        <li><time>2021 – 2022</time>Développeur frontend React</li>
+        <li><time>2022 – 2025</time>Technical Lead</li>
+        <li><time>2025 – 2026</time>Ingénieur full stack</li>
+        <li><time>2026 –</time>Consultant en systèmes d'information</li>
+      </ol>
+    </section>
+
+    <section class="chapter" id="contact" data-anchor="342,118">
+      <span class="layer">6 · la réponse</span>
+      <h2>200&#8239;OK. Un poste, un projet&#8239;? Parlons-en.</h2>
+      <p>Je réponds aux recruteurs et aux porteurs de projet, en français ou en anglais.</p>
+      <div class="actions"><a class="btn" href="#">Me contacter</a><a class="link" href="#">Voir mon CV</a></div>
+    </section>
+  </div>
+</main>
+
+<script>
+  const root = document.documentElement;
+  const toggle = document.querySelector(".round");
+  const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const syncTheme = () => { const dark = isDark(); root.dataset.theme = dark ? "dark" : "light"; toggle.setAttribute("aria-pressed", String(dark)); toggle.setAttribute("aria-label", dark ? "Activer le thème clair" : "Activer le thème sombre"); };
+  syncTheme();
+  toggle.addEventListener("click", () => { root.dataset.theme = isDark() ? "light" : "dark"; try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {} syncTheme(); });
+
+  const stage = document.querySelector(".stage");
+  const track = document.getElementById("track");
+  const done = document.getElementById("done");
+  const marble = document.getElementById("marble");
+  const chapters = [...document.querySelectorAll(".chapter")];
+  const ticks = [...document.querySelectorAll(".tick")];
+  const total = track.getTotalLength();
+
+  // Each chapter anchors the marble at the point of the track closest to its module, in order.
+  const stops = [];
+  let from = 0;
+  for (const chapter of chapters) {
+    const [ax, ay] = chapter.dataset.anchor.split(",").map(Number);
+    let best = from, bestDist = Infinity;
+    for (let l = from; l <= total; l += 2) {
+      const p = track.getPointAtLength(l);
+      const d = (p.x - ax) ** 2 + (p.y - ay) ** 2;
+      if (d < bestDist) { bestDist = d; best = l; }
+    }
+    stops.push(best);
+    from = best;
+  }
+  stops[stops.length - 1] = total;
+
+  const tickLengths = ticks.map((t) => {
+    const cy = Number(t.getAttribute("cy"));
+    let best = 0, bestDist = Infinity;
+    for (let l = stops[4]; l <= total; l += 2) { const d = Math.abs(track.getPointAtLength(l).y - cy) + Math.abs(track.getPointAtLength(l).x - 540); if (d < bestDist) { bestDist = d; best = l; } }
+    return best;
+  });
+
+  function progress() {
+    const narrow = matchMedia("(max-width: 900px)").matches;
+    const top = narrow ? 64 + innerHeight * 0.46 : 64;
+    const focus = top + (innerHeight - top) / 2;
+    let value = 0;
+    chapters.forEach((c, i) => {
+      const r = c.getBoundingClientRect();
+      if (r.top <= focus) value = i + Math.min(1, (focus - r.top) / r.height) - 0.5;
+    });
+    return Math.max(0, Math.min(chapters.length - 1, value));
+  }
+
+  let frame = 0;
+  function render() {
+    frame = 0;
+    const value = progress();
+    const i = Math.floor(value), f = value - i;
+    const length = i >= stops.length - 1 ? stops[stops.length - 1] : stops[i] + (stops[i + 1] - stops[i]) * f;
+    const p = track.getPointAtLength(length);
+    marble.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+    done.setAttribute("d", track.getAttribute("d"));
+    done.style.strokeDasharray = `${length} ${total}`;
+    const step = Math.round(value);
+    stage.dataset.step = String(step);
+    stage.classList.toggle("schema", value > 2.5 && value < 3.5);
+    chapters.forEach((c, k) => c.classList.toggle("is-active", k === step));
+    ticks.forEach((t, k) => t.classList.toggle("on", length >= tickLengths[k] - 1));
+  }
+  addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(render); }, { passive: true });
+  addEventListener("resize", render);
+  render();
+
+  // The figurine follows the pointer with its eyes.
+  const eyes = document.querySelector(".eyes");
+  const svg = stage.querySelector("svg");
+  addEventListener("pointermove", (e) => {
+    const box = svg.getBoundingClientRect();
+    const fx = box.left + (392 / 600) * box.width, fy = box.top + (144 / 780) * box.height;
+    const dx = Math.max(-2.5, Math.min(2.5, (e.clientX - fx) / 80)), dy = Math.max(-2, Math.min(2, (e.clientY - fy) / 80));
+    eyes.setAttribute("transform", `translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
+  });
+</script>
+</body>
+</html>
