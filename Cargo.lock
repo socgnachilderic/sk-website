@@ -2551,6 +2551,37 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
 
 [[package]]
+name = "site_application"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "site_domain",
+ "sk_kernel",
+ "thiserror 2.0.21",
+ "tokio",
+]
+
+[[package]]
+name = "site_domain"
+version = "0.1.0"
+dependencies = [
+ "sk_kernel",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "site_infrastructure"
+version = "0.1.0"
+dependencies = [
+ "site_domain",
+ "sk_kernel",
+ "sqlx",
+ "thiserror 2.0.21",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
 name = "sk-cli"
 version = "0.1.0"
 dependencies = [
@@ -2562,6 +2593,9 @@ dependencies = [
  "identity_infrastructure",
  "serde",
  "serde_norway",
+ "site_application",
+ "site_domain",
+ "site_infrastructure",
  "sk_kernel",
  "sqlx",
  "tokio",
@@ -2585,6 +2619,8 @@ dependencies = [
  "leptos_router",
  "serde",
  "serde_json",
+ "site_application",
+ "site_infrastructure",
  "sk_kernel",
  "sqlx",
  "tokio",
@@ -2592,6 +2628,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "wasm-bindgen",
+ "wasm-bindgen-futures",
  "web-sys",
 ]
 

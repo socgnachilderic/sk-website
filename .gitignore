@@ -7,4 +7,6 @@
 # Local configuration
 .env
 sk-config.yaml
+# Content imported by sk-cli (see content-example/)
+/content/
 .idea/

@@ -1,6 +1,6 @@
 [package]
 name = "sk_kernel"
-description = "Conventions shared by every bounded context: CQRS handlers and repository errors"
+description = "Conventions shared by every bounded context: CQRS handlers, repository errors, content languages"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

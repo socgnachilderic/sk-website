@@ -9,6 +9,11 @@ members = [
     "packages/bc/identity/application",
     "packages/bc/identity/infrastructure",
 
+    # Site bounded context
+    "packages/bc/site/domain",
+    "packages/bc/site/application",
+    "packages/bc/site/infrastructure",
+
     # Applications (presentation layer)
     "apps/web",
     "apps/cli",
@@ -28,6 +33,9 @@ sk_kernel = { path = "packages/shared/kernel" }
 identity_domain = { path = "packages/bc/identity/domain" }
 identity_application = { path = "packages/bc/identity/application" }
 identity_infrastructure = { path = "packages/bc/identity/infrastructure" }
+site_domain = { path = "packages/bc/site/domain" }
+site_application = { path = "packages/bc/site/application" }
+site_infrastructure = { path = "packages/bc/site/infrastructure" }
 
 # Domain & application
 chrono = { version = "0.4.46", default-features = false, features = ["std", "clock"] }
@@ -65,6 +73,7 @@ tower-http = { version = "0.6.11", features = ["compression-br", "compression-gz
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 wasm-bindgen = "0.2.130"
+wasm-bindgen-futures = "0.4.80"
 web-sys = "0.3.107"
 
 [workspace.lints.rust]

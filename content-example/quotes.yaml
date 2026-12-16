@@ -1,0 +1,125 @@
+# Quotes imported by `sk-cli import-quotes --file content/quotes.yaml`.
+#
+# Real content lives in `content/`, which git ignores; this file shows the
+# format. Each quote has a text per language of the site. A text that is not
+# in the original language says so in `translation_note` (who translated it,
+# or from which language). `date` is a year or a passage. Importing replaces
+# the quotes with the same slug; `journey`, when present, replaces the quote
+# of every step of the home page (steps left out get none).
+
+quotes:
+  - slug: saint-exupery-perfection
+    original_language: fr
+    texts:
+      fr:
+        text: "Il semble que la perfection soit atteinte non quand il n'y a plus rien à ajouter, mais quand il n'y a plus rien à retrancher."
+        author: Antoine de Saint-Exupéry
+        work: Terre des hommes
+        date: "1939"
+      en:
+        text: "Perfection is attained not when there is nothing more to add, but when there is nothing more to take away."
+        author: Antoine de Saint-Exupéry
+        work: Wind, Sand and Stars
+        date: "1939"
+        translation_note: translated from French
+
+  - slug: boileau-clarity
+    original_language: fr
+    texts:
+      fr:
+        text: "Ce que l'on conçoit bien s'énonce clairement, et les mots pour le dire arrivent aisément."
+        author: Nicolas Boileau
+        work: L'Art poétique
+        date: "1674"
+      en:
+        text: "What is well conceived is clearly stated, and the words to say it come with ease."
+        author: Nicolas Boileau
+        work: The Art of Poetry
+        date: "1674"
+        translation_note: translated from French
+
+  - slug: confucius-names
+    original_language: zh
+    texts:
+      fr:
+        text: "Si les noms ne sont pas justes, le langage ne s'accorde pas ; si le langage ne s'accorde pas, les affaires n'aboutissent pas."
+        author: Confucius
+        work: Entretiens
+        date: XIII, 3
+        translation_note: traduit du chinois classique
+      en:
+        text: "If names be not correct, language is not in accordance with the truth of things. If language be not in accordance with the truth of things, affairs cannot be carried on to success."
+        author: Confucius
+        work: Analects
+        date: XIII, 3
+        translation_note: translated by James Legge
+
+  - slug: conan-doyle-data
+    original_language: en
+    texts:
+      fr:
+        text: "C'est une erreur capitale d'échafauder des théories avant d'avoir des données."
+        author: Arthur Conan Doyle
+        work: Un scandale en Bohême
+        date: "1891"
+        translation_note: traduit de l'anglais
+      en:
+        text: "It is a capital mistake to theorise before one has data."
+        author: Arthur Conan Doyle
+        work: A Scandal in Bohemia
+        date: "1891"
+
+  - slug: bloch-present
+    original_language: fr
+    texts:
+      fr:
+        text: "L'incompréhension du présent naît fatalement de l'ignorance du passé."
+        author: Marc Bloch
+        work: Apologie pour l'histoire
+        date: "1949"
+      en:
+        text: "Misunderstanding of the present is the inevitable consequence of ignorance of the past."
+        author: Marc Bloch
+        work: The Historian's Craft
+        date: "1949"
+        translation_note: translated from French
+
+  - slug: gall-simple-systems
+    original_language: en
+    texts:
+      fr:
+        text: "Un système complexe qui fonctionne est toujours issu d'un système simple qui fonctionnait."
+        author: John Gall
+        work: Systemantics
+        date: "1975"
+        translation_note: traduit de l'anglais
+      en:
+        text: "A complex system that works is invariably found to have evolved from a simple system that worked."
+        author: John Gall
+        work: Systemantics
+        date: "1975"
+
+  - slug: proverbs-counsellors
+    original_language: he
+    texts:
+      fr:
+        text: "Les projets échouent, faute d'une assemblée qui délibère ; mais ils réussissent quand il y a de nombreux conseillers."
+        author: Bible
+        work: Proverbes
+        date: "15.22"
+        translation_note: traduction Louis Segond
+      en:
+        text: "Without counsel purposes are disappointed: but in the multitude of counsellors they are established."
+        author: Bible
+        work: Proverbs
+        date: "15:22"
+        translation_note: King James Version
+
+journey:
+  interface: saint-exupery-perfection
+  api: boileau-clarity
+  domain: confucius-names
+  data: conan-doyle-data
+  return: bloch-present
+  long-loop: gall-simple-systems
+  response: proverbs-counsellors

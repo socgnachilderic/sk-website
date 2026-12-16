@@ -1,0 +1,17 @@
+[package]
+name = "site_domain"
+description = "Site bounded context: quotes and the journey of the home page"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sk_kernel.workspace = true
+
+thiserror.workspace = true
+
+[lints]
+workspace = true

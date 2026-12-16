@@ -1,0 +1,23 @@
+[package]
+name = "site_infrastructure"
+description = "Site adapters: PostgreSQL persistence"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+site_domain.workspace = true
+sk_kernel.workspace = true
+
+sqlx.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints]
+workspace = true

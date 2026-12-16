@@ -1,10 +1,13 @@
 //! `sk-cli`: administration tasks run from a terminal.
 //!
 //! ```text
-//! sk-cli migrate                       # apply pending database migrations
-//! sk-cli seed --config sk-config.yaml  # register the users listed in a file
+//! sk-cli migrate                                    # apply pending database migrations
+//! sk-cli seed --config sk-config.yaml               # register the users listed in a file
+//! sk-cli import-quotes --file content/quotes.yaml   # import quotes and the home journey
 //! ```
 
+mod import_quotes;
+mod quotes_file;
 mod seed;
 mod seed_file;
 
@@ -36,6 +39,13 @@ enum Command {
         #[arg(long, env = "WEBSITE_CONFIG_PATH")]
         config: PathBuf,
     },
+    /// Import quotes, and the steps of the home page they illustrate, from a
+    /// YAML file. Quotes with the same slug are replaced.
+    ImportQuotes {
+        /// Path to the YAML file (see `content-example/quotes.yaml`).
+        #[arg(long)]
+        file: PathBuf,
+    },
 }
 
 #[tokio::main]
@@ -57,6 +67,7 @@ async fn main() -> anyhow::Result<()> {
     match cli.command {
         Command::Migrate => migrate(&pool).await,
         Command::Seed { config } => seed::run(pool, &config).await,
+        Command::ImportQuotes { file } => import_quotes::run(pool, &file).await,
     }
 }
 

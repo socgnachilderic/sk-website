@@ -1,6 +1,6 @@
 [package]
 name = "sk-cli"
-description = "Administration command line: database migrations and seeding"
+description = "Administration command line: database migrations, seeding and content imports"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -16,6 +16,9 @@ path = "src/main.rs"
 identity_application.workspace = true
 identity_domain.workspace = true
 identity_infrastructure.workspace = true
+site_application.workspace = true
+site_domain.workspace = true
+site_infrastructure.workspace = true
 sk_kernel.workspace = true
 
 anyhow.workspace = true
