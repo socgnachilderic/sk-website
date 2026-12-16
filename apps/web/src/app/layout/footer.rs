@@ -4,7 +4,7 @@ use crate::features::profile::OwnerIdentity;
 use crate::shared::components::Logo;
 use crate::shared::i18n::{fill, use_messages};
 
-const GITHUB_PROFILE: &str = "https://github.com/socgnachilderic";
+pub(crate) const GITHUB_PROFILE: &str = "https://github.com/socgnachilderic";
 const SOURCE_REPOSITORY: &str = "https://github.com/socgnachilderic/sk-website";
 
 /// The foot of every page: who the owner is, where to follow them, and the

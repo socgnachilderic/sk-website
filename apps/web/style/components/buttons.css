@@ -28,6 +28,12 @@
     transform: translateX(3px);
   }
 
+  .btn-sm {
+    padding: 11px 18px;
+    font-size: 14.5px;
+    box-shadow: none;
+  }
+
   .icon-btn {
     display: grid;
     place-items: center;

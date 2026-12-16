@@ -3,13 +3,18 @@ use leptos_meta::{HashedStylesheet, MetaTags, provide_meta_context};
 use leptos_router::components::{Route, Router, Routes};
 use leptos_router::{SsrMode, path};
 
+use super::layout::DraftingAids;
 use super::pages::{HomePage, NotFoundPage};
 use crate::features::profile::provide_owner;
 use crate::shared::i18n::LanguageScope;
 
-/// Sets the theme before the first paint, so a dark page never flashes light:
-/// the visitor's stored choice, else the system preference.
-const THEME_SCRIPT: &str = r#"let t;try{t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"||t==="light"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light""#;
+/// Runs before the first paint:
+/// - sets the theme, so a dark page never flashes light: the visitor's stored
+///   choice, else the system preference;
+/// - on the first home page of a session, unless motion is reduced, asks the
+///   stylesheet for the prologue (event-storming notes folding into the
+///   circuit).
+const HEAD_SCRIPT: &str = r#"const r=document.documentElement;let t;try{t=localStorage.getItem("theme")}catch(e){}r.dataset.theme=t==="dark"||t==="light"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";try{if(/^\/(fr|en)\/?$/.test(location.pathname)&&!sessionStorage.getItem("built")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.setItem("built","1");r.classList.add("prologue")}}catch(e){}"#;
 
 /// Fonts of the first screen, fetched before the stylesheet asks for them.
 const PRELOADED_FONTS: [&str; 2] = [
@@ -26,7 +31,7 @@ pub fn shell(options: LeptosOptions) -> impl IntoView {
                 <meta charset="utf-8" />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
                 <meta name="color-scheme" content="light dark" />
-                <script inner_html=THEME_SCRIPT></script>
+                <script inner_html=HEAD_SCRIPT></script>
                 {PRELOADED_FONTS
                     .map(|font| {
                         view! { <link rel="preload" href=font r#as="font" r#type="font/woff2" crossorigin="" /> }
@@ -55,10 +60,12 @@ pub fn App() -> impl IntoView {
     view! {
         <Router>
             <LanguageScope>
-                <Routes fallback=NotFoundPage>
-                    <Route path=path!("/fr") view=HomePage ssr=SsrMode::Async />
-                    <Route path=path!("/en") view=HomePage ssr=SsrMode::Async />
-                </Routes>
+                <DraftingAids>
+                    <Routes fallback=NotFoundPage>
+                        <Route path=path!("/fr") view=HomePage ssr=SsrMode::Async />
+                        <Route path=path!("/en") view=HomePage ssr=SsrMode::Async />
+                    </Routes>
+                </DraftingAids>
             </LanguageScope>
         </Router>
     }

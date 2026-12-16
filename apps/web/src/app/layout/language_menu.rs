@@ -13,7 +13,10 @@ use crate::shared::i18n::{Lang, use_lang, use_messages};
 /// Opens on click, closes on a click elsewhere or with Escape (focus returns
 /// to the button). Choosing a language keeps the page and is remembered.
 #[component]
-pub(crate) fn LanguageMenu() -> impl IntoView {
+pub(crate) fn LanguageMenu(
+    /// Names the menu, so the button can point at it; unique in the page.
+    id: &'static str,
+) -> impl IntoView {
     let t = use_messages();
     let current = use_lang();
     let location = use_location();
@@ -48,7 +51,7 @@ pub(crate) fn LanguageMenu() -> impl IntoView {
                 class="lang-btn"
                 type="button"
                 aria-expanded=move || open.get().to_string()
-                aria-controls="lang-menu"
+                aria-controls=id
                 aria-label=move || t.get().language.button_label
                 node_ref=button
                 on:click=move |_| open.update(|open| *open = !*open)
@@ -56,7 +59,7 @@ pub(crate) fn LanguageMenu() -> impl IntoView {
                 {move || current.get().code().to_uppercase()}
                 <ChevronIcon />
             </button>
-            <div class="lang-menu" id="lang-menu">
+            <div class="lang-menu" id=id>
                 <p class="caption" aria-hidden="true">
                     {move || t.get().language.caption}
                 </p>

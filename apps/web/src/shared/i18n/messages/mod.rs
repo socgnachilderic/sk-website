@@ -14,10 +14,13 @@ pub(crate) use fr::FR;
 #[cfg_attr(test, derive(serde::Serialize))]
 pub(crate) struct Messages {
     pub(crate) meta: MetaMessages,
+    pub(crate) anchors: AnchorMessages,
     pub(crate) header: HeaderMessages,
     pub(crate) language: LanguageMessages,
     pub(crate) theme: ThemeMessages,
     pub(crate) home: HomeMessages,
+    pub(crate) drafting: DraftingMessages,
+    pub(crate) greeting: GreetingMessages,
     pub(crate) footer: FooterMessages,
     pub(crate) not_found: NotFoundMessages,
     pub(crate) unavailable: UnavailableMessages,
@@ -35,12 +38,32 @@ pub(crate) struct MetaMessages {
     pub(crate) share_image_alt: &'static str,
 }
 
+/// Fragment identifiers of the home page's sections, in the page's language.
+#[derive(Debug)]
+#[cfg_attr(test, derive(serde::Serialize))]
+pub(crate) struct AnchorMessages {
+    pub(crate) work: &'static str,
+    pub(crate) path: &'static str,
+    pub(crate) method: &'static str,
+    pub(crate) contact: &'static str,
+}
+
 #[derive(Debug)]
 #[cfg_attr(test, derive(serde::Serialize))]
 pub(crate) struct HeaderMessages {
     pub(crate) skip_link: &'static str,
     /// `{name}`
     pub(crate) home_link: &'static str,
+    pub(crate) navigation: &'static str,
+    pub(crate) work: &'static str,
+    pub(crate) path: &'static str,
+    pub(crate) method: &'static str,
+    pub(crate) contact: &'static str,
+    pub(crate) open_menu: &'static str,
+    pub(crate) close_menu: &'static str,
+    /// The title block of the drawing sheet, beside the logo on the first
+    /// screen.
+    pub(crate) sheet: &'static str,
 }
 
 #[derive(Debug)]
@@ -58,15 +81,100 @@ pub(crate) struct ThemeMessages {
     pub(crate) to_light: &'static str,
 }
 
+/// The journey of a request, told by the home page.
 #[derive(Debug)]
 #[cfg_attr(test, derive(serde::Serialize))]
 pub(crate) struct HomeMessages {
-    /// `{first_name}`. In French, a no-break space keeps « je » with its verb
-    /// when the heading wraps.
-    pub(crate) greeting: &'static str,
+    /// Written then erased in turn by the heading's pencil. The first,
+    /// `{first_name}`, is the one read without animation; in French a
+    /// no-break space keeps « je » with its verb when it wraps.
+    pub(crate) phrases: [&'static str; 4],
     pub(crate) lede: &'static str,
-    pub(crate) drawing_domain: &'static str,
-    pub(crate) drawing_dimension: &'static str,
+    pub(crate) contact_button: &'static str,
+    pub(crate) scroll_hint: &'static str,
+    pub(crate) skip_intro: &'static str,
+    pub(crate) interface: ChapterMessages,
+    pub(crate) api: ChapterMessages,
+    /// Gherkin lines as (keyword, rest): feature, scenario, then the steps.
+    pub(crate) gherkin: [(&'static str, &'static str); 5],
+    pub(crate) domain: ChapterMessages,
+    /// (value, label)
+    pub(crate) figures: [(&'static str, &'static str); 2],
+    pub(crate) practices: [&'static str; 5],
+    pub(crate) data: ChapterMessages,
+    pub(crate) back: ChapterMessages,
+    /// (period, step)
+    pub(crate) log: [(&'static str, &'static str); 5],
+    pub(crate) long_loop: ChapterMessages,
+    pub(crate) method_steps: [&'static str; 9],
+    pub(crate) response: ChapterMessages,
+    pub(crate) contact: ContactMessages,
+    pub(crate) drawing: DrawingMessages,
+}
+
+/// A step of the journey: its layer, its heading and what it says.
+#[derive(Debug)]
+#[cfg_attr(test, derive(serde::Serialize))]
+pub(crate) struct ChapterMessages {
+    pub(crate) layer: &'static str,
+    pub(crate) heading: &'static str,
+    pub(crate) body: &'static str,
+}
+
+#[derive(Debug)]
+#[cfg_attr(test, derive(serde::Serialize))]
+pub(crate) struct ContactMessages {
+    pub(crate) layer: &'static str,
+    pub(crate) heading: &'static str,
+    pub(crate) body: &'static str,
+    pub(crate) signoff: &'static str,
+    /// `{first_name}`
+    pub(crate) signature: &'static str,
+    pub(crate) github: &'static str,
+}
+
+/// Words drawn in the circuit. The drawing is decorative: screen readers
+/// skip it.
+#[derive(Debug)]
+#[cfg_attr(test, derive(serde::Serialize))]
+pub(crate) struct DrawingMessages {
+    pub(crate) interface: &'static str,
+    pub(crate) api: &'static str,
+    pub(crate) domain: &'static str,
+    pub(crate) contexts: [&'static str; 3],
+    /// The domain event, on two lines.
+    pub(crate) event: [&'static str; 2],
+    pub(crate) data: &'static str,
+    pub(crate) facts: &'static str,
+    pub(crate) trace: &'static str,
+    pub(crate) next: &'static str,
+    pub(crate) persona: &'static str,
+    /// The screen once the response is back, under « 200 OK ».
+    pub(crate) answered: &'static str,
+    /// The event-storming notes that fold into the circuit on a first visit.
+    pub(crate) notes: [&'static str; 9],
+    /// The product's long loop, around the circuit.
+    pub(crate) product_loop: [&'static str; 9],
+}
+
+/// The construction layer, shown with the D key.
+#[derive(Debug)]
+#[cfg_attr(test, derive(serde::Serialize))]
+pub(crate) struct DraftingMessages {
+    pub(crate) construction_on: &'static str,
+}
+
+/// A word for those who open the developer tools, and the tab title.
+#[derive(Debug)]
+#[cfg_attr(test, derive(serde::Serialize))]
+pub(crate) struct GreetingMessages {
+    pub(crate) console_title: &'static str,
+    /// `{source}`, `{contact}`
+    pub(crate) console_body: &'static str,
+    /// `{name}`
+    pub(crate) tab_ready: &'static str,
+    pub(crate) tab_waiting: &'static str,
+    pub(crate) tab_back: &'static str,
 }
 
 #[derive(Debug)]
@@ -133,6 +241,11 @@ mod tests {
                             format!("{prefix}.{key}")
                         };
                         walk(&path, value, into);
+                    }
+                }
+                Value::Array(items) => {
+                    for (index, item) in items.into_iter().enumerate() {
+                        walk(&format!("{prefix}.{index}"), item, into);
                     }
                 }
                 Value::String(text) => {

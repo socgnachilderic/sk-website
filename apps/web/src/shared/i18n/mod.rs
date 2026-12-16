@@ -9,4 +9,4 @@ mod negotiation;
 
 pub(crate) use context::{LanguageScope, use_lang, use_messages};
 pub(crate) use lang::Lang;
-pub(crate) use messages::{Messages, fill};
+pub(crate) use messages::{ChapterMessages, Messages, fill};

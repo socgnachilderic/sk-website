@@ -25,7 +25,18 @@ serde.workspace = true
 # Browser only
 console_error_panic_hook = { workspace = true, optional = true }
 wasm-bindgen = { workspace = true, optional = true }
-web-sys = { workspace = true, optional = true, features = ["HtmlDocument"] }
+wasm-bindgen-futures = { workspace = true, optional = true }
+web-sys = { workspace = true, optional = true, features = [
+    "DomRect",
+    "HtmlDocument",
+    "IntersectionObserver",
+    "IntersectionObserverEntry",
+    "IntersectionObserverInit",
+    "MediaQueryList",
+    "Storage",
+    "SvgGeometryElement",
+    "SvgPoint",
+] }
 
 # Server only
 anyhow = { workspace = true, optional = true }
@@ -34,6 +45,8 @@ dotenvy = { workspace = true, optional = true }
 identity_application = { workspace = true, optional = true }
 identity_infrastructure = { workspace = true, optional = true }
 leptos_axum = { workspace = true, optional = true }
+site_application = { workspace = true, optional = true }
+site_infrastructure = { workspace = true, optional = true }
 sk_kernel = { workspace = true, optional = true }
 sqlx = { workspace = true, optional = true }
 tokio = { workspace = true, optional = true }
@@ -46,6 +59,7 @@ hydrate = [
     "leptos/hydrate",
     "dep:console_error_panic_hook",
     "dep:wasm-bindgen",
+    "dep:wasm-bindgen-futures",
     "dep:web-sys",
 ]
 ssr = [
@@ -58,6 +72,8 @@ ssr = [
     "dep:identity_application",
     "dep:identity_infrastructure",
     "dep:leptos_axum",
+    "dep:site_application",
+    "dep:site_infrastructure",
     "dep:sk_kernel",
     "dep:sqlx",
     "dep:tokio",

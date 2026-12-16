@@ -14,24 +14,6 @@
     stroke-width: 4;
     stroke-linecap: round;
   }
-  .module rect {
-    fill: var(--surface);
-    stroke: var(--ink);
-    stroke-width: 3;
-  }
-  .ink {
-    fill: var(--ink);
-  }
-  .accent {
-    fill: var(--accent);
-  }
-  .draft rect {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 2;
-    stroke-dasharray: 5 5;
-  }
-  .label,
   .note {
     font: 500 11px/1 var(--font-mono);
     fill: var(--ink-2);

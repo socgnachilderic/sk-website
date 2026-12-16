@@ -1,13 +1,11 @@
 //! The owner's public identity, read from the identity bounded context.
 
 mod api;
-mod components;
 mod model;
 
 use leptos::prelude::*;
 
 pub(crate) use api::fetch_owner_identity;
-pub(crate) use components::Hero;
 pub(crate) use model::OwnerIdentity;
 
 /// The owner's identity, read once per page load and shared by the header,
