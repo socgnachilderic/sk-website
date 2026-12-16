@@ -6,27 +6,29 @@ use crate::app::routes::Page;
 use crate::features::availability::{
     AvailabilityView, Status, fetch_admin_availabilities, state_availability,
 };
+use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::hydration::use_hydrated;
-use crate::shared::i18n::{fill, use_lang, use_messages};
 
 /// The owner states their availability for a new position and for a mission.
 /// Anyone else is sent to the sign-in page by the server.
 #[component]
 pub(crate) fn AdminAvailabilityPage() -> impl IntoView {
-    let t = use_messages();
-    let lang = use_lang();
+    let i18n = use_i18n();
     let availabilities = Resource::new(
-        move || lang.get(),
+        move || i18n.get_locale(),
         |lang| fetch_admin_availabilities(lang.code().to_owned()),
     );
 
     view! {
-        <Desk title=|t| t.admin.availability_title sheet=|t| t.admin.sheet>
+        <Desk
+            title=|locale, name| td_string!(locale, admin.availability_title, name = name).to_string()
+            sheet=|locale| td_string!(locale, admin.sheet)
+        >
             <section class="panel">
-                <h1>{move || t.get().admin.availability_heading}</h1>
-                <p>{move || t.get().admin.availability_body}</p>
-                <a class="back" href=move || Page::Account.path(lang.get())>
-                    {move || t.get().admin.back_to_account}
+                <h1>{move || t_string!(i18n, admin.availability_heading)}</h1>
+                <p>{move || t_string!(i18n, admin.availability_body)}</p>
+                <a class="back" href=move || Page::Account.path(i18n.get_locale())>
+                    {move || t_string!(i18n, admin.back_to_account)}
                 </a>
             </section>
             <Suspense>
@@ -50,7 +52,7 @@ pub(crate) fn AdminAvailabilityPage() -> impl IntoView {
 /// button that saves it.
 #[component]
 fn AvailabilityForm(availability: AvailabilityView) -> impl IntoView {
-    let t = use_messages();
+    let i18n = use_i18n();
     let kind = availability.kind;
     let chosen = RwSignal::new(availability.status);
     let updated = RwSignal::new(availability.updated);
@@ -81,7 +83,7 @@ fn AvailabilityForm(availability: AvailabilityView) -> impl IntoView {
     view! {
         <form class="panel availability-form" on:submit=save>
             <fieldset>
-                <legend>{move || kind.label(t.get())}</legend>
+                <legend>{move || kind.label(i18n.get_locale())}</legend>
                 {Status::ALL
                     .into_iter()
                     .map(|status| {
@@ -101,7 +103,7 @@ fn AvailabilityForm(availability: AvailabilityView) -> impl IntoView {
                                     }
                                 />
                                 <i aria-hidden="true"></i>
-                                {move || status.label(t.get())}
+                                {move || status.label(i18n.get_locale())}
                             </label>
                         }
                     })
@@ -109,22 +111,22 @@ fn AvailabilityForm(availability: AvailabilityView) -> impl IntoView {
             </fieldset>
             <p class="hint">
                 {move || match updated.get() {
-                    Some(day) => fill(t.get().availability.updated, "date", &day.written(t.get())),
-                    None => t.get().admin.never_stated.to_owned(),
+                    Some(day) => t_string!(i18n, availability.updated, date = &day.written(i18n.get_locale())).to_string(),
+                    None => t_string!(i18n, admin.never_stated).to_owned(),
                 }}
             </p>
             <button class="btn" type="submit" disabled=move || pending.get() || !hydrated.get() || chosen.get().is_none()>
-                {move || t.get().admin.save}
+                {move || t_string!(i18n, admin.save)}
             </button>
             <p class="done" role="status">
                 {move || match outcome.get() {
-                    Some(true) => Some(t.get().admin.saved),
+                    Some(true) => Some(t_string!(i18n, admin.saved)),
                     _ => None,
                 }}
             </p>
             <p class="failure" role="alert">
                 {move || match outcome.get() {
-                    Some(false) => Some(t.get().admin.failed),
+                    Some(false) => Some(t_string!(i18n, admin.failed)),
                     _ => None,
                 }}
             </p>

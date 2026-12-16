@@ -6,8 +6,8 @@ use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos::web_sys::Element;
 
+use crate::i18n::{t_string, use_i18n};
 use crate::shared::browser::{self, bounds};
-use crate::shared::i18n::use_messages;
 
 /// The boxes the construction layer can measure.
 const MEASURABLE: &str = "section, .copy, .contact-card, .btn, .link, h1, h2, h3, p, .chips, .figures, .log, .tools, .logo, .layout-container, .foot";
@@ -65,7 +65,7 @@ fn mark_measured(element: Option<&Element>) {
 /// Must wrap the routes, so the pages find the readout.
 #[component]
 pub(crate) fn DraftingAids(children: Children) -> impl IntoView {
-    let t = use_messages();
+    let i18n = use_i18n();
     let readout = Readout {
         text: RwSignal::new(String::new()),
         at: RwSignal::new((0.0, 0.0)),
@@ -144,7 +144,7 @@ pub(crate) fn DraftingAids(children: Children) -> impl IntoView {
             {move || readout.text.get()}
         </div>
         <span class="construct-tag" aria-live="polite">
-            {move || readout.measuring.get().then(|| t.get().drafting.construction_on)}
+            {move || readout.measuring.get().then(|| t_string!(i18n, drafting.construction_on))}
         </span>
     }
 }

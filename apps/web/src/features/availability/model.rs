@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
-use crate::shared::i18n::{Date, Messages, fill};
+use crate::i18n::{Locale, td_string};
+use crate::shared::i18n::Date;
 
 /// What the owner may be available for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -20,8 +21,11 @@ impl Kind {
         }
     }
 
-    pub(crate) fn label(self, t: &Messages) -> &'static str {
-        t.availability.kinds[self as usize]
+    pub(crate) fn label(self, locale: Locale) -> &'static str {
+        match self {
+            Self::Position => td_string!(locale, availability.kinds.position),
+            Self::Mission => td_string!(locale, availability.kinds.mission),
+        }
     }
 
     #[cfg(feature = "ssr")]
@@ -48,8 +52,12 @@ impl Status {
         }
     }
 
-    pub(crate) fn label(self, t: &Messages) -> &'static str {
-        t.availability.statuses[self as usize]
+    pub(crate) fn label(self, locale: Locale) -> &'static str {
+        match self {
+            Self::Available => td_string!(locale, availability.statuses.available),
+            Self::Listening => td_string!(locale, availability.statuses.listening),
+            Self::Unavailable => td_string!(locale, availability.statuses.unavailable),
+        }
     }
 
     #[cfg(feature = "ssr")]
@@ -100,7 +108,7 @@ impl AvailabilityView {
 
 /// The start of the link preview, once both availabilities are stated:
 /// « Nouveau poste : disponible · mission : à l'écoute (au 16 décembre 2026). »
-pub(crate) fn share_line(t: &Messages, availabilities: &[AvailabilityView]) -> Option<String> {
+pub(crate) fn share_line(locale: Locale, availabilities: &[AvailabilityView]) -> Option<String> {
     let status = |kind: Kind| {
         availabilities
             .iter()
@@ -111,19 +119,21 @@ pub(crate) fn share_line(t: &Messages, availabilities: &[AvailabilityView]) -> O
         .iter()
         .filter_map(|availability| availability.updated)
         .max_by_key(|day| (day.year, day.month, day.day))?;
-    let line = fill(
-        t.availability.share,
-        "position",
-        status(Kind::Position)?.label(t),
-    );
-    let line = fill(&line, "mission", status(Kind::Mission)?.label(t));
-    Some(fill(&line, "date", &latest.written(t)))
+    Some(
+        td_string!(
+            locale,
+            availability.share,
+            position = status(Kind::Position)?.label(locale),
+            mission = status(Kind::Mission)?.label(locale),
+            date = latest.written(locale)
+        )
+        .to_string(),
+    )
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::shared::i18n::Lang;
 
     fn stated(kind: Kind, status: Status, day: u32) -> AvailabilityView {
         AvailabilityView {
@@ -145,13 +155,13 @@ mod tests {
         ];
 
         assert_eq!(
-            share_line(Lang::Fr.messages(), &both).as_deref(),
+            share_line(Locale::fr, &both).as_deref(),
             Some(
                 "Nouveau poste\u{a0}: disponible · mission\u{a0}: à l'écoute (au 16 décembre 2026)."
             )
         );
         assert_eq!(
-            share_line(Lang::En.messages(), &both).as_deref(),
+            share_line(Locale::en, &both).as_deref(),
             Some("New position: available · mission: open to offers (as of December 16, 2026).")
         );
     }
@@ -160,6 +170,6 @@ mod tests {
     fn the_preview_waits_for_both() {
         let one = [stated(Kind::Position, Status::Available, 2)];
 
-        assert_eq!(share_line(Lang::Fr.messages(), &one), None);
+        assert_eq!(share_line(Locale::fr, &one), None);
     }
 }

@@ -8,13 +8,13 @@ use axum::http::header::{ACCEPT_LANGUAGE, CONTENT_TYPE, COOKIE, VARY};
 use axum::response::{IntoResponse, Redirect, Response};
 
 use crate::app::routes::Page;
-use crate::shared::i18n::Lang;
+use crate::i18n::Locale;
 
 /// `/` has no language: send the visitor to the home page in the language
 /// they chose before, else in their browser's language.
 pub(super) async fn language_redirect(headers: HeaderMap) -> Response {
     let header = |name| headers.get(name).and_then(|value| value.to_str().ok());
-    let lang = Lang::negotiate(header(COOKIE), header(ACCEPT_LANGUAGE));
+    let lang = Locale::negotiate(header(COOKIE), header(ACCEPT_LANGUAGE));
     (
         [(VARY, "Accept-Language, Cookie")],
         Redirect::temporary(Page::Home.path(lang)),
@@ -35,7 +35,7 @@ pub(super) fn robots(origin: &str) -> Response {
 fn robots_txt(origin: &str) -> String {
     let mut body = String::from("User-agent: *\nDisallow: /api/\nDisallow: /auth/\n");
     for page in Page::ALL.into_iter().filter(|page| !page.is_public()) {
-        for lang in Lang::ALL {
+        for lang in Locale::ALL {
             _ = writeln!(body, "Disallow: {}", page.path(lang));
         }
     }
@@ -60,9 +60,9 @@ fn sitemap_xml(origin: &str) -> String {
         "\n",
     ));
     for page in Page::ALL.into_iter().filter(|page| page.is_public()) {
-        for lang in Lang::ALL {
+        for lang in Locale::ALL {
             _ = writeln!(xml, "  <url>\n    <loc>{origin}{}</loc>", page.path(lang));
-            for alternate in Lang::ALL {
+            for alternate in Locale::ALL {
                 _ = writeln!(
                     xml,
                     r#"    <xhtml:link rel="alternate" hreflang="{}" href="{origin}{}"/>"#,
@@ -89,7 +89,7 @@ mod tests {
     fn the_sitemap_lists_every_public_page_with_its_translations() {
         let xml = sitemap_xml("https://example.com");
         let public = Page::ALL.iter().filter(|page| page.is_public()).count();
-        assert_eq!(xml.matches("<url>").count(), public * Lang::ALL.len());
+        assert_eq!(xml.matches("<url>").count(), public * Locale::ALL.len());
         assert!(!xml.contains("/fr/account"));
         assert!(xml.contains("<loc>https://example.com/fr</loc>"));
         assert!(xml.contains(r#"hreflang="en" href="https://example.com/en""#));

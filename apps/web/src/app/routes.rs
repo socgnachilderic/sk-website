@@ -5,7 +5,28 @@
 //! hand, they ask this table, so changing an address is a one-line change. The router in [`super::root`] declares the
 //! same addresses; a test checks that both agree.
 
-use crate::shared::i18n::Lang;
+use crate::i18n::Locale;
+
+/// A section of the home page, reached by its anchor. Like the segments of
+/// the addresses, anchors are the same in both languages.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum HomeSection {
+    Work,
+    Path,
+    Method,
+    Contact,
+}
+
+impl HomeSection {
+    pub(crate) fn anchor(self) -> &'static str {
+        match self {
+            Self::Work => "projects",
+            Self::Path => "path",
+            Self::Method => "method",
+            Self::Contact => "contact",
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Page {
@@ -23,16 +44,16 @@ impl Page {
         Self::AdminAvailability,
     ];
 
-    pub(crate) fn path(self, lang: Lang) -> &'static str {
+    pub(crate) fn path(self, lang: Locale) -> &'static str {
         match (self, lang) {
-            (Self::Home, Lang::Fr) => "/fr",
-            (Self::Home, Lang::En) => "/en",
-            (Self::SignIn, Lang::Fr) => "/fr/sign-in",
-            (Self::SignIn, Lang::En) => "/en/sign-in",
-            (Self::Account, Lang::Fr) => "/fr/account",
-            (Self::Account, Lang::En) => "/en/account",
-            (Self::AdminAvailability, Lang::Fr) => "/fr/admin/availability",
-            (Self::AdminAvailability, Lang::En) => "/en/admin/availability",
+            (Self::Home, Locale::fr) => "/fr",
+            (Self::Home, Locale::en) => "/en",
+            (Self::SignIn, Locale::fr) => "/fr/sign-in",
+            (Self::SignIn, Locale::en) => "/en/sign-in",
+            (Self::Account, Locale::fr) => "/fr/account",
+            (Self::Account, Locale::en) => "/en/account",
+            (Self::AdminAvailability, Locale::fr) => "/fr/admin/availability",
+            (Self::AdminAvailability, Locale::en) => "/en/admin/availability",
         }
     }
 
@@ -44,25 +65,25 @@ impl Page {
     }
 
     /// The page and language an address leads to, if the table knows it.
-    pub(crate) fn locate(path: &str) -> Option<(Self, Lang)> {
+    pub(crate) fn locate(path: &str) -> Option<(Self, Locale)> {
         let path = match path.trim_end_matches('/') {
             "" => "/",
             trimmed => trimmed,
         };
         Self::ALL
             .into_iter()
-            .flat_map(|page| Lang::ALL.map(|lang| (page, lang)))
+            .flat_map(|page| Locale::ALL.map(|lang| (page, lang)))
             .find(|(page, lang)| page.path(*lang) == path)
     }
 }
 
 /// The address of the page on screen in another language: the same page when
 /// the table knows it, otherwise the same address under the other language.
-pub(crate) fn translate_path(path: &str, to: Lang) -> String {
+pub(crate) fn translate_path(path: &str, to: Locale) -> String {
     if let Some((page, _)) = Page::locate(path) {
         return page.path(to).to_owned();
     }
-    let rest = Lang::from_path(path).map_or(path, |from| &path[1 + from.code().len()..]);
+    let rest = Locale::from_path(path).map_or(path, |from| &path[1 + from.code().len()..]);
     format!("/{}{}", to.code(), rest.trim_end_matches('/'))
 }
 
@@ -73,15 +94,15 @@ mod tests {
     #[test]
     fn addresses_differ_only_by_their_language() {
         for page in Page::ALL {
-            let segments = |lang: Lang| page.path(lang)[1 + lang.code().len()..].to_owned();
-            assert_eq!(segments(Lang::Fr), segments(Lang::En), "{page:?}");
+            let segments = |lang: Locale| page.path(lang)[1 + lang.code().len()..].to_owned();
+            assert_eq!(segments(Locale::fr), segments(Locale::en), "{page:?}");
         }
     }
 
     #[test]
     fn every_page_is_found_at_its_own_address() {
         for page in Page::ALL {
-            for lang in Lang::ALL {
+            for lang in Locale::ALL {
                 assert_eq!(Page::locate(page.path(lang)), Some((page, lang)));
             }
         }
@@ -90,8 +111,8 @@ mod tests {
     #[test]
     fn every_address_starts_with_its_language() {
         for page in Page::ALL {
-            for lang in Lang::ALL {
-                assert_eq!(Lang::from_path(page.path(lang)), Some(lang), "{page:?}");
+            for lang in Locale::ALL {
+                assert_eq!(Locale::from_path(page.path(lang)), Some(lang), "{page:?}");
             }
         }
     }
@@ -107,21 +128,21 @@ mod tests {
 
     #[test]
     fn locate_ignores_a_trailing_slash() {
-        assert_eq!(Page::locate("/fr/"), Some((Page::Home, Lang::Fr)));
+        assert_eq!(Page::locate("/fr/"), Some((Page::Home, Locale::fr)));
         assert_eq!(Page::locate("/"), None);
         assert_eq!(Page::locate("/de"), None);
     }
 
     #[test]
     fn translate_path_keeps_the_page() {
-        assert_eq!(translate_path("/fr", Lang::En), "/en");
-        assert_eq!(translate_path("/en/", Lang::Fr), "/fr");
+        assert_eq!(translate_path("/fr", Locale::en), "/en");
+        assert_eq!(translate_path("/en/", Locale::fr), "/fr");
     }
 
     #[test]
     fn translate_path_moves_an_unknown_address_to_the_other_language() {
-        assert_eq!(translate_path("/fr/nowhere", Lang::En), "/en/nowhere");
-        assert_eq!(translate_path("/nowhere/", Lang::Fr), "/fr/nowhere");
-        assert_eq!(translate_path("/", Lang::Fr), "/fr");
+        assert_eq!(translate_path("/fr/nowhere", Locale::en), "/en/nowhere");
+        assert_eq!(translate_path("/nowhere/", Locale::fr), "/fr/nowhere");
+        assert_eq!(translate_path("/", Locale::fr), "/fr");
     }
 }

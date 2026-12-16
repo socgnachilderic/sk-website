@@ -18,12 +18,12 @@ use self::circuit::Circuit;
 use self::contact::ContactCard;
 use self::track::{CHAPTERS, Stops, Track};
 use crate::app::layout::{PageMeta, SiteFooter, SiteHeader, WithOwner, use_readout};
-use crate::app::routes::Page;
+use crate::app::routes::{HomeSection, Page};
 use crate::features::availability::{provide_availabilities, share_line};
 use crate::features::profile::OwnerIdentity;
 use crate::features::quotes::{QuoteView, fetch_journey_quotes};
+use crate::i18n::{scope_locale, t_string, td_string, use_i18n};
 use crate::shared::browser::{self, Point, bounds};
-use crate::shared::i18n::{fill, use_lang, use_messages};
 
 /// The quotes of the journey, in the page's language.
 type JourneyQuotes = Resource<Result<Vec<QuoteView>, ServerFnError>>;
@@ -60,13 +60,15 @@ pub(super) struct Journey {
 
 impl Journey {
     fn new(first_name: String) -> Self {
-        let t = use_messages();
+        let i18n = use_i18n();
         let phrases = Signal::derive(move || {
-            let phrases = t.get().home.phrases;
-            let mut phrases: Vec<String> =
-                phrases.iter().map(|&phrase| phrase.to_owned()).collect();
-            phrases[0] = fill(&phrases[0], "first_name", &first_name);
-            phrases
+            let locale = scope_locale!(i18n.get_locale(), home.phrases);
+            vec![
+                td_string!(locale, greeting, first_name = &first_name).to_string(),
+                td_string!(locale, design).to_owned(),
+                td_string!(locale, code).to_owned(),
+                td_string!(locale, run).to_owned(),
+            ]
         });
         let written = phrases.with_untracked(|phrases| phrases[0].chars().count());
         Self {
@@ -89,10 +91,9 @@ impl Journey {
 
 #[component]
 pub(crate) fn HomePage() -> impl IntoView {
-    let t = use_messages();
-    let lang = use_lang();
+    let i18n = use_i18n();
     let quotes: JourneyQuotes = Resource::new(
-        move || lang.get(),
+        move || i18n.get_locale(),
         |lang| fetch_journey_quotes(lang.code().to_owned()),
     );
     let availabilities = provide_availabilities();
@@ -100,12 +101,12 @@ pub(crate) fn HomePage() -> impl IntoView {
     view! {
         <WithOwner render=move |owner: OwnerIdentity| {
             let name = owner.full_name();
-            let title = Signal::derive(move || fill(t.get().meta.home_title, "name", &name));
+            let title = Signal::derive(move || t_string!(i18n, meta.home_title, name = &name).to_string());
             // The link preview opens with the availability, once stated.
             let share = Signal::derive(move || {
                 let stated = availabilities.get().and_then(Result::ok).unwrap_or_default();
-                let line = share_line(t.get(), &stated);
-                let rest = t.get().meta.share_description;
+                let line = share_line(i18n.get_locale(), &stated);
+                let rest = t_string!(i18n, meta.share_description);
                 line.map_or_else(|| rest.to_owned(), |line| format!("{line} {rest}"))
             });
             view! {
@@ -124,7 +125,7 @@ pub(crate) fn HomePage() -> impl IntoView {
 
 #[component]
 fn JourneyView(first_name: String, quotes: JourneyQuotes) -> impl IntoView {
-    let t = use_messages();
+    let i18n = use_i18n();
     let journey = Journey::new(first_name);
     let step = journey.step();
     let schema = Memo::new(move |_| track::shows_schema(journey.progress.get()));
@@ -153,7 +154,7 @@ fn JourneyView(first_name: String, quotes: JourneyQuotes) -> impl IntoView {
                     type="button"
                     on:click=move |_| browser::set_root_class("prologue", false)
                 >
-                    {move || t.get().home.skip_intro}
+                    {move || t_string!(i18n, home.skip_intro)}
                 </button>
             </div>
             <Chapters journey quotes refs=chapters />
@@ -292,7 +293,7 @@ fn end_prologue() {
 fn Greeting(owner: OwnerIdentity) -> impl IntoView {
     const LOGO: &str = "\n  ▄▄▄  ▄  ▄  ▄▄▄\n  ▀▄▄  █▄▀  █\n  ▄▄▀  █ ▀▄ ▀▄▄\n";
     const SOURCE: &str = "https://github.com/socgnachilderic/sk-website";
-    let t = use_messages();
+    let i18n = use_i18n();
     let name = owner.full_name();
 
     // Shows `flash` for a moment, unless the title changed meanwhile.
@@ -308,33 +309,32 @@ fn Greeting(owner: OwnerIdentity) -> impl IntoView {
     };
 
     Effect::new(move |_| {
-        let greeting = &t.get_untracked().greeting;
+        let locale = scope_locale!(i18n.get_locale_untracked(), greeting);
         let contact = format!(
             "{}#{}",
             browser::page_address(),
-            t.get_untracked().anchors.contact
+            HomeSection::Contact.anchor()
         );
-        let body = fill(
-            &fill(greeting.console_body, "source", SOURCE),
-            "contact",
-            &contact,
+        let body = td_string!(locale, console_body, source = SOURCE, contact = contact).to_string();
+        browser::log_greeting(LOGO, td_string!(locale, console_title), &body);
+        flash(
+            td_string!(locale, tab_ready, name = &name).to_string(),
+            1800,
         );
-        browser::log_greeting(LOGO, greeting.console_title, &body);
-        flash(fill(greeting.tab_ready, "name", &name), 1800);
     });
 
     let hidden_title = StoredValue::new(String::new());
     let visibility = window_event_listener(leptos::ev::visibilitychange, move |_| {
-        let greeting = &t.get_untracked().greeting;
+        let locale = scope_locale!(i18n.get_locale_untracked(), greeting);
         if browser::document_hidden() {
             hidden_title.set_value(browser::document_title());
-            browser::set_document_title(greeting.tab_waiting);
+            browser::set_document_title(td_string!(locale, tab_waiting));
         } else {
             let title = hidden_title.get_value();
             if !title.is_empty() {
                 browser::set_document_title(&title);
             }
-            flash(greeting.tab_back.to_owned(), 1400);
+            flash(td_string!(locale, tab_back).to_owned(), 1400);
         }
     });
     on_cleanup(move || visibility.remove());

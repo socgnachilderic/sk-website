@@ -1,8 +1,8 @@
 use leptos::prelude::*;
 use leptos_meta::{Meta, Title};
 
+use crate::i18n::{t_string, use_i18n};
 use crate::shared::components::Logo;
-use crate::shared::i18n::use_messages;
 
 /// Shown when a page cannot be built, for instance when the database is down.
 /// Answers 503 so that search engines come back later.
@@ -15,16 +15,16 @@ pub(crate) fn UnavailablePage() -> impl IntoView {
         response.set_status(StatusCode::SERVICE_UNAVAILABLE);
         response.insert_header(RETRY_AFTER, HeaderValue::from_static("300"));
     }
-    let t = use_messages();
+    let i18n = use_i18n();
 
     view! {
-        <Title text=move || t.get().unavailable.title />
+        <Title text=move || t_string!(i18n, unavailable.title) />
         <Meta name="robots" content="noindex" />
         <main class="unavailable" id="content">
             <div class="layout-container">
                 <Logo />
-                <h1>{move || t.get().unavailable.heading}</h1>
-                <p>{move || t.get().unavailable.body}</p>
+                <h1>{move || t_string!(i18n, unavailable.heading)}</h1>
+                <p>{move || t_string!(i18n, unavailable.body)}</p>
             </div>
         </main>
     }

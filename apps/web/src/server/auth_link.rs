@@ -17,7 +17,7 @@ use sk_kernel::{Language, QueryHandler};
 use super::{AppState, session};
 use crate::app::routes::Page;
 use crate::features::account::AccessFailure;
-use crate::shared::i18n::Lang;
+use crate::i18n::Locale;
 
 pub(super) async fn open(
     state: AppState,
@@ -25,7 +25,7 @@ pub(super) async fn open(
     headers: HeaderMap,
 ) -> Response {
     let header = |name| headers.get(name).and_then(|value| value.to_str().ok());
-    let visitor_lang = Lang::negotiate(header(COOKIE), header(ACCEPT_LANGUAGE));
+    let visitor_lang = Locale::negotiate(header(COOKIE), header(ACCEPT_LANGUAGE));
     let refused = |failure: AccessFailure| {
         let reason = failure.link_reason();
         Redirect::to(&format!(
@@ -47,8 +47,8 @@ pub(super) async fn open(
             match checked {
                 Ok(destination) => {
                     let lang = match destination.language {
-                        Language::French => Lang::Fr,
-                        Language::English => Lang::En,
+                        Language::French => Locale::fr,
+                        Language::English => Locale::en,
                     };
                     let cookie = session::set(
                         session::LINK,

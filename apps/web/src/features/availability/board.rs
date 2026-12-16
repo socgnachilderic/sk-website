@@ -1,13 +1,13 @@
 use leptos::prelude::*;
 
 use super::{AvailabilityResource, AvailabilityView, Status};
-use crate::shared::i18n::{fill, use_messages};
+use crate::i18n::{t_string, use_i18n};
 
 /// On the home page: the owner's availability, each with its date, and the
 /// promise that every proposal is read. Nothing until the owner states one.
 #[component]
 pub(crate) fn AvailabilityBoard() -> impl IntoView {
-    let t = use_messages();
+    let i18n = use_i18n();
     let resource = expect_context::<AvailabilityResource>();
 
     view! {
@@ -20,7 +20,7 @@ pub(crate) fn AvailabilityBoard() -> impl IntoView {
                     .filter(|availability| availability.status.is_some())
                     .collect();
                 (!stated.is_empty()).then(|| view! {
-                    <section class="availability" aria-label=move || t.get().availability.heading>
+                    <section class="availability" aria-label=move || t_string!(i18n, availability.heading)>
                         <ul>
                             {stated
                                 .into_iter()
@@ -30,13 +30,13 @@ pub(crate) fn AvailabilityBoard() -> impl IntoView {
                                     view! {
                                         <li data-status=status.map(Status::code)>
                                             <i aria-hidden="true"></i>
-                                            <span class="kind">{move || availability.kind.label(t.get())}</span>
+                                            <span class="kind">{move || availability.kind.label(i18n.get_locale())}</span>
                                             " · "
-                                            <b>{move || status.map(|status| status.label(t.get()))}</b>
+                                            <b>{move || status.map(|status| status.label(i18n.get_locale()))}</b>
                                             <small>
                                                 {move || {
                                                     updated.map(|day| {
-                                                        fill(t.get().availability.updated, "date", &day.written(t.get()))
+                                                        t_string!(i18n, availability.updated, date = &day.written(i18n.get_locale())).to_string()
                                                     })
                                                 }}
                                             </small>
@@ -45,7 +45,7 @@ pub(crate) fn AvailabilityBoard() -> impl IntoView {
                                 })
                                 .collect_view()}
                         </ul>
-                        <p>{move || t.get().availability.every_proposal}</p>
+                        <p>{move || t_string!(i18n, availability.every_proposal)}</p>
                     </section>
                 })
             })}

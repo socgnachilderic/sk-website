@@ -17,6 +17,8 @@
 
 pub mod app;
 mod features;
+// The `i18n` module `leptos_i18n` generates from `locales/` (see `build.rs`).
+include!(concat!(env!("OUT_DIR"), "/i18n/mod.rs"));
 #[cfg(feature = "ssr")]
 pub mod server;
 mod shared;

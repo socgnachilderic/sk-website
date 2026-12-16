@@ -7,11 +7,11 @@ use leptos::web_sys::Element;
 use leptos_router::hooks::use_location;
 
 use super::{LanguageMenu, ThemeToggle};
-use crate::app::routes::Page;
+use crate::app::routes::{HomeSection, Page};
 use crate::features::profile::OwnerIdentity;
+use crate::i18n::{t_string, use_i18n};
 use crate::shared::browser;
 use crate::shared::components::Logo;
-use crate::shared::i18n::{Messages, fill, use_lang, use_messages};
 
 /// Distance scrolled, in pixels, past which the bar tightens.
 const TIGHTEN_AFTER: f64 = 8.0;
@@ -116,13 +116,12 @@ impl BarState {
 
 /// The address of a home page section: on the home page itself, the anchor
 /// alone.
-fn use_section_link() -> impl Fn(fn(&Messages) -> &'static str) -> String + Copy {
-    let t = use_messages();
-    let lang = use_lang();
+fn use_section_link() -> impl Fn(HomeSection) -> String + Copy {
+    let i18n = use_i18n();
     let location = use_location();
-    move |anchor| {
-        let anchor = anchor(t.get());
-        let home = Page::Home.path(lang.get());
+    move |section: HomeSection| {
+        let anchor = section.anchor();
+        let home = Page::Home.path(i18n.get_locale());
         if location.pathname.get().trim_end_matches('/') == home {
             format!("#{anchor}")
         } else {
@@ -140,21 +139,20 @@ fn use_section_link() -> impl Fn(fn(&Messages) -> &'static str) -> String + Copy
 /// first screen, like the title block of a drawing.
 #[component]
 pub(crate) fn SiteHeader(owner: OwnerIdentity, #[prop(optional)] cartouche: bool) -> impl IntoView {
-    let t = use_messages();
-    let lang = use_lang();
+    let i18n = use_i18n();
     let section = use_section_link();
     let name = owner.full_name();
     let home_label = {
         let name = name.clone();
-        move || fill(t.get().header.home_link, "name", &name)
+        move || t_string!(i18n, header.home_link, name = &name).to_string()
     };
-    let home = move || Page::Home.path(lang.get());
+    let home = move || Page::Home.path(i18n.get_locale());
     let bar = BarState::follow_scroll(cartouche);
     let menu_open = RwSignal::new(false);
 
     view! {
         <a class="skip-link" href="#content">
-            {move || t.get().header.skip_link}
+            {move || t_string!(i18n, header.skip_link)}
         </a>
         {cartouche
             .then(|| {
@@ -163,7 +161,7 @@ pub(crate) fn SiteHeader(owner: OwnerIdentity, #[prop(optional)] cartouche: bool
                         <a class="logo" href=home aria-label=home_label.clone()>
                             <Logo />
                         </a>
-                        <span class="cart-sheet">{move || t.get().header.sheet}</span>
+                        <span class="cart-sheet">{move || t_string!(i18n, header.sheet)}</span>
                     </div>
                 }
             })}
@@ -183,9 +181,9 @@ pub(crate) fn SiteHeader(owner: OwnerIdentity, #[prop(optional)] cartouche: bool
             <div class="layout-container nav-row">
                 <a class="logo" href=home aria-label=home_label>
                     <Logo />
-                    <span>{name}<small>{move || t.get().meta.job_title}</small></span>
+                    <span>{name}<small>{move || t_string!(i18n, meta.job_title)}</small></span>
                 </a>
-                <nav aria-label=move || t.get().header.navigation>
+                <nav aria-label=move || t_string!(i18n, header.navigation)>
                     <ul class="links">
                         <SectionLinks />
                     </ul>
@@ -193,8 +191,8 @@ pub(crate) fn SiteHeader(owner: OwnerIdentity, #[prop(optional)] cartouche: bool
                 <div class="tools">
                     <LanguageMenu id="lang-menu" />
                     <ThemeToggle />
-                    <a class="btn btn-sm" href=move || section(|t| t.anchors.contact)>
-                        {move || t.get().header.contact}
+                    <a class="btn btn-sm" href=move || section(HomeSection::Contact)>
+                        {move || t_string!(i18n, header.contact)}
                     </a>
                     <MenuButton open=menu_open />
                 </div>
@@ -207,17 +205,17 @@ pub(crate) fn SiteHeader(owner: OwnerIdentity, #[prop(optional)] cartouche: bool
 /// The links to the home page's sections.
 #[component]
 fn SectionLinks() -> impl IntoView {
-    let t = use_messages();
+    let i18n = use_i18n();
     let section = use_section_link();
     view! {
         <li>
-            <a href=move || section(|t| t.anchors.work)>{move || t.get().header.work}</a>
+            <a href=move || section(HomeSection::Work)>{move || t_string!(i18n, header.work)}</a>
         </li>
         <li>
-            <a href=move || section(|t| t.anchors.path)>{move || t.get().header.path}</a>
+            <a href=move || section(HomeSection::Path)>{move || t_string!(i18n, header.path)}</a>
         </li>
         <li>
-            <a href=move || section(|t| t.anchors.method)>{move || t.get().header.method}</a>
+            <a href=move || section(HomeSection::Method)>{move || t_string!(i18n, header.method)}</a>
         </li>
     }
 }
@@ -225,7 +223,7 @@ fn SectionLinks() -> impl IntoView {
 /// Unfolds the menu of narrow screens.
 #[component]
 fn MenuButton(open: RwSignal<bool>) -> impl IntoView {
-    let t = use_messages();
+    let i18n = use_i18n();
     view! {
         <button
             class="icon-btn menu-btn"
@@ -233,8 +231,11 @@ fn MenuButton(open: RwSignal<bool>) -> impl IntoView {
             aria-expanded=move || open.get().to_string()
             aria-controls="menu"
             aria-label=move || {
-                let header = &t.get().header;
-                if open.get() { header.close_menu } else { header.open_menu }
+                if open.get() {
+                    t_string!(i18n, header.close_menu)
+                } else {
+                    t_string!(i18n, header.open_menu)
+                }
             }
             on:click=move |_| open.update(|open| *open = !*open)
         >
@@ -249,7 +250,7 @@ fn MenuButton(open: RwSignal<bool>) -> impl IntoView {
 /// links folds it.
 #[component]
 fn MenuSheet(open: RwSignal<bool>) -> impl IntoView {
-    let t = use_messages();
+    let i18n = use_i18n();
     let section = use_section_link();
     view! {
         <div
@@ -269,8 +270,8 @@ fn MenuSheet(open: RwSignal<bool>) -> impl IntoView {
             <ul>
                 <SectionLinks />
                 <li>
-                    <a href=move || section(|t| t.anchors.contact)>
-                        {move || t.get().header.contact}
+                    <a href=move || section(HomeSection::Contact)>
+                        {move || t_string!(i18n, header.contact)}
                     </a>
                 </li>
             </ul>

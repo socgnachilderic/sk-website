@@ -39,13 +39,13 @@ pub(crate) async fn fetch_admin_availabilities(
     use sk_kernel::{Grant, QueryHandler};
 
     use crate::app::routes::Page;
+    use crate::i18n::Locale;
     use crate::server::session::{self, app_state};
-    use crate::shared::i18n::Lang;
 
     if !session::actor().await?.holds(Grant::Owner) {
         // A page being rendered is redirected (302) instead.
         session::forbid();
-        let lang = Lang::from_code(&language).unwrap_or(Lang::FALLBACK);
+        let lang = Locale::from_code(&language).unwrap_or(Locale::FALLBACK);
         leptos_axum::redirect(Page::SignIn.path(lang));
         return Err(ServerFnError::new("the owner's session is required"));
     }

@@ -11,8 +11,8 @@ use leptos::web_sys::Element;
 use super::Journey;
 use super::track::{TICKS, TICKS_X};
 use super::typewriter::screen_lines;
+use crate::i18n::{Locale, scope_locale, t_string, td_string, use_i18n};
 use crate::shared::browser;
-use crate::shared::i18n::use_messages;
 
 /// The rail, in drawing units (`viewBox="0 0 600 780"`).
 pub(super) const RAIL: &str = "M200 214 C200 262 172 282 172 330 C172 362 300 352 420 352 C470 352 420 470 300 486 C228 496 230 560 240 640 C246 690 420 712 520 700 C540 698 540 680 540 640 L540 150 C540 112 470 104 342 118";
@@ -46,8 +46,7 @@ const NOTE_TARGETS: [(f64, f64); 9] = [
 )]
 #[component]
 pub(super) fn Circuit(journey: Journey) -> impl IntoView {
-    let t = use_messages();
-    let d = move || &t.get().home.drawing;
+    let i18n = use_i18n();
     let lines = Memo::new(move |_| {
         let (phrase, shown) = journey.typed.get();
         journey
@@ -85,7 +84,7 @@ pub(super) fn Circuit(journey: Journey) -> impl IntoView {
                 </g>
                 <g class="ok">
                     <text class="screen-text code" x="84" y="122">"200 OK"</text>
-                    <text class="screen-text" x="84" y="150">{move || d().answered}</text>
+                    <text class="screen-text" x="84" y="150">{move || t_string!(i18n, home.drawing.answered)}</text>
                     <rect class="accent-fill" x="84" y="166" width="120" height="24" rx="12" />
                 </g>
             </g>
@@ -96,7 +95,7 @@ pub(super) fn Circuit(journey: Journey) -> impl IntoView {
             <g class="module" style="--delay: .25s">
                 <rect class="side" x="56" y="270" width="200" height="118" rx="16" />
                 <rect class="m" x="50" y="262" width="200" height="118" rx="16" />
-                <text class="lbl" x="66" y="284">{move || d().interface}</text>
+                <text class="lbl" x="66" y="284">{move || t_string!(i18n, home.drawing.interface)}</text>
                 <rect class="block b1 soft outl" x="66" y="296" width="56" height="26" rx="13" />
                 <rect class="block b2 soft outl" x="130" y="296" width="100" height="26" rx="8" />
                 <rect class="block b3 soft outl" x="66" y="330" width="164" height="36" rx="8" />
@@ -108,7 +107,7 @@ pub(super) fn Circuit(journey: Journey) -> impl IntoView {
                 <rect class="m" x="402" y="292" width="20" height="96" rx="6" />
                 <rect class="m" x="452" y="292" width="20" height="96" rx="6" />
                 <rect class="m" x="394" y="280" width="86" height="18" rx="6" />
-                <text class="lbl" x="404" y="270">{move || d().api}</text>
+                <text class="lbl" x="404" y="270">{move || t_string!(i18n, home.drawing.api)}</text>
                 <g class="check">
                     <circle class="ok-fill" cx="437" cy="250" r="13" />
                     <path
@@ -130,26 +129,26 @@ pub(super) fn Circuit(journey: Journey) -> impl IntoView {
             <g class="module" style="--delay: .55s">
                 <rect class="side" x="62" y="438" width="356" height="120" rx="18" />
                 <rect class="m" x="56" y="430" width="356" height="120" rx="18" />
-                <text class="lbl" x="72" y="452">{move || d().domain}</text>
+                <text class="lbl" x="72" y="452">{move || t_string!(i18n, home.drawing.domain)}</text>
                 <rect class="soft dash" x="72" y="462" width="98" height="74" rx="10" />
                 <rect class="soft dash" x="184" y="462" width="98" height="74" rx="10" />
                 <rect class="soft dash" x="296" y="462" width="100" height="74" rx="10" />
                 <g class="ctx">
-                    <text class="lbl" x="82" y="528">{move || d().contexts[0]}</text>
-                    <text class="lbl" x="194" y="528">{move || d().contexts[1]}</text>
-                    <text class="lbl" x="306" y="528">{move || d().contexts[2]}</text>
+                    <text class="lbl" x="82" y="528">{move || t_string!(i18n, home.drawing.contexts.identity)}</text>
+                    <text class="lbl" x="194" y="528">{move || t_string!(i18n, home.drawing.contexts.resume)}</text>
+                    <text class="lbl" x="306" y="528">{move || t_string!(i18n, home.drawing.contexts.projects)}</text>
                 </g>
                 <g class="event">
                     <rect x="190" y="470" width="86" height="34" rx="4" fill="#FFB866" />
-                    <text class="event-text" x="198" y="485">{move || d().event[0]}</text>
-                    <text class="event-text" x="198" y="498">{move || d().event[1]}</text>
+                    <text class="event-text" x="198" y="485">{move || t_string!(i18n, home.drawing.event.subject)}</text>
+                    <text class="event-text" x="198" y="498">{move || t_string!(i18n, home.drawing.event.verb)}</text>
                 </g>
             </g>
 
             <g class="module" style="--delay: .7s">
                 <rect class="side" x="144" y="602" width="210" height="150" rx="16" />
                 <rect class="m" x="138" y="594" width="210" height="150" rx="16" />
-                <text class="lbl" x="152" y="616">{move || d().data}</text>
+                <text class="lbl" x="152" y="616">{move || t_string!(i18n, home.drawing.data)}</text>
                 <g class="drawer drawer-1">
                     <rect class="m" x="152" y="626" width="182" height="32" rx="8" />
                     <rect class="ink" x="230" y="639" width="26" height="6" rx="3" />
@@ -163,7 +162,7 @@ pub(super) fn Circuit(journey: Journey) -> impl IntoView {
                     <rect class="ink" x="230" y="715" width="26" height="6" rx="3" />
                 </g>
                 <rect class="m" x="14" y="612" width="92" height="52" rx="10" />
-                <text class="lbl" x="28" y="643">{move || d().facts}</text>
+                <text class="lbl" x="28" y="643">{move || t_string!(i18n, home.drawing.facts)}</text>
                 <path class="m belt" d="M136 716H44v-48" fill="none" />
                 <g>
                     <rect class="belt-item ink-2" x="112" y="709" width="14" height="14" rx="3" />
@@ -174,7 +173,7 @@ pub(super) fn Circuit(journey: Journey) -> impl IntoView {
 
             <g class="trace" transform="translate(424 566)">
                 <rect class="m" x="0" y="0" width="92" height="84" rx="10" />
-                <text class="lbl" x="10" y="18">{move || d().trace}</text>
+                <text class="lbl" x="10" y="18">{move || t_string!(i18n, home.drawing.trace)}</text>
                 <rect class="bar" x="10" y="28" width="62" height="7" rx="3" />
                 <rect class="bar" x="24" y="40" width="20" height="7" rx="3" />
                 <rect class="bar" x="34" y="52" width="34" height="7" rx="3" />
@@ -201,7 +200,7 @@ pub(super) fn Circuit(journey: Journey) -> impl IntoView {
                     .into_iter()
                     .enumerate()
                     .map(|(index, y)| {
-                        let year = move || YEARS.get(index).copied().unwrap_or(d().next);
+                        let year = move || YEARS.get(index).copied().unwrap_or(t_string!(i18n, home.drawing.next));
                         view! { <text class="lbl" x="562" y=y + 4.0>{year}</text> }
                     })
                     .collect_view()}
@@ -218,7 +217,7 @@ pub(super) fn Circuit(journey: Journey) -> impl IntoView {
                 <circle class="marble-hi" cx="-4" cy="-4" r="3.5" />
                 <g class="persona">
                     <rect x="16" y="-30" width="76" height="20" rx="10" />
-                    <text x="26" y="-16">{move || d().persona}</text>
+                    <text x="26" y="-16">{move || t_string!(i18n, home.drawing.persona)}</text>
                 </g>
             </g>
 
@@ -264,20 +263,53 @@ fn DraftingTools() -> impl IntoView {
     }
 }
 
+const LOOP_STAGES: usize = 9;
+
+/// The stages of the product's long loop, around the circuit.
+fn product_loop(locale: Locale) -> [&'static str; LOOP_STAGES] {
+    let locale = scope_locale!(locale, home.drawing.product_loop);
+    [
+        td_string!(locale, vision),
+        td_string!(locale, impact),
+        td_string!(locale, personas),
+        td_string!(locale, event_storming),
+        td_string!(locale, story_map),
+        td_string!(locale, example_map),
+        td_string!(locale, tests),
+        td_string!(locale, delivery),
+        td_string!(locale, monitoring),
+    ]
+}
+
+/// The words of the event-storming notes, in the order they fold.
+fn notes(locale: Locale) -> [&'static str; NOTE_COLOURS.len()] {
+    let locale = scope_locale!(locale, home.drawing.notes);
+    [
+        td_string!(locale, need),
+        td_string!(locale, command),
+        td_string!(locale, rule),
+        td_string!(locale, event),
+        td_string!(locale, query),
+        td_string!(locale, actor),
+        td_string!(locale, outcome),
+        td_string!(locale, view),
+        td_string!(locale, policy),
+    ]
+}
+
 /// The product's long loop, drawn around the circuit for the method step.
 #[component]
 fn ProductLoop() -> impl IntoView {
-    let t = use_messages();
-    let labels = t.get_untracked().home.drawing.product_loop;
-    let count = labels.len();
+    let i18n = use_i18n();
+    let count = LOOP_STAGES;
     let nodes = (0..count)
         .map(|index| {
-            #[allow(clippy::cast_precision_loss, reason = "nine labels")]
+            #[allow(clippy::cast_precision_loss, reason = "nine stages")]
             let angle = -FRAC_PI_2 + index as f64 / count as f64 * TAU;
             let (x, y) = (300.0 + 420.0 * angle.cos(), 400.0 + 490.0 * angle.sin());
             // Labels on the left half read towards the circuit.
             let right = angle.cos() >= -0.05;
-            let label = move || t.get().home.drawing.product_loop[index];
+            let label = move || product_loop(i18n.get_locale())[index];
             view! {
                 <g class="loop-node">
                     <circle cx=format!("{x:.1}") cy=format!("{y:.1}") r="14" />
@@ -306,7 +338,7 @@ fn ProductLoop() -> impl IntoView {
 /// prologue ends when the last note has folded.
 #[component]
 fn Notes() -> impl IntoView {
-    let t = use_messages();
+    let i18n = use_i18n();
     let notes = (0..NOTE_COLOURS.len())
         .map(|index| {
             let (column, row) = (index % 3, index / 3);
@@ -327,7 +359,7 @@ fn Notes() -> impl IntoView {
             );
             let colour = NOTE_COLOURS[index];
             let last = index + 1 == NOTE_COLOURS.len();
-            let word = move || t.get().home.drawing.notes[index];
+            let word = move || notes(i18n.get_locale())[index];
             view! {
                 <g class="storm-note" class:last=last style=style>
                     <rect x=x y=y width="100" height="80" rx="4" fill=colour />

@@ -2,7 +2,7 @@ use leptos::prelude::*;
 use leptos_meta::{Link, Meta, Title};
 
 use crate::app::routes::Page;
-use crate::shared::i18n::{Lang, use_lang, use_messages};
+use crate::i18n::{Locale, t_string, use_i18n};
 
 /// Size of the share cards in `public/og/`.
 const SHARE_IMAGE_SIZE: (u32, u32) = (1200, 630);
@@ -22,10 +22,11 @@ pub(crate) fn PageMeta(
     #[prop(optional, into)]
     share: Option<Signal<String>>,
 ) -> impl IntoView {
-    let t = use_messages();
-    let description = move || t.get().meta.description;
-    let share =
-        share.unwrap_or_else(|| Signal::derive(move || t.get().meta.share_description.to_owned()));
+    let i18n = use_i18n();
+    let description = move || t_string!(i18n, meta.description);
+    let share = share.unwrap_or_else(|| {
+        Signal::derive(move || t_string!(i18n, meta.share_description).to_owned())
+    });
 
     view! {
         <Title text=title />
@@ -39,8 +40,7 @@ pub(crate) fn PageMeta(
 
 #[component]
 fn Indexable(page: Page, title: Signal<String>, share: Signal<String>) -> impl IntoView {
-    let t = use_messages();
-    let lang = use_lang();
+    let i18n = use_i18n();
     let origin = site_origin();
     let address = {
         let origin = origin.clone();
@@ -48,17 +48,19 @@ fn Indexable(page: Page, title: Signal<String>, share: Signal<String>) -> impl I
     };
     let canonical = {
         let address = address.clone();
-        move || address(page.path(lang.get()))
+        move || address(page.path(i18n.get_locale()))
     };
     let share_image = {
         let origin = origin.clone();
-        move || format!("{origin}/og/{}.png", lang.get().code())
+        move || format!("{origin}/og/{}.png", i18n.get_locale().code())
     };
     let other_locales = move || {
-        Lang::ALL
+        Locale::ALL
             .into_iter()
-            .filter(|other| *other != lang.get())
-            .map(|other| view! { <Meta property="og:locale:alternate" content=other.locale() /> })
+            .filter(|other| *other != i18n.get_locale())
+            .map(
+                |other| view! { <Meta property="og:locale:alternate" content=other.og_locale() /> },
+            )
             .collect_view()
     };
 
@@ -68,7 +70,7 @@ fn Indexable(page: Page, title: Signal<String>, share: Signal<String>) -> impl I
             let canonical = canonical.clone();
             move || view! { <Link rel="canonical" href=canonical() /> }
         }
-        {Lang::ALL
+        {Locale::ALL
             .into_iter()
             .map(|lang| {
                 view! { <Link rel="alternate" hreflang=lang.code() href=address(page.path(lang)) /> }
@@ -79,12 +81,12 @@ fn Indexable(page: Page, title: Signal<String>, share: Signal<String>) -> impl I
         <Meta property="og:url" content=canonical />
         <Meta property="og:title" content=title />
         <Meta property="og:description" content=share />
-        <Meta property="og:locale" content=move || lang.get().locale() />
+        <Meta property="og:locale" content=move || i18n.get_locale().og_locale() />
         {other_locales}
         <Meta property="og:image" content=share_image />
         <Meta property="og:image:width" content=SHARE_IMAGE_SIZE.0.to_string() />
         <Meta property="og:image:height" content=SHARE_IMAGE_SIZE.1.to_string() />
-        <Meta property="og:image:alt" content=move || t.get().meta.share_image_alt />
+        <Meta property="og:image:alt" content=move || t_string!(i18n, meta.share_image_alt) />
         <Meta name="twitter:card" content="summary_large_image" />
     }
 }

@@ -1,8 +1,8 @@
 use leptos::prelude::*;
 
 use crate::features::profile::OwnerIdentity;
+use crate::i18n::{t_string, use_i18n};
 use crate::shared::components::Logo;
-use crate::shared::i18n::{fill, use_messages};
 
 pub(crate) const GITHUB_PROFILE: &str = "https://github.com/socgnachilderic";
 const SOURCE_REPOSITORY: &str = "https://github.com/socgnachilderic/sk-website";
@@ -17,7 +17,7 @@ const HEAD_LICENCE: &str = "https://creativecommons.org/licenses/by/4.0/";
 /// head.
 #[component]
 pub(crate) fn SiteFooter(owner: OwnerIdentity) -> impl IntoView {
-    let t = use_messages();
+    let i18n = use_i18n();
     let name = owner.full_name();
 
     view! {
@@ -25,20 +25,20 @@ pub(crate) fn SiteFooter(owner: OwnerIdentity) -> impl IntoView {
             <div class="layout-container">
                 <div class="foot">
                     <div>
-                        <a class="logo" href="#top" aria-label=move || t.get().footer.back_to_top>
+                        <a class="logo" href="#top" aria-label=move || t_string!(i18n, footer.back_to_top)>
                             <Logo />
                         </a>
-                        <p>{move || t.get().footer.summary}</p>
+                        <p>{move || t_string!(i18n, footer.summary)}</p>
                         <p class="colophon">
-                            {move || t.get().footer.colophon}
+                            {move || t_string!(i18n, footer.colophon)}
                             " "
                             <a class="pencil" href=SOURCE_REPOSITORY>
-                                {move || t.get().footer.source_link}
+                                {move || t_string!(i18n, footer.source_link)}
                             </a>
                             "."
                         </p>
                         <p class="colophon credit">
-                            {move || t.get().footer.head_credit}
+                            {move || t_string!(i18n, footer.head_credit)}
                             " "
                             <q>
                                 <a class="pencil" href=HEAD_SOURCE>
@@ -46,7 +46,7 @@ pub(crate) fn SiteFooter(owner: OwnerIdentity) -> impl IntoView {
                                 </a>
                             </q>
                             " "
-                            {move || t.get().footer.head_credit_author}
+                            {move || t_string!(i18n, footer.head_credit_author)}
                             " "
                             <a class="pencil" href=HEAD_LICENCE rel="license">
                                 "CC BY 4.0"
@@ -55,7 +55,7 @@ pub(crate) fn SiteFooter(owner: OwnerIdentity) -> impl IntoView {
                         </p>
                     </div>
                     <nav aria-labelledby="footer-follow">
-                        <h2 id="footer-follow">{move || t.get().footer.follow}</h2>
+                        <h2 id="footer-follow">{move || t_string!(i18n, footer.follow)}</h2>
                         <ul>
                             <li>
                                 <a href=GITHUB_PROFILE rel="me">
@@ -66,7 +66,7 @@ pub(crate) fn SiteFooter(owner: OwnerIdentity) -> impl IntoView {
                     </nav>
                 </div>
                 <div class="base">
-                    <span>{move || fill(t.get().footer.copyright, "name", &name)}</span>
+                    <span>{move || t_string!(i18n, footer.copyright, name = &name).to_string()}</span>
                 </div>
             </div>
         </footer>

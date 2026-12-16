@@ -1,13 +1,13 @@
 use leptos::prelude::*;
 
+use crate::i18n::{t_string, use_i18n};
 use crate::shared::components::{MoonIcon, SunIcon};
-use crate::shared::i18n::use_messages;
 
 /// Switches between the light and dark themes. The stylesheet shows the sun or
 /// the moon from `<html data-theme>`, so the icon is right before hydration.
 #[component]
 pub(crate) fn ThemeToggle() -> impl IntoView {
-    let t = use_messages();
+    let i18n = use_i18n();
     let dark = RwSignal::new(false);
     // The server cannot know the visitor's theme: read it once hydrated.
     Effect::new(move |_| dark.set(browser::is_dark()));
@@ -16,7 +16,7 @@ pub(crate) fn ThemeToggle() -> impl IntoView {
         <button
             class="icon-btn theme"
             type="button"
-            aria-label=move || if dark.get() { t.get().theme.to_light } else { t.get().theme.to_dark }
+            aria-label=move || if dark.get() { t_string!(i18n, theme.to_light) } else { t_string!(i18n, theme.to_dark) }
             on:click=move |_| dark.set(browser::toggle())
         >
             <SunIcon />

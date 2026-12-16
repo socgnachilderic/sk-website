@@ -91,7 +91,7 @@ mod tests {
 
     use super::App;
     use crate::app::routes::Page;
-    use crate::shared::i18n::Lang;
+    use crate::i18n::Locale;
 
     #[test]
     fn the_router_serves_every_address_of_the_route_table() {
@@ -100,7 +100,7 @@ mod tests {
             .map(|route| route.path().to_owned())
             .collect();
         for page in Page::ALL {
-            for lang in Lang::ALL {
+            for lang in Locale::ALL {
                 assert!(
                     routed.iter().any(|path| path == page.path(lang)),
                     "{page:?} in {lang:?}"
@@ -109,7 +109,7 @@ mod tests {
         }
         assert_eq!(
             routed.len(),
-            Page::ALL.len() * Lang::ALL.len(),
+            Page::ALL.len() * Locale::ALL.len(),
             "{routed:?}"
         );
     }

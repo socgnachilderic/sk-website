@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use super::{Messages, fill};
+use crate::i18n::{Locale, td_string};
 
 /// A calendar day, as view models carry it: written the same way by the
 /// server and the browser, so hydration never disagrees on a date.
@@ -13,18 +13,35 @@ pub(crate) struct Date {
 }
 
 impl Date {
-    /// The day in the language of `messages`: « 16 décembre 2026 »,
-    /// “December 16, 2026”.
-    pub(crate) fn written(self, messages: &Messages) -> String {
-        let month = self
-            .month
-            .checked_sub(1)
-            .and_then(|index| messages.dates.months.get(index as usize))
-            .copied()
-            .unwrap_or_default();
-        let text = fill(messages.dates.day, "day", &self.day.to_string());
-        let text = fill(&text, "month", month);
-        fill(&text, "year", &self.year.to_string())
+    /// The day in `locale`: « 16 décembre 2026 », “December 16, 2026”.
+    pub(crate) fn written(self, locale: Locale) -> String {
+        td_string!(
+            locale,
+            dates.day,
+            day = self.day,
+            month = month_name(locale, self.month),
+            year = self.year
+        )
+        .to_string()
+    }
+}
+
+/// The name of a month, from 1 to 12.
+fn month_name(locale: Locale, month: u32) -> &'static str {
+    match month {
+        1 => td_string!(locale, dates.months.january),
+        2 => td_string!(locale, dates.months.february),
+        3 => td_string!(locale, dates.months.march),
+        4 => td_string!(locale, dates.months.april),
+        5 => td_string!(locale, dates.months.may),
+        6 => td_string!(locale, dates.months.june),
+        7 => td_string!(locale, dates.months.july),
+        8 => td_string!(locale, dates.months.august),
+        9 => td_string!(locale, dates.months.september),
+        10 => td_string!(locale, dates.months.october),
+        11 => td_string!(locale, dates.months.november),
+        12 => td_string!(locale, dates.months.december),
+        _ => "",
     }
 }
 
@@ -44,7 +61,6 @@ impl From<chrono::DateTime<chrono::Utc>> for Date {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::shared::i18n::Lang;
 
     #[test]
     fn a_day_reads_in_each_language() {
@@ -53,7 +69,7 @@ mod tests {
             month: 12,
             day: 16,
         };
-        assert_eq!(day.written(Lang::Fr.messages()), "16 décembre 2026");
-        assert_eq!(day.written(Lang::En.messages()), "December 16, 2026");
+        assert_eq!(day.written(Locale::fr), "16 décembre 2026");
+        assert_eq!(day.written(Locale::en), "December 16, 2026");
     }
 }

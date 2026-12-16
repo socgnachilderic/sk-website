@@ -20,8 +20,8 @@ pub(crate) async fn fetch_account(language: String) -> Result<AccountView, Serve
 
     use super::PasskeyView;
     use crate::app::routes::Page;
+    use crate::i18n::Locale;
     use crate::server::session::{self, app_state};
-    use crate::shared::i18n::Lang;
 
     let state = app_state()?;
     let actor = session::actor().await?;
@@ -51,7 +51,7 @@ pub(crate) async fn fetch_account(language: String) -> Result<AccountView, Serve
     {
         return Ok(AccountView::Enrolling);
     }
-    let lang = Lang::from_code(&language).unwrap_or(Lang::FALLBACK);
+    let lang = Locale::from_code(&language).unwrap_or(Locale::FALLBACK);
     leptos_axum::redirect(Page::SignIn.path(lang));
     Ok(AccountView::Visitor)
 }

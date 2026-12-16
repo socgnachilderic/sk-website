@@ -7,10 +7,11 @@ use leptos::prelude::*;
 use super::track::CHAPTERS;
 use super::typewriter::Typewriter;
 use super::{Journey, JourneyQuotes};
+use crate::app::routes::HomeSection;
 use crate::features::availability::AvailabilityBoard;
 use crate::features::quotes::Epigraph;
+use crate::i18n::{Locale, scope_locale, t_string, td_string, use_i18n};
 use crate::shared::components::ArrowIcon;
-use crate::shared::i18n::{ChapterMessages, Messages, use_messages};
 
 /// The journey step of each chapter after the greeting, as the site bounded
 /// context names it.
@@ -65,12 +66,11 @@ pub(super) fn Chapters(
     quotes: JourneyQuotes,
     refs: [NodeRef<Section>; CHAPTERS],
 ) -> impl IntoView {
-    let t = use_messages();
     let step = journey.step();
 
     let chapter = move |index: usize,
                         labelled_by: &'static str,
-                        id: Option<fn(&Messages) -> &'static str>,
+                        id: Option<HomeSection>,
                         content: AnyView| {
         let epigraph = (index > 0).then(|| {
             let step_name = STEPS[index - 1];
@@ -91,7 +91,7 @@ pub(super) fn Chapters(
             <section
                 class=PLACEMENTS[index].class()
                 class:is-active=move || step.get() == index
-                id=move || id.map(|id| id(t.get()))
+                id=id.map(HomeSection::anchor)
                 aria-labelledby=labelled_by
                 node_ref=refs[index]
             >
@@ -105,57 +105,99 @@ pub(super) fn Chapters(
     view! {
         <div class="chapters">
             {chapter(0, "hello", None, greeting(journey).into_any())}
-            {chapter(1, "c1", None, step_text(1, |t| &t.home.interface, None).into_any())}
-            {chapter(2, "c2", None, step_text(2, |t| &t.home.api, Some(gherkin())).into_any())}
-            {chapter(3, "c3", None, step_text(3, |t| &t.home.domain, Some(domain_extras())).into_any())}
-            {chapter(4, "c4", Some(|t| t.anchors.work), step_text(4, |t| &t.home.data, None).into_any())}
-            {chapter(5, "c5", Some(|t| t.anchors.path), step_text(5, |t| &t.home.back, Some(log())).into_any())}
-            {chapter(6, "c6", Some(|t| t.anchors.method), step_text(6, |t| &t.home.long_loop, Some(method_steps())).into_any())}
-            {chapter(7, "c7", None, step_text(7, |t| &t.home.response, None).into_any())}
+            {chapter(1, "c1", None, step_text(1, lines!(interface), None).into_any())}
+            {chapter(2, "c2", None, step_text(2, lines!(api), Some(gherkin())).into_any())}
+            {chapter(3, "c3", None, step_text(3, lines!(domain), Some(domain_extras())).into_any())}
+            {chapter(4, "c4", Some(HomeSection::Work), step_text(4, lines!(data), None).into_any())}
+            {chapter(5, "c5", Some(HomeSection::Path), step_text(5, lines!(back), Some(log())).into_any())}
+            {chapter(6, "c6", Some(HomeSection::Method), step_text(6, lines!(long_loop), Some(method_steps())).into_any())}
+            {chapter(7, "c7", None, step_text(7, lines!(response), None).into_any())}
         </div>
     }
 }
 
 /// The first screen: the pencil heading, who the owner is, and the way in.
 fn greeting(journey: Journey) -> impl IntoView {
-    let t = use_messages();
-    let contact = move || format!("#{}", t.get().anchors.contact);
+    let i18n = use_i18n();
+    let contact = format!("#{}", HomeSection::Contact.anchor());
     view! {
         <Typewriter journey />
-        <p class="lede">{move || t.get().home.lede}</p>
+        <p class="lede">{move || t_string!(i18n, home.lede)}</p>
         <AvailabilityBoard />
         <div class="actions">
             <a class="btn" href=contact>
-                {move || t.get().home.contact_button}
+                {move || t_string!(i18n, home.contact_button)}
                 <ArrowIcon />
             </a>
         </div>
         <span class="hint">
             <i aria-hidden="true"></i>
-            {move || t.get().home.scroll_hint}
+            {move || t_string!(i18n, home.scroll_hint)}
         </span>
     }
 }
 
+/// A step chapter's layer, heading and text, in a language.
+type Lines = fn(Locale) -> [&'static str; 3];
+
+/// The [`Lines`] of the chapter keyed `home.$chapter` in the locale files.
+macro_rules! lines {
+    ($chapter:ident) => {
+        |locale: Locale| {
+            let locale = scope_locale!(locale, home.$chapter);
+            [
+                td_string!(locale, layer),
+                td_string!(locale, heading),
+                td_string!(locale, body),
+            ]
+        }
+    };
+}
+use lines;
+
 /// A step's layer, heading and text, then what illustrates it.
-fn step_text(
-    number: usize,
-    messages: fn(&Messages) -> &ChapterMessages,
-    extra: Option<AnyView>,
-) -> impl IntoView {
-    let t = use_messages();
+fn step_text(number: usize, lines: Lines, extra: Option<AnyView>) -> impl IntoView {
+    let i18n = use_i18n();
     let id = format!("c{number}");
+    let line = move |index: usize| move || lines(i18n.get_locale())[index];
     view! {
-        <span class="layer">{move || messages(t.get()).layer}</span>
-        <h2 id=id>{move || messages(t.get()).heading}</h2>
-        <p>{move || messages(t.get()).body}</p>
+        <span class="layer">{line(0)}</span>
+        <h2 id=id>{line(1)}</h2>
+        <p>{line(2)}</p>
         {extra}
     }
 }
 
+/// The acceptance test of the API step, keyword then text, line by line.
+fn gherkin_lines(locale: Locale) -> [(&'static str, &'static str); 5] {
+    let locale = scope_locale!(locale, home.gherkin);
+    [
+        (
+            td_string!(locale, feature.keyword),
+            td_string!(locale, feature.text),
+        ),
+        (
+            td_string!(locale, scenario.keyword),
+            td_string!(locale, scenario.text),
+        ),
+        (
+            td_string!(locale, given.keyword),
+            td_string!(locale, given.text),
+        ),
+        (
+            td_string!(locale, when.keyword),
+            td_string!(locale, when.text),
+        ),
+        (
+            td_string!(locale, then.keyword),
+            td_string!(locale, then.text),
+        ),
+    ]
+}
+
 /// The acceptance test of the API step, in Gherkin.
 fn gherkin() -> AnyView {
-    let t = use_messages();
+    let i18n = use_i18n();
     let line = move |index: usize| {
         let level = match index {
             0 => "g0",
@@ -163,11 +205,12 @@ fn gherkin() -> AnyView {
             _ => "g2",
         };
         let passed = (index == 4).then(|| view! { " "<span class="pass">"✓"</span> });
+        let words = move || gherkin_lines(i18n.get_locale())[index];
         view! {
             <span class=level>
-                <b>{move || t.get().home.gherkin[index].0}</b>
+                <b>{move || words().0}</b>
                 " "
-                {move || t.get().home.gherkin[index].1}
+                {move || words().1}
                 {passed}
             </span>
         }
@@ -180,21 +223,49 @@ fn gherkin() -> AnyView {
     .into_any()
 }
 
+/// The domain step's figures, value then label.
+fn figures(locale: Locale) -> [(&'static str, &'static str); 2] {
+    let locale = scope_locale!(locale, home.figures);
+    [
+        (
+            td_string!(locale, years.value),
+            td_string!(locale, years.label),
+        ),
+        (
+            td_string!(locale, team.value),
+            td_string!(locale, team.label),
+        ),
+    ]
+}
+
+/// The practices of the domain step.
+fn practices(locale: Locale) -> [&'static str; 5] {
+    let locale = scope_locale!(locale, home.practices);
+    [
+        td_string!(locale, event_storming),
+        td_string!(locale, ddd),
+        td_string!(locale, cqrs),
+        td_string!(locale, hexagonal),
+        td_string!(locale, tdd),
+    ]
+}
+
 /// The domain step's figures and practices.
 fn domain_extras() -> AnyView {
-    let t = use_messages();
+    let i18n = use_i18n();
     let figures = (0..2)
         .map(|index| {
+            let figure = move || figures(i18n.get_locale())[index];
             view! {
                 <div>
-                    <b>{move || t.get().home.figures[index].0}</b>
-                    <span>{move || t.get().home.figures[index].1}</span>
+                    <b>{move || figure().0}</b>
+                    <span>{move || figure().1}</span>
                 </div>
             }
         })
         .collect_view();
     let practices = (0..5)
-        .map(|index| view! { <li class="chip">{move || t.get().home.practices[index]}</li> })
+        .map(|index| view! { <li class="chip">{move || practices(i18n.get_locale())[index]}</li> })
         .collect_view();
     view! {
         <div class="figures">{figures}</div>
@@ -203,15 +274,43 @@ fn domain_extras() -> AnyView {
     .into_any()
 }
 
+/// The owner's path, years then role.
+fn log_entries(locale: Locale) -> [(&'static str, &'static str); 5] {
+    let locale = scope_locale!(locale, home.log);
+    [
+        (
+            td_string!(locale, degree.years),
+            td_string!(locale, degree.role),
+        ),
+        (
+            td_string!(locale, frontend.years),
+            td_string!(locale, frontend.role),
+        ),
+        (
+            td_string!(locale, lead.years),
+            td_string!(locale, lead.role),
+        ),
+        (
+            td_string!(locale, full_stack.years),
+            td_string!(locale, full_stack.role),
+        ),
+        (
+            td_string!(locale, consultant.years),
+            td_string!(locale, consultant.role),
+        ),
+    ]
+}
+
 /// The way back: the owner's path, read like a log.
 fn log() -> AnyView {
-    let t = use_messages();
+    let i18n = use_i18n();
     let entries = (0..5)
         .map(|index| {
+            let entry = move || log_entries(i18n.get_locale())[index];
             view! {
                 <li>
-                    <time>{move || t.get().home.log[index].0}</time>
-                    {move || t.get().home.log[index].1}
+                    <time>{move || entry().0}</time>
+                    {move || entry().1}
                 </li>
             }
         })
@@ -219,11 +318,27 @@ fn log() -> AnyView {
     view! { <ol class="log">{entries}</ol> }.into_any()
 }
 
+/// How a product is led, from the vision to monitoring.
+fn method(locale: Locale) -> [&'static str; 9] {
+    let locale = scope_locale!(locale, home.method_steps);
+    [
+        td_string!(locale, vision),
+        td_string!(locale, impact_mapping),
+        td_string!(locale, personas),
+        td_string!(locale, event_storming),
+        td_string!(locale, story_mapping),
+        td_string!(locale, example_mapping),
+        td_string!(locale, tests),
+        td_string!(locale, delivery),
+        td_string!(locale, monitoring),
+    ]
+}
+
 /// The long loop: how a product is led, from the vision to monitoring.
 fn method_steps() -> AnyView {
-    let t = use_messages();
+    let i18n = use_i18n();
     let steps = (0..9)
-        .map(|index| view! { <li>{move || t.get().home.method_steps[index]}</li> })
+        .map(|index| view! { <li>{move || method(i18n.get_locale())[index]}</li> })
         .collect_view();
     view! { <ol class="steps">{steps}</ol> }.into_any()
 }

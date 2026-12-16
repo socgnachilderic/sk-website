@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
-use crate::shared::i18n::{Date, Messages};
+use crate::i18n::{Locale, td_string};
+use crate::shared::i18n::Date;
 
 /// Why signing in or registering a passkey did not go through, as the page
 /// tells it. The details stay in the server's log.
@@ -26,26 +27,26 @@ pub(crate) enum AccessFailure {
 }
 
 impl AccessFailure {
-    pub(crate) fn message(self, t: &Messages) -> &'static str {
-        let errors = &t.sign_in.errors;
+    /// What the page says, in `locale`.
+    pub(crate) fn message(self, locale: Locale) -> &'static str {
         match self {
-            Self::LinkUsed => errors.link_used,
-            Self::LinkExpired => errors.link_expired,
-            Self::LinkUnknown => errors.link_unknown,
-            Self::SessionEnded => errors.session_ended,
-            Self::NoPasskey => errors.no_passkey,
-            Self::PasskeyFailed => errors.passkey_failed,
-            Self::Unsupported => errors.unsupported,
-            Self::RecoveryCodeInvalid => errors.recovery_code_invalid,
-            Self::IdentifierInvalid => errors.identifier_invalid,
-            Self::InvalidCredentials => errors.invalid_credentials,
-            Self::OneTimeCodeInvalid => errors.one_time_code_invalid,
-            Self::PhoneUnavailable => errors.phone_unavailable,
-            Self::EmailUnavailable => errors.email_unavailable,
-            Self::DeliveryFailed => errors.delivery_failed,
-            Self::WeakPassword => errors.weak_password,
-            Self::Busy => errors.busy,
-            Self::Unexpected => errors.unexpected,
+            Self::LinkUsed => td_string!(locale, sign_in.errors.link_used),
+            Self::LinkExpired => td_string!(locale, sign_in.errors.link_expired),
+            Self::LinkUnknown => td_string!(locale, sign_in.errors.link_unknown),
+            Self::SessionEnded => td_string!(locale, sign_in.errors.session_ended),
+            Self::NoPasskey => td_string!(locale, sign_in.errors.no_passkey),
+            Self::PasskeyFailed => td_string!(locale, sign_in.errors.passkey_failed),
+            Self::Unsupported => td_string!(locale, sign_in.errors.unsupported),
+            Self::RecoveryCodeInvalid => td_string!(locale, sign_in.errors.recovery_code_invalid),
+            Self::IdentifierInvalid => td_string!(locale, sign_in.errors.identifier_invalid),
+            Self::InvalidCredentials => td_string!(locale, sign_in.errors.invalid_credentials),
+            Self::OneTimeCodeInvalid => td_string!(locale, sign_in.errors.one_time_code_invalid),
+            Self::PhoneUnavailable => td_string!(locale, sign_in.errors.phone_unavailable),
+            Self::EmailUnavailable => td_string!(locale, sign_in.errors.email_unavailable),
+            Self::DeliveryFailed => td_string!(locale, sign_in.errors.delivery_failed),
+            Self::WeakPassword => td_string!(locale, sign_in.errors.weak_password),
+            Self::Busy => td_string!(locale, sign_in.errors.busy),
+            Self::Unexpected => td_string!(locale, sign_in.errors.unexpected),
         }
     }
 
@@ -167,7 +168,7 @@ pub(crate) enum AccountView {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::shared::i18n::Lang;
+    use crate::i18n::Locale;
 
     #[test]
     fn every_failure_has_a_message() {
@@ -190,7 +191,7 @@ mod tests {
             AccessFailure::Busy,
             AccessFailure::Unexpected,
         ] {
-            assert_ne!(failure.message(Lang::Fr.messages()), "");
+            assert_ne!(failure.message(Locale::fr), "");
         }
     }
 

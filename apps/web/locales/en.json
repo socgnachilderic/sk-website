@@ -1,0 +1,353 @@
+{
+  "meta": {
+    "job_title": "Software engineer and architect",
+    "home_title": "{{ name }} · Software engineer and architect",
+    "description": "Software engineer and architect. I design business systems with the people who use them, build them, then keep them running in production.",
+    "share_description": "Business systems designed with their users, built and run in production.",
+    "share_image_alt": "An architect's drawing: the name, the title and a marble rolling along a rail."
+  },
+  "header": {
+    "skip_link": "Skip to content",
+    "home_link": "{{ name }}, home",
+    "navigation": "Main navigation",
+    "work": "Projects",
+    "path": "Path",
+    "method": "Method",
+    "contact": "Contact me",
+    "open_menu": "Open the menu",
+    "close_menu": "Close the menu",
+    "sheet": "SKC · sheet 01 / 08"
+  },
+  "language": {
+    "button_label": "Language: English",
+    "caption": "Langue · Language"
+  },
+  "theme": {
+    "to_dark": "Switch to the dark theme",
+    "to_light": "Switch to the light theme"
+  },
+  "home": {
+    "phrases": {
+      "greeting": "Hello, I'm {{ first_name }}.",
+      "design": "I design business systems.",
+      "code": "I code them, down to the pixel.",
+      "run": "I run them in production."
+    },
+    "lede": "Software engineer and architect. I design business systems with the people who use them, build them, then keep them running in production.",
+    "contact_button": "Contact me",
+    "scroll_hint": "Scroll down: follow a request from end to end.",
+    "skip_intro": "Skip the introduction",
+    "interface": {
+      "layer": "1 · the interface",
+      "heading": "It all starts with what you see.",
+      "body": "I'm a frontend developer who does backend. An interface designed for a precise persona, aligned to the pixel, matters to me as much as the soundness of the system behind it."
+    },
+    "api": {
+      "layer": "2 · the API",
+      "heading": "A contract, not a promise.",
+      "body": "Every rule is born in an example mapping workshop, is written in Gherkin and becomes an acceptance test before the first line of code. Whatever breaks the contract does not get through."
+    },
+    "gherkin": {
+      "feature": {
+        "keyword": "Feature:",
+        "text": "Read a case study"
+      },
+      "scenario": {
+        "keyword": "Scenario:",
+        "text": "a recruiter opens a public case study"
+      },
+      "given": {
+        "keyword": "Given",
+        "text": "a published case study"
+      },
+      "when": {
+        "keyword": "When",
+        "text": "a recruiter opens it"
+      },
+      "then": {
+        "keyword": "Then",
+        "text": "they see the context, my contribution and the results"
+      }
+    },
+    "domain": {
+      "layer": "3 · the domain",
+      "heading": "The core: business rules.",
+      "body": "I capture the need through event storming with the client: we find the shared language, the commands, the queries and the events, which turn straight into code. Here, reading goes through a prepared read model, and the domain records the event."
+    },
+    "figures": {
+      "years": {
+        "value": "5+",
+        "label": "years in production"
+      },
+      "team": {
+        "value": "4",
+        "label": "developers led"
+      }
+    },
+    "practices": {
+      "event_storming": "Event storming",
+      "ddd": "DDD",
+      "cqrs": "CQRS",
+      "hexagonal": "Hexagonal architecture",
+      "tdd": "TDD · ATDD"
+    },
+    "data": {
+      "layer": "4 · the data",
+      "heading": "Data that stays right.",
+      "body": "A clear model, writes that can safely be replayed, explained rejections rather than silent losses, and reads prepared for those who consult them. Data is what remains once the code has changed."
+    },
+    "back": {
+      "layer": "5 · the way back",
+      "heading": "The road so far.",
+      "body": "Every request leaves a trace, and I watch over what runs in production. My path reads like a log."
+    },
+    "log": {
+      "degree": {
+        "years": "2021",
+        "role": "Engineering degree"
+      },
+      "frontend": {
+        "years": "2021 – 2022",
+        "role": "React frontend developer"
+      },
+      "lead": {
+        "years": "2022 – 2025",
+        "role": "Technical Lead"
+      },
+      "full_stack": {
+        "years": "2025 – 2026",
+        "role": "Full stack engineer"
+      },
+      "consultant": {
+        "years": "2026 –",
+        "role": "Information systems consultant"
+      }
+    },
+    "long_loop": {
+      "layer": "6 · the long loop",
+      "heading": "A request lasts a second. A product, years.",
+      "body": "The circuit did not come about by chance. I lead the product from the idea to operations, and what production measures comes back to feed the vision."
+    },
+    "method_steps": {
+      "vision": "Product vision",
+      "impact_mapping": "Impact mapping",
+      "personas": "Personas",
+      "event_storming": "Event storming",
+      "story_mapping": "Story mapping",
+      "example_mapping": "Example mapping",
+      "tests": "Green tests",
+      "delivery": "Continuous integration and delivery",
+      "monitoring": "Monitoring"
+    },
+    "response": {
+      "layer": "7 · the response",
+      "heading": "200 OK. Your request has arrived.",
+      "body": "All that is left is to meet: the way to reach me is just below."
+    },
+    "contact": {
+      "layer": "8 · getting in touch",
+      "heading": "A job, a project? Let's talk.",
+      "body": "I answer recruiters and project owners, in French or in English.",
+      "signoff": "Looking forward to hearing from you,",
+      "signature": "Signature: {{ first_name }}",
+      "github": "Follow me on GitHub"
+    },
+    "drawing": {
+      "interface": "interface",
+      "api": "API",
+      "domain": "domain",
+      "contexts": {
+        "identity": "identity",
+        "resume": "résumé",
+        "projects": "projects"
+      },
+      "event": {
+        "subject": "CASE STUDY",
+        "verb": "READ"
+      },
+      "data": "data",
+      "facts": "facts",
+      "trace": "trace",
+      "next": "what's next",
+      "persona": "recruiter",
+      "answered": "Let's talk.",
+      "notes": {
+        "need": "Need",
+        "command": "Command",
+        "rule": "Rule",
+        "event": "Event",
+        "query": "Query",
+        "actor": "Actor",
+        "outcome": "Event",
+        "view": "View",
+        "policy": "Policy"
+      },
+      "product_loop": {
+        "vision": "Vision",
+        "impact": "Impact",
+        "personas": "Personas",
+        "event_storming": "Event storming",
+        "story_map": "Story map",
+        "example_map": "Example map",
+        "tests": "Tests",
+        "delivery": "CI / CD",
+        "monitoring": "Monitoring"
+      }
+    }
+  },
+  "drafting": {
+    "construction_on": "Construction layer · D to hide"
+  },
+  "greeting": {
+    "console_title": "Reading the code? So am I.",
+    "console_body": "The whole site is written in Rust, and the repository is open: {{ source }}\nTip: press D to see the page's construction layer.\nA question, an idea, a job? Let's talk: {{ contact }}",
+    "tab_ready": "200 OK · {{ name }}",
+    "tab_waiting": "● Request pending · skc",
+    "tab_back": "200 OK · welcome back"
+  },
+  "footer": {
+    "summary": "Software engineer and architect. Business systems designed with their users, built and run in production.",
+    "colophon": "Drawn on paper, forged in Rust, with a craftsman's care.",
+    "source_link": "The source code is open",
+    "follow": "Follow me",
+    "back_to_top": "Back to top",
+    "copyright": "© 2026 {{ name }}",
+    "head_credit": "Head of the 3D character:",
+    "head_credit_author": "by Ncubate Studios, under"
+  },
+  "not_found": {
+    "title": "Page not found · {{ name }}",
+    "sheet": "SKC · drawing 404 / not found",
+    "label": "Error 404 · drawing not found",
+    "heading": "The request got lost on the way.",
+    "body": "This page does not exist, or no longer does. The plan is still here: let's start again from the home page.",
+    "back_home": "Back to the home page",
+    "dimension": "404 · not found",
+    "broken_rail": "broken rail",
+    "marble": "the marble · the request"
+  },
+  "unavailable": {
+    "title": "Site temporarily unavailable",
+    "heading": "The site will be back in a moment.",
+    "body": "A technical incident prevents this page from loading. Please try again in a few minutes."
+  },
+  "dates": {
+    "day": "{{ month }} {{ day }}, {{ year }}",
+    "months": {
+      "january": "January",
+      "february": "February",
+      "march": "March",
+      "april": "April",
+      "may": "May",
+      "june": "June",
+      "july": "July",
+      "august": "August",
+      "september": "September",
+      "october": "October",
+      "november": "November",
+      "december": "December"
+    }
+  },
+  "availability": {
+    "heading": "Availability",
+    "kinds": {
+      "position": "New position",
+      "mission": "Mission or contract"
+    },
+    "statuses": {
+      "available": "available",
+      "listening": "open to offers",
+      "unavailable": "unavailable"
+    },
+    "updated": "as of {{ date }}",
+    "every_proposal": "Every proposal is read, even when I am not looking.",
+    "share": "New position: {{ position }} · mission: {{ mission }} (as of {{ date }})."
+  },
+  "sign_in": {
+    "title": "Sign in · {{ name }}",
+    "sheet": "SKC · sheet 00 / sign in",
+    "heading": "Sign in",
+    "body": "Sign in with your email or phone number, then your password, a code you receive or a passkey.",
+    "identifier_label": "Email or phone",
+    "identifier_hint": "Phone numbers with their country code: +44 7…",
+    "methods": {
+      "password": "Password",
+      "code": "Code",
+      "passkey": "Passkey"
+    },
+    "password_label": "Password",
+    "password_button": "Sign in",
+    "request_code": "Send me a code",
+    "code_sent": "If an account matches, a six-digit code is on its way. It lasts ten minutes; you can ask for another one in a minute.",
+    "resend_code": "Send another code",
+    "code_label": "Code received",
+    "code_button": "Sign in with this code",
+    "passkey_button": "Sign in with a passkey",
+    "waiting": "Waiting for your device…",
+    "recovery_summary": "Lost your device? Use a recovery code",
+    "recovery_label": "Recovery code",
+    "recovery_button": "Sign in with this code",
+    "errors": {
+      "link_used": "This link has already been used. Ask for a new one with “sk-cli passkey-link”.",
+      "link_expired": "This link has expired: it only lasts a quarter of an hour. Ask for a new one.",
+      "link_unknown": "This link is not valid.",
+      "session_ended": "Your session has ended. Please sign in again.",
+      "no_passkey": "No passkey is registered on this account. Use your password or a code.",
+      "passkey_failed": "The passkey did not go through. Try again, or use another device.",
+      "unsupported": "This browser does not support passkeys.",
+      "recovery_code_invalid": "This recovery code is not valid, or has already been used.",
+      "identifier_invalid": "Enter an email address, or a phone number with its country code (+44…).",
+      "invalid_credentials": "Wrong identifier or password.",
+      "one_time_code_invalid": "This code is wrong or no longer valid. Ask for a new one after a few tries.",
+      "phone_unavailable": "Codes by text message are not available yet. Use your email address.",
+      "email_unavailable": "Codes by email are not available yet. Use your password or a passkey.",
+      "delivery_failed": "The code could not be sent. Try again in a few minutes.",
+      "weak_password": "The password needs 12 to 128 characters.",
+      "busy": "Too many sign-ins in progress. Try again in a few minutes.",
+      "unexpected": "An incident prevents signing in. Try again in a few minutes."
+    }
+  },
+  "account": {
+    "title": "Account · {{ name }}",
+    "sheet": "SKC · sheet 00 / account",
+    "enrol_heading": "Register your passkey",
+    "enrol_body": "Your device will create a key: it replaces the password. You will then receive your recovery codes.",
+    "device_label": "Device name",
+    "device_default": "My device",
+    "create_passkey": "Create the passkey",
+    "heading": "Your account",
+    "admin_link": "Set my availability",
+    "passkeys_heading": "Passkeys",
+    "passkey_created": "created on {{ date }}",
+    "passkey_used": "last sign-in on {{ date }}",
+    "passkey_never_used": "never used to sign in",
+    "add_passkey": "Add a passkey",
+    "passkey_added": "Passkey added.",
+    "codes_heading": "Recovery codes",
+    "codes_left": "Codes left: {{ count }}",
+    "codes_warning": "Printing new codes cancels the previous ones.",
+    "renew_codes": "Print new codes",
+    "new_codes_heading": "Your recovery codes",
+    "new_codes_body": "Each one works once. Print them and keep them away from your devices: they will not be shown again.",
+    "print": "Print",
+    "password_heading": "Password",
+    "password_set": "A password is set. Choosing a new one replaces it.",
+    "password_none": "No password: you sign in with a code or a passkey. You can set one.",
+    "password_label": "New password",
+    "password_hint": "At least 12 characters. A sentence is easier to remember than a jumble of symbols.",
+    "password_button": "Save the password",
+    "password_saved": "Password saved.",
+    "sign_out": "Sign out"
+  },
+  "admin": {
+    "availability_title": "Availability · {{ name }}",
+    "sheet": "SKC · sheet 00 / availability",
+    "availability_heading": "My availability",
+    "availability_body": "The home page and the preview of shared links show it at once, with the date.",
+    "never_stated": "never stated",
+    "save": "Save",
+    "saved": "Saved.",
+    "back_to_account": "Back to the account",
+    "failed": "Saving failed. Try again."
+  }
+}

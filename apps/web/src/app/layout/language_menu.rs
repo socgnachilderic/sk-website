@@ -4,8 +4,8 @@ use leptos::prelude::*;
 use leptos_router::hooks::use_location;
 
 use crate::app::routes::translate_path;
+use crate::i18n::{Locale, t_string, use_i18n};
 use crate::shared::components::ChevronIcon;
-use crate::shared::i18n::{Lang, use_lang, use_messages};
 
 /// The language dropdown: a pill with the current code, opening a menu that
 /// names each language in its own language. The marble marks the current one.
@@ -17,8 +17,7 @@ pub(crate) fn LanguageMenu(
     /// Names the menu, so the button can point at it; unique in the page.
     id: &'static str,
 ) -> impl IntoView {
-    let t = use_messages();
-    let current = use_lang();
+    let i18n = use_i18n();
     let location = use_location();
     let open = RwSignal::new(false);
     let container = NodeRef::<Div>::new();
@@ -52,19 +51,19 @@ pub(crate) fn LanguageMenu(
                 type="button"
                 aria-expanded=move || open.get().to_string()
                 aria-controls=id
-                aria-label=move || t.get().language.button_label
+                aria-label=move || t_string!(i18n, language.button_label)
                 node_ref=button
                 on:click=move |_| open.update(|open| *open = !*open)
             >
-                {move || current.get().code().to_uppercase()}
+                {move || i18n.get_locale().code().to_uppercase()}
                 <ChevronIcon />
             </button>
             <div class="lang-menu" id=id>
                 <p class="caption" aria-hidden="true">
-                    {move || t.get().language.caption}
+                    {move || t_string!(i18n, language.caption)}
                 </p>
                 <ul>
-                    {Lang::ALL
+                    {Locale::ALL
                         .into_iter()
                         .map(|lang| {
                             view! {
@@ -73,7 +72,7 @@ pub(crate) fn LanguageMenu(
                                         href=move || translate_path(&location.pathname.get(), lang)
                                         hreflang=lang.code()
                                         lang=lang.code()
-                                        aria-current=move || (current.get() == lang).then_some("true")
+                                        aria-current=move || (i18n.get_locale() == lang).then_some("true")
                                         on:click=move |_| {
                                             remember(lang);
                                             open.set(false);
@@ -101,7 +100,7 @@ fn event_target_node(event: &ev::MouseEvent) -> Option<leptos::web_sys::Node> {
 
 /// Stores the chosen language in a cookie, so that `/` opens the site in it
 /// on the next visit.
-fn remember(lang: Lang) {
+fn remember(lang: Locale) {
     #[cfg(feature = "hydrate")]
     {
         use leptos::wasm_bindgen::JsCast;
@@ -109,7 +108,7 @@ fn remember(lang: Lang) {
         const ONE_YEAR: u32 = 365 * 24 * 60 * 60;
         let cookie = format!(
             "{}={}; Path=/; Max-Age={ONE_YEAR}; SameSite=Lax",
-            Lang::COOKIE,
+            Locale::COOKIE,
             lang.code()
         );
         if let Ok(document) = document().dyn_into::<web_sys::HtmlDocument>() {

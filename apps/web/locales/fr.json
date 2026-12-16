@@ -1,0 +1,353 @@
+{
+  "meta": {
+    "job_title": "Ingénieur logiciel et architecte",
+    "home_title": "{{ name }} · Ingénieur logiciel et architecte",
+    "description": "Ingénieur logiciel et architecte. Je conçois des systèmes métier avec ceux qui les utilisent, je les code, puis je les fais vivre en production.",
+    "share_description": "Des systèmes métier conçus avec leurs utilisateurs, codés et suivis en production.",
+    "share_image_alt": "Planche d'architecte\u00a0: le nom, le titre et une bille qui parcourt un rail."
+  },
+  "header": {
+    "skip_link": "Aller au contenu",
+    "home_link": "{{ name }}, accueil",
+    "navigation": "Navigation principale",
+    "work": "Projets",
+    "path": "Parcours",
+    "method": "Méthode",
+    "contact": "Me contacter",
+    "open_menu": "Ouvrir le menu",
+    "close_menu": "Fermer le menu",
+    "sheet": "SKC · planche 01 / 08"
+  },
+  "language": {
+    "button_label": "Langue\u00a0: français",
+    "caption": "Langue · Language"
+  },
+  "theme": {
+    "to_dark": "Activer le thème sombre",
+    "to_light": "Activer le thème clair"
+  },
+  "home": {
+    "phrases": {
+      "greeting": "Bonjour, je\u00a0suis {{ first_name }}.",
+      "design": "Je conçois des systèmes métier.",
+      "code": "Je les code, au pixel près.",
+      "run": "Je les fais vivre en production."
+    },
+    "lede": "Ingénieur logiciel et architecte. Je conçois des systèmes métier avec ceux qui les utilisent, je les code, puis je les fais vivre en production.",
+    "contact_button": "Me contacter",
+    "scroll_hint": "Faites défiler\u00a0: suivez une requête de bout en bout.",
+    "skip_intro": "Passer l'introduction",
+    "interface": {
+      "layer": "1 · l'interface",
+      "heading": "Tout commence par ce que l'on voit.",
+      "body": "Je suis un développeur frontend qui fait du backend. Une interface pensée pour un persona précis, alignée au pixel, compte autant pour moi que la solidité du système qu'elle cache."
+    },
+    "api": {
+      "layer": "2 · l'API",
+      "heading": "Un contrat, pas une promesse.",
+      "body": "Chaque règle naît d'un atelier d'example mapping, s'écrit en Gherkin et devient un test d'acceptation avant la première ligne de code. Ce qui ne respecte pas le contrat ne passe pas."
+    },
+    "gherkin": {
+      "feature": {
+        "keyword": "Fonctionnalité\u00a0:",
+        "text": "Consulter une étude de cas"
+      },
+      "scenario": {
+        "keyword": "Scénario\u00a0:",
+        "text": "un recruteur ouvre une étude publique"
+      },
+      "given": {
+        "keyword": "Étant donné",
+        "text": "une étude de cas publiée"
+      },
+      "when": {
+        "keyword": "Quand",
+        "text": "un recruteur l'ouvre"
+      },
+      "then": {
+        "keyword": "Alors",
+        "text": "il voit le contexte, ma contribution et les résultats"
+      }
+    },
+    "domain": {
+      "layer": "3 · le domaine",
+      "heading": "Le cœur\u00a0: les règles métier.",
+      "body": "Je capture le besoin en event storming avec le client\u00a0: on y trouve le langage commun, les commandes, les requêtes et les événements, qui deviennent directement le code. Ici, la consultation passe par une vue de lecture préparée, et le domaine enregistre l'événement."
+    },
+    "figures": {
+      "years": {
+        "value": "5+",
+        "label": "ans en production"
+      },
+      "team": {
+        "value": "4",
+        "label": "développeurs encadrés"
+      }
+    },
+    "practices": {
+      "event_storming": "Event storming",
+      "ddd": "DDD",
+      "cqrs": "CQRS",
+      "hexagonal": "Architecture hexagonale",
+      "tdd": "TDD · ATDD"
+    },
+    "data": {
+      "layer": "4 · les données",
+      "heading": "Des données qui restent justes.",
+      "body": "Un modèle clair, des écritures qui supportent d'être rejouées, des rejets motivés plutôt que des pertes silencieuses, et des lectures préparées pour ceux qui consultent. La donnée est ce qui reste quand le code a changé."
+    },
+    "back": {
+      "layer": "5 · le retour",
+      "heading": "Le chemin parcouru.",
+      "body": "Chaque requête laisse une trace, et je surveille ce qui tourne en production. Mon parcours se lit comme un journal."
+    },
+    "log": {
+      "degree": {
+        "years": "2021",
+        "role": "Diplôme d'ingénieur"
+      },
+      "frontend": {
+        "years": "2021 – 2022",
+        "role": "Développeur frontend React"
+      },
+      "lead": {
+        "years": "2022 – 2025",
+        "role": "Technical Lead"
+      },
+      "full_stack": {
+        "years": "2025 – 2026",
+        "role": "Ingénieur full stack"
+      },
+      "consultant": {
+        "years": "2026 –",
+        "role": "Consultant en systèmes d'information"
+      }
+    },
+    "long_loop": {
+      "layer": "6 · la boucle longue",
+      "heading": "Une requête dure une seconde. Un produit, des années.",
+      "body": "Le circuit n'est pas né par hasard. Je conduis le produit de l'idée à l'exploitation, et ce que mesure la production revient nourrir la vision."
+    },
+    "method_steps": {
+      "vision": "Vision produit",
+      "impact_mapping": "Impact mapping",
+      "personas": "Personas",
+      "event_storming": "Event storming",
+      "story_mapping": "Story mapping",
+      "example_mapping": "Example mapping",
+      "tests": "Tests au vert",
+      "delivery": "Intégration et livraison continues",
+      "monitoring": "Supervision"
+    },
+    "response": {
+      "layer": "7 · la réponse",
+      "heading": "200\u202fOK. Votre requête est arrivée.",
+      "body": "Reste à faire connaissance\u00a0: la prise de contact est juste en dessous."
+    },
+    "contact": {
+      "layer": "8 · prise de contact",
+      "heading": "Un poste, un projet\u202f? Parlons-en.",
+      "body": "Je réponds aux recruteurs et aux porteurs de projet, en français ou en anglais.",
+      "signoff": "Au plaisir de vous lire,",
+      "signature": "Signature\u00a0: {{ first_name }}",
+      "github": "Me suivre sur GitHub"
+    },
+    "drawing": {
+      "interface": "interface",
+      "api": "API",
+      "domain": "domaine",
+      "contexts": {
+        "identity": "identité",
+        "resume": "CV",
+        "projects": "projets"
+      },
+      "event": {
+        "subject": "ÉTUDE DE CAS",
+        "verb": "CONSULTÉE"
+      },
+      "data": "données",
+      "facts": "faits",
+      "trace": "trace",
+      "next": "la suite",
+      "persona": "recruteur",
+      "answered": "Parlons-en.",
+      "notes": {
+        "need": "Besoin",
+        "command": "Commande",
+        "rule": "Règle",
+        "event": "Événement",
+        "query": "Requête",
+        "actor": "Acteur",
+        "outcome": "Événement",
+        "view": "Vue",
+        "policy": "Politique"
+      },
+      "product_loop": {
+        "vision": "Vision",
+        "impact": "Impact",
+        "personas": "Personas",
+        "event_storming": "Event storming",
+        "story_map": "Story map",
+        "example_map": "Example map",
+        "tests": "Tests",
+        "delivery": "CI / CD",
+        "monitoring": "Supervision"
+      }
+    }
+  },
+  "drafting": {
+    "construction_on": "Calque de construction · D pour masquer"
+  },
+  "greeting": {
+    "console_title": "Vous lisez le code\u202f? Moi aussi.",
+    "console_body": "Tout le site est en Rust, et le dépôt est ouvert\u00a0: {{ source }}\nAstuce\u00a0: appuyez sur D pour voir le calque de construction de la page.\nUne question, une idée, un poste\u202f? Parlons-en\u00a0: {{ contact }}",
+    "tab_ready": "200 OK · {{ name }}",
+    "tab_waiting": "● Requête en attente · skc",
+    "tab_back": "200 OK · de retour"
+  },
+  "footer": {
+    "summary": "Ingénieur logiciel et architecte. Des systèmes métier conçus avec leurs utilisateurs, codés et suivis en production.",
+    "colophon": "Dessiné sur papier, forgé en Rust, avec un soin d'artisan.",
+    "source_link": "Le code source est ouvert",
+    "follow": "Me suivre",
+    "back_to_top": "Retour en haut",
+    "copyright": "© 2026 {{ name }}",
+    "head_credit": "Tête du personnage 3D\u00a0:",
+    "head_credit_author": "de Ncubate Studios, sous licence"
+  },
+  "not_found": {
+    "title": "Page introuvable · {{ name }}",
+    "sheet": "SKC · planche 404 / introuvable",
+    "label": "Erreur 404 · planche introuvable",
+    "heading": "La requête s'est perdue en chemin.",
+    "body": "Cette page n'existe pas, ou plus. Le plan, lui, est toujours là\u00a0: reprenons depuis l'accueil.",
+    "back_home": "Revenir à l'accueil",
+    "dimension": "404 · introuvable",
+    "broken_rail": "rail interrompu",
+    "marble": "la bille · requête"
+  },
+  "unavailable": {
+    "title": "Site momentanément indisponible",
+    "heading": "Le site revient dans un instant.",
+    "body": "Un incident technique empêche d'afficher cette page. Merci de réessayer dans quelques minutes."
+  },
+  "dates": {
+    "day": "{{ day }} {{ month }} {{ year }}",
+    "months": {
+      "january": "janvier",
+      "february": "février",
+      "march": "mars",
+      "april": "avril",
+      "may": "mai",
+      "june": "juin",
+      "july": "juillet",
+      "august": "août",
+      "september": "septembre",
+      "october": "octobre",
+      "november": "novembre",
+      "december": "décembre"
+    }
+  },
+  "availability": {
+    "heading": "Disponibilités",
+    "kinds": {
+      "position": "Nouveau poste",
+      "mission": "Mission ou marché"
+    },
+    "statuses": {
+      "available": "disponible",
+      "listening": "à l'écoute",
+      "unavailable": "indisponible"
+    },
+    "updated": "au {{ date }}",
+    "every_proposal": "Toute proposition est lue, même quand je ne cherche pas.",
+    "share": "Nouveau poste\u00a0: {{ position }} · mission\u00a0: {{ mission }} (au {{ date }})."
+  },
+  "sign_in": {
+    "title": "Connexion · {{ name }}",
+    "sheet": "SKC · planche 00 / connexion",
+    "heading": "Connexion",
+    "body": "Connectez-vous avec votre email ou votre numéro de téléphone, puis votre mot de passe, un code reçu ou une passkey.",
+    "identifier_label": "Email ou téléphone",
+    "identifier_hint": "Le téléphone avec son indicatif\u00a0: +237 6…",
+    "methods": {
+      "password": "Mot de passe",
+      "code": "Code reçu",
+      "passkey": "Passkey"
+    },
+    "password_label": "Mot de passe",
+    "password_button": "Se connecter",
+    "request_code": "Recevoir un code",
+    "code_sent": "Si un compte correspond, un code de six chiffres vient de partir. Il vaut dix minutes\u202f; vous pourrez en demander un autre dans une minute.",
+    "resend_code": "Renvoyer un code",
+    "code_label": "Code reçu",
+    "code_button": "Se connecter avec ce code",
+    "passkey_button": "Se connecter avec une passkey",
+    "waiting": "En attente de votre appareil…",
+    "recovery_summary": "Appareil perdu\u202f? Utiliser un code de secours",
+    "recovery_label": "Code de secours",
+    "recovery_button": "Se connecter avec ce code",
+    "errors": {
+      "link_used": "Ce lien a déjà servi. Demandez-en un nouveau avec «\u202fsk-cli passkey-link\u202f».",
+      "link_expired": "Ce lien a expiré\u00a0: il ne vaut qu'un quart d'heure. Demandez-en un nouveau.",
+      "link_unknown": "Ce lien n'est pas valable.",
+      "session_ended": "Votre session a pris fin. Reconnectez-vous.",
+      "no_passkey": "Aucune passkey n'est enregistrée sur ce compte. Utilisez votre mot de passe ou un code reçu.",
+      "passkey_failed": "La passkey n'a pas abouti. Réessayez, ou utilisez un autre appareil.",
+      "unsupported": "Ce navigateur ne gère pas les passkeys.",
+      "recovery_code_invalid": "Ce code de secours n'est pas valable, ou a déjà servi.",
+      "identifier_invalid": "Saisissez une adresse email, ou un numéro de téléphone avec son indicatif (+237…).",
+      "invalid_credentials": "Identifiant ou mot de passe incorrect.",
+      "one_time_code_invalid": "Ce code n'est pas le bon, ou n'est plus valable. Demandez-en un nouveau après plusieurs essais.",
+      "phone_unavailable": "L'envoi de codes par SMS n'est pas encore en service. Utilisez votre adresse email.",
+      "email_unavailable": "L'envoi de codes par email n'est pas encore en service. Utilisez votre mot de passe ou une passkey.",
+      "delivery_failed": "Le code n'a pas pu partir. Réessayez dans quelques minutes.",
+      "weak_password": "Le mot de passe doit compter de 12 à 128 caractères.",
+      "busy": "Trop de connexions en cours. Réessayez dans quelques minutes.",
+      "unexpected": "Un incident empêche la connexion. Réessayez dans quelques minutes."
+    }
+  },
+  "account": {
+    "title": "Compte · {{ name }}",
+    "sheet": "SKC · planche 00 / compte",
+    "enrol_heading": "Enregistrer votre passkey",
+    "enrol_body": "Votre appareil va créer une clé\u00a0: elle remplace le mot de passe. Vous recevrez ensuite vos codes de secours.",
+    "device_label": "Nom de l'appareil",
+    "device_default": "Mon appareil",
+    "create_passkey": "Créer la passkey",
+    "heading": "Votre compte",
+    "admin_link": "Régler mes disponibilités",
+    "passkeys_heading": "Passkeys",
+    "passkey_created": "créée le {{ date }}",
+    "passkey_used": "dernière connexion le {{ date }}",
+    "passkey_never_used": "jamais utilisée pour se connecter",
+    "add_passkey": "Ajouter une passkey",
+    "passkey_added": "Passkey ajoutée.",
+    "codes_heading": "Codes de secours",
+    "codes_left": "Codes restants\u00a0: {{ count }}",
+    "codes_warning": "Imprimer de nouveaux codes annule les précédents.",
+    "renew_codes": "Imprimer de nouveaux codes",
+    "new_codes_heading": "Vos codes de secours",
+    "new_codes_body": "Chacun sert une seule fois. Imprimez-les et rangez-les hors de vos appareils\u00a0: ils ne seront plus affichés.",
+    "print": "Imprimer",
+    "password_heading": "Mot de passe",
+    "password_set": "Un mot de passe est défini. En choisir un nouveau remplace l'ancien.",
+    "password_none": "Aucun mot de passe\u00a0: vous vous connectez par code reçu ou par passkey. Vous pouvez en définir un.",
+    "password_label": "Nouveau mot de passe",
+    "password_hint": "12 caractères au moins. Une phrase se retient mieux qu'un mélange de symboles.",
+    "password_button": "Enregistrer le mot de passe",
+    "password_saved": "Mot de passe enregistré.",
+    "sign_out": "Se déconnecter"
+  },
+  "admin": {
+    "availability_title": "Disponibilités · {{ name }}",
+    "sheet": "SKC · planche 00 / disponibilités",
+    "availability_heading": "Mes disponibilités",
+    "availability_body": "L'accueil et l'aperçu des liens partagés les affichent aussitôt, avec la date.",
+    "never_stated": "jamais renseignée",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "back_to_account": "Retour au compte",
+    "failed": "L'enregistrement a échoué. Réessayez."
+  }
+}

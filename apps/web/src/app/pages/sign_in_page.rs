@@ -9,9 +9,9 @@ use crate::features::account::{
     AccessFailure, request_sign_in_code, sign_in_with_one_time_code, sign_in_with_passkey,
     sign_in_with_password, sign_in_with_recovery_code,
 };
+use crate::i18n::{Locale, scope_locale, t_string, td_string, use_i18n};
 use crate::shared::browser;
 use crate::shared::hydration::use_hydrated;
-use crate::shared::i18n::{Lang, use_lang, use_messages};
 
 /// How the person proves who they are, once they have named their account.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -23,6 +23,14 @@ enum Method {
 
 impl Method {
     const ALL: [Self; 3] = [Self::Password, Self::Code, Self::Passkey];
+
+    fn label(self, locale: Locale) -> &'static str {
+        match self {
+            Self::Password => td_string!(locale, sign_in.methods.password),
+            Self::Code => td_string!(locale, sign_in.methods.code),
+            Self::Passkey => td_string!(locale, sign_in.methods.passkey),
+        }
+    }
 
     fn code(self) -> &'static str {
         match self {
@@ -52,11 +60,11 @@ fn finish(
     result: Result<(), AccessFailure>,
     pending: RwSignal<bool>,
     failure: RwSignal<Option<AccessFailure>>,
-    lang: Memo<Lang>,
+    locale: Locale,
 ) {
     pending.set(false);
     match result {
-        Ok(()) => browser::go_to(Page::Account.path(lang.get_untracked())),
+        Ok(()) => browser::go_to(Page::Account.path(locale)),
         Err(error) => failure.set(Some(error)),
     }
 }
@@ -66,7 +74,7 @@ fn finish(
 /// stands in for a lost device.
 #[component]
 pub(crate) fn SignInPage() -> impl IntoView {
-    let t = use_messages();
+    let i18n = use_i18n();
     let query = use_query_map();
     // A refused sign-in link lands here with its reason.
     let failure = RwSignal::new(
@@ -78,13 +86,16 @@ pub(crate) fn SignInPage() -> impl IntoView {
     let pending = RwSignal::new(false);
 
     view! {
-        <Desk title=|t| t.sign_in.title sheet=|t| t.sign_in.sheet>
+        <Desk
+            title=|locale, name| td_string!(locale, sign_in.title, name = name).to_string()
+            sheet=|locale| td_string!(locale, sign_in.sheet)
+        >
             <section class="panel">
-                <h1>{move || t.get().sign_in.heading}</h1>
-                <p>{move || t.get().sign_in.body}</p>
+                <h1>{move || t_string!(i18n, sign_in.heading)}</h1>
+                <p>{move || t_string!(i18n, sign_in.body)}</p>
                 <CredentialsForm pending failure />
                 <p class="failure" role="alert">
-                    {move || failure.get().map(|failure| failure.message(t.get()))}
+                    {move || failure.get().map(|failure| failure.message(i18n.get_locale()))}
                 </p>
                 <RecoveryCodeForm pending failure />
             </section>
@@ -100,8 +111,7 @@ fn CredentialsForm(
     pending: RwSignal<bool>,
     failure: RwSignal<Option<AccessFailure>>,
 ) -> impl IntoView {
-    let t = use_messages();
-    let lang = use_lang();
+    let i18n = use_i18n();
     let method = RwSignal::new(Method::Password);
     let code_sent = RwSignal::new(false);
     let hydrated = use_hydrated();
@@ -139,24 +149,24 @@ fn CredentialsForm(
                 Method::Code => flatten(sign_in_with_one_time_code(identifier, code).await),
                 Method::Passkey => sign_in_with_passkey(identifier).await,
             };
-            finish(result, pending, failure, lang);
+            finish(result, pending, failure, i18n.get_locale_untracked());
         });
     };
     let submit_label = move || {
-        let t = t.get();
+        let locale = scope_locale!(i18n.get_locale(), sign_in);
         match method.get() {
-            Method::Passkey if pending.get() => t.sign_in.waiting,
-            Method::Password => t.sign_in.password_button,
-            Method::Code if code_sent.get() => t.sign_in.code_button,
-            Method::Code => t.sign_in.request_code,
-            Method::Passkey => t.sign_in.passkey_button,
+            Method::Passkey if pending.get() => td_string!(locale, waiting),
+            Method::Password => td_string!(locale, password_button),
+            Method::Code if code_sent.get() => td_string!(locale, code_button),
+            Method::Code => td_string!(locale, request_code),
+            Method::Passkey => td_string!(locale, passkey_button),
         }
     };
     let entering_code = Signal::derive(move || method.get() == Method::Code && code_sent.get());
 
     view! {
         <form class="sign-in" on:submit=submit>
-            <label for="identifier">{move || t.get().sign_in.identifier_label}</label>
+            <label for="identifier">{move || t_string!(i18n, sign_in.identifier_label)}</label>
             <input
                 id="identifier"
                 name="username"
@@ -168,10 +178,10 @@ fn CredentialsForm(
                 aria-describedby="identifier-hint"
                 on:input=move |_| code_sent.set(false)
             />
-            <small id="identifier-hint">{move || t.get().sign_in.identifier_hint}</small>
+            <small id="identifier-hint">{move || t_string!(i18n, sign_in.identifier_hint)}</small>
             <MethodPicker method failure />
             <Show when=move || method.get() == Method::Password>
-                <label for="password">{move || t.get().sign_in.password_label}</label>
+                <label for="password">{move || t_string!(i18n, sign_in.password_label)}</label>
                 <input
                     id="password"
                     name="password"
@@ -195,7 +205,7 @@ fn CredentialsForm(
                         disabled=busy
                         on:click=move |_| request_code()
                     >
-                        {move || t.get().sign_in.resend_code}
+                        {move || t_string!(i18n, sign_in.resend_code)}
                     </button>
                 </Show>
             </div>
@@ -206,11 +216,11 @@ fn CredentialsForm(
 /// Where the code received goes, once it was sent.
 #[component]
 fn CodeField(code: NodeRef<Input>) -> impl IntoView {
-    let t = use_messages();
+    let i18n = use_i18n();
 
     view! {
-        <p class="done" role="status">{move || t.get().sign_in.code_sent}</p>
-        <label for="one-time-code">{move || t.get().sign_in.code_label}</label>
+        <p class="done" role="status">{move || t_string!(i18n, sign_in.code_sent)}</p>
+        <label for="one-time-code">{move || t_string!(i18n, sign_in.code_label)}</label>
         <input
             id="one-time-code"
             name="code"
@@ -230,14 +240,13 @@ fn MethodPicker(
     method: RwSignal<Method>,
     failure: RwSignal<Option<AccessFailure>>,
 ) -> impl IntoView {
-    let t = use_messages();
+    let i18n = use_i18n();
 
     view! {
         <fieldset class="methods">
             {Method::ALL
                 .into_iter()
-                .enumerate()
-                .map(|(index, choice)| {
+                .map(|choice| {
                     let id = format!("method-{}", choice.code());
                     let target = id.clone();
                     view! {
@@ -252,7 +261,7 @@ fn MethodPicker(
                                 failure.set(None);
                             }
                         />
-                        <label for=target>{move || t.get().sign_in.methods[index]}</label>
+                        <label for=target>{move || choice.label(i18n.get_locale())}</label>
                     }
                 })
                 .collect_view()}
@@ -266,8 +275,7 @@ fn RecoveryCodeForm(
     pending: RwSignal<bool>,
     failure: RwSignal<Option<AccessFailure>>,
 ) -> impl IntoView {
-    let t = use_messages();
-    let lang = use_lang();
+    let i18n = use_i18n();
     let hydrated = use_hydrated();
     let recovery = NodeRef::<Input>::new();
     let submit = move |event: leptos::ev::SubmitEvent| {
@@ -280,16 +288,16 @@ fn RecoveryCodeForm(
                 flatten(sign_in_with_recovery_code(typed).await),
                 pending,
                 failure,
-                lang,
+                i18n.get_locale_untracked(),
             );
         });
     };
 
     view! {
         <details class="recovery">
-            <summary>{move || t.get().sign_in.recovery_summary}</summary>
+            <summary>{move || t_string!(i18n, sign_in.recovery_summary)}</summary>
             <form on:submit=submit>
-                <label for="recovery-code">{move || t.get().sign_in.recovery_label}</label>
+                <label for="recovery-code">{move || t_string!(i18n, sign_in.recovery_label)}</label>
                 <input
                     id="recovery-code"
                     name="recovery-code"
@@ -305,7 +313,7 @@ fn RecoveryCodeForm(
                     type="submit"
                     disabled=move || pending.get() || !hydrated.get()
                 >
-                    {move || t.get().sign_in.recovery_button}
+                    {move || t_string!(i18n, sign_in.recovery_button)}
                 </button>
             </form>
         </details>
