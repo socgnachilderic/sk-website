@@ -4,9 +4,12 @@
 //! sk-cli migrate                                    # apply pending database migrations
 //! sk-cli seed --config sk-config.yaml               # register the users listed in a file
 //! sk-cli import-quotes --file content/quotes.yaml   # import quotes and the home journey
+//! sk-cli import-cities --cities cities5000.txt --regions admin1CodesASCII.txt
+//!                                                   # import GeoNames' cities
 //! sk-cli passkey-link                               # print a link to register the owner's passkey
 //! ```
 
+mod import_cities;
 mod import_quotes;
 mod passkey_link;
 mod quotes_file;
@@ -48,6 +51,16 @@ enum Command {
         #[arg(long)]
         file: PathBuf,
     },
+    /// Replace the cities offered by the city field with GeoNames' dumps
+    /// (fetched by `apps/cli/geonames/fetch.sh`).
+    ImportCities {
+        /// `cities5000.txt`, or another `cities*.txt` dump.
+        #[arg(long)]
+        cities: PathBuf,
+        /// `admin1CodesASCII.txt`: the names of the first-level divisions.
+        #[arg(long)]
+        regions: PathBuf,
+    },
     /// Print a link, valid once for 15 minutes, that registers a passkey on
     /// the owner's account: the first one, or one replacing lost devices.
     PasskeyLink {
@@ -80,6 +93,9 @@ async fn main() -> anyhow::Result<()> {
         Command::Migrate => migrate(&pool).await,
         Command::Seed { config } => seed::run(pool, &config).await,
         Command::ImportQuotes { file } => import_quotes::run(pool, &file).await,
+        Command::ImportCities { cities, regions } => {
+            import_cities::run(pool, &cities, &regions).await
+        }
         Command::PasskeyLink { site_url } => passkey_link::run(pool, &site_url).await,
     }
 }

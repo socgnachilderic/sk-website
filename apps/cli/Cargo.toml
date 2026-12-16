@@ -13,6 +13,8 @@ name = "sk-cli"
 path = "src/main.rs"
 
 [dependencies]
+geography_application.workspace = true
+geography_infrastructure.workspace = true
 identity_application.workspace = true
 identity_domain.workspace = true
 identity_infrastructure.workspace = true

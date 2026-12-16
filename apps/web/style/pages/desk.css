@@ -104,18 +104,18 @@
   }
 
   .failure,
-  .done {
+  p.done {
     margin: 0;
     font-size: .95rem;
   }
   .failure {
     color: var(--accent-ink) !important;
   }
-  .done {
+  p.done {
     color: var(--ok) !important;
   }
   .failure:empty,
-  .done:empty {
+  p.done:empty {
     display: none;
   }
 

@@ -12,4 +12,4 @@ mod locales;
 mod negotiation;
 
 pub(crate) use context::LanguageScope;
-pub(crate) use dates::Date;
+pub(crate) use dates::{Date, days_in_month, month_name, weekday_name};

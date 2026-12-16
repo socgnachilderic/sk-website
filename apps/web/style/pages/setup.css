@@ -1,0 +1,594 @@
+/* The setup: the whole screen is the drawing board. On the left the sheet,
+   its title block at the top and the form as four numbered groups, each
+   with its drafting balloon; on the right, tracing paper from edge to edge,
+   where the setup is drawn while the sheet is filled in, over the bill of
+   parts. */
+
+@layer components {
+  .setup-board {
+    display: grid;
+    grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
+    min-height: 100dvh;
+    background: var(--surface);
+  }
+
+  /* The sheet. */
+  .setup-sheet {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0 clamp(20px, 4vw, 64px) clamp(40px, 6vw, 88px);
+  }
+  .setup-sheet:focus {
+    outline: none;
+  }
+  .setup-top {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    height: var(--nav-height);
+    border-bottom: 1px solid var(--line);
+  }
+  .setup-cartouche {
+    font: 500 10.5px/1 var(--font-mono);
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .setup-tools {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .setup-body {
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
+    padding-top: clamp(40px, 8vh, 96px);
+  }
+  .setup-kicker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .setup-kicker span {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+  .setup-body h1 {
+    position: relative;
+    width: fit-content;
+    margin-top: 18px;
+    font: 700 clamp(3rem, 6.4vw, 5.4rem)/.95 var(--font-display);
+    letter-spacing: -.035em;
+  }
+  .setup-body h1::after {
+    content: "";
+    position: absolute;
+    left: 2%;
+    right: -4%;
+    bottom: -10px;
+    height: 12px;
+    background: var(--pencil) center / 100% 100% no-repeat;
+  }
+  .setup-lede {
+    max-width: 46ch;
+    margin-top: 30px;
+    font-size: 1.08rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  /* The form: four groups strung on a dimension line. */
+  .setup-form {
+    margin-top: clamp(36px, 6vh, 64px);
+  }
+  .setup-form fieldset {
+    display: grid;
+    gap: 0;
+    min-width: 0;
+    border: 0;
+  }
+  .setup-form fieldset:disabled .setup-group {
+    opacity: .6;
+    transition: opacity .3s var(--ease);
+  }
+  .setup-group {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 22px;
+    padding-bottom: 44px;
+  }
+  /* The line running from one balloon to the next. */
+  .setup-group::before {
+    content: "";
+    position: absolute;
+    top: 44px;
+    bottom: 0;
+    left: 21px;
+    border-left: 1.5px dashed var(--line);
+  }
+  .setup-group.done::before {
+    border-left-style: solid;
+    border-left-color: var(--ink);
+  }
+  .setup-group-head {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 44px auto auto 1fr;
+    column-gap: 22px;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .setup-group-number {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    background: var(--surface);
+    font: 600 13px/1 var(--font-mono);
+    transition: background-color .3s var(--ease), color .3s var(--ease);
+  }
+  .setup-group.done .setup-group-number {
+    background: var(--ink);
+    color: var(--surface);
+  }
+  .setup-group-head h2 {
+    font: 700 1.45rem/1.1 var(--font-display);
+    letter-spacing: -.02em;
+  }
+  .setup-group-check {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin-left: -12px;
+    border-radius: 50%;
+    background: var(--ok);
+    color: var(--surface);
+    opacity: 0;
+    transform: scale(.4);
+    transition: opacity .25s var(--ease), transform .35s var(--ease);
+  }
+  .setup-group-check svg {
+    width: 13px;
+    height: 13px;
+    stroke-width: 3;
+  }
+  .setup-group.done .setup-group-check {
+    opacity: 1;
+    transform: none;
+  }
+  .setup-group-head p {
+    grid-column: 2 / -1;
+    margin-top: 4px;
+    font-size: .92rem;
+    color: var(--ink-2);
+  }
+  .setup-fields {
+    display: grid;
+    grid-column: 2;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 14px;
+  }
+
+  .setup-field {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    min-width: 0;
+  }
+  .setup-field.wide {
+    grid-column: 1 / -1;
+  }
+  .setup-field > label {
+    font: 500 10.5px/1 var(--font-mono);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .setup-field.wrong > label {
+    color: var(--accent-ink);
+  }
+  .setup-problem {
+    min-height: 1.1em;
+    font-size: .84rem;
+    color: var(--accent-ink);
+  }
+  .setup-problem:empty {
+    min-height: 8px;
+  }
+
+  /* Inputs: pressed paper, a line icon, ink when in hand. */
+  .setup-input {
+    position: relative;
+    display: block;
+  }
+  .setup-input-icon {
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    display: grid;
+    translate: 0 -50%;
+    color: var(--ink-2);
+    pointer-events: none;
+  }
+  .setup-input-icon svg,
+  .setup-reveal svg,
+  .setup-match svg,
+  .phone-check svg {
+    width: 18px;
+    height: 18px;
+  }
+  .setup-form :is(.setup-input input, .combobox > input, .phone-field) {
+    width: 100%;
+    min-height: 52px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    transition: border-color .2s var(--ease), box-shadow .2s var(--ease), background-color .2s;
+  }
+  .setup-form :is(.setup-input input, .combobox > input) {
+    padding: 14px 16px;
+  }
+  .setup-input input {
+    padding-left: 46px !important;
+  }
+  .setup-form :is(.setup-input input, .combobox > input):hover:not(:disabled) {
+    border-color: var(--ink-2);
+  }
+  .setup-form :is(.setup-input input, .combobox > input):focus,
+  .phone-field:focus-within {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 4px var(--tint);
+    outline: none;
+  }
+  .setup-input:focus-within .setup-input-icon {
+    color: var(--ink);
+  }
+  .setup-form [aria-invalid="true"],
+  .phone-field:has([aria-invalid="true"]) {
+    border-color: var(--accent-ink);
+    background: color-mix(in srgb, var(--accent) 5%, var(--bg));
+  }
+  .setup-form input:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+  }
+  .setup-form input::placeholder {
+    color: var(--ink-2);
+    opacity: .7;
+  }
+  .setup-reveal {
+    position: absolute;
+    top: 50%;
+    right: 7px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    translate: 0 -50%;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink-2);
+  }
+  .setup-reveal:hover {
+    background: var(--tint);
+    color: var(--ink);
+  }
+  .setup-input:has(.setup-reveal) input {
+    padding-right: 52px;
+  }
+  .setup-match,
+  .phone-check {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    display: grid;
+    translate: 0 -50%;
+    color: var(--ok);
+    opacity: 0;
+    transform: scale(.5);
+    transition: opacity .2s var(--ease), transform .3s var(--ease);
+    pointer-events: none;
+  }
+  .setup-input.matches .setup-match,
+  .phone-field.valid .phone-check {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* The phone: the dial code and the number in one field. */
+  .phone-field {
+    position: relative;
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .phone-field > input,
+  .phone-dial .combobox > input {
+    min-height: 50px;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .phone-field > input {
+    padding: 14px 44px 14px 16px;
+    color: var(--ink);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .02em;
+    outline: none;
+  }
+  .phone-dial {
+    border-right: 1px solid var(--line);
+  }
+  .phone-dial .combobox > input {
+    font-weight: 600;
+  }
+  .phone-dial .combobox-list {
+    min-width: 300px;
+  }
+
+  /* The strength of the password, four marks. */
+  .strength {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .strength-bars {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .strength-bars i {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line);
+    transition: background-color .3s var(--ease);
+  }
+  .strength[data-score="1"] .strength-bars i:nth-child(-n + 1),
+  .strength[data-score="0"] .strength-bars i:nth-child(-n + 0) {
+    background: var(--accent);
+  }
+  .strength[data-score="2"] .strength-bars i:nth-child(-n + 2),
+  .strength[data-score="3"] .strength-bars i:nth-child(-n + 3) {
+    background: var(--ink);
+  }
+  .strength[data-score="4"] .strength-bars i {
+    background: var(--ok);
+  }
+  .strength-word {
+    min-width: 13ch;
+    font: 500 10.5px/1 var(--font-mono);
+    letter-spacing: .03em;
+    text-align: right;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .setup-hint {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+    font-size: .88rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  /* Sending. */
+  .setup-submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 22px;
+    margin-left: 66px;
+  }
+  .setup-submit .btn {
+    padding: 18px 28px;
+    font-size: 17px;
+  }
+  .setup-submit .btn .spinner {
+    display: none;
+    width: 17px;
+    height: 17px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  .setup-submit .btn.loading .spinner {
+    display: block;
+  }
+  .setup-submit .btn.loading svg {
+    display: none;
+  }
+  .setup-form fieldset:disabled .btn {
+    opacity: 1;
+    cursor: progress;
+  }
+  .setup-note {
+    max-width: 30ch;
+    font-size: .86rem;
+    color: var(--ink-2);
+  }
+  .setup-form .failure {
+    margin: 18px 0 0 66px;
+    color: var(--accent-ink);
+  }
+  .setup-form .failure:empty {
+    display: none;
+  }
+
+  @keyframes spin {
+    to { rotate: 1turn; }
+  }
+
+  /* The tracing paper, edge to edge, kept in view while the sheet scrolls. */
+  .setup-trace {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    justify-items: center;
+    height: 100dvh;
+    padding: clamp(32px, 5vw, 72px) clamp(32px, 5vw, 72px) 32px clamp(48px, 6vw, 88px);
+    background-color: var(--bg-alt);
+    background-image:
+      linear-gradient(var(--grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+    background-position: -1px -1px;
+  }
+  .setup-trace .sequence {
+    width: min(100%, 520px);
+  }
+  .setup-trace .torn-edge {
+    height: 100%;
+  }
+
+  /* The arrow being drawn while the sheet is filled in. */
+  .message.partial line {
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-dasharray: var(--drawn) 1;
+    opacity: 1;
+    transition: stroke-dasharray .6s var(--ease);
+  }
+  .message.partial text {
+    fill: var(--ink);
+    opacity: 1;
+  }
+
+  /* The bill of parts, as in the corner of a drawing. */
+  .bill {
+    justify-self: end;
+    width: min(100%, 340px);
+    border: 1.5px solid var(--ink);
+    border-collapse: collapse;
+    background: var(--surface);
+    font: 500 11px/1 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: .03em;
+  }
+  .bill caption {
+    padding: 8px 10px;
+    border: 1.5px solid var(--ink);
+    border-bottom: 0;
+    background: var(--ink);
+    color: var(--surface);
+    text-align: left;
+    caption-side: top;
+  }
+  .bill td {
+    padding: 9px 10px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+  .bill td:first-child {
+    width: 3ch;
+    border-right: 1px solid var(--line);
+  }
+  .bill td:last-child {
+    text-align: right;
+  }
+  .bill tr.done td {
+    color: var(--ink);
+  }
+  .bill tr.done td:last-child {
+    color: var(--ok);
+    font-weight: 700;
+  }
+
+  /* On a tablet or a phone, the tracing paper becomes a band above the
+     sheet, without the bill: the balloons already tell it. */
+  @media (max-width: 960px) {
+    .setup-board {
+      grid-template-columns: 1fr;
+    }
+    .setup-trace {
+      position: relative;
+      order: -1;
+      grid-template-rows: 1fr;
+      height: auto;
+      padding: 12px 20px 8px;
+      border-bottom: 1.5px solid var(--ink);
+    }
+    .setup-trace .sequence {
+      width: min(100%, 420px);
+    }
+    .setup-trace .torn-edge,
+    .setup-trace .bill {
+      display: none;
+    }
+  }
+  @media (max-width: 600px) {
+    .setup-top {
+      grid-template-columns: auto 1fr;
+    }
+    .setup-cartouche {
+      display: none;
+    }
+    .setup-group {
+      grid-template-columns: 1fr;
+    }
+    .setup-group::before {
+      display: none;
+    }
+    .setup-group-head {
+      grid-template-columns: 36px auto 1fr;
+      column-gap: 14px;
+    }
+    .setup-group-number {
+      width: 36px;
+      height: 36px;
+    }
+    .setup-group-check {
+      margin-left: -4px;
+    }
+    .setup-group-head p {
+      grid-column: 1 / -1;
+    }
+    .setup-fields {
+      grid-column: 1;
+      grid-template-columns: 1fr;
+    }
+    .setup-submit,
+    .setup-form .failure {
+      margin-left: 0;
+    }
+    .setup-submit .btn {
+      width: 100%;
+      justify-content: center;
+    }
+    .phone-field {
+      grid-template-columns: 112px minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .setup-submit .btn .spinner {
+      animation-duration: 2.4s;
+    }
+  }
+}

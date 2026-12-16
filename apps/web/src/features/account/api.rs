@@ -9,7 +9,7 @@
 
 use leptos::prelude::*;
 
-use super::model::{AccessFailure, AccountView, ChallengeView, OwnerSetup};
+use super::model::{AccessFailure, AccountView, ChallengeView, OwnerSetup, PhoneShape};
 
 /// What the account page shows. Sends a visitor without a session or a
 /// sign-in link to the sign-in page.
@@ -341,29 +341,88 @@ pub(crate) async fn sign_out() -> Result<(), ServerFnError> {
 }
 
 /// Sets the site up while it has no owner: the person filling in the setup
-/// page becomes it, at the identity provider too, and is signed in.
+/// page becomes it, at the identity provider too, and is signed in. The
+/// country is named in `language` (`fr`, `en`), the page's.
 #[server]
 pub(crate) async fn set_up_owner(
     setup: OwnerSetup,
+    language: String,
 ) -> Result<Result<(), AccessFailure>, ServerFnError> {
+    use geography_application::GeographyError;
+    use geography_application::queries::ResolvePlace;
     use identity_application::commands::SetUpOwner;
-    use sk_kernel::CommandHandler;
+    use identity_domain::Profile;
+    use identity_domain::value_objects::Location;
+    use sk_kernel::{CommandHandler, Language, QueryHandler};
 
+    use super::model::SetupField;
     use crate::server::session::app_state;
 
-    let profile = match setup.profile() {
-        Ok(profile) => profile,
+    let state = app_state()?;
+    let owner = match setup.check(chrono::Utc::now().date_naive()) {
+        Ok(owner) => owner,
         Err(failure) => return Ok(Err(failure)),
     };
+    let place = state
+        .resolve_place
+        .handle(ResolvePlace {
+            country: setup.country.clone(),
+            city: setup.city,
+            language: language.parse().unwrap_or(Language::French),
+        })
+        .await;
+    let place = match place {
+        Ok(place) => place,
+        Err(GeographyError::Validation(_) | GeographyError::UnknownCountry(_)) => {
+            return Ok(Err(AccessFailure::Invalid(SetupField::Country)));
+        }
+        Err(GeographyError::UnknownCity) => {
+            return Ok(Err(AccessFailure::Invalid(SetupField::City)));
+        }
+        Err(error) => {
+            tracing::error!(?error, "cannot resolve the owner's place");
+            return Ok(Err(AccessFailure::Unexpected));
+        }
+    };
+    let Ok(location) = Location::new(&place.country.name, &place.city.name) else {
+        return Ok(Err(AccessFailure::Invalid(SetupField::City)));
+    };
     signed_in(
-        app_state()?
+        state
             .set_up
             .handle(SetUpOwner {
-                profile,
+                profile: Profile {
+                    name: owner.name,
+                    job_title: owner.job_title,
+                    birthdate: owner.birthdate,
+                    email: owner.email,
+                    phone_number: owner.phone_number,
+                    location,
+                },
                 password: setup.password,
             })
             .await,
     )
+}
+
+/// A phone number of `region` as it is being typed: laid out the way that
+/// country writes numbers, and whether it can be dialled yet.
+#[allow(
+    clippy::unused_async,
+    reason = "a server function is asynchronous; laying a number out needs no I/O"
+)]
+#[server]
+pub(crate) async fn shape_phone(
+    region: String,
+    typed: String,
+) -> Result<PhoneShape, ServerFnError> {
+    use identity_domain::value_objects::PhoneNumber;
+
+    Ok(PhoneShape {
+        shown: PhoneNumber::as_typed(&region, &typed),
+        valid: PhoneNumber::in_region(&region, &typed).is_ok(),
+        example: PhoneNumber::example(&region),
+    })
 }
 
 /// Whether a session is open. A signed-in visitor has no sign-in form to fill

@@ -246,6 +246,23 @@
       "october": "octobre",
       "november": "novembre",
       "december": "décembre"
+    },
+    "weekdays": {
+      "monday": "lun",
+      "tuesday": "mar",
+      "wednesday": "mer",
+      "thursday": "jeu",
+      "friday": "ven",
+      "saturday": "sam",
+      "sunday": "dim"
+    },
+    "picker": {
+      "placeholder": "Choisir une date",
+      "title": "Choisir une date",
+      "month": "Mois",
+      "year": "Année",
+      "cancel": "Annuler",
+      "confirm": "Valider"
     }
   },
   "availability": {
@@ -306,7 +323,6 @@
       "password_provider_away": "Votre mot de passe est gardé par le service d'identité, qui ne peut pas le changer pour l'instant. Réessayez dans quelques minutes.",
       "busy": "Trop de connexions en cours. Réessayez dans quelques minutes.",
       "unexpected": "Un incident empêche la connexion. Réessayez dans quelques minutes.",
-      "profile_invalid": "Vérifiez les champs\u00a0: l'email, le téléphone avec son indicatif (+237 690000000) et la date de naissance.",
       "passwords_differ": "Les deux mots de passe ne sont pas les mêmes.",
       "already_set_up": "Le site a déjà son propriétaire. Connectez-vous.",
       "provider_account_taken": "Le service d'identité a déjà un compte avec cet email, et ce n'est pas son mot de passe. Saisissez le mot de passe de ce compte."
@@ -386,20 +402,57 @@
   "setup": {
     "title": "Installation · skc",
     "home_link": "Accueil",
-    "sheet": "SKC · planche 00 / installation",
+    "sheet": "SKC · planche 00 / mise en service",
+    "kicker": "Mise en service",
     "heading": "Installation",
-    "body": "Le site n'a pas encore de propriétaire. Ce compte le sera, avec tous les droits, et sera aussi créé auprès du service d'identité.",
+    "body": "Le site attend son propriétaire. Ce compte aura tous les droits\u202f; il sera aussi créé auprès du service d'identité.",
+    "groups": {
+      "you": "Vous",
+      "you_hint": "Comme le site vous présentera.",
+      "contact": "Vous joindre",
+      "contact_hint": "Pour vous connecter et recevoir vos codes.",
+      "place": "Où",
+      "place_hint": "La ville d'où vous travaillez.",
+      "access": "Accès",
+      "access_hint": "Le mot de passe du compte propriétaire."
+    },
     "first_name": "Prénom",
     "last_name": "Nom",
     "job_title": "Titre",
+    "birthdate": "Date de naissance",
     "email": "Email",
     "phone": "Téléphone",
+    "dial": "Indicatif",
     "country": "Pays",
+    "country_placeholder": "Rechercher un pays",
     "city": "Ville",
-    "birthdate": "Date de naissance",
+    "city_placeholder": "Rechercher une ville",
+    "city_first": "Choisissez d'abord un pays",
+    "nothing": "Aucun résultat",
     "password": "Mot de passe",
     "password_again": "Mot de passe, encore",
-    "password_hint": "12 caractères au moins. Si le service d'identité a déjà un compte avec cet email, saisissez son mot de passe\u00a0: les deux seront liés.",
-    "button": "Créer le compte propriétaire"
+    "password_hint": "Si le service d'identité a déjà un compte avec cet email, saisissez son mot de passe\u00a0: les deux seront liés.",
+    "strength": {
+      "empty": "12 caractères au moins",
+      "weak": "Faible",
+      "fair": "Correct",
+      "strong": "Solide"
+    },
+    "button": "Créer le compte propriétaire",
+    "busy": "Création du compte…",
+    "note": "Une seule fois\u00a0: ensuite, cette page mène à la connexion.",
+    "bill": "Nomenclature",
+    "part_done": "fait",
+    "part_todo": "à faire",
+    "invalid": {
+      "first_name": "Indiquez votre prénom.",
+      "last_name": "Indiquez votre nom.",
+      "job_title": "Indiquez votre titre.",
+      "birthdate": "Choisissez votre date de naissance, avant aujourd'hui.",
+      "email": "Cet email n'est pas valide, ou un compte l'utilise déjà.",
+      "phone": "Ce numéro n'existe pas dans le pays choisi.",
+      "country": "Choisissez un pays dans la liste.",
+      "city": "Choisissez une ville de ce pays dans la liste."
+    }
   }
 }

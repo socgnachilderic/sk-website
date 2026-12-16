@@ -20,6 +20,7 @@ required-features = ["ssr"]
 leptos.workspace = true
 leptos_i18n.workspace = true
 leptos_icons.workspace = true
+leptos-use.workspace = true
 icondata_core.workspace = true
 icondata_lu.workspace = true
 leptos_meta.workspace = true
@@ -28,10 +29,12 @@ serde.workspace = true
 
 # Browser only
 console_error_panic_hook = { workspace = true, optional = true }
+js-sys = { workspace = true, optional = true }
 wasm-bindgen = { workspace = true, optional = true }
 wasm-bindgen-futures = { workspace = true, optional = true }
 web-sys = { workspace = true, optional = true, features = [
     "DomRect",
+    "HtmlElement",
     "HtmlDocument",
     "IntersectionObserver",
     "IntersectionObserverEntry",
@@ -47,6 +50,8 @@ anyhow = { workspace = true, optional = true }
 axum = { workspace = true, optional = true }
 dotenvy = { workspace = true, optional = true }
 chrono = { workspace = true, optional = true }
+geography_application = { workspace = true, optional = true }
+geography_infrastructure = { workspace = true, optional = true }
 identity_application = { workspace = true, optional = true }
 identity_domain = { workspace = true, optional = true }
 identity_infrastructure = { workspace = true, optional = true }
@@ -72,6 +77,7 @@ hydrate = [
     "leptos_i18n/hydrate",
     "leptos_i18n_build/hydrate",
     "dep:console_error_panic_hook",
+    "dep:js-sys",
     "dep:wasm-bindgen",
     "dep:wasm-bindgen-futures",
     "dep:web-sys",
@@ -82,10 +88,13 @@ ssr = [
     "leptos_i18n_build/ssr",
     "leptos_meta/ssr",
     "leptos_router/ssr",
+    "leptos-use/ssr",
     "dep:anyhow",
     "dep:axum",
     "dep:dotenvy",
     "dep:chrono",
+    "dep:geography_application",
+    "dep:geography_infrastructure",
     "dep:identity_application",
     "dep:identity_domain",
     "dep:identity_infrastructure",

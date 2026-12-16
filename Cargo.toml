@@ -18,6 +18,9 @@ members = [
     "packages/bc/resume/domain",
     "packages/bc/resume/application",
     "packages/bc/resume/infrastructure",
+    "packages/bc/geography/domain",
+    "packages/bc/geography/application",
+    "packages/bc/geography/infrastructure",
 
     # Applications (presentation layer)
     "apps/web",
@@ -44,6 +47,9 @@ site_infrastructure = { path = "packages/bc/site/infrastructure" }
 resume_domain = { path = "packages/bc/resume/domain" }
 resume_application = { path = "packages/bc/resume/application" }
 resume_infrastructure = { path = "packages/bc/resume/infrastructure" }
+geography_domain = { path = "packages/bc/geography/domain" }
+geography_application = { path = "packages/bc/geography/application" }
+geography_infrastructure = { path = "packages/bc/geography/infrastructure" }
 
 # Domain & application
 argon2 = "0.6.0"
@@ -72,6 +78,10 @@ sqlx = { version = "0.9.1", default-features = false, features = [
 ] }
 webauthn-rs = "0.6.3"
 webpki-roots = "1.0.12"
+keshvar = { version = "0.7.0", features = ["emojis", "translations"] }
+phonenumber = "0.3.10"
+unicode-normalization = "0.1.26"
+leptos-use = { version = "0.19.3", default-features = false, features = ["signal_debounced"] }
 
 # Applications
 anyhow = "1.0.105"
@@ -94,6 +104,7 @@ tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
 tower-http = { version = "0.6.11", features = ["compression-br", "compression-gzip"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+js-sys = "0.3.107"
 wasm-bindgen = "0.2.130"
 wasm-bindgen-futures = "0.4.80"
 web-sys = "0.3.107"

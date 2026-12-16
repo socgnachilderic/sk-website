@@ -10,11 +10,11 @@ mod page_meta;
 mod theme_toggle;
 mod with_owner;
 
-pub(crate) use desk::{Desk, DeskFrame};
+pub(crate) use desk::Desk;
 pub(crate) use drafting::{DraftingAids, use_readout};
 pub(crate) use footer::{GITHUB_PROFILE, SiteFooter};
 pub(crate) use header::SiteHeader;
-use language_menu::LanguageMenu;
+pub(crate) use language_menu::LanguageMenu;
 pub(crate) use page_meta::PageMeta;
-use theme_toggle::ThemeToggle;
+pub(crate) use theme_toggle::ThemeToggle;
 pub(crate) use with_owner::WithOwner;

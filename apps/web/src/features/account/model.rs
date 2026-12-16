@@ -23,7 +23,7 @@ pub(crate) enum AccessFailure {
     DeliveryFailed,
     WeakPassword,
     PasswordProviderAway,
-    ProfileInvalid,
+    Invalid(SetupField),
     PasswordsDiffer,
     AlreadySetUp,
     ProviderAccountTaken,
@@ -53,7 +53,7 @@ impl AccessFailure {
             Self::PasswordProviderAway => {
                 td_string!(locale, sign_in.errors.password_provider_away)
             }
-            Self::ProfileInvalid => td_string!(locale, sign_in.errors.profile_invalid),
+            Self::Invalid(field) => field.problem(locale),
             Self::PasswordsDiffer => td_string!(locale, sign_in.errors.passwords_differ),
             Self::AlreadySetUp => td_string!(locale, sign_in.errors.already_set_up),
             Self::ProviderAccountTaken => {
@@ -118,7 +118,7 @@ impl From<identity_application::IdentityError> for AccessFailure {
             }
             IdentityError::OwnerAlreadyExists => Self::AlreadySetUp,
             IdentityError::ProviderAccountTaken => Self::ProviderAccountTaken,
-            IdentityError::EmailAlreadyUsed(_) => Self::ProfileInvalid,
+            IdentityError::EmailAlreadyUsed(_) => Self::Invalid(SetupField::Email),
             IdentityError::Provider(error) => {
                 tracing::warn!(%error, "the identity provider did not change a password");
                 Self::PasswordProviderAway
@@ -236,34 +236,105 @@ mod tests {
     }
 }
 
-/// What the setup page sends: the owner's profile and password, as typed.
+/// A field of the setup sheet, to say which one is wrong.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) enum SetupField {
+    FirstName,
+    LastName,
+    JobTitle,
+    Birthdate,
+    Email,
+    Phone,
+    Country,
+    City,
+    Password,
+}
+
+impl SetupField {
+    /// What is wrong with it, in `locale`.
+    pub(crate) fn problem(self, locale: Locale) -> &'static str {
+        match self {
+            Self::FirstName => td_string!(locale, setup.invalid.first_name),
+            Self::LastName => td_string!(locale, setup.invalid.last_name),
+            Self::JobTitle => td_string!(locale, setup.invalid.job_title),
+            Self::Birthdate => td_string!(locale, setup.invalid.birthdate),
+            Self::Email => td_string!(locale, setup.invalid.email),
+            Self::Phone => td_string!(locale, setup.invalid.phone),
+            Self::Country => td_string!(locale, setup.invalid.country),
+            Self::City => td_string!(locale, setup.invalid.city),
+            Self::Password => td_string!(locale, sign_in.errors.weak_password),
+        }
+    }
+}
+
+/// What the setup page sends: the owner's profile and password. The places
+/// are picked, not typed: a country code and a city's id.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct OwnerSetup {
     pub(crate) first_name: String,
     pub(crate) last_name: String,
     pub(crate) job_title: String,
+    /// `YYYY-MM-DD`.
     pub(crate) birthdate: String,
     pub(crate) email: String,
+    /// The country the phone number is dialled in (ISO 3166-1 alpha-2).
+    pub(crate) phone_region: String,
+    /// The number as typed, without its dial code.
     pub(crate) phone: String,
     pub(crate) country: String,
-    pub(crate) city: String,
+    pub(crate) city: u32,
     pub(crate) password: String,
 }
 
 #[cfg(feature = "ssr")]
 impl OwnerSetup {
-    /// The profile, every field checked by its value object.
-    pub(crate) fn profile(&self) -> Result<identity_domain::Profile, AccessFailure> {
-        use identity_domain::value_objects::{Email, JobTitle, Location, PersonName};
+    /// Every field the profile can check by itself, the first one wrong
+    /// named.
+    pub(crate) fn check(&self, today: chrono::NaiveDate) -> Result<CheckedOwner, AccessFailure> {
+        use identity_domain::value_objects::{Birthdate, Email, JobTitle, PersonName, PhoneNumber};
 
-        let invalid = |_| AccessFailure::ProfileInvalid;
-        Ok(identity_domain::Profile {
-            name: PersonName::new(&self.first_name, &self.last_name).map_err(invalid)?,
-            job_title: JobTitle::new(&self.job_title).map_err(invalid)?,
-            birthdate: self.birthdate.parse().map_err(invalid)?,
-            email: Email::parse(&self.email).map_err(invalid)?,
-            phone_number: self.phone.parse().map_err(invalid)?,
-            location: Location::new(&self.country, &self.city).map_err(invalid)?,
+        let invalid = |field| move |_| AccessFailure::Invalid(field);
+        PersonName::new(&self.first_name, "-").map_err(invalid(SetupField::FirstName))?;
+        let name = PersonName::new(&self.first_name, &self.last_name)
+            .map_err(invalid(SetupField::LastName))?;
+        let job_title = JobTitle::new(&self.job_title).map_err(invalid(SetupField::JobTitle))?;
+        let birthdate: Birthdate = self
+            .birthdate
+            .parse()
+            .map_err(invalid(SetupField::Birthdate))?;
+        if birthdate.date() >= today {
+            return Err(AccessFailure::Invalid(SetupField::Birthdate));
+        }
+        let email = Email::parse(&self.email).map_err(invalid(SetupField::Email))?;
+        let phone_number = PhoneNumber::in_region(&self.phone_region, &self.phone)
+            .map_err(invalid(SetupField::Phone))?;
+        Ok(CheckedOwner {
+            name,
+            job_title,
+            birthdate,
+            email,
+            phone_number,
         })
     }
+}
+
+/// The parts of the owner's profile checked by [`OwnerSetup::check`]; the
+/// place is resolved apart.
+#[cfg(feature = "ssr")]
+pub(crate) struct CheckedOwner {
+    pub(crate) name: identity_domain::value_objects::PersonName,
+    pub(crate) job_title: identity_domain::value_objects::JobTitle,
+    pub(crate) birthdate: identity_domain::value_objects::Birthdate,
+    pub(crate) email: identity_domain::value_objects::Email,
+    pub(crate) phone_number: identity_domain::value_objects::PhoneNumber,
+}
+
+/// A phone number as it is being typed: laid out the way its country writes
+/// numbers, and whether it can be dialled yet.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct PhoneShape {
+    pub(crate) shown: String,
+    pub(crate) valid: bool,
+    /// A number of that country, to show the shape asked for.
+    pub(crate) example: Option<String>,
 }

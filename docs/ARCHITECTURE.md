@@ -42,6 +42,7 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 | `identity` | en place | Comptes, profil du propriétaire, droits ; accès : mots de passe, codes reçus, passkeys, codes de secours, liens de connexion, sessions. |
 | `site` | en place | Contenus éditoriaux du site : les citations et le parcours d'une requête qu'elles accompagnent. |
 | `resume` | commencé | Disponibilités du propriétaire (nouveau poste, mission) ; à venir : expériences, formations, compétences et leurs variantes par candidature. |
+| `geography` | en place | Pays (keshvar : noms en français et en anglais, drapeaux, indicatifs) et villes de GeoNames, cherchés par le début de leur nom. |
 | `portfolio` | prévu | Projets. |
 | `blog` | prévu | Articles et commentaires. |
 | `workshop` | prévu | Concepts, diagrammes, extraits de code, ateliers. |
@@ -61,6 +62,10 @@ packages/
     domain/                   Availability, AvailabilityKind, AvailabilityStatus, port AvailabilityRepository
     application/              GetAvailabilities, StateAvailability
     infrastructure/           PgAvailabilityRepository
+  bc/geography/
+    domain/                   Country, CountryCode, City, CityId, clé de recherche sans accents ; ports CountryCatalog, CityRepository
+    application/              SearchCountries, SearchCities, ResolvePlace, ImportCities
+    infrastructure/           KeshvarCountries, lecture des fichiers GeoNames, PgCityRepository
   bc/site/
     domain/                   Quote, QuoteTranslation, JourneyStep, port QuoteRepository
     application/              ImportQuotes, GetJourneyQuotes
@@ -70,14 +75,14 @@ apps/
     src/app/                  document HTML, routeur, table des routes, cadre des pages, pages
     src/features/<contexte>/  présentation d'un contexte : view models, server functions, composants
     src/shared/i18n/          langues : langue de l'adresse, négociation, dates ; textes dans locales/ (leptos_i18n)
-    src/shared/components/    éléments visuels réutilisables : logo, icônes
+    src/shared/components/    éléments réutilisables, en atomic design : atoms/ (logo, icônes, tuile de calendrier), molecules/ (combobox, sélecteur de date) ; un composant par fichier
     src/shared/browser.rs     accès au navigateur (minuteries, défilement, SVG), inertes côté serveur
     src/server/               côté serveur : AppState, réglages, routeur Axum, cookies de session, lien de connexion, robots et plan du site, cache
     style/                    Tailwind CSS 4 : jetons du design, un fichier par composant et par page
     brand/                    sources des images de partage et de l'icône, et leur script de rendu
     character/                personnage 3D : script Blender, scène three.js, images fixes, construction
     public/                   polices, images et fichiers statiques ; `character/` est produit par la construction
-  cli/                        sk-cli : migrations, seed, import des citations, lien de passkey
+  cli/                        sk-cli : migrations, seed, import des citations et des villes, lien de passkey ; geonames/fetch.sh télécharge les villes
 content-example/              exemple du fichier de citations ; le vrai, `content/`, reste hors du dépôt
 deploy/                       production : Compose, Caddy, sauvegardes hors site
 .github/workflows/            intégration continue et déploiement
@@ -216,6 +221,17 @@ docs/
   Casdoor absent, le compte vit sur le site seul. L'index unique du
   propriétaire ferme l'installation dès qu'elle a réussi. `sk-cli seed` reste
   l'autre voie, pour la production.
+- **Une feuille d'installation sans saisie libre.** La page d'installation
+  occupe tout l'écran, sans en-tête du site : à gauche la feuille, en quatre
+  groupes numérotés (vous, vous joindre, où, accès), à droite le calque où la
+  séquence se dessine à mesure que la feuille se remplit, avec sa
+  nomenclature. Le pays et la ville sont choisis dans des listes cherchées sur
+  le serveur pendant la frappe (avec un délai de 220 ms) ; le pays choisi
+  apporte son indicatif. Le numéro est mis en forme et vérifié par le serveur
+  (phonenumber) selon le pays de l'indicatif. La date de naissance se choisit
+  sur un calendrier. Pendant l'envoi, la feuille est verrouillée et le bouton
+  tourne ; un refus ramène le curseur sur le champ en cause. Le lieu est
+  enregistré avec les noms dans la langue de la page.
 - **Disponibilités datées.** Le propriétaire règle depuis l'administration sa
   disponibilité pour un nouveau poste et pour une mission (disponible, à
   l'écoute, indisponible). L'accueil l'affiche avec sa date, et l'aperçu des
@@ -243,5 +259,5 @@ docs/
 |---|---|---|
 | Domaine | modules `tests` des value objects et entités | `cargo test --workspace` |
 | Cas d'usage | handlers, avec les repositories en mémoire de `testing.rs` | `cargo test --workspace` |
-| Intégration | `packages/bc/*/infrastructure/tests`, sur PostgreSQL | `cargo test -p identity_infrastructure -p site_infrastructure -p resume_infrastructure -- --ignored` |
+| Intégration | `packages/bc/*/infrastructure/tests`, sur PostgreSQL | `cargo test -p identity_infrastructure -p site_infrastructure -p resume_infrastructure -p geography_infrastructure -- --ignored` |
 | Présentation | langues, textes, table des routes, plan du site, cache, géométrie du parcours | `cargo test -p sk-web --features ssr` |

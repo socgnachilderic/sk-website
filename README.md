@@ -21,6 +21,10 @@ cargo run -p sk-cli -- migrate
 cargo run -p sk-cli -- seed
 cp -r content-example content          # citations du parcours, à adapter
 cargo run -p sk-cli -- import-quotes --file content/quotes.yaml
+apps/cli/geonames/fetch.sh            # villes GeoNames (environ 12 Mo, une fois)
+cargo run -p sk-cli -- import-cities \
+  --cities apps/cli/geonames/data/cities5000.txt \
+  --regions apps/cli/geonames/data/admin1CodesASCII.txt
 LEPTOS_HASH_FILES=false cargo leptos watch
 ```
 
@@ -42,7 +46,10 @@ envoie ses propres codes. Sans `IDP_TYPE`, le site se connecte seul.
 
 Sur une base vide, ouvrir `/fr/admin` mène à l'installation
 (`/fr/admin/auth/setup`) : le formulaire crée le compte propriétaire, chez
-Casdoor aussi.
+Casdoor aussi. Le pays et la ville se cherchent dans la liste des pays
+(keshvar) et dans les villes de plus de 5 000 habitants de GeoNames
+(CC BY 4.0), importées par `sk-cli import-cities` ; le numéro de téléphone est
+vérifié et mis en forme selon son pays (phonenumber).
 
 Pour enregistrer une première passkey sur le compte du propriétaire, imprimer
 le lien suivant puis l'ouvrir dans les 15 minutes :

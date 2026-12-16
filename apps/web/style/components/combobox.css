@@ -1,0 +1,90 @@
+/* A field that suggests: the list unrolls under it like a strip of tracing
+   paper, the option in hand on a tint, the one picked marked in vermilion. */
+
+@layer components {
+  .combobox {
+    position: relative;
+    width: 100%;
+  }
+  .combobox > input {
+    width: 100%;
+  }
+  .combobox.picked:has(> .combobox-lead) > input {
+    padding-left: 46px;
+  }
+  .combobox > .combobox-lead {
+    position: absolute;
+    top: 50%;
+    left: 15px;
+    translate: 0 -50%;
+    font-size: 19px;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .combobox-list {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 100%;
+    max-height: 288px;
+    overflow-y: auto;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 24px 48px -24px var(--shadow-color);
+    list-style: none;
+    animation: unroll .22s var(--ease) both;
+  }
+  .combobox-list[hidden] {
+    display: none;
+  }
+  .combobox-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .combobox-list li:hover,
+  .combobox-list li.active {
+    background: var(--tint);
+  }
+  .combobox-list li[aria-selected="true"] {
+    box-shadow: inset 3px 0 0 var(--accent);
+    font-weight: 600;
+  }
+  .combobox-list .combobox-lead {
+    font-size: 18px;
+    line-height: 1;
+  }
+  .combobox-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .combobox-detail {
+    margin-left: auto;
+    padding-left: 16px;
+    font: 500 11px/1 var(--font-mono);
+    color: var(--ink-2);
+  }
+  .combobox-note {
+    padding: 12px;
+    font: 500 11px/1.4 var(--font-mono);
+    color: var(--ink-2);
+    cursor: default;
+  }
+
+  @keyframes unroll {
+    from { opacity: 0; transform: translateY(-4px) scaleY(.96); transform-origin: top; }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .combobox-list {
+      animation: none;
+    }
+  }
+}

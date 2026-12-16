@@ -246,6 +246,23 @@
       "october": "October",
       "november": "November",
       "december": "December"
+    },
+    "weekdays": {
+      "monday": "Mon",
+      "tuesday": "Tue",
+      "wednesday": "Wed",
+      "thursday": "Thu",
+      "friday": "Fri",
+      "saturday": "Sat",
+      "sunday": "Sun"
+    },
+    "picker": {
+      "placeholder": "Pick a date",
+      "title": "Pick a date",
+      "month": "Month",
+      "year": "Year",
+      "cancel": "Cancel",
+      "confirm": "Confirm"
     }
   },
   "availability": {
@@ -306,7 +323,6 @@
       "password_provider_away": "Your password is kept by the identity service, which cannot change it right now. Try again in a few minutes.",
       "busy": "Too many sign-ins in progress. Try again in a few minutes.",
       "unexpected": "An incident prevents signing in. Try again in a few minutes.",
-      "profile_invalid": "Check the fields: the email, the phone with its dial code (+237 690000000) and the birth date.",
       "passwords_differ": "The two passwords are not the same.",
       "already_set_up": "The site already has its owner. Sign in.",
       "provider_account_taken": "The identity service already has an account with this email, and this is not its password. Type that account's password."
@@ -386,20 +402,57 @@
   "setup": {
     "title": "Setup · skc",
     "home_link": "Home",
-    "sheet": "SKC · sheet 00 / setup",
+    "sheet": "SKC · sheet 00 / commissioning",
+    "kicker": "Commissioning",
     "heading": "Setup",
-    "body": "The site has no owner yet. This account will be it, with every right, and will be created at the identity service too.",
+    "body": "The site is waiting for its owner. This account will hold every right; it will be created at the identity service too.",
+    "groups": {
+      "you": "You",
+      "you_hint": "As the site will introduce you.",
+      "contact": "Reaching you",
+      "contact_hint": "To sign in and receive your codes.",
+      "place": "Where",
+      "place_hint": "The city you work from.",
+      "access": "Access",
+      "access_hint": "The owner account's password."
+    },
     "first_name": "First name",
     "last_name": "Last name",
     "job_title": "Title",
+    "birthdate": "Birth date",
     "email": "Email",
     "phone": "Phone",
+    "dial": "Dial code",
     "country": "Country",
+    "country_placeholder": "Search a country",
     "city": "City",
-    "birthdate": "Birth date",
+    "city_placeholder": "Search a city",
+    "city_first": "Pick a country first",
+    "nothing": "No match",
     "password": "Password",
     "password_again": "Password, again",
-    "password_hint": "12 characters at least. If the identity service already has an account with this email, type its password: the two will be linked.",
-    "button": "Create the owner account"
+    "password_hint": "If the identity service already has an account with this email, type its password: the two will be linked.",
+    "strength": {
+      "empty": "12 characters at least",
+      "weak": "Weak",
+      "fair": "Fair",
+      "strong": "Strong"
+    },
+    "button": "Create the owner account",
+    "busy": "Creating the account…",
+    "note": "Once only: afterwards, this page leads to signing in.",
+    "bill": "Bill of parts",
+    "part_done": "done",
+    "part_todo": "to do",
+    "invalid": {
+      "first_name": "Give your first name.",
+      "last_name": "Give your last name.",
+      "job_title": "Give your title.",
+      "birthdate": "Pick your birth date, before today.",
+      "email": "This email is not valid, or an account uses it already.",
+      "phone": "This number does not exist in the country picked.",
+      "country": "Pick a country from the list.",
+      "city": "Pick a city of that country from the list."
+    }
   }
 }
