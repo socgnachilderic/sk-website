@@ -1,5 +1,7 @@
 //! Presentation of each bounded context: view models, server functions and
 //! the components that display them.
 
+pub(crate) mod account;
+pub(crate) mod availability;
 pub(crate) mod profile;
 pub(crate) mod quotes;

@@ -1,0 +1,99 @@
+use identity_domain::value_objects::{AccountId, Email};
+use identity_domain::{Account, AccountRepository};
+use sk_kernel::RepositoryError;
+use sqlx::PgPool;
+
+use super::account_row::AccountRow;
+
+/// Builds a static `SELECT` on `accounts` with their grants, completed by the
+/// given clause.
+macro_rules! select_accounts {
+    ($clause:literal) => {
+        concat!(
+            "SELECT a.account_id, a.first_name, a.last_name, a.jobs, a.birthdate, a.email, ",
+            "a.phone_number, a.country, a.city, a.language, ",
+            "ARRAY(SELECT g.grant_name FROM account_grants g WHERE g.account_id = a.account_id ",
+            "ORDER BY g.grant_name) AS grants ",
+            "FROM accounts a ",
+            $clause,
+        )
+    };
+}
+
+/// [`AccountRepository`] backed by the `accounts` and `account_grants` tables.
+#[derive(Debug, Clone)]
+pub struct PgAccountRepository {
+    pool: PgPool,
+}
+
+impl PgAccountRepository {
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
+
+    async fn fetch(
+        &self,
+        query: sqlx::query::QueryAs<'_, sqlx::Postgres, AccountRow, sqlx::postgres::PgArguments>,
+    ) -> Result<Option<Account>, RepositoryError> {
+        query
+            .fetch_optional(&self.pool)
+            .await
+            .map_err(RepositoryError::storage)?
+            .map(Account::try_from)
+            .transpose()
+    }
+}
+
+impl AccountRepository for PgAccountRepository {
+    async fn insert(&self, account: &Account) -> Result<(), RepositoryError> {
+        let profile = account.profile();
+        let mut transaction = self.pool.begin().await.map_err(RepositoryError::storage)?;
+        sqlx::query(
+            "INSERT INTO accounts (account_id, first_name, last_name, email, phone_number, jobs, \
+             birthdate, country, city, language) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+        )
+        .bind(account.id().as_uuid())
+        .bind(profile.name.first_name())
+        .bind(profile.name.last_name())
+        .bind(profile.email.as_str())
+        .bind(profile.phone_number.to_string())
+        .bind(profile.job_title.as_str())
+        .bind(profile.birthdate.date())
+        .bind(profile.location.country())
+        .bind(profile.location.city())
+        .bind(account.language().code())
+        .execute(&mut *transaction)
+        .await
+        .map_err(RepositoryError::storage)?;
+        for grant in account.grants() {
+            sqlx::query("INSERT INTO account_grants (account_id, grant_name) VALUES ($1, $2)")
+                .bind(account.id().as_uuid())
+                .bind(grant.code())
+                .execute(&mut *transaction)
+                .await
+                .map_err(RepositoryError::storage)?;
+        }
+        transaction.commit().await.map_err(RepositoryError::storage)
+    }
+
+    async fn find_owner(&self) -> Result<Option<Account>, RepositoryError> {
+        self.fetch(sqlx::query_as(select_accounts!(
+            "WHERE EXISTS (SELECT 1 FROM account_grants g \
+             WHERE g.account_id = a.account_id AND g.grant_name = 'owner')"
+        )))
+        .await
+    }
+
+    async fn find(&self, id: AccountId) -> Result<Option<Account>, RepositoryError> {
+        self.fetch(sqlx::query_as(select_accounts!("WHERE a.account_id = $1")).bind(*id.as_uuid()))
+            .await
+    }
+
+    async fn find_by_email(&self, email: &Email) -> Result<Option<Account>, RepositoryError> {
+        self.fetch(
+            sqlx::query_as(select_accounts!("WHERE a.email = $1")).bind(email.as_str().to_owned()),
+        )
+        .await
+    }
+}

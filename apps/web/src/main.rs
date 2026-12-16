@@ -24,7 +24,8 @@ async fn main() -> anyhow::Result<()> {
         .await
         .context("cannot connect to the database")?;
 
-    let app = router(AppState::new(pool, site), leptos_options);
+    let state = AppState::new(pool, site)?;
+    let app = router(state, leptos_options);
     let listener = tokio::net::TcpListener::bind(address)
         .await
         .with_context(|| format!("cannot listen on {address}"))?;

@@ -19,6 +19,7 @@ use self::contact::ContactCard;
 use self::track::{CHAPTERS, Stops, Track};
 use crate::app::layout::{PageMeta, SiteFooter, SiteHeader, WithOwner, use_readout};
 use crate::app::routes::Page;
+use crate::features::availability::{provide_availabilities, share_line};
 use crate::features::profile::OwnerIdentity;
 use crate::features::quotes::{QuoteView, fetch_journey_quotes};
 use crate::shared::browser::{self, Point, bounds};
@@ -94,13 +95,21 @@ pub(crate) fn HomePage() -> impl IntoView {
         move || lang.get(),
         |lang| fetch_journey_quotes(lang.code().to_owned()),
     );
+    let availabilities = provide_availabilities();
 
     view! {
         <WithOwner render=move |owner: OwnerIdentity| {
             let name = owner.full_name();
             let title = Signal::derive(move || fill(t.get().meta.home_title, "name", &name));
+            // The link preview opens with the availability, once stated.
+            let share = Signal::derive(move || {
+                let stated = availabilities.get().and_then(Result::ok).unwrap_or_default();
+                let line = share_line(t.get(), &stated);
+                let rest = t.get().meta.share_description;
+                line.map_or_else(|| rest.to_owned(), |line| format!("{line} {rest}"))
+            });
             view! {
-                <PageMeta title page=Some(Page::Home) />
+                <PageMeta title page=Some(Page::Home) share />
                 <SiteHeader owner=owner.clone() cartouche=true />
                 <main id="content" tabindex="-1">
                     <JourneyView first_name=owner.first_name.clone() quotes />

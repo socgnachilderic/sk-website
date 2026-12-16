@@ -1,6 +1,6 @@
 [package]
 name = "identity_application"
-description = "Identity use cases: register users, read the owner profile"
+description = "Identity use cases: accounts, passkeys, recovery codes, sessions"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,11 +12,12 @@ publish.workspace = true
 identity_domain.workspace = true
 sk_kernel.workspace = true
 
+chrono.workspace = true
 serde.workspace = true
 thiserror.workspace = true
+uuid.workspace = true
 
 [dev-dependencies]
-chrono.workspace = true
 tokio.workspace = true
 
 [lints]

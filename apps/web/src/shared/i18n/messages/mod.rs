@@ -24,6 +24,115 @@ pub(crate) struct Messages {
     pub(crate) footer: FooterMessages,
     pub(crate) not_found: NotFoundMessages,
     pub(crate) unavailable: UnavailableMessages,
+    pub(crate) dates: DateMessages,
+    pub(crate) availability: AvailabilityMessages,
+    pub(crate) sign_in: SignInMessages,
+    pub(crate) account: AccountMessages,
+    pub(crate) admin: AdminMessages,
+}
+
+/// How a day is written.
+#[derive(Debug)]
+#[cfg_attr(test, derive(serde::Serialize))]
+pub(crate) struct DateMessages {
+    /// `{day}`, `{month}`, `{year}`
+    pub(crate) day: &'static str,
+    pub(crate) months: [&'static str; 12],
+}
+
+/// The owner's availability, on the home page and in the link preview.
+#[derive(Debug)]
+#[cfg_attr(test, derive(serde::Serialize))]
+pub(crate) struct AvailabilityMessages {
+    pub(crate) heading: &'static str,
+    /// (position, mission)
+    pub(crate) kinds: [&'static str; 2],
+    /// (available, listening, unavailable)
+    pub(crate) statuses: [&'static str; 3],
+    /// `{date}`
+    pub(crate) updated: &'static str,
+    pub(crate) every_proposal: &'static str,
+    /// The start of the link preview: `{position}`, `{mission}`, `{date}`.
+    pub(crate) share: &'static str,
+}
+
+/// Errors a sign-in or a registration can end with.
+#[derive(Debug)]
+#[cfg_attr(test, derive(serde::Serialize))]
+pub(crate) struct AccessErrorMessages {
+    pub(crate) link_used: &'static str,
+    pub(crate) link_expired: &'static str,
+    pub(crate) link_unknown: &'static str,
+    pub(crate) session_ended: &'static str,
+    pub(crate) no_passkey: &'static str,
+    pub(crate) passkey_failed: &'static str,
+    pub(crate) unsupported: &'static str,
+    pub(crate) code_invalid: &'static str,
+    pub(crate) busy: &'static str,
+    pub(crate) unexpected: &'static str,
+}
+
+#[derive(Debug)]
+#[cfg_attr(test, derive(serde::Serialize))]
+pub(crate) struct SignInMessages {
+    /// `{name}`
+    pub(crate) title: &'static str,
+    pub(crate) sheet: &'static str,
+    pub(crate) heading: &'static str,
+    pub(crate) body: &'static str,
+    pub(crate) passkey_button: &'static str,
+    pub(crate) waiting: &'static str,
+    pub(crate) recovery_summary: &'static str,
+    pub(crate) recovery_label: &'static str,
+    pub(crate) recovery_button: &'static str,
+    pub(crate) errors: AccessErrorMessages,
+}
+
+#[derive(Debug)]
+#[cfg_attr(test, derive(serde::Serialize))]
+pub(crate) struct AccountMessages {
+    /// `{name}`
+    pub(crate) title: &'static str,
+    pub(crate) sheet: &'static str,
+    pub(crate) enrol_heading: &'static str,
+    pub(crate) enrol_body: &'static str,
+    pub(crate) device_label: &'static str,
+    pub(crate) device_default: &'static str,
+    pub(crate) create_passkey: &'static str,
+    pub(crate) heading: &'static str,
+    pub(crate) admin_link: &'static str,
+    pub(crate) passkeys_heading: &'static str,
+    /// `{date}`
+    pub(crate) passkey_created: &'static str,
+    /// `{date}`
+    pub(crate) passkey_used: &'static str,
+    pub(crate) passkey_never_used: &'static str,
+    pub(crate) add_passkey: &'static str,
+    pub(crate) passkey_added: &'static str,
+    pub(crate) codes_heading: &'static str,
+    /// `{count}`
+    pub(crate) codes_left: &'static str,
+    pub(crate) codes_warning: &'static str,
+    pub(crate) renew_codes: &'static str,
+    pub(crate) new_codes_heading: &'static str,
+    pub(crate) new_codes_body: &'static str,
+    pub(crate) print: &'static str,
+    pub(crate) sign_out: &'static str,
+}
+
+#[derive(Debug)]
+#[cfg_attr(test, derive(serde::Serialize))]
+pub(crate) struct AdminMessages {
+    /// `{name}`
+    pub(crate) availability_title: &'static str,
+    pub(crate) sheet: &'static str,
+    pub(crate) availability_heading: &'static str,
+    pub(crate) availability_body: &'static str,
+    pub(crate) never_stated: &'static str,
+    pub(crate) save: &'static str,
+    pub(crate) saved: &'static str,
+    pub(crate) back_to_account: &'static str,
+    pub(crate) failed: &'static str,
 }
 
 /// What search engines and link previews read.
@@ -283,11 +392,16 @@ mod tests {
         }
     }
 
+    /// The same names, in any order: a date reads day first in French, month
+    /// first in English.
     #[test]
     fn both_languages_use_the_same_placeholders() {
         let english = flatten(&EN);
         for (key, french) in flatten(&FR) {
-            assert_eq!(placeholders(&french), placeholders(&english[&key]), "{key}");
+            let (mut french, mut english) = (placeholders(&french), placeholders(&english[&key]));
+            french.sort_unstable();
+            english.sort_unstable();
+            assert_eq!(french, english, "{key}");
         }
     }
 

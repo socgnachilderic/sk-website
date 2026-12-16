@@ -1,6 +1,6 @@
 [package]
 name = "identity_domain"
-description = "Identity bounded context: users, their profile and their role"
+description = "Identity bounded context: accounts, their grants, and what gives access to them"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,7 +11,10 @@ publish.workspace = true
 [dependencies]
 sk_kernel.workspace = true
 
+base64.workspace = true
 chrono.workspace = true
+getrandom.workspace = true
+sha2.workspace = true
 thiserror.workspace = true
 uuid.workspace = true
 validator.workspace = true

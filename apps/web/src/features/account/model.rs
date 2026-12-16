@@ -1,0 +1,175 @@
+use serde::{Deserialize, Serialize};
+
+use crate::shared::i18n::{Date, Messages};
+
+/// Why signing in or registering a passkey did not go through, as the page
+/// tells it. The details stay in the server's log.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) enum AccessFailure {
+    LinkUsed,
+    LinkExpired,
+    LinkUnknown,
+    SessionEnded,
+    NoPasskey,
+    PasskeyFailed,
+    Unsupported,
+    CodeInvalid,
+    Busy,
+    Unexpected,
+}
+
+impl AccessFailure {
+    pub(crate) fn message(self, t: &Messages) -> &'static str {
+        let errors = &t.sign_in.errors;
+        match self {
+            Self::LinkUsed => errors.link_used,
+            Self::LinkExpired => errors.link_expired,
+            Self::LinkUnknown => errors.link_unknown,
+            Self::SessionEnded => errors.session_ended,
+            Self::NoPasskey => errors.no_passkey,
+            Self::PasskeyFailed => errors.passkey_failed,
+            Self::Unsupported => errors.unsupported,
+            Self::CodeInvalid => errors.code_invalid,
+            Self::Busy => errors.busy,
+            Self::Unexpected => errors.unexpected,
+        }
+    }
+
+    /// Why a sign-in link was refused, as the sign-in page is told
+    /// (`?link=…`).
+    #[cfg(feature = "ssr")]
+    pub(crate) fn link_reason(self) -> &'static str {
+        match self {
+            Self::LinkUsed => "used",
+            Self::LinkExpired => "expired",
+            _ => "invalid",
+        }
+    }
+
+    /// The failure a refused sign-in link was redirected with.
+    pub(crate) fn from_link_reason(reason: &str) -> Self {
+        match reason {
+            "used" => Self::LinkUsed,
+            "expired" => Self::LinkExpired,
+            _ => Self::LinkUnknown,
+        }
+    }
+}
+
+#[cfg(feature = "ssr")]
+impl From<identity_application::IdentityError> for AccessFailure {
+    fn from(error: identity_application::IdentityError) -> Self {
+        use identity_application::IdentityError;
+        use identity_application::ports::CeremonyError;
+        use identity_domain::access::LoginLinkError;
+
+        match error {
+            IdentityError::Link(LoginLinkError::Used) => Self::LinkUsed,
+            IdentityError::Link(LoginLinkError::Expired) => Self::LinkExpired,
+            IdentityError::UnknownLink => Self::LinkUnknown,
+            IdentityError::NoSession | IdentityError::AccessDenied(_) => Self::SessionEnded,
+            IdentityError::NoPasskey | IdentityError::NoOwner => Self::NoPasskey,
+            IdentityError::InvalidRecoveryCode => Self::CodeInvalid,
+            IdentityError::Ceremony(CeremonyError::Busy) => Self::Busy,
+            IdentityError::Ceremony(error) => {
+                tracing::warn!(%error, "a passkey exchange failed");
+                Self::PasskeyFailed
+            }
+            error => {
+                tracing::error!(?error, "an access use case failed");
+                Self::Unexpected
+            }
+        }
+    }
+}
+
+/// What the browser needs for a passkey: the exchange and its options.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct ChallengeView {
+    pub(crate) ceremony: String,
+    pub(crate) options: String,
+}
+
+#[cfg(feature = "ssr")]
+impl From<identity_application::ports::Challenge> for ChallengeView {
+    fn from(challenge: identity_application::ports::Challenge) -> Self {
+        Self {
+            ceremony: challenge.ceremony.to_string(),
+            options: challenge.options,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct PasskeyView {
+    pub(crate) name: String,
+    pub(crate) created: Date,
+    pub(crate) last_used: Option<Date>,
+}
+
+#[cfg(feature = "ssr")]
+impl From<identity_application::PasskeyDto> for PasskeyView {
+    fn from(passkey: identity_application::PasskeyDto) -> Self {
+        Self {
+            name: passkey.name,
+            created: passkey.created_at.into(),
+            last_used: passkey.last_used_at.map(Date::from),
+        }
+    }
+}
+
+/// What the account page shows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) enum AccountView {
+    /// Nobody signed in: the page sends the visitor to sign in.
+    Visitor,
+    /// A sign-in link is being used: register the first passkey.
+    Enrolling,
+    Owner {
+        passkeys: Vec<PasskeyView>,
+        unused_codes: usize,
+    },
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::shared::i18n::Lang;
+
+    #[test]
+    fn every_failure_has_a_message() {
+        for failure in [
+            AccessFailure::LinkUsed,
+            AccessFailure::LinkExpired,
+            AccessFailure::LinkUnknown,
+            AccessFailure::SessionEnded,
+            AccessFailure::NoPasskey,
+            AccessFailure::PasskeyFailed,
+            AccessFailure::Unsupported,
+            AccessFailure::CodeInvalid,
+            AccessFailure::Busy,
+            AccessFailure::Unexpected,
+        ] {
+            assert_ne!(failure.message(Lang::Fr.messages()), "");
+        }
+    }
+
+    #[cfg(feature = "ssr")]
+    #[test]
+    fn a_refused_link_reads_back_its_reason() {
+        for failure in [
+            AccessFailure::LinkUsed,
+            AccessFailure::LinkExpired,
+            AccessFailure::LinkUnknown,
+        ] {
+            assert_eq!(
+                AccessFailure::from_link_reason(failure.link_reason()),
+                failure
+            );
+        }
+        assert_eq!(
+            AccessFailure::from_link_reason("forged"),
+            AccessFailure::LinkUnknown
+        );
+    }
+}

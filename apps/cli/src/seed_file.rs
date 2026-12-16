@@ -4,7 +4,7 @@ use std::path::Path;
 
 use anyhow::Context;
 use identity_domain::value_objects::{Email, JobTitle, Location, PersonName};
-use identity_domain::{UserProfile, ValidationError};
+use identity_domain::{Profile, ValidationError};
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
@@ -43,7 +43,7 @@ impl SeedUser {
     }
 }
 
-impl TryFrom<&SeedUser> for UserProfile {
+impl TryFrom<&SeedUser> for Profile {
     type Error = ValidationError;
 
     fn try_from(user: &SeedUser) -> Result<Self, Self::Error> {
@@ -67,8 +67,7 @@ mod tests {
         let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../sk-config-example.yaml");
         let file = SeedFile::read(&path).expect("example file parses");
 
-        let profiles: Result<Vec<UserProfile>, _> =
-            file.users.iter().map(UserProfile::try_from).collect();
+        let profiles: Result<Vec<Profile>, _> = file.users.iter().map(Profile::try_from).collect();
 
         assert_eq!(profiles.map(|p| p.len()), Ok(2));
         assert_eq!(file.users.iter().filter(|u| u.is_superuser).count(), 1);

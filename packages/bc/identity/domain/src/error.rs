@@ -13,8 +13,15 @@ pub enum ValidationError {
     #[error("`{value}` is not a valid date, expected `YYYY-MM-DD`")]
     InvalidDate { value: String },
 
-    #[error("`{value}` is not a valid user identifier")]
-    InvalidUserId { value: String },
+    #[error("`{value}` is not a valid account identifier")]
+    InvalidAccountId { value: String },
+
+    /// The value itself is not repeated: it may be someone's secret.
+    #[error("not a valid secret")]
+    InvalidSecret,
+
+    #[error("not a valid recovery code, expected 12 letters and digits")]
+    InvalidRecoveryCode,
 }
 
 /// Trims `value` and rejects it when nothing is left.

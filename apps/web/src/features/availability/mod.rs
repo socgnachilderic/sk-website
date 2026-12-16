@@ -1,0 +1,23 @@
+//! The owner's availability for a new position and for a mission: shown on the
+//! home page and in the link preview, stated from the administration. Backed
+//! by the resume bounded context.
+
+mod api;
+mod board;
+mod model;
+
+use leptos::prelude::*;
+
+pub(crate) use api::{fetch_admin_availabilities, state_availability};
+pub(crate) use board::AvailabilityBoard;
+pub(crate) use model::{AvailabilityView, Status, share_line};
+
+/// The availability, read once per page load, before the page is sent: the
+/// link preview carries it.
+pub(crate) type AvailabilityResource = OnceResource<Result<Vec<AvailabilityView>, ServerFnError>>;
+
+pub(crate) fn provide_availabilities() -> AvailabilityResource {
+    let resource = OnceResource::new_blocking(api::fetch_availabilities());
+    provide_context(resource);
+    resource
+}

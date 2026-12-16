@@ -39,9 +39,9 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 
 | Contexte | État | Responsabilité |
 |---|---|---|
-| `identity` | en place | Utilisateurs, profil du propriétaire, rôles. |
+| `identity` | en place | Comptes, profil du propriétaire, droits ; accès : passkeys, codes de secours, liens de connexion, sessions. |
 | `site` | en place | Contenus éditoriaux du site : les citations et le parcours d'une requête qu'elles accompagnent. |
-| `resume` | prévu | Expériences, formations, compétences et leurs variantes par candidature. |
+| `resume` | commencé | Disponibilités du propriétaire (nouveau poste, mission) ; à venir : expériences, formations, compétences et leurs variantes par candidature. |
 | `portfolio` | prévu | Projets. |
 | `blog` | prévu | Articles et commentaires. |
 | `workshop` | prévu | Concepts, diagrammes, extraits de code, ateliers. |
@@ -52,11 +52,15 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 Cargo.toml                    workspace, dépendances et lints partagés
 migrations/                   migrations SQL, appliquées par `sk-cli migrate`
 packages/
-  shared/kernel/              conventions communes : CommandHandler, QueryHandler, RepositoryError, Language
+  shared/kernel/              conventions communes : CommandHandler, QueryHandler, RepositoryError, Language, Actor, Grant
   bc/identity/
-    domain/                   User, UserProfile, Role, value objects, port UserRepository
-    application/              RegisterUser, RegisterSuperuser, GetOwnerProfile
-    infrastructure/           PgUserRepository
+    domain/                   Account, Profile, value objects ; access/ : Passkey, RecoveryCode, LoginLink, Session ; ports AccountRepository, AccessRepository
+    application/              RegisterMember, RegisterOwner, GetOwnerProfile ; enrôlement, connexion, codes de secours ; port PasskeyCeremony
+    infrastructure/           PgAccountRepository, PgAccessRepository, WebauthnCeremony (webauthn-rs)
+  bc/resume/
+    domain/                   Availability, AvailabilityKind, AvailabilityStatus, port AvailabilityRepository
+    application/              GetAvailabilities, StateAvailability
+    infrastructure/           PgAvailabilityRepository
   bc/site/
     domain/                   Quote, QuoteTranslation, JourneyStep, port QuoteRepository
     application/              ImportQuotes, GetJourneyQuotes
@@ -68,12 +72,12 @@ apps/
     src/shared/i18n/          langues : négociation, textes de l'interface, contexte Leptos
     src/shared/components/    éléments visuels réutilisables : logo, icônes
     src/shared/browser.rs     accès au navigateur (minuteries, défilement, SVG), inertes côté serveur
-    src/server/               côté serveur : AppState, réglages, routeur Axum, robots et plan du site, cache
+    src/server/               côté serveur : AppState, réglages, routeur Axum, cookies de session, lien de connexion, robots et plan du site, cache
     style/                    Tailwind CSS 4 : jetons du design, un fichier par composant et par page
     brand/                    sources des images de partage et de l'icône, et leur script de rendu
     character/                personnage 3D : script Blender, scène three.js, images fixes, construction
     public/                   polices, images et fichiers statiques ; `character/` est produit par la construction
-  cli/                        sk-cli : migrations, seed, import des citations
+  cli/                        sk-cli : migrations, seed, import des citations, lien de passkey
 content-example/              exemple du fichier de citations ; le vrai, `content/`, reste hors du dépôt
 deploy/                       production : Compose, Caddy, sauvegardes hors site
 .github/workflows/            intégration continue et déploiement
@@ -149,6 +153,27 @@ docs/
   traduction sans mention, et une mention sur le texte original). Elles viennent
   d'un fichier YAML importé par `sk-cli import-quotes`, qui valide tout avant
   d'écrire : un import invalide ne change rien.
+- **Comptes et droits.** Les utilisateurs sont des comptes ; le propriétaire est
+  le compte qui détient le droit `owner` (un seul, garanti par un index unique).
+  Les droits sont vérifiés dans les cas d'usage : chacun reçoit un `Actor`
+  (visiteur ou compte avec ses droits) et refuse ce qui ne lui revient pas. Les
+  server functions ne font que lire la session et transmettre l'acteur.
+- **Connexion par passkey seulement.** Pas de mot de passe. `sk-cli passkey-link`
+  émet un lien à usage unique valable 15 minutes (`/auth/link/…`, sans langue :
+  il redirige vers la langue du compte). L'ouvrir ne le consomme pas, un
+  scanner de courriel peut le suivre sans dommage : le secret passe dans un
+  cookie et sort de l'adresse, et c'est l'enregistrement de la passkey qui le
+  consomme. Dix codes de secours, imprimés une fois et stockés hachés,
+  remplacent une passkey perdue ; chacun ne sert qu'une fois. La session est en
+  base, son cookie `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS, valable 14
+  jours. Les échanges WebAuthn en cours restent en mémoire, cinq minutes au
+  plus : le site tourne en une seule instance.
+- **Disponibilités datées.** Le propriétaire règle depuis l'administration sa
+  disponibilité pour un nouveau poste et pour une mission (disponible, à
+  l'écoute, indisponible). L'accueil l'affiche avec sa date, et l'aperçu des
+  liens partagés commence par elle : elle est lue avant l'envoi de la page.
+- **Pages privées hors des moteurs.** Connexion, compte et administration sont
+  en `noindex`, absentes du plan du site et refusées par `robots.txt`.
 - **Icônes dessinées.** Le logo et les icônes sont des composants SVG au trait du
   design, sans bibliothèque d'icônes ni JavaScript.
 - **Déploiement.** Une image Docker contient le serveur, le bundle et `sk-cli`.
@@ -168,5 +193,5 @@ docs/
 |---|---|---|
 | Domaine | modules `tests` des value objects et entités | `cargo test --workspace` |
 | Cas d'usage | handlers, avec les repositories en mémoire de `testing.rs` | `cargo test --workspace` |
-| Intégration | `packages/bc/*/infrastructure/tests`, sur PostgreSQL | `cargo test -p identity_infrastructure -p site_infrastructure -- --ignored` |
+| Intégration | `packages/bc/*/infrastructure/tests`, sur PostgreSQL | `cargo test -p identity_infrastructure -p site_infrastructure -p resume_infrastructure -- --ignored` |
 | Présentation | langues, textes, table des routes, plan du site, cache, géométrie du parcours | `cargo test -p sk-web --features ssr` |

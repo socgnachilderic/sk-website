@@ -18,8 +18,8 @@ impl OwnerIdentity {
 }
 
 #[cfg(feature = "ssr")]
-impl From<identity_application::UserDto> for OwnerIdentity {
-    fn from(user: identity_application::UserDto) -> Self {
+impl From<identity_application::AccountDto> for OwnerIdentity {
+    fn from(user: identity_application::AccountDto) -> Self {
         Self {
             first_name: user.first_name,
             last_name: user.last_name,

@@ -22,9 +22,25 @@ pub(super) async fn language_redirect(headers: HeaderMap) -> Response {
         .into_response()
 }
 
+/// Crawlers stay out of the server functions, the sign-in links and every
+/// private page.
 pub(super) fn robots(origin: &str) -> Response {
-    let body = format!("User-agent: *\nDisallow: /api/\n\nSitemap: {origin}/sitemap.xml\n");
-    ([(CONTENT_TYPE, "text/plain; charset=utf-8")], body).into_response()
+    (
+        [(CONTENT_TYPE, "text/plain; charset=utf-8")],
+        robots_txt(origin),
+    )
+        .into_response()
+}
+
+fn robots_txt(origin: &str) -> String {
+    let mut body = String::from("User-agent: *\nDisallow: /api/\nDisallow: /auth/\n");
+    for page in Page::ALL.into_iter().filter(|page| !page.is_public()) {
+        for lang in Lang::ALL {
+            _ = writeln!(body, "Disallow: {}", page.path(lang));
+        }
+    }
+    _ = write!(body, "\nSitemap: {origin}/sitemap.xml\n");
+    body
 }
 
 pub(super) fn sitemap(origin: &str) -> Response {
@@ -43,7 +59,7 @@ fn sitemap_xml(origin: &str) -> String {
         r#"<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">"#,
         "\n",
     ));
-    for page in Page::ALL {
+    for page in Page::ALL.into_iter().filter(|page| page.is_public()) {
         for lang in Lang::ALL {
             _ = writeln!(xml, "  <url>\n    <loc>{origin}{}</loc>", page.path(lang));
             for alternate in Lang::ALL {
@@ -70,16 +86,30 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_sitemap_lists_every_page_with_its_translations() {
+    fn the_sitemap_lists_every_public_page_with_its_translations() {
         let xml = sitemap_xml("https://example.com");
-        assert_eq!(
-            xml.matches("<url>").count(),
-            Page::ALL.len() * Lang::ALL.len()
-        );
+        let public = Page::ALL.iter().filter(|page| page.is_public()).count();
+        assert_eq!(xml.matches("<url>").count(), public * Lang::ALL.len());
+        assert!(!xml.contains("/fr/compte"));
         assert!(xml.contains("<loc>https://example.com/fr</loc>"));
         assert!(xml.contains(r#"hreflang="en" href="https://example.com/en""#));
         assert!(xml.contains(r#"hreflang="x-default" href="https://example.com/""#));
         assert!(xml.ends_with("</urlset>\n"));
+    }
+
+    #[test]
+    fn robots_keep_crawlers_out_of_private_pages() {
+        let robots = robots_txt("https://example.com");
+        for path in [
+            "/auth/",
+            "/fr/connexion",
+            "/en/account",
+            "/fr/admin/disponibilites",
+        ] {
+            assert!(robots.contains(&format!("Disallow: {path}\n")), "{path}");
+        }
+        assert!(!robots.contains("Disallow: /fr\n"));
+        assert!(robots.ends_with("Sitemap: https://example.com/sitemap.xml\n"));
     }
 
     #[tokio::test]

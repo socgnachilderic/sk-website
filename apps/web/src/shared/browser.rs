@@ -147,6 +147,16 @@ mod imp {
         document().hidden()
     }
 
+    /// Loads `path` as a new page, rendered by the server.
+    pub(crate) fn go_to(path: &str) {
+        _ = window().location().set_href(path);
+    }
+
+    /// Opens the browser's print dialog.
+    pub(crate) fn print() {
+        _ = window().print();
+    }
+
     /// The page's address without its fragment.
     pub(crate) fn page_address() -> String {
         let location = window().location();
@@ -228,6 +238,10 @@ mod imp {
     pub(crate) fn document_hidden() -> bool {
         false
     }
+
+    pub(crate) fn go_to(_path: &str) {}
+
+    pub(crate) fn print() {}
 
     pub(crate) fn page_address() -> String {
         String::new()

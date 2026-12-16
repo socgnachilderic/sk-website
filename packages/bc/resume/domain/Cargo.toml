@@ -1,0 +1,18 @@
+[package]
+name = "resume_domain"
+description = "Resume bounded context: the owner's availability"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sk_kernel.workspace = true
+
+chrono.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

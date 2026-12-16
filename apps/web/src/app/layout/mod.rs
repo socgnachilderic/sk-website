@@ -1,6 +1,7 @@
 //! The frame shared by the pages: header, footer, head metadata, and the
 //! guard that waits for the owner's identity.
 
+mod desk;
 mod drafting;
 mod footer;
 mod header;
@@ -9,6 +10,7 @@ mod page_meta;
 mod theme_toggle;
 mod with_owner;
 
+pub(crate) use desk::Desk;
 pub(crate) use drafting::{DraftingAids, use_readout};
 pub(crate) use footer::{GITHUB_PROFILE, SiteFooter};
 pub(crate) use header::SiteHeader;

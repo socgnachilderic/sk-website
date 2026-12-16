@@ -4,9 +4,11 @@
 //! sk-cli migrate                                    # apply pending database migrations
 //! sk-cli seed --config sk-config.yaml               # register the users listed in a file
 //! sk-cli import-quotes --file content/quotes.yaml   # import quotes and the home journey
+//! sk-cli passkey-link                               # print a link to register the owner's passkey
 //! ```
 
 mod import_quotes;
+mod passkey_link;
 mod quotes_file;
 mod seed;
 mod seed_file;
@@ -46,14 +48,24 @@ enum Command {
         #[arg(long)]
         file: PathBuf,
     },
+    /// Print a link, valid once for 15 minutes, that registers a passkey on
+    /// the owner's account: the first one, or one replacing lost devices.
+    PasskeyLink {
+        /// The site's public address.
+        #[arg(long, env = "SITE_URL", default_value = "http://localhost:3100")]
+        site_url: String,
+    },
 }
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     // A missing `.env` file is fine: variables may come from the environment.
     dotenvy::dotenv().ok();
+    // Logs go to standard error: the standard output carries what a command
+    // prints, such as the passkey link, alone.
     tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
+        .with_writer(std::io::stderr)
         .init();
 
     let cli = Cli::parse();
@@ -68,6 +80,7 @@ async fn main() -> anyhow::Result<()> {
         Command::Migrate => migrate(&pool).await,
         Command::Seed { config } => seed::run(pool, &config).await,
         Command::ImportQuotes { file } => import_quotes::run(pool, &file).await,
+        Command::PasskeyLink { site_url } => passkey_link::run(pool, &site_url).await,
     }
 }
 

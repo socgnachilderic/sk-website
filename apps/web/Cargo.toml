@@ -42,9 +42,13 @@ web-sys = { workspace = true, optional = true, features = [
 anyhow = { workspace = true, optional = true }
 axum = { workspace = true, optional = true }
 dotenvy = { workspace = true, optional = true }
+chrono = { workspace = true, optional = true }
 identity_application = { workspace = true, optional = true }
+identity_domain = { workspace = true, optional = true }
 identity_infrastructure = { workspace = true, optional = true }
 leptos_axum = { workspace = true, optional = true }
+resume_application = { workspace = true, optional = true }
+resume_infrastructure = { workspace = true, optional = true }
 site_application = { workspace = true, optional = true }
 site_infrastructure = { workspace = true, optional = true }
 sk_kernel = { workspace = true, optional = true }
@@ -69,9 +73,13 @@ ssr = [
     "dep:anyhow",
     "dep:axum",
     "dep:dotenvy",
+    "dep:chrono",
     "dep:identity_application",
+    "dep:identity_domain",
     "dep:identity_infrastructure",
     "dep:leptos_axum",
+    "dep:resume_application",
+    "dep:resume_infrastructure",
     "dep:site_application",
     "dep:site_infrastructure",
     "dep:sk_kernel",

@@ -1,0 +1,23 @@
+[package]
+name = "resume_application"
+description = "Resume use cases: read and state the owner's availability"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+resume_domain.workspace = true
+sk_kernel.workspace = true
+
+chrono.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+uuid.workspace = true
+
+[lints]
+workspace = true

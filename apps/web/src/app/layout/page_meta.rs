@@ -17,22 +17,28 @@ pub(crate) fn PageMeta(
     title: Signal<String>,
     /// The page shown; `None` for a page that must not be indexed.
     page: Option<Page>,
+    /// What the link preview says, when the page has more to say than the
+    /// site's usual line.
+    #[prop(optional, into)]
+    share: Option<Signal<String>>,
 ) -> impl IntoView {
     let t = use_messages();
     let description = move || t.get().meta.description;
+    let share =
+        share.unwrap_or_else(|| Signal::derive(move || t.get().meta.share_description.to_owned()));
 
     view! {
         <Title text=title />
         <Meta name="description" content=description />
         {match page {
-            Some(page) => view! { <Indexable page title /> }.into_any(),
+            Some(page) => view! { <Indexable page title share /> }.into_any(),
             None => view! { <Meta name="robots" content="noindex" /> }.into_any(),
         }}
     }
 }
 
 #[component]
-fn Indexable(page: Page, title: Signal<String>) -> impl IntoView {
+fn Indexable(page: Page, title: Signal<String>, share: Signal<String>) -> impl IntoView {
     let t = use_messages();
     let lang = use_lang();
     let origin = site_origin();
@@ -72,7 +78,7 @@ fn Indexable(page: Page, title: Signal<String>) -> impl IntoView {
         <Meta property="og:type" content="website" />
         <Meta property="og:url" content=canonical />
         <Meta property="og:title" content=title />
-        <Meta property="og:description" content=move || t.get().meta.share_description />
+        <Meta property="og:description" content=share />
         <Meta property="og:locale" content=move || lang.get().locale() />
         {other_locales}
         <Meta property="og:image" content=share_image />

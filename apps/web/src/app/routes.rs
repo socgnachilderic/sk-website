@@ -9,16 +9,37 @@ use crate::shared::i18n::Lang;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Page {
     Home,
+    SignIn,
+    Account,
+    AdminAvailability,
 }
 
 impl Page {
-    pub(crate) const ALL: [Self; 1] = [Self::Home];
+    pub(crate) const ALL: [Self; 4] = [
+        Self::Home,
+        Self::SignIn,
+        Self::Account,
+        Self::AdminAvailability,
+    ];
 
     pub(crate) fn path(self, lang: Lang) -> &'static str {
         match (self, lang) {
             (Self::Home, Lang::Fr) => "/fr",
             (Self::Home, Lang::En) => "/en",
+            (Self::SignIn, Lang::Fr) => "/fr/connexion",
+            (Self::SignIn, Lang::En) => "/en/sign-in",
+            (Self::Account, Lang::Fr) => "/fr/compte",
+            (Self::Account, Lang::En) => "/en/account",
+            (Self::AdminAvailability, Lang::Fr) => "/fr/admin/disponibilites",
+            (Self::AdminAvailability, Lang::En) => "/en/admin/availability",
         }
+    }
+
+    /// Whether search engines may list the page: the public ones only, not
+    /// signing in nor what lies behind it.
+    #[cfg(any(test, feature = "ssr"))]
+    pub(crate) fn is_public(self) -> bool {
+        matches!(self, Self::Home)
     }
 
     /// The page and language an address leads to, if the table knows it.
@@ -64,6 +85,15 @@ mod tests {
                 assert_eq!(Lang::from_path(page.path(lang)), Some(lang), "{page:?}");
             }
         }
+    }
+
+    #[test]
+    fn only_public_pages_are_indexed() {
+        let public: Vec<Page> = Page::ALL
+            .into_iter()
+            .filter(|page| page.is_public())
+            .collect();
+        assert_eq!(public, [Page::Home]);
     }
 
     #[test]

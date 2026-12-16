@@ -1,9 +1,11 @@
 //! Server-only wiring: the dependency container, the site settings and the
 //! Axum router around the Leptos application.
 
+mod auth_link;
 mod caching;
 mod config;
 mod seo;
+pub(crate) mod session;
 mod state;
 
 use axum::Router;
@@ -25,6 +27,7 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
         let state = state.clone();
         move || provide_context(state.clone())
     };
+    let link_state = state.clone();
     let origin = state.site().origin().to_owned();
     let sitemap_origin = origin.clone();
     let policy = CachePolicy {
@@ -40,6 +43,10 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
         .route(
             "/sitemap.xml",
             get(move || async move { seo::sitemap(&sitemap_origin) }),
+        )
+        .route(
+            "/auth/link/{secret}",
+            get(move |secret, headers| auth_link::open(link_state.clone(), secret, headers)),
         )
         .leptos_routes_with_context(&options, generate_route_list(App), provide_state.clone(), {
             let options = options.clone();

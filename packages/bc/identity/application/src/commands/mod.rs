@@ -1,5 +1,16 @@
-mod register_superuser;
-mod register_user;
+mod enrolment;
+mod recovery_codes;
+mod register_member;
+mod register_owner;
+mod sign_in;
 
-pub use register_superuser::{RegisterSuperuser, RegisterSuperuserHandler};
-pub use register_user::{RegisterUser, RegisterUserHandler};
+pub use enrolment::{
+    EnrolmentAccess, FinishPasskeyEnrolment, IssueEnrolmentLink, IssueEnrolmentLinkHandler,
+    PasskeyEnrolmentHandler, StartPasskeyEnrolment,
+};
+pub use recovery_codes::{RenewRecoveryCodes, RenewRecoveryCodesHandler};
+pub use register_member::{RegisterMember, RegisterMemberHandler};
+pub use register_owner::{RegisterOwner, RegisterOwnerHandler};
+pub use sign_in::{
+    FinishSignIn, SessionHandler, SignInHandler, SignInWithRecoveryCode, SignOut, StartSignIn,
+};

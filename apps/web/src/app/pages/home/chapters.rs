@@ -7,6 +7,7 @@ use leptos::prelude::*;
 use super::track::CHAPTERS;
 use super::typewriter::Typewriter;
 use super::{Journey, JourneyQuotes};
+use crate::features::availability::AvailabilityBoard;
 use crate::features::quotes::Epigraph;
 use crate::shared::components::ArrowIcon;
 use crate::shared::i18n::{ChapterMessages, Messages, use_messages};
@@ -122,6 +123,7 @@ fn greeting(journey: Journey) -> impl IntoView {
     view! {
         <Typewriter journey />
         <p class="lede">{move || t.get().home.lede}</p>
+        <AvailabilityBoard />
         <div class="actions">
             <a class="btn" href=contact>
                 {move || t.get().home.contact_button}

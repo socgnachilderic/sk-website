@@ -21,10 +21,22 @@ cargo run -p sk-cli -- migrate
 cargo run -p sk-cli -- seed
 cp -r content-example content          # citations du parcours, à adapter
 cargo run -p sk-cli -- import-quotes --file content/quotes.yaml
-cargo leptos watch
+LEPTOS_HASH_FILES=false cargo leptos watch
 ```
 
-Le site est servi sur <http://127.0.0.1:3100>.
+Le site est servi sur <http://localhost:3100>. Les passkeys exigent un nom de
+domaine : ouvrez `localhost`, pas `127.0.0.1`. Sans empreinte dans les noms de
+fichiers (`LEPTOS_HASH_FILES=false`), chaque reconstruction est servie aussitôt.
+
+Pour se connecter, imprimer le lien qui enregistre une passkey sur le compte du
+propriétaire, puis l'ouvrir dans les 15 minutes :
+
+```bash
+cargo run -p sk-cli -- passkey-link
+```
+
+Le compte affiche ensuite dix codes de secours à imprimer, et mène à
+l'administration des disponibilités.
 
 ## Personnage 3D
 

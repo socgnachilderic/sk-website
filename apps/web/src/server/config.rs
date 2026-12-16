@@ -23,8 +23,9 @@ impl fmt::Display for InvalidOrigin {
 impl std::error::Error for InvalidOrigin {}
 
 impl SiteConfig {
-    /// Development fallback when `SITE_URL` is not set.
-    const LOCAL_ORIGIN: &str = "http://127.0.0.1:3100";
+    /// Development fallback when `SITE_URL` is not set: a domain name, not an
+    /// IP address, which passkeys refuse.
+    const LOCAL_ORIGIN: &str = "http://localhost:3100";
 
     /// # Errors
     ///
@@ -56,6 +57,11 @@ impl SiteConfig {
     /// Scheme and host, without a trailing slash: `https://example.com`.
     pub fn origin(&self) -> &str {
         &self.origin
+    }
+
+    /// Whether the site is served over HTTPS: its cookies are then `Secure`.
+    pub fn is_secure(&self) -> bool {
+        self.origin.starts_with("https://")
     }
 }
 
