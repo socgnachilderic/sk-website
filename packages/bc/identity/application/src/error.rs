@@ -3,7 +3,7 @@ use identity_domain::access::LoginLinkError;
 use identity_domain::value_objects::Email;
 use sk_kernel::{AccessDenied, RepositoryError};
 
-use crate::ports::{CeremonyError, DeliveryError};
+use crate::ports::{CeremonyError, DeliveryError, ProviderError};
 
 /// Why an identity use case could not complete.
 #[derive(Debug, thiserror::Error)]
@@ -40,6 +40,11 @@ pub enum IdentityError {
 
     #[error(transparent)]
     Delivery(#[from] DeliveryError),
+
+    /// The identity provider holds this account's password and could not
+    /// change it.
+    #[error(transparent)]
+    Provider(#[from] ProviderError),
 
     #[error("unknown or already used recovery code")]
     InvalidRecoveryCode,

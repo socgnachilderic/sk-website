@@ -1,8 +1,9 @@
 //! Identity bounded context — application layer.
 //!
 //! Use cases orchestrating the domain through its ports: the
-//! [`AccountRepository`], the [`AccessRepository`] and the
-//! [`PasskeyCeremony`]. Commands change state, queries only read it; both
+//! [`AccountRepository`], the [`AccessRepository`], the [`PasskeyCeremony`]
+//! and the [`IdentityProvider`], which checks passwords and codes first when
+//! there is one and leaves them to the site while it is away. Commands change state, queries only read it; both
 //! return plain DTOs so the presentation layer never handles domain objects.
 //!
 //! [`AccountRepository`]: identity_domain::AccountRepository
@@ -20,4 +21,4 @@ pub use dto::{AccessOverview, AccountDto, Enrolment, IssuedSecret, LinkDestinati
 pub use error::IdentityError;
 /// The secrets the commands take, read from cookies by the presentation layer.
 pub use identity_domain::access::Secret;
-pub use ports::PasskeyCeremony;
+pub use ports::{IdentityProvider, PasskeyCeremony};

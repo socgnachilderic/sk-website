@@ -8,6 +8,7 @@ use identity_application::queries::{
     AccessQueryHandler, GetAccessOverviewHandler, GetOwnerProfileHandler,
 };
 use identity_infrastructure::delivery::CodeDelivery;
+use identity_infrastructure::identity_provider::ConfiguredProvider;
 use identity_infrastructure::postgres::{PgAccessRepository, PgAccountRepository};
 use identity_infrastructure::webauthn::{InvalidRelyingParty, WebauthnCeremony};
 use resume_application::{GetAvailabilitiesHandler, StateAvailabilityHandler};
@@ -20,6 +21,7 @@ use super::SiteConfig;
 
 type Accounts = PgAccountRepository;
 type Access = PgAccessRepository;
+type Provider = ConfiguredProvider;
 
 /// Dependency container, cloned into every request: the use case handlers,
 /// built once at start-up, and the site settings.
@@ -32,8 +34,8 @@ pub struct AppState {
     pub(crate) enrolment: Arc<PasskeyEnrolmentHandler<Accounts, Access, WebauthnCeremony>>,
     pub(crate) sign_in: Arc<SignInHandler<Accounts, Access, WebauthnCeremony>>,
     pub(crate) sessions: Arc<SessionHandler<Access>>,
-    pub(crate) credentials: Arc<CredentialsHandler<Accounts, Access, CodeDelivery>>,
-    pub(crate) set_password: Arc<SetPasswordHandler<Access>>,
+    pub(crate) credentials: Arc<CredentialsHandler<Accounts, Access, CodeDelivery, Provider>>,
+    pub(crate) set_password: Arc<SetPasswordHandler<Access, Provider>>,
     pub(crate) renew_recovery_codes: Arc<RenewRecoveryCodesHandler<Access>>,
     pub(crate) get_availabilities: Arc<GetAvailabilitiesHandler<PgAvailabilityRepository>>,
     pub(crate) state_availability: Arc<StateAvailabilityHandler<PgAvailabilityRepository>>,
@@ -49,12 +51,14 @@ impl AppState {
         pool: PgPool,
         site: SiteConfig,
         delivery: CodeDelivery,
+        provider: ConfiguredProvider,
     ) -> Result<Self, InvalidRelyingParty> {
         let accounts = Arc::new(PgAccountRepository::new(pool.clone()));
         let access = Arc::new(PgAccessRepository::new(pool.clone()));
         let quotes = Arc::new(PgQuoteRepository::new(pool.clone()));
         let availabilities = Arc::new(PgAvailabilityRepository::new(pool));
         let ceremony = Arc::new(WebauthnCeremony::new(site.origin(), "skc")?);
+        let provider = Arc::new(provider);
         Ok(Self {
             get_owner_profile: Arc::new(GetOwnerProfileHandler::new(accounts.clone())),
             get_journey_quotes: Arc::new(GetJourneyQuotesHandler::new(quotes)),
@@ -74,8 +78,9 @@ impl AppState {
                 accounts,
                 access.clone(),
                 Arc::new(delivery),
+                provider.clone(),
             )),
-            set_password: Arc::new(SetPasswordHandler::new(access.clone())),
+            set_password: Arc::new(SetPasswordHandler::new(access.clone(), provider)),
             sessions: Arc::new(SessionHandler::new(access.clone())),
             renew_recovery_codes: Arc::new(RenewRecoveryCodesHandler::new(access)),
             get_availabilities: Arc::new(GetAvailabilitiesHandler::new(availabilities.clone())),

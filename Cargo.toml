@@ -51,6 +51,8 @@ base64 = "0.22.1"
 chrono = { version = "0.4.46", default-features = false, features = ["std", "clock"] }
 getrandom = "0.3.4"
 lettre = { version = "0.11.26", default-features = false, features = ["builder", "hostname", "smtp-transport", "tokio1", "tokio1-rustls", "ring", "webpki-roots"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "json", "form", "query"] }
+rustls = { version = "0.23.48", default-features = false, features = ["aws_lc_rs", "std"] }
 serde = { version = "1.0.228", features = ["derive"] }
 sha2 = "0.10.9"
 thiserror = "2.0.21"
@@ -69,6 +71,7 @@ sqlx = { version = "0.9.1", default-features = false, features = [
     "uuid",
 ] }
 webauthn-rs = "0.6.3"
+webpki-roots = "1.0.12"
 
 # Applications
 anyhow = "1.0.105"
@@ -76,10 +79,13 @@ axum = "0.8.9"
 clap = { version = "4.6.10", features = ["derive", "env"] }
 console_error_panic_hook = "0.1.7"
 dotenvy = "0.15.7"
+icondata_core = "0.1.0"
+icondata_lu = "0.1.0"
 leptos = "0.8"
 leptos_axum = "0.8"
 leptos_i18n = { version = "0.6.4", default-features = false }
 leptos_i18n_build = "0.6.4"
+leptos_icons = "0.7.1"
 leptos_meta = "0.8"
 leptos_router = "0.8"
 serde_json = "1.0.149"

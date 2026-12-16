@@ -4,7 +4,7 @@
 use chrono::{TimeDelta, Utc};
 use identity_domain::access::{
     AccessRepository, Channel, LinkPurpose, LoginLink, OneTimeCode, Passkey, PasskeyId,
-    PasskeyName, Password, RecoveryCodes, Session, StoredCredential,
+    PasskeyName, Password, ProviderLink, RecoveryCodes, Session, StoredCredential,
 };
 use identity_domain::value_objects::{Email, JobTitle, Location, PersonName};
 use identity_domain::{Account, AccountRepository, Profile};
@@ -224,5 +224,46 @@ async fn a_one_time_code_counts_attempts_and_serves_once(pool: PgPool) {
             .use_one_time_code(first.id(), now)
             .await
             .expect("query")
+    );
+}
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn an_account_is_linked_once_per_provider(pool: PgPool) {
+    let owner = owner(&pool).await;
+    let access = PgAccessRepository::new(pool);
+    let first = ProviderLink::new(owner.id(), "casdoor", "a1", "ada").expect("valid link");
+    let renamed =
+        ProviderLink::new(owner.id(), "casdoor", "a1", "ada.lovelace").expect("valid link");
+
+    access
+        .save_provider_link(&first, Utc::now())
+        .await
+        .expect("saved");
+    access
+        .save_provider_link(&renamed, Utc::now())
+        .await
+        .expect("saved again");
+
+    assert_eq!(
+        access
+            .provider_link(owner.id(), "casdoor")
+            .await
+            .expect("query succeeds"),
+        Some(renamed)
+    );
+    assert_eq!(
+        access
+            .account_linked_to("casdoor", "a1")
+            .await
+            .expect("query succeeds"),
+        Some(owner.id())
+    );
+    assert_eq!(
+        access
+            .account_linked_to("rauthy", "a1")
+            .await
+            .expect("query succeeds"),
+        None
     );
 }

@@ -40,10 +40,7 @@ impl Password {
     /// When the operating system has no random source for the salt, which no
     /// supported platform lacks.
     pub fn hash(&self) -> PasswordDigest {
-        let hash = Argon2::default()
-            .hash_password(self.0.as_bytes())
-            .expect("Argon2 hashes any password with its default parameters");
-        PasswordDigest(hash.to_string())
+        PasswordDigest::of(&self.0)
     }
 }
 
@@ -58,6 +55,25 @@ impl fmt::Debug for Password {
 pub struct PasswordDigest(String);
 
 impl PasswordDigest {
+    fn of(password: &str) -> Self {
+        let hash = Argon2::default()
+            .hash_password(password.as_bytes())
+            .expect("Argon2 hashes any password with its default parameters");
+        Self(hash.to_string())
+    }
+
+    /// The digest of a password an identity provider has just accepted: a
+    /// copy kept to check it while the provider cannot be reached. The
+    /// provider's rules made it, so the site's own length rule is not applied.
+    ///
+    /// # Panics
+    ///
+    /// When the operating system has no random source for the salt, which no
+    /// supported platform lacks.
+    pub fn copy_of(accepted: &str) -> Self {
+        Self::of(accepted)
+    }
+
     /// A digest read back from storage.
     pub fn restore(phc: String) -> Self {
         Self(phc)

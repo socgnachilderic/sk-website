@@ -1,7 +1,9 @@
 //! Ports of the application layer other than storage.
 
 use identity_domain::Account;
-use identity_domain::access::{Channel, Passkey, PasskeyId, StoredCredential};
+use identity_domain::access::{
+    Channel, Identifier, Passkey, PasskeyId, ProviderLink, StoredCredential,
+};
 use identity_domain::value_objects::AccountId;
 use uuid::Uuid;
 
@@ -136,4 +138,74 @@ pub trait OneTimeCodeSender: Send + Sync {
         &self,
         message: &CodeMessage,
     ) -> impl std::future::Future<Output = Result<(), DeliveryError>> + Send;
+}
+
+/// The user an identity provider has just recognised.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProviderIdentity {
+    /// The provider's stable identifier of the user (its `sub` claim).
+    pub subject: String,
+    /// The name the provider knows the user by.
+    pub username: String,
+    pub email: Option<String>,
+}
+
+/// Why an identity provider did not recognise the user.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum ProviderError {
+    /// The provider answered: wrong password or code, or no such user.
+    #[error("the identity provider refused: {0}")]
+    Refused(String),
+    /// The provider could not be reached or its answer could not be read: the
+    /// site's own mechanism takes over until it is back.
+    #[error("the identity provider cannot be reached: {0}")]
+    Unreachable(String),
+}
+
+/// An outside identity provider (Casdoor today) that checks passwords and
+/// one-time codes. The site keeps its own accounts and sessions: the provider
+/// only says who signed in, so it can be replaced by another adapter, or be
+/// away, without losing anyone.
+pub trait IdentityProvider: Send + Sync {
+    /// The name stored with the accounts' links (`casdoor`).
+    fn name(&self) -> &'static str;
+
+    /// # Errors
+    ///
+    /// [`ProviderError::Refused`] for a wrong password or an unknown user.
+    fn sign_in_with_password(
+        &self,
+        identifier: &Identifier,
+        password: &str,
+    ) -> impl std::future::Future<Output = Result<ProviderIdentity, ProviderError>> + Send;
+
+    /// Has the provider send a one-time code to the email address or phone.
+    ///
+    /// # Errors
+    ///
+    /// [`ProviderError::Refused`] when it knows no such user.
+    fn send_code(
+        &self,
+        identifier: &Identifier,
+    ) -> impl std::future::Future<Output = Result<(), ProviderError>> + Send;
+
+    /// # Errors
+    ///
+    /// [`ProviderError::Refused`] for a wrong or expired code.
+    fn sign_in_with_code(
+        &self,
+        identifier: &Identifier,
+        code: &str,
+    ) -> impl std::future::Future<Output = Result<ProviderIdentity, ProviderError>> + Send;
+
+    /// Replaces the password of a linked user.
+    ///
+    /// # Errors
+    ///
+    /// [`ProviderError`] when the provider refuses or cannot be reached.
+    fn set_password(
+        &self,
+        link: &ProviderLink,
+        password: &str,
+    ) -> impl std::future::Future<Output = Result<(), ProviderError>> + Send;
 }

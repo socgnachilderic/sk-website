@@ -19,6 +19,9 @@ required-features = ["ssr"]
 [dependencies]
 leptos.workspace = true
 leptos_i18n.workspace = true
+leptos_icons.workspace = true
+icondata_core.workspace = true
+icondata_lu.workspace = true
 leptos_meta.workspace = true
 leptos_router.workspace = true
 serde.workspace = true

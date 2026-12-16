@@ -34,6 +34,12 @@ avec `LOG_SIGN_IN_CODES=true` écrit les codes dans le journal au lieu de les
 envoyer ; en production, `SMTP_URL` et `MAIL_FROM` envoient ceux demandés par
 email. Le mot de passe se définit depuis le compte.
 
+Avec `IDP_TYPE=casdoor` et les réglages `IDP_*` de `.env.example`, Casdoor
+vérifie d'abord les mots de passe et les codes, et le compte du site est lié à
+son utilisateur. Si Casdoor ne répond pas (pas de réseau, instance arrêtée), le
+site prend le relais : il garde une copie du dernier mot de passe accepté et
+envoie ses propres codes. Sans `IDP_TYPE`, le site se connecte seul.
+
 Pour enregistrer une première passkey sur le compte du propriétaire, imprimer
 le lien suivant puis l'ouvrir dans les 15 minutes :
 

@@ -26,6 +26,16 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@postgres:5432/${POSTGRES_DB:?}
       SITE_URL: https://${SITE_DOMAIN}
+      # Optional: unset or empty leaves the feature off.
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      IDP_TYPE: ${IDP_TYPE:-}
+      IDP_ISSUER: ${IDP_ISSUER:-}
+      IDP_CLIENT_ID: ${IDP_CLIENT_ID:-}
+      IDP_CLIENT_SECRET: ${IDP_CLIENT_SECRET:-}
+      IDP_ORGANIZATION: ${IDP_ORGANIZATION:-}
+      IDP_APPLICATION: ${IDP_APPLICATION:-}
+      IDP_CALLBACK_URL: ${IDP_CALLBACK_URL:-}
     depends_on:
       migrate:
         condition: service_completed_successfully

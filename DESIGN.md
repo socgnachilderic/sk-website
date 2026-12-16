@@ -362,6 +362,9 @@ D'abord la citation du carnet de lecture en bloc aéré pleine largeur (display 
 - **Titre d'onglet** : « 200 OK » au chargement, « ● Requête en attente » quand l'onglet est caché.
 - **Console** : un salut en lettres « skc » pour qui ouvre les outils de développement, avec le dépôt, l'astuce de la touche D et un lien de contact.
 
+### Connexion, la séquence
+Une feuille et un calque sous la même carte (rayon 30px, contour intérieur, ombre de feuille sur table). À gauche, la feuille porte le formulaire : libellés mono, champs à icône de trait qui suit la saisie (arobase, ou téléphone dès qu'un numéro commence), trois méthodes en pilules à icône dont la choisie porte la bille vermillon, code à six chiffres en mono sur une règle graduée qui se remplit en vermillon. À droite, le calque quadrillé est déchiré le long d'un trait de crayon et porte un diagramme de séquence : trois lignes de vie (vous, skc, et l'identité, la boîte ou l'appareil selon la méthode), des flèches en esquisse grise qui s'encrent quand la connexion les atteint, la bille vermillon qui porte la requête sur la flèche en cours, la flèche refusée en vermillon d'encre « ✕ refusé ». Le diagramme illustre seulement (`aria-hidden`) : le formulaire dit tout. Sous 920px, le calque passe sous la feuille, séparé par un filet d'encre ; sous 560px, les trois méthodes deviennent trois tuiles sur une ligne, l'icône au-dessus du mot.
+
 ### Pages et supports annexes
 - **404** : planche « introuvable », un 404 au trait qui se dessine puis se remplit, une ligne de cote, un rail interrompu et la bille tombée.
 - **CV A4** : feuille imprimable, en-tête avec filet d'encre, titres de section en mono vermillon, journal en mono, cartouche de pied (nom, planche, langue, date). Aucun numéro de version.

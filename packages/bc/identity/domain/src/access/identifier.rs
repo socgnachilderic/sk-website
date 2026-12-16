@@ -27,6 +27,17 @@ impl FromStr for Identifier {
     }
 }
 
+/// The email address as given, or the phone number as `+` and its digits:
+/// what an identity provider is asked about.
+impl fmt::Display for Identifier {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Email(email) => f.write_str(email.as_str()),
+            Self::Phone(digits) => digits.fmt(f),
+        }
+    }
+}
+
 /// An international phone number reduced to its digits, dial code first: what
 /// two spellings of the same number have in common.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

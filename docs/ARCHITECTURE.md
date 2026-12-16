@@ -54,9 +54,9 @@ migrations/                   migrations SQL, appliquées par `sk-cli migrate`
 packages/
   shared/kernel/              conventions communes : CommandHandler, QueryHandler, RepositoryError, Language, Actor, Grant
   bc/identity/
-    domain/                   Account, Profile, value objects ; access/ : Identifier, Password, OneTimeCode, Passkey, RecoveryCode, LoginLink, Session ; ports AccountRepository, AccessRepository
-    application/              RegisterMember, RegisterOwner, GetOwnerProfile ; enrôlement, connexion (mot de passe, code reçu, passkey), codes de secours ; ports PasskeyCeremony, OneTimeCodeSender
-    infrastructure/           PgAccountRepository, PgAccessRepository, WebauthnCeremony (webauthn-rs)
+    domain/                   Account, Profile, value objects ; access/ : Identifier, Password, OneTimeCode, Passkey, ProviderLink, RecoveryCode, LoginLink, Session ; ports AccountRepository, AccessRepository
+    application/              RegisterMember, RegisterOwner, GetOwnerProfile ; enrôlement, connexion (mot de passe, code reçu, passkey), codes de secours ; ports PasskeyCeremony, OneTimeCodeSender, IdentityProvider
+    infrastructure/           PgAccountRepository, PgAccessRepository, WebauthnCeremony (webauthn-rs), Casdoor (reqwest) derrière Guarded
   bc/resume/
     domain/                   Availability, AvailabilityKind, AvailabilityStatus, port AvailabilityRepository
     application/              GetAvailabilities, StateAvailability
@@ -185,14 +185,30 @@ docs/
   base, son cookie `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS, valable 14
   jours. Les échanges WebAuthn en cours restent en mémoire, cinq minutes au
   plus : le site tourne en une seule instance.
+- **Casdoor d'abord, le site en relais.** Un fournisseur d'identité (Casdoor
+  aujourd'hui, `IDP_TYPE=casdoor`) vérifie d'abord les mots de passe et les
+  codes, appelé par le serveur à travers son API comme le ferait sa propre page
+  (code d'autorisation avec PKCE, puis `userinfo`) : les pages restent celles du
+  site. Le compte du site est lié à l'utilisateur Casdoor (`provider_links`) et
+  garde ses sessions, ses passkeys et ses codes de secours. Le site conserve une
+  copie hachée du dernier mot de passe accepté et envoie ses propres codes :
+  quand Casdoor ne répond pas (réseau, panne, instance arrêtée, réglage refusé),
+  il prend le relais, et ne redemande Casdoor qu'après 30 secondes de pause.
+  Casdoor a le dernier mot sur les comptes qu'il connaît : un mot de passe qu'il
+  refuse est refusé, et le mot de passe d'un compte lié ne change que chez lui.
+  Le port `IdentityProvider` ne connaît que « qui s'est connecté » : remplacer
+  Casdoor, c'est un autre adaptateur et un autre nom de fournisseur. Les
+  passkeys restent au site, sur son propre domaine.
 - **Disponibilités datées.** Le propriétaire règle depuis l'administration sa
   disponibilité pour un nouveau poste et pour une mission (disponible, à
   l'écoute, indisponible). L'accueil l'affiche avec sa date, et l'aperçu des
   liens partagés commence par elle : elle est lue avant l'envoi de la page.
 - **Pages privées hors des moteurs.** Connexion, compte et administration sont
   en `noindex`, absentes du plan du site et refusées par `robots.txt`.
-- **Icônes dessinées.** Le logo et les icônes sont des composants SVG au trait du
-  design, sans bibliothèque d'icônes ni JavaScript.
+- **Icônes au trait.** Le logo et les icônes du site sont des composants SVG
+  dessinés ; les icônes d'interface viennent de Lucide par `leptos_icons`
+  (jeu `icondata_lu` seul), au même trait de 2px, rendues en SVG sans
+  JavaScript.
 - **Déploiement.** Une image Docker contient le serveur, le bundle et `sk-cli`.
   Sur le VPS, Docker Compose assemble Caddy (HTTPS automatique), le site,
   PostgreSQL, les migrations avant chaque démarrage et une sauvegarde quotidienne

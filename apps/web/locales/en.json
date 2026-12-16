@@ -303,8 +303,33 @@
       "email_unavailable": "Codes by email are not available yet. Use your password or a passkey.",
       "delivery_failed": "The code could not be sent. Try again in a few minutes.",
       "weak_password": "The password needs 12 to 128 characters.",
+      "password_provider_away": "Your password is kept by the identity service, which cannot change it right now. Try again in a few minutes.",
       "busy": "Too many sign-ins in progress. Try again in a few minutes.",
       "unexpected": "An incident prevents signing in. Try again in a few minutes."
+    },
+    "granted": "Signed in",
+    "show_password": "Show the password",
+    "hide_password": "Hide the password",
+    "method_legend": "How to sign in",
+    "trace": {
+      "you": "you",
+      "identity": "identity",
+      "inbox": "inbox",
+      "device": "device",
+      "caption_password": "sequence · password",
+      "caption_code": "sequence · code received",
+      "caption_passkey": "sequence · passkey",
+      "identifier_password": "identifier + password",
+      "identifier": "identifier",
+      "verify": "verify",
+      "subject": "it is you",
+      "code": "6-digit code",
+      "read": "read",
+      "typed_code": "code",
+      "challenge": "challenge",
+      "sign": "sign",
+      "signature": "signature",
+      "refused": "✕ refused"
     }
   },
   "account": {

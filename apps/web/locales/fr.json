@@ -303,8 +303,33 @@
       "email_unavailable": "L'envoi de codes par email n'est pas encore en service. Utilisez votre mot de passe ou une passkey.",
       "delivery_failed": "Le code n'a pas pu partir. Réessayez dans quelques minutes.",
       "weak_password": "Le mot de passe doit compter de 12 à 128 caractères.",
+      "password_provider_away": "Votre mot de passe est gardé par le service d'identité, qui ne peut pas le changer pour l'instant. Réessayez dans quelques minutes.",
       "busy": "Trop de connexions en cours. Réessayez dans quelques minutes.",
       "unexpected": "Un incident empêche la connexion. Réessayez dans quelques minutes."
+    },
+    "granted": "Connecté",
+    "show_password": "Afficher le mot de passe",
+    "hide_password": "Masquer le mot de passe",
+    "method_legend": "Comment vous connecter",
+    "trace": {
+      "you": "vous",
+      "identity": "identité",
+      "inbox": "boîte",
+      "device": "appareil",
+      "caption_password": "séquence · mot de passe",
+      "caption_code": "séquence · code reçu",
+      "caption_passkey": "séquence · passkey",
+      "identifier_password": "identifiant + mot de passe",
+      "identifier": "identifiant",
+      "verify": "vérifier",
+      "subject": "c'est bien vous",
+      "code": "envoi du code",
+      "read": "lu",
+      "typed_code": "code",
+      "challenge": "défi",
+      "sign": "signer",
+      "signature": "signature",
+      "refused": "✕ refusé"
     }
   },
   "account": {

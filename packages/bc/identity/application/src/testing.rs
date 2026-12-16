@@ -5,12 +5,13 @@
     reason = "the repository ports are asynchronous; the in-memory doubles have nothing to await"
 )]
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard};
 
 use chrono::{DateTime, Utc};
 use identity_domain::access::{
-    AccessRepository, Channel, LoginLink, OneTimeCode, Passkey, PasskeyId, PasskeyName,
-    PasswordDigest, PhoneDigits, Secret, SecretHash, Session, StoredCredential,
+    AccessRepository, Channel, Identifier, LoginLink, OneTimeCode, Passkey, PasskeyId, PasskeyName,
+    PasswordDigest, PhoneDigits, ProviderLink, Secret, SecretHash, Session, StoredCredential,
 };
 use identity_domain::value_objects::{AccountId, Email, JobTitle, Location, PersonName};
 use identity_domain::{Account, AccountRepository, Profile};
@@ -18,8 +19,9 @@ use sk_kernel::RepositoryError;
 use uuid::Uuid;
 
 use crate::ports::{
-    CeremonyError, CeremonyId, Challenge, CodeMessage, DeliveryError, NewCredential,
-    OneTimeCodeSender, PasskeyCeremony, UsedPasskey,
+    CeremonyError, CeremonyId, Challenge, CodeMessage, DeliveryError, IdentityProvider,
+    NewCredential, OneTimeCodeSender, PasskeyCeremony, ProviderError, ProviderIdentity,
+    UsedPasskey,
 };
 
 /// A poisoned lock only means another test thread panicked.
@@ -100,11 +102,12 @@ struct StoredCode {
 /// Keeps passkeys, codes, links and sessions in memory.
 #[derive(Debug, Default)]
 pub(crate) struct InMemoryAccessRepository {
+    links: Mutex<Vec<ProviderLink>>,
     passwords: Mutex<Vec<(AccountId, PasswordDigest)>>,
     one_time_codes: Mutex<Vec<OneTimeCode>>,
     passkeys: Mutex<Vec<Passkey>>,
     codes: Mutex<Vec<StoredCode>>,
-    links: Mutex<Vec<LoginLink>>,
+    login_links: Mutex<Vec<LoginLink>>,
     sessions: Mutex<Vec<Session>>,
 }
 
@@ -140,13 +143,48 @@ impl InMemoryAccessRepository {
     }
 
     pub(crate) fn login_link_used(&self, secret: &Secret) -> bool {
-        lock(&self.links)
+        lock(&self.login_links)
             .iter()
             .any(|link| link.hash() == secret.hash() && link.used_at().is_some())
     }
 }
 
 impl AccessRepository for InMemoryAccessRepository {
+    async fn provider_link(
+        &self,
+        account: AccountId,
+        provider: &str,
+    ) -> Result<Option<ProviderLink>, RepositoryError> {
+        Ok(lock(&self.links)
+            .iter()
+            .find(|link| link.account() == account && link.provider() == provider)
+            .cloned())
+    }
+
+    async fn account_linked_to(
+        &self,
+        provider: &str,
+        subject: &str,
+    ) -> Result<Option<AccountId>, RepositoryError> {
+        Ok(lock(&self.links)
+            .iter()
+            .find(|link| link.provider() == provider && link.subject() == subject)
+            .map(ProviderLink::account))
+    }
+
+    async fn save_provider_link(
+        &self,
+        link: &ProviderLink,
+        _at: DateTime<Utc>,
+    ) -> Result<(), RepositoryError> {
+        let mut links = lock(&self.links);
+        links.retain(|stored| {
+            !(stored.account() == link.account() && stored.provider() == link.provider())
+        });
+        links.push(link.clone());
+        Ok(())
+    }
+
     async fn password_of(
         &self,
         account: AccountId,
@@ -276,7 +314,7 @@ impl AccessRepository for InMemoryAccessRepository {
     }
 
     async fn insert_login_link(&self, link: &LoginLink) -> Result<(), RepositoryError> {
-        lock(&self.links).push(link.clone());
+        lock(&self.login_links).push(link.clone());
         Ok(())
     }
 
@@ -284,7 +322,7 @@ impl AccessRepository for InMemoryAccessRepository {
         &self,
         hash: SecretHash,
     ) -> Result<Option<LoginLink>, RepositoryError> {
-        Ok(lock(&self.links)
+        Ok(lock(&self.login_links)
             .iter()
             .find(|link| link.hash() == hash)
             .cloned())
@@ -295,7 +333,7 @@ impl AccessRepository for InMemoryAccessRepository {
         hash: SecretHash,
         at: DateTime<Utc>,
     ) -> Result<bool, RepositoryError> {
-        let mut links = lock(&self.links);
+        let mut links = lock(&self.login_links);
         let Some(link) = links
             .iter_mut()
             .find(|link| link.hash() == hash && link.used_at().is_none())
@@ -449,5 +487,116 @@ pub(crate) fn profile(email: &str) -> Profile {
         email: Email::parse(email).expect("valid email"),
         phone_number: "+44 2079460000".parse().expect("valid phone number"),
         location: Location::new("United Kingdom", "London").expect("valid location"),
+    }
+}
+
+/// Stands in for Casdoor: it knows one user, by the identifier, password and
+/// code given, and can be taken away to test the site taking over.
+#[derive(Debug, Default)]
+pub(crate) struct FakeProvider {
+    user: Mutex<Option<FakeUser>>,
+    away: AtomicBool,
+    codes_sent: Mutex<usize>,
+    passwords_set: Mutex<Vec<String>>,
+}
+
+#[derive(Debug, Clone)]
+struct FakeUser {
+    identifier: String,
+    password: String,
+    code: String,
+}
+
+impl FakeProvider {
+    pub(crate) const SUBJECT: &str = "7f1c";
+    pub(crate) const CODE: &str = "424242";
+
+    pub(crate) fn knows(&self, identifier: &str, password: &str) {
+        *lock(&self.user) = Some(FakeUser {
+            identifier: identifier.to_owned(),
+            password: password.to_owned(),
+            code: Self::CODE.to_owned(),
+        });
+    }
+
+    pub(crate) fn go_away(&self, away: bool) {
+        self.away.store(away, Ordering::SeqCst);
+    }
+
+    pub(crate) fn codes_sent(&self) -> usize {
+        *lock(&self.codes_sent)
+    }
+
+    pub(crate) fn passwords_set(&self) -> Vec<String> {
+        lock(&self.passwords_set).clone()
+    }
+
+    fn user(&self, identifier: &Identifier) -> Result<FakeUser, ProviderError> {
+        if self.away.load(Ordering::SeqCst) {
+            return Err(ProviderError::Unreachable("taken away".to_owned()));
+        }
+        lock(&self.user)
+            .clone()
+            .filter(|user| user.identifier == identifier.to_string())
+            .ok_or_else(|| ProviderError::Refused("unknown user".to_owned()))
+    }
+
+    fn identity(user: &FakeUser) -> ProviderIdentity {
+        ProviderIdentity {
+            subject: Self::SUBJECT.to_owned(),
+            username: "ada".to_owned(),
+            email: Some(user.identifier.clone()),
+        }
+    }
+}
+
+impl IdentityProvider for FakeProvider {
+    fn name(&self) -> &'static str {
+        "fake"
+    }
+
+    async fn sign_in_with_password(
+        &self,
+        identifier: &Identifier,
+        password: &str,
+    ) -> Result<ProviderIdentity, ProviderError> {
+        let user = self.user(identifier)?;
+        if user.password != password {
+            return Err(ProviderError::Refused("wrong password".to_owned()));
+        }
+        Ok(Self::identity(&user))
+    }
+
+    async fn send_code(&self, identifier: &Identifier) -> Result<(), ProviderError> {
+        self.user(identifier)?;
+        *lock(&self.codes_sent) += 1;
+        Ok(())
+    }
+
+    async fn sign_in_with_code(
+        &self,
+        identifier: &Identifier,
+        code: &str,
+    ) -> Result<ProviderIdentity, ProviderError> {
+        let user = self.user(identifier)?;
+        if user.code != code {
+            return Err(ProviderError::Refused("wrong code".to_owned()));
+        }
+        Ok(Self::identity(&user))
+    }
+
+    async fn set_password(
+        &self,
+        _link: &ProviderLink,
+        password: &str,
+    ) -> Result<(), ProviderError> {
+        if self.away.load(Ordering::SeqCst) {
+            return Err(ProviderError::Unreachable("taken away".to_owned()));
+        }
+        if let Some(user) = lock(&self.user).as_mut() {
+            password.clone_into(&mut user.password);
+        }
+        lock(&self.passwords_set).push(password.to_owned());
+        Ok(())
     }
 }

@@ -2,18 +2,29 @@
 //! one-time code. The answers never tell whether an account exists: an
 //! unknown identifier fails like a wrong password, and a code requested for
 //! nobody is "sent" all the same.
+//!
+//! When an identity provider is configured, it checks passwords and codes
+//! first and the account is linked to its user. The site keeps a copy of the
+//! last password the provider accepted and sends its own codes, so it takes
+//! over while the provider cannot be reached. The provider has the last word
+//! on the accounts it knows: a password it refuses is refused.
 
 use std::sync::Arc;
 
 use chrono::Utc;
 use identity_domain::access::{
     AccessRepository, Channel, Identifier, OneTimeCode, OneTimeCodeError, Password, PasswordDigest,
+    ProviderLink,
 };
+use identity_domain::value_objects::AccountId;
 use identity_domain::{Account, AccountRepository};
 use sk_kernel::{Actor, CommandHandler};
 
 use super::sign_in::open_session;
-use crate::ports::{CodeMessage, DeliveryError, OneTimeCodeSender};
+use crate::ports::{
+    CodeMessage, DeliveryError, IdentityProvider, OneTimeCodeSender, ProviderError,
+    ProviderIdentity,
+};
 use crate::{IdentityError, IssuedSecret};
 
 /// Signs in with the account's password.
@@ -45,18 +56,20 @@ pub struct SignInWithCode {
 }
 
 #[derive(Debug)]
-pub struct CredentialsHandler<A, X, S> {
+pub struct CredentialsHandler<A, X, S, P> {
     accounts: Arc<A>,
     access: Arc<X>,
     sender: Arc<S>,
+    provider: Arc<P>,
 }
 
-impl<A, X, S> CredentialsHandler<A, X, S> {
-    pub fn new(accounts: Arc<A>, access: Arc<X>, sender: Arc<S>) -> Self {
+impl<A, X, S, P> CredentialsHandler<A, X, S, P> {
+    pub fn new(accounts: Arc<A>, access: Arc<X>, sender: Arc<S>, provider: Arc<P>) -> Self {
         Self {
             accounts,
             access,
             sender,
+            provider,
         }
     }
 }
@@ -72,15 +85,69 @@ pub(crate) async fn find_account<A: AccountRepository>(
     })
 }
 
-impl<A: AccountRepository, X: AccessRepository, S: Send + Sync> CommandHandler<SignInWithPassword>
-    for CredentialsHandler<A, X, S>
+impl<A: AccountRepository, X: AccessRepository, S, P: IdentityProvider>
+    CredentialsHandler<A, X, S, P>
 {
-    type Output = IssuedSecret;
-    type Error = IdentityError;
+    /// The account the provider's user is: the one already linked to it, or
+    /// else the one the identifier names, which gets linked. A user the site
+    /// has no account for is not let in.
+    async fn link(
+        &self,
+        identity: &ProviderIdentity,
+        identifier: &Identifier,
+    ) -> Result<Option<AccountId>, IdentityError> {
+        let provider = self.provider.name();
+        let account = match self
+            .access
+            .account_linked_to(provider, &identity.subject)
+            .await?
+        {
+            Some(account) => Some(account),
+            None => find_account(self.accounts.as_ref(), identifier)
+                .await?
+                .map(|account| account.id()),
+        };
+        let Some(account) = account else {
+            return Ok(None);
+        };
+        let link = ProviderLink::new(account, provider, &identity.subject, &identity.username)?;
+        self.access.save_provider_link(&link, Utc::now()).await?;
+        Ok(Some(account))
+    }
 
-    async fn handle(&self, command: SignInWithPassword) -> Result<IssuedSecret, IdentityError> {
-        let identifier: Identifier = command.identifier.parse()?;
-        let digest = match find_account(self.accounts.as_ref(), &identifier).await? {
+    /// Whether the provider holds the password of the account `identifier`
+    /// names.
+    async fn is_linked(&self, identifier: &Identifier) -> Result<bool, IdentityError> {
+        Ok(
+            match find_account(self.accounts.as_ref(), identifier).await? {
+                Some(account) => self
+                    .access
+                    .provider_link(account.id(), self.provider.name())
+                    .await?
+                    .is_some(),
+                None => false,
+            },
+        )
+    }
+
+    /// Keeps a copy of the password the provider just accepted, to check it
+    /// while the provider is away. It is hashed again only when it changed.
+    async fn keep_copy(&self, account: AccountId, password: &str) -> Result<(), IdentityError> {
+        let current = self.access.password_of(account).await?;
+        if !current.is_some_and(|digest| digest.verify(password)) {
+            let copy = PasswordDigest::copy_of(password);
+            self.access.set_password(account, &copy, Utc::now()).await?;
+        }
+        Ok(())
+    }
+
+    /// Checks the password against the site's own digest.
+    async fn sign_in_locally(
+        &self,
+        identifier: &Identifier,
+        password: &str,
+    ) -> Result<IssuedSecret, IdentityError> {
+        let digest = match find_account(self.accounts.as_ref(), identifier).await? {
             Some(account) => self
                 .access
                 .password_of(account.id())
@@ -89,24 +156,65 @@ impl<A: AccountRepository, X: AccessRepository, S: Send + Sync> CommandHandler<S
             None => None,
         };
         let Some((account, digest)) = digest else {
-            PasswordDigest::verify_nothing(&command.password);
+            PasswordDigest::verify_nothing(password);
             return Err(IdentityError::InvalidCredentials);
         };
-        if !digest.verify(&command.password) {
+        if !digest.verify(password) {
             return Err(IdentityError::InvalidCredentials);
         }
         open_session(self.access.as_ref(), account).await
     }
 }
 
-impl<A: AccountRepository, X: AccessRepository, S: OneTimeCodeSender>
-    CommandHandler<RequestSignInCode> for CredentialsHandler<A, X, S>
+impl<A: AccountRepository, X: AccessRepository, S: Send + Sync, P: IdentityProvider>
+    CommandHandler<SignInWithPassword> for CredentialsHandler<A, X, S, P>
+{
+    type Output = IssuedSecret;
+    type Error = IdentityError;
+
+    async fn handle(&self, command: SignInWithPassword) -> Result<IssuedSecret, IdentityError> {
+        let identifier: Identifier = command.identifier.parse()?;
+        match self
+            .provider
+            .sign_in_with_password(&identifier, &command.password)
+            .await
+        {
+            Ok(identity) => {
+                let account = self
+                    .link(&identity, &identifier)
+                    .await?
+                    .ok_or(IdentityError::InvalidCredentials)?;
+                self.keep_copy(account, &command.password).await?;
+                open_session(self.access.as_ref(), account).await
+            }
+            Err(ProviderError::Refused(_)) if self.is_linked(&identifier).await? => {
+                Err(IdentityError::InvalidCredentials)
+            }
+            Err(_) => self.sign_in_locally(&identifier, &command.password).await,
+        }
+    }
+}
+
+impl<A: AccountRepository, X: AccessRepository, S: OneTimeCodeSender, P: IdentityProvider>
+    CommandHandler<RequestSignInCode> for CredentialsHandler<A, X, S, P>
 {
     type Output = ();
     type Error = IdentityError;
 
     async fn handle(&self, command: RequestSignInCode) -> Result<(), IdentityError> {
         let identifier: Identifier = command.identifier.parse()?;
+        if self.provider.send_code(&identifier).await.is_ok() {
+            // The provider's code is the one to type: the site's stops working.
+            if let Some(account) = find_account(self.accounts.as_ref(), &identifier).await?
+                && let Some(previous) = self.access.latest_one_time_code(account.id()).await?
+                && previous.is_pending(Utc::now())
+            {
+                self.access
+                    .use_one_time_code(previous.id(), Utc::now())
+                    .await?;
+            }
+            return Ok(());
+        }
         let channel = match identifier {
             Identifier::Email(_) => Channel::Email,
             Identifier::Phone(_) => Channel::Phone,
@@ -143,21 +251,37 @@ impl<A: AccountRepository, X: AccessRepository, S: OneTimeCodeSender>
     }
 }
 
-impl<A: AccountRepository, X: AccessRepository, S: Send + Sync> CommandHandler<SignInWithCode>
-    for CredentialsHandler<A, X, S>
+impl<A: AccountRepository, X: AccessRepository, S: Send + Sync, P: IdentityProvider>
+    CommandHandler<SignInWithCode> for CredentialsHandler<A, X, S, P>
 {
     type Output = IssuedSecret;
     type Error = IdentityError;
 
+    /// A code the site sent and that still works is checked here; any other
+    /// is the provider's.
     async fn handle(&self, command: SignInWithCode) -> Result<IssuedSecret, IdentityError> {
         let identifier: Identifier = command.identifier.parse()?;
         let Some(account) = find_account(self.accounts.as_ref(), &identifier).await? else {
             return Err(IdentityError::InvalidOneTimeCode);
         };
-        let Some(code) = self.access.latest_one_time_code(account.id()).await? else {
-            return Err(IdentityError::InvalidOneTimeCode);
-        };
         let now = Utc::now();
+        let Some(code) = self
+            .access
+            .latest_one_time_code(account.id())
+            .await?
+            .filter(|code| code.is_pending(now))
+        else {
+            let identity = self
+                .provider
+                .sign_in_with_code(&identifier, &command.code)
+                .await
+                .map_err(|_| IdentityError::InvalidOneTimeCode)?;
+            let account = self
+                .link(&identity, &identifier)
+                .await?
+                .ok_or(IdentityError::InvalidOneTimeCode)?;
+            return open_session(self.access.as_ref(), account).await;
+        };
         match code.check(&command.code, now) {
             Ok(()) => {}
             Err(OneTimeCodeError::Wrong) => {
@@ -189,24 +313,36 @@ impl std::fmt::Debug for SetPassword {
 }
 
 #[derive(Debug)]
-pub struct SetPasswordHandler<X> {
+pub struct SetPasswordHandler<X, P> {
     access: Arc<X>,
+    provider: Arc<P>,
 }
 
-impl<X> SetPasswordHandler<X> {
-    pub fn new(access: Arc<X>) -> Self {
-        Self { access }
+impl<X, P> SetPasswordHandler<X, P> {
+    pub fn new(access: Arc<X>, provider: Arc<P>) -> Self {
+        Self { access, provider }
     }
 }
 
-impl<X: AccessRepository> CommandHandler<SetPassword> for SetPasswordHandler<X> {
+impl<X: AccessRepository, P: IdentityProvider> CommandHandler<SetPassword>
+    for SetPasswordHandler<X, P>
+{
     type Output = ();
     type Error = IdentityError;
 
+    /// The password of an account linked to the provider is changed there
+    /// first, so the two never disagree: while the provider is away, it
+    /// cannot be changed.
     async fn handle(&self, command: SetPassword) -> Result<(), IdentityError> {
-        let account =
-            identity_domain::value_objects::AccountId::from_uuid(command.actor.signed_in()?);
+        let account = AccountId::from_uuid(command.actor.signed_in()?);
         let digest = Password::new(&command.password)?.hash();
+        if let Some(link) = self
+            .access
+            .provider_link(account, self.provider.name())
+            .await?
+        {
+            self.provider.set_password(&link, &command.password).await?;
+        }
         Ok(self
             .access
             .set_password(account, &digest, Utc::now())
@@ -218,20 +354,21 @@ impl<X: AccessRepository> CommandHandler<SetPassword> for SetPasswordHandler<X> 
 mod tests {
     use super::*;
     use crate::testing::{
-        InMemoryAccessRepository, InMemoryAccountRepository, RecordingSender, profile,
+        FakeProvider, InMemoryAccessRepository, InMemoryAccountRepository, RecordingSender, profile,
     };
     use identity_domain::access::Secret;
-    use identity_domain::value_objects::AccountId;
 
     const PASSWORD: &str = "correct horse battery";
 
     struct World {
         access: Arc<InMemoryAccessRepository>,
         sender: Arc<RecordingSender>,
+        provider: Arc<FakeProvider>,
         handler: CredentialsHandler<
             InMemoryAccountRepository,
             InMemoryAccessRepository,
             RecordingSender,
+            FakeProvider,
         >,
         account: AccountId,
     }
@@ -241,14 +378,17 @@ mod tests {
         let account = member.id();
         let access = Arc::new(InMemoryAccessRepository::default());
         let sender = Arc::new(RecordingSender::default());
+        let provider = Arc::new(FakeProvider::default());
         World {
             handler: CredentialsHandler::new(
                 Arc::new(InMemoryAccountRepository::with(vec![member])),
                 access.clone(),
                 sender.clone(),
+                provider.clone(),
             ),
             access,
             sender,
+            provider,
             account,
         }
     }
@@ -261,7 +401,7 @@ mod tests {
     }
 
     async fn with_password(world: &World) {
-        SetPasswordHandler::new(world.access.clone())
+        SetPasswordHandler::new(world.access.clone(), world.provider.clone())
             .handle(SetPassword {
                 actor: actor(world.account),
                 password: PASSWORD.to_owned(),
@@ -327,7 +467,7 @@ mod tests {
     #[tokio::test]
     async fn a_visitor_sets_no_password_and_a_short_one_is_refused() {
         let world = world();
-        let handler = SetPasswordHandler::new(world.access.clone());
+        let handler = SetPasswordHandler::new(world.access.clone(), world.provider.clone());
 
         let visitor = handler
             .handle(SetPassword {
@@ -490,5 +630,215 @@ mod tests {
             world.handler.handle(request("ada")).await,
             Err(IdentityError::Validation(_))
         ));
+    }
+
+    #[tokio::test]
+    async fn the_provider_signs_in_links_the_account_and_leaves_a_copy() {
+        let world = world();
+        world.provider.knows("ada@example.com", "casdoor pass");
+
+        world
+            .handler
+            .handle(password("ada@example.com", "casdoor pass"))
+            .await
+            .expect("signed in through the provider");
+
+        let link = world
+            .access
+            .provider_link(world.account, "fake")
+            .await
+            .expect("read")
+            .expect("linked");
+        assert_eq!(link.subject(), FakeProvider::SUBJECT);
+        let copy = world
+            .access
+            .password_of(world.account)
+            .await
+            .expect("read")
+            .expect("a copy");
+        assert!(copy.verify("casdoor pass"));
+    }
+
+    #[tokio::test]
+    async fn while_the_provider_is_away_the_copy_takes_over() {
+        let world = world();
+        world.provider.knows("ada@example.com", "casdoor pass");
+        world
+            .handler
+            .handle(password("ada@example.com", "casdoor pass"))
+            .await
+            .expect("signed in through the provider");
+        world.provider.go_away(true);
+
+        let right = world
+            .handler
+            .handle(password("+44 20 7946 0000", "casdoor pass"))
+            .await;
+        let wrong = world
+            .handler
+            .handle(password("ada@example.com", "another pass"))
+            .await;
+
+        assert!(right.is_ok());
+        assert!(matches!(wrong, Err(IdentityError::InvalidCredentials)));
+    }
+
+    #[tokio::test]
+    async fn the_provider_has_the_last_word_on_the_accounts_it_knows() {
+        let world = world();
+        world.provider.knows("ada@example.com", "casdoor pass");
+        world
+            .handler
+            .handle(password("ada@example.com", "casdoor pass"))
+            .await
+            .expect("signed in through the provider");
+        world
+            .provider
+            .knows("ada@example.com", "changed at casdoor");
+
+        let old = world
+            .handler
+            .handle(password("ada@example.com", "casdoor pass"))
+            .await;
+
+        assert!(matches!(old, Err(IdentityError::InvalidCredentials)));
+    }
+
+    #[tokio::test]
+    async fn a_provider_user_without_an_account_here_is_not_let_in() {
+        let world = world();
+        world.provider.knows("grace@example.com", "casdoor pass");
+
+        let result = world
+            .handler
+            .handle(password("grace@example.com", "casdoor pass"))
+            .await;
+
+        assert!(matches!(result, Err(IdentityError::InvalidCredentials)));
+        assert_eq!(world.access.session_count(), 0);
+    }
+
+    #[tokio::test]
+    async fn the_provider_sends_the_code_and_checks_it() {
+        let world = world();
+        world.provider.knows("ada@example.com", "casdoor pass");
+
+        world
+            .handler
+            .handle(request("ada@example.com"))
+            .await
+            .expect("sent");
+        let wrong = world
+            .handler
+            .handle(code("ada@example.com", "000000"))
+            .await;
+        let right = world
+            .handler
+            .handle(code("ada@example.com", FakeProvider::CODE))
+            .await;
+
+        assert_eq!(world.provider.codes_sent(), 1);
+        assert_eq!(world.sender.sent().len(), 0);
+        assert!(matches!(wrong, Err(IdentityError::InvalidOneTimeCode)));
+        assert!(right.is_ok());
+    }
+
+    #[tokio::test]
+    async fn while_the_provider_is_away_the_site_sends_its_own_code() {
+        let world = world();
+        world.provider.knows("ada@example.com", "casdoor pass");
+        world.provider.go_away(true);
+
+        world
+            .handler
+            .handle(request("ada@example.com"))
+            .await
+            .expect("sent");
+        let digits = world.sender.last_code();
+
+        assert_eq!(world.provider.codes_sent(), 0);
+        assert!(
+            world
+                .handler
+                .handle(code("ada@example.com", &digits))
+                .await
+                .is_ok()
+        );
+    }
+
+    #[tokio::test]
+    async fn a_code_from_the_provider_retires_the_one_the_site_sent() {
+        let world = world();
+        world.provider.knows("ada@example.com", "casdoor pass");
+        world.provider.go_away(true);
+        world
+            .handler
+            .handle(request("ada@example.com"))
+            .await
+            .expect("sent by the site");
+        let digits = world.sender.last_code();
+        world.provider.go_away(false);
+
+        world
+            .handler
+            .handle(request("ada@example.com"))
+            .await
+            .expect("sent by the provider");
+
+        assert!(
+            world
+                .handler
+                .handle(code("ada@example.com", &digits))
+                .await
+                .is_err()
+        );
+        assert!(
+            world
+                .handler
+                .handle(code("ada@example.com", FakeProvider::CODE))
+                .await
+                .is_ok()
+        );
+    }
+
+    #[tokio::test]
+    async fn a_linked_password_changes_at_the_provider_or_not_at_all() {
+        let world = world();
+        world.provider.knows("ada@example.com", "casdoor pass");
+        world
+            .handler
+            .handle(password("ada@example.com", "casdoor pass"))
+            .await
+            .expect("linked");
+        let handler = SetPasswordHandler::new(world.access.clone(), world.provider.clone());
+
+        world.provider.go_away(true);
+        let away = handler
+            .handle(SetPassword {
+                actor: actor(world.account),
+                password: PASSWORD.to_owned(),
+            })
+            .await;
+        world.provider.go_away(false);
+        let back = handler
+            .handle(SetPassword {
+                actor: actor(world.account),
+                password: PASSWORD.to_owned(),
+            })
+            .await;
+
+        assert!(matches!(
+            away,
+            Err(IdentityError::Provider(ProviderError::Unreachable(_)))
+        ));
+        assert!(back.is_ok());
+        assert_eq!(world.provider.passwords_set(), vec![PASSWORD.to_owned()]);
+        assert!(
+            world
+                .handler
+                .handle(password("ada@example.com", PASSWORD))
+                .await
+                .is_ok()
+        );
     }
 }

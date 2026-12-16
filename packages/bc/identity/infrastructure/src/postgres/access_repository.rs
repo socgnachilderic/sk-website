@@ -1,15 +1,16 @@
 use chrono::{DateTime, Utc};
 use identity_domain::access::{
     AccessRepository, Channel, LinkPurpose, LoginLink, OneTimeCode, Passkey, PasskeyId,
-    PasskeyName, PasswordDigest, SecretHash, Session, StoredCredential,
+    PasskeyName, PasswordDigest, ProviderLink, SecretHash, Session, StoredCredential,
 };
 use identity_domain::value_objects::AccountId;
 use sk_kernel::RepositoryError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-/// [`AccessRepository`] backed by the `passwords`, `one_time_codes`,
-/// `passkeys`, `recovery_codes`, `login_links` and `sessions` tables.
+/// [`AccessRepository`] backed by the `provider_links`, `passwords`,
+/// `one_time_codes`, `passkeys`, `recovery_codes`, `login_links` and
+/// `sessions` tables.
 #[derive(Debug, Clone)]
 pub struct PgAccessRepository {
     pool: PgPool,
@@ -146,7 +147,85 @@ fn hash(bytes: &[u8], what: &str, id: Uuid) -> Result<SecretHash, RepositoryErro
     SecretHash::from_bytes(bytes).map_err(|error| corrupted(what, id, &error))
 }
 
+#[derive(Debug, sqlx::FromRow)]
+struct ProviderLinkRow {
+    account_id: Uuid,
+    provider: String,
+    subject: String,
+    username: String,
+}
+
+impl TryFrom<ProviderLinkRow> for ProviderLink {
+    type Error = RepositoryError;
+
+    fn try_from(row: ProviderLinkRow) -> Result<Self, Self::Error> {
+        ProviderLink::new(
+            AccountId::from_uuid(row.account_id),
+            &row.provider,
+            &row.subject,
+            &row.username,
+        )
+        .map_err(|error| corrupted("provider link of account", row.account_id, &error))
+    }
+}
+
 impl AccessRepository for PgAccessRepository {
+    async fn provider_link(
+        &self,
+        account: AccountId,
+        provider: &str,
+    ) -> Result<Option<ProviderLink>, RepositoryError> {
+        sqlx::query_as::<_, ProviderLinkRow>(
+            "SELECT account_id, provider, subject, username FROM provider_links \
+             WHERE account_id = $1 AND provider = $2",
+        )
+        .bind(account.as_uuid())
+        .bind(provider)
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(RepositoryError::storage)?
+        .map(ProviderLink::try_from)
+        .transpose()
+    }
+
+    async fn account_linked_to(
+        &self,
+        provider: &str,
+        subject: &str,
+    ) -> Result<Option<AccountId>, RepositoryError> {
+        let account: Option<Uuid> = sqlx::query_scalar(
+            "SELECT account_id FROM provider_links WHERE provider = $1 AND subject = $2",
+        )
+        .bind(provider)
+        .bind(subject)
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(RepositoryError::storage)?;
+        Ok(account.map(AccountId::from_uuid))
+    }
+
+    async fn save_provider_link(
+        &self,
+        link: &ProviderLink,
+        at: DateTime<Utc>,
+    ) -> Result<(), RepositoryError> {
+        sqlx::query(
+            "INSERT INTO provider_links (account_id, provider, subject, username, linked_at) \
+             VALUES ($1, $2, $3, $4, $5) \
+             ON CONFLICT (account_id, provider) \
+             DO UPDATE SET subject = EXCLUDED.subject, username = EXCLUDED.username",
+        )
+        .bind(link.account().as_uuid())
+        .bind(link.provider())
+        .bind(link.subject())
+        .bind(link.username())
+        .bind(at)
+        .execute(&self.pool)
+        .await
+        .map_err(RepositoryError::storage)?;
+        Ok(())
+    }
+
     async fn password_of(
         &self,
         account: AccountId,

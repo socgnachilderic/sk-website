@@ -22,6 +22,7 @@ pub(crate) enum AccessFailure {
     EmailUnavailable,
     DeliveryFailed,
     WeakPassword,
+    PasswordProviderAway,
     Busy,
     Unexpected,
 }
@@ -45,6 +46,9 @@ impl AccessFailure {
             Self::EmailUnavailable => td_string!(locale, sign_in.errors.email_unavailable),
             Self::DeliveryFailed => td_string!(locale, sign_in.errors.delivery_failed),
             Self::WeakPassword => td_string!(locale, sign_in.errors.weak_password),
+            Self::PasswordProviderAway => {
+                td_string!(locale, sign_in.errors.password_provider_away)
+            }
             Self::Busy => td_string!(locale, sign_in.errors.busy),
             Self::Unexpected => td_string!(locale, sign_in.errors.unexpected),
         }
@@ -101,6 +105,10 @@ impl From<identity_application::IdentityError> for AccessFailure {
             IdentityError::Delivery(DeliveryError::Failed(error)) => {
                 tracing::error!(%error, "a sign-in code could not be sent");
                 Self::DeliveryFailed
+            }
+            IdentityError::Provider(error) => {
+                tracing::warn!(%error, "the identity provider did not change a password");
+                Self::PasswordProviderAway
             }
             IdentityError::Ceremony(CeremonyError::Busy) => Self::Busy,
             IdentityError::Ceremony(error) => {

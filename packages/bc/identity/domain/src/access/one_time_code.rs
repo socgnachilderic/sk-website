@@ -147,6 +147,11 @@ impl OneTimeCode {
         now >= self.created_at + Self::RESEND_DELAY
     }
 
+    /// Whether the code can still sign in: unused, not exhausted, not expired.
+    pub fn is_pending(&self, now: DateTime<Utc>) -> bool {
+        self.used_at.is_none() && self.attempts < Self::MAX_ATTEMPTS && now < self.expires_at()
+    }
+
     /// Checks `typed` against the code. Spaces are ignored: the code is often
     /// shown as `123 456`.
     ///

@@ -6,14 +6,37 @@ use sk_kernel::RepositoryError;
 use uuid::Uuid;
 
 use super::{
-    LoginLink, OneTimeCode, Passkey, PasskeyId, PasswordDigest, SecretHash, Session,
+    LoginLink, OneTimeCode, Passkey, PasskeyId, PasswordDigest, ProviderLink, SecretHash, Session,
     StoredCredential,
 };
 use crate::value_objects::AccountId;
 
-/// Persistence port for what gives access to an account: passwords, one-time
-/// codes, passkeys, recovery codes, sign-in links and sessions.
+/// Persistence port for what gives access to an account: links to an identity
+/// provider, passwords, one-time codes, passkeys, recovery codes, sign-in
+/// links and sessions.
 pub trait AccessRepository: Send + Sync {
+    /// The account's link to `provider`, if it was ever signed in through it.
+    fn provider_link(
+        &self,
+        account: AccountId,
+        provider: &str,
+    ) -> impl Future<Output = Result<Option<ProviderLink>, RepositoryError>> + Send;
+
+    /// The account linked to the provider's `subject`, if any.
+    fn account_linked_to(
+        &self,
+        provider: &str,
+        subject: &str,
+    ) -> impl Future<Output = Result<Option<AccountId>, RepositoryError>> + Send;
+
+    /// Stores a link, replacing the account's previous one to the same
+    /// provider.
+    fn save_provider_link(
+        &self,
+        link: &ProviderLink,
+        at: DateTime<Utc>,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
     fn password_of(
         &self,
         account: AccountId,

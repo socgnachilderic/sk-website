@@ -94,44 +94,6 @@
     color: var(--ink-2);
   }
 
-  /* Signing in: the identifier, then one of three ways to prove it. */
-  .sign-in .methods {
-    display: inline-flex;
-    margin: 8px 0 4px;
-    padding: 4px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--bg-2);
-  }
-  .sign-in .methods input {
-    position: absolute;
-    opacity: 0;
-  }
-  .sign-in .methods label {
-    padding: 9px 16px;
-    border-radius: 999px;
-    font: 600 14px/1 var(--font-sans);
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--ink-2);
-    cursor: pointer;
-  }
-  .sign-in .methods input:checked + label {
-    background: var(--surface);
-    color: var(--ink);
-    box-shadow: 0 1px 3px var(--shadow-color);
-  }
-  .sign-in .methods input:focus-visible + label {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-  .sign-in-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 20px;
-    margin-top: 6px;
-  }
   .link-button {
     padding: 0;
     border: 0;
