@@ -40,6 +40,7 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 | Contexte | État | Responsabilité |
 |---|---|---|
 | `identity` | en place | Utilisateurs, profil du propriétaire, rôles. |
+| `site` | en place | Contenus éditoriaux du site : les citations et le parcours d'une requête qu'elles accompagnent. |
 | `resume` | prévu | Expériences, formations, compétences et leurs variantes par candidature. |
 | `portfolio` | prévu | Projets. |
 | `blog` | prévu | Articles et commentaires. |
@@ -51,22 +52,28 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 Cargo.toml                    workspace, dépendances et lints partagés
 migrations/                   migrations SQL, appliquées par `sk-cli migrate`
 packages/
-  shared/kernel/              conventions communes : CommandHandler, QueryHandler, RepositoryError
+  shared/kernel/              conventions communes : CommandHandler, QueryHandler, RepositoryError, Language
   bc/identity/
     domain/                   User, UserProfile, Role, value objects, port UserRepository
     application/              RegisterUser, RegisterSuperuser, GetOwnerProfile
     infrastructure/           PgUserRepository
+  bc/site/
+    domain/                   Quote, QuoteTranslation, JourneyStep, port QuoteRepository
+    application/              ImportQuotes, GetJourneyQuotes
+    infrastructure/           PgQuoteRepository
 apps/
   web/                        site Leptos (rendu serveur + hydratation WebAssembly)
     src/app/                  document HTML, routeur, table des routes, cadre des pages, pages
     src/features/<contexte>/  présentation d'un contexte : view models, server functions, composants
     src/shared/i18n/          langues : négociation, textes de l'interface, contexte Leptos
     src/shared/components/    éléments visuels réutilisables : logo, icônes
+    src/shared/browser.rs     accès au navigateur (minuteries, défilement, SVG), inertes côté serveur
     src/server/               côté serveur : AppState, réglages, routeur Axum, robots et plan du site, cache
     style/                    Tailwind CSS 4 : jetons du design, un fichier par composant et par page
     brand/                    sources des images de partage et de l'icône, et leur script de rendu
     public/                   polices, images et fichiers statiques
-  cli/                        sk-cli : migrations et seed
+  cli/                        sk-cli : migrations, seed, import des citations
+content-example/              exemple du fichier de citations ; le vrai, `content/`, reste hors du dépôt
 deploy/                       production : Compose, Caddy, sauvegardes hors site
 .github/workflows/            intégration continue et déploiement
 prototypes/
@@ -118,6 +125,19 @@ docs/
   le thème choisi ou celui du système avant le premier affichage. La vague
   d'encre du changement de thème (View Transitions) vit dans un petit module
   JavaScript appelé depuis Rust par `wasm-bindgen`.
+- **L'accueil, voyage d'une requête.** Une bille parcourt un circuit dessiné
+  (interface, API, domaine, données, retour, réponse) au fil du défilement ; chaque
+  étape présente une facette du travail. La géométrie (échantillonnage du rail,
+  arrêts de chaque chapitre, progression de lecture) est faite de fonctions pures
+  en Rust, testées ; le navigateur ne fournit que les mesures. Le dessin est rendu
+  par le serveur : sans JavaScript, la page reste lisible de bout en bout. Le
+  prologue (des post-it d'event storming qui se rangent dans le circuit) est une
+  animation CSS, jouée une fois par session et jamais en mouvement réduit.
+- **Citations en base.** Chaque étape porte une citation avec son auteur, son
+  œuvre et sa date ; une traduction dit qu'elle en est une (le domaine refuse une
+  traduction sans mention, et une mention sur le texte original). Elles viennent
+  d'un fichier YAML importé par `sk-cli import-quotes`, qui valide tout avant
+  d'écrire : un import invalide ne change rien.
 - **Icônes dessinées.** Le logo et les icônes sont des composants SVG au trait du
   design, sans bibliothèque d'icônes ni JavaScript.
 - **Déploiement.** Une image Docker contient le serveur, le bundle et `sk-cli`.
@@ -136,6 +156,6 @@ docs/
 | Niveau | Où | Lancement |
 |---|---|---|
 | Domaine | modules `tests` des value objects et entités | `cargo test --workspace` |
-| Cas d'usage | handlers, avec `InMemoryUserRepository` | `cargo test --workspace` |
-| Intégration | `packages/bc/*/infrastructure/tests`, sur PostgreSQL | `cargo test -p identity_infrastructure -- --ignored` |
-| Présentation | langues, textes, table des routes, plan du site, cache, view models | `cargo test -p sk-web --features ssr` |
+| Cas d'usage | handlers, avec les repositories en mémoire de `testing.rs` | `cargo test --workspace` |
+| Intégration | `packages/bc/*/infrastructure/tests`, sur PostgreSQL | `cargo test -p identity_infrastructure -p site_infrastructure -- --ignored` |
+| Présentation | langues, textes, table des routes, plan du site, cache, géométrie du parcours | `cargo test -p sk-web --features ssr` |

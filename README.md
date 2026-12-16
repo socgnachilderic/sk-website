@@ -19,6 +19,8 @@ cp sk-config-example.yaml sk-config.yaml
 docker compose up -d
 cargo run -p sk-cli -- migrate
 cargo run -p sk-cli -- seed
+cp -r content-example content          # citations du parcours, à adapter
+cargo run -p sk-cli -- import-quotes --file content/quotes.yaml
 cargo leptos watch
 ```
 
@@ -54,7 +56,9 @@ Mise en place, une seule fois :
 3. `docker compose up -d` : Caddy obtient le certificat HTTPS, les migrations
    s'appliquent, le site démarre. Enregistrer ensuite le propriétaire à partir
    d'un `sk-config.yaml` (même format que `sk-config-example.yaml`) :
-   `docker compose run --rm -v ./sk-config.yaml:/app/sk-config.yaml:ro migrate sk-cli seed --config /app/sk-config.yaml`.
+   `docker compose run --rm -v ./sk-config.yaml:/app/sk-config.yaml:ro migrate sk-cli seed --config /app/sk-config.yaml`,
+   puis importer les citations de l'accueil de la même façon :
+   `docker compose run --rm -v ./quotes.yaml:/app/quotes.yaml:ro migrate sk-cli import-quotes --file /app/quotes.yaml`.
 4. Dans GitHub, environnement `production`, ajouter les secrets
    `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` (clé privée d'un utilisateur
    du VPS membre du groupe `docker`) et `DEPLOY_KNOWN_HOSTS`
