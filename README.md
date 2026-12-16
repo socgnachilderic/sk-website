@@ -30,6 +30,43 @@ Le site est servi sur <http://127.0.0.1:3100>.
 cargo fmt --all --check
 cargo clippy --workspace --all-targets
 cargo clippy -p sk-web --all-targets --features ssr
+cargo clippy -p sk-web --lib --features hydrate --target wasm32-unknown-unknown
 cargo test --workspace
-cargo test -p identity_infrastructure -- --ignored   # nécessite PostgreSQL et DATABASE_URL
+cargo test -p sk-web --features ssr
+cargo test --workspace -- --ignored   # tests d'intégration : PostgreSQL et DATABASE_URL
+```
+
+L'intégration continue (`.github/workflows/ci.yml`) lance ces commandes à chaque
+pull request et à chaque push sur `main`.
+
+## Déployer
+
+Le site tourne sur un VPS avec Docker. Chaque push sur `main` qui passe les
+vérifications construit l'image, la publie sur le registre GitHub
+(`ghcr.io/socgnachilderic/sk-website`) puis la déploie.
+
+Mise en place, une seule fois :
+
+1. Faire pointer le domaine (et `www`) vers le VPS, ouvrir les ports 80 et 443.
+2. Sur le VPS, copier le dossier `deploy/` dans `/srv/sk-website/deploy`, puis
+   `cp .env.example .env` et le remplir : domaine, mots de passe PostgreSQL,
+   stockage S3 des sauvegardes.
+3. `docker compose up -d` : Caddy obtient le certificat HTTPS, les migrations
+   s'appliquent, le site démarre. Enregistrer ensuite le propriétaire à partir
+   d'un `sk-config.yaml` (même format que `sk-config-example.yaml`) :
+   `docker compose run --rm -v ./sk-config.yaml:/app/sk-config.yaml:ro migrate sk-cli seed --config /app/sk-config.yaml`.
+4. Dans GitHub, environnement `production`, ajouter les secrets
+   `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` (clé privée d'un utilisateur
+   du VPS membre du groupe `docker`) et `DEPLOY_KNOWN_HOSTS`
+   (`ssh-keyscan <hôte>`).
+
+Sauvegardes : le service `backup` envoie chaque nuit, à 2 h 30 UTC, un export
+de la base sur le stockage S3 et garde 30 jours d'historique. Pour restaurer
+(le service `web` arrêté) :
+
+```bash
+docker compose stop web
+docker compose exec backup restore.sh            # la plus récente
+docker compose exec backup restore.sh <nom>.dump  # une sauvegarde précise
+docker compose start web
 ```

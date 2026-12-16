@@ -45,9 +45,6 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 | `blog` | prévu | Articles et commentaires. |
 | `workshop` | prévu | Concepts, diagrammes, extraits de code, ateliers. |
 
-Les sections « Resume », « Stats » et « Services » de la page d'accueil
-affichent encore du contenu statique, en attendant le contexte `resume`.
-
 ## Arborescence
 
 ```
@@ -61,13 +58,17 @@ packages/
     infrastructure/           PgUserRepository
 apps/
   web/                        site Leptos (rendu serveur + hydratation WebAssembly)
-    src/app/                  document HTML, routeur, pages
+    src/app/                  document HTML, routeur, table des routes, cadre des pages, pages
     src/features/<contexte>/  présentation d'un contexte : view models, server functions, composants
-    src/shared/components/    composants réutilisables (atoms, molecules, organisms)
-    src/server/               câblage côté serveur : AppState (injection de dépendances)
-    style/main.css            Tailwind CSS 4
-    public/                   images et fichiers statiques
+    src/shared/i18n/          langues : négociation, textes de l'interface, contexte Leptos
+    src/shared/components/    éléments visuels réutilisables : logo, icônes
+    src/server/               côté serveur : AppState, réglages, routeur Axum, robots et plan du site, cache
+    style/                    Tailwind CSS 4 : jetons du design, un fichier par composant et par page
+    brand/                    sources des images de partage et de l'icône, et leur script de rendu
+    public/                   polices, images et fichiers statiques
   cli/                        sk-cli : migrations et seed
+deploy/                       production : Compose, Caddy, sauvegardes hors site
+.github/workflows/            intégration continue et déploiement
 prototypes/
   figurine/                   personnage 3D : script Blender, pipeline glTF, page de mesure three.js
 docs/
@@ -104,8 +105,28 @@ docs/
   utilise des matcaps : le téléphone n'a aucune lumière à calculer. Mesuré sur le
   prototype : 478 Kio transférés en tout (modèle 320, code 138), personnage
   affiché en 1,9 s en 4G, fluide sur mobile.
-- **Icônes en Rust.** `leptos_icons` + `icondata` (Ionicons) remplacent le plugin
-  Tailwind en JavaScript : la chaîne de construction n'a plus besoin de Node.
+- **Deux langues, une adresse par langue.** Chaque page existe en français et en
+  anglais, sous `/fr/…` et `/en/…`, avec des segments traduits. Une table de
+  routes typée donne l'adresse de chaque page dans chaque langue : aucun
+  composant n'écrit de chemin à la main, et un test vérifie que le routeur sert
+  toutes les adresses de la table. `/` envoie le visiteur dans la langue qu'il a
+  choisie (cookie), sinon dans celle de son navigateur. Les textes de
+  l'interface sont des constantes d'une même structure, une par langue : une
+  traduction manquante ne compile pas, et des tests vérifient les variables et
+  la typographie française.
+- **Thème sans flash.** Un script de quelques octets, en tête du document, pose
+  le thème choisi ou celui du système avant le premier affichage. La vague
+  d'encre du changement de thème (View Transitions) vit dans un petit module
+  JavaScript appelé depuis Rust par `wasm-bindgen`.
+- **Icônes dessinées.** Le logo et les icônes sont des composants SVG au trait du
+  design, sans bibliothèque d'icônes ni JavaScript.
+- **Déploiement.** Une image Docker contient le serveur, le bundle et `sk-cli`.
+  Sur le VPS, Docker Compose assemble Caddy (HTTPS automatique), le site,
+  PostgreSQL, les migrations avant chaque démarrage et une sauvegarde quotidienne
+  envoyée sur un stockage compatible S3. Chaque push sur `main` passe les
+  vérifications, publie l'image et la déploie. Les fichiers du bundle portent
+  l'empreinte de leur contenu et sont précompressés en brotli : le navigateur
+  les garde un an.
 - **Qualité.** Clippy `pedantic` activé sur tout le workspace, `unsafe` interdit,
   `unwrap` interdit hors tests. Chaque exception est locale et justifiée par un
   `reason`.
@@ -117,4 +138,4 @@ docs/
 | Domaine | modules `tests` des value objects et entités | `cargo test --workspace` |
 | Cas d'usage | handlers, avec `InMemoryUserRepository` | `cargo test --workspace` |
 | Intégration | `packages/bc/*/infrastructure/tests`, sur PostgreSQL | `cargo test -p identity_infrastructure -- --ignored` |
-| Présentation | view models du site | `cargo test -p sk-web --features ssr` |
+| Présentation | langues, textes, table des routes, plan du site, cache, view models | `cargo test -p sk-web --features ssr` |
