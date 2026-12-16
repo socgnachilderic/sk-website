@@ -25,16 +25,19 @@ pub(crate) async fn fetch_account(language: String) -> Result<AccountView, Serve
 
     let state = app_state()?;
     let actor = session::actor().await?;
-    if actor.holds(Grant::Owner) {
+    if !matches!(actor, sk_kernel::Actor::Visitor) {
+        let is_owner = actor.holds(Grant::Owner);
         let overview = state
             .access_overview
             .handle(GetAccessOverview { actor })
             .await
             .map_err(|error| {
-                tracing::error!(?error, "cannot read the owner's access");
+                tracing::error!(?error, "cannot read the account's access");
                 ServerFnError::new("cannot read the account")
             })?;
-        return Ok(AccountView::Owner {
+        return Ok(AccountView::SignedIn {
+            is_owner,
+            has_password: overview.has_password,
             passkeys: overview
                 .passkeys
                 .into_iter()
@@ -107,15 +110,9 @@ pub(crate) async fn finish_enrolment(
         Ok(enrolment) => enrolment,
         Err(error) => return Ok(Err(error.into())),
     };
-    let secure = state.site().is_secure();
     if let Some(issued) = enrolment.session {
-        session::send(&session::set(
-            session::SESSION,
-            &issued.secret,
-            issued.expires_at,
-            secure,
-        ));
-        session::send(&session::clear(session::LINK, secure));
+        session::open(&issued)?;
+        session::send(&session::clear(session::LINK, state.site().is_secure()));
     }
     Ok(Ok(enrolment.recovery_codes))
 }
@@ -138,9 +135,87 @@ async fn enrolment_access()
         .map(EnrolmentAccess::Link))
 }
 
-/// Starts signing the owner in with a passkey.
+/// The answer of a sign-in: the session's cookie when it opened, else why
+/// not.
+#[cfg(feature = "ssr")]
+fn signed_in(
+    result: Result<identity_application::IssuedSecret, identity_application::IdentityError>,
+) -> Result<Result<(), AccessFailure>, ServerFnError> {
+    use crate::server::session;
+
+    match result {
+        Ok(issued) => {
+            session::open(&issued)?;
+            Ok(Ok(()))
+        }
+        Err(error) => Ok(Err(error.into())),
+    }
+}
+
+/// Signs in with an email address or a phone number and the password.
 #[server]
-pub(crate) async fn start_sign_in() -> Result<Result<ChallengeView, AccessFailure>, ServerFnError> {
+pub(crate) async fn sign_in_with_password(
+    identifier: String,
+    password: String,
+) -> Result<Result<(), AccessFailure>, ServerFnError> {
+    use identity_application::commands::SignInWithPassword;
+    use sk_kernel::CommandHandler;
+
+    use crate::server::session::app_state;
+
+    signed_in(
+        app_state()?
+            .credentials
+            .handle(SignInWithPassword {
+                identifier,
+                password,
+            })
+            .await,
+    )
+}
+
+/// Sends a one-time code to the email address or the phone number typed, if
+/// an account has it. The answer is the same either way.
+#[server]
+pub(crate) async fn request_sign_in_code(
+    identifier: String,
+) -> Result<Result<(), AccessFailure>, ServerFnError> {
+    use identity_application::commands::RequestSignInCode;
+    use sk_kernel::CommandHandler;
+
+    use crate::server::session::app_state;
+
+    Ok(app_state()?
+        .credentials
+        .handle(RequestSignInCode { identifier })
+        .await
+        .map_err(AccessFailure::from))
+}
+
+/// Signs in with the one-time code received.
+#[server]
+pub(crate) async fn sign_in_with_one_time_code(
+    identifier: String,
+    code: String,
+) -> Result<Result<(), AccessFailure>, ServerFnError> {
+    use identity_application::commands::SignInWithCode;
+    use sk_kernel::CommandHandler;
+
+    use crate::server::session::app_state;
+
+    signed_in(
+        app_state()?
+            .credentials
+            .handle(SignInWithCode { identifier, code })
+            .await,
+    )
+}
+
+/// Starts signing in with one of the passkeys of the account named.
+#[server]
+pub(crate) async fn start_sign_in(
+    identifier: String,
+) -> Result<Result<ChallengeView, AccessFailure>, ServerFnError> {
     use identity_application::commands::StartSignIn;
     use sk_kernel::CommandHandler;
 
@@ -148,7 +223,7 @@ pub(crate) async fn start_sign_in() -> Result<Result<ChallengeView, AccessFailur
 
     Ok(app_state()?
         .sign_in
-        .handle(StartSignIn)
+        .handle(StartSignIn { identifier })
         .await
         .map(ChallengeView::from)
         .map_err(AccessFailure::from))
@@ -157,61 +232,68 @@ pub(crate) async fn start_sign_in() -> Result<Result<ChallengeView, AccessFailur
 /// Finishes signing in with the passkey's signature.
 #[server]
 pub(crate) async fn finish_sign_in(
+    identifier: String,
     ceremony: String,
     response: String,
 ) -> Result<Result<(), AccessFailure>, ServerFnError> {
     use identity_application::commands::FinishSignIn;
     use sk_kernel::CommandHandler;
 
-    use crate::server::session::{self, app_state};
+    use crate::server::session::app_state;
 
-    let state = app_state()?;
     let Ok(ceremony) = ceremony.parse() else {
         return Ok(Err(AccessFailure::PasskeyFailed));
     };
-    match state
-        .sign_in
-        .handle(FinishSignIn { ceremony, response })
-        .await
-    {
-        Ok(issued) => {
-            let secure = state.site().is_secure();
-            session::send(&session::set(
-                session::SESSION,
-                &issued.secret,
-                issued.expires_at,
-                secure,
-            ));
-            Ok(Ok(()))
-        }
-        Err(error) => Ok(Err(error.into())),
-    }
+    signed_in(
+        app_state()?
+            .sign_in
+            .handle(FinishSignIn {
+                identifier,
+                ceremony,
+                response,
+            })
+            .await,
+    )
 }
 
 /// Signs in with a printed recovery code, which then stops working.
 #[server]
-pub(crate) async fn sign_in_with_code(
+pub(crate) async fn sign_in_with_recovery_code(
     code: String,
 ) -> Result<Result<(), AccessFailure>, ServerFnError> {
     use identity_application::commands::SignInWithRecoveryCode;
     use sk_kernel::CommandHandler;
 
+    use crate::server::session::app_state;
+
+    signed_in(
+        app_state()?
+            .sessions
+            .handle(SignInWithRecoveryCode { code })
+            .await,
+    )
+}
+
+/// Sets the password of the account signed in.
+#[server]
+pub(crate) async fn set_password(
+    password: String,
+) -> Result<Result<(), AccessFailure>, ServerFnError> {
+    use identity_application::commands::SetPassword;
+    use sk_kernel::CommandHandler;
+
     use crate::server::session::{self, app_state};
 
-    let state = app_state()?;
-    match state.sessions.handle(SignInWithRecoveryCode { code }).await {
-        Ok(issued) => {
-            let secure = state.site().is_secure();
-            session::send(&session::set(
-                session::SESSION,
-                &issued.secret,
-                issued.expires_at,
-                secure,
-            ));
-            Ok(Ok(()))
-        }
-        Err(error) => Ok(Err(error.into())),
+    let actor = session::actor().await?;
+    let result = app_state()?
+        .set_password
+        .handle(SetPassword { actor, password })
+        .await
+        .map_err(AccessFailure::from);
+    if result == Err(AccessFailure::SessionEnded) {
+        session::forbid();
     }
+    Ok(result)
 }
 
 /// Prints a new set of recovery codes; the previous ones stop working.

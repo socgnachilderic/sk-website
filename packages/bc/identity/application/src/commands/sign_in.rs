@@ -1,24 +1,29 @@
-//! Signing in and out. The owner signs in with a passkey only; a recovery code
-//! stands in, once, for a lost device.
+//! Signing in with a passkey, or with a recovery code that stands in, once,
+//! for a lost device; signing out.
 
 use std::sync::Arc;
 
 use chrono::Utc;
 use identity_domain::AccountRepository;
-use identity_domain::access::{AccessRepository, RecoveryCode, Secret, Session};
+use identity_domain::access::{AccessRepository, Identifier, RecoveryCode, Secret, Session};
 use identity_domain::value_objects::AccountId;
 use sk_kernel::CommandHandler;
 
+use super::credentials::find_account;
 use crate::ports::{CeremonyId, Challenge, PasskeyCeremony};
 use crate::{IdentityError, IssuedSecret};
 
-/// Starts signing the owner in: the challenge for one of their passkeys.
-#[derive(Debug, Clone, Copy, Default)]
-pub struct StartSignIn;
+/// Starts signing in with a passkey: the challenge for one of the passkeys of
+/// the account named by its email address or phone number.
+#[derive(Debug, Clone)]
+pub struct StartSignIn {
+    pub identifier: String,
+}
 
 /// Finishes signing in with the browser's signature.
 #[derive(Debug, Clone)]
 pub struct FinishSignIn {
+    pub identifier: String,
     pub ceremony: CeremonyId,
     pub response: String,
 }
@@ -41,13 +46,15 @@ impl<A, X, W> SignInHandler<A, X, W> {
 }
 
 impl<A: AccountRepository, X: AccessRepository, W> SignInHandler<A, X, W> {
-    async fn owner_passkeys(&self) -> Result<Vec<identity_domain::access::Passkey>, IdentityError> {
-        let owner = self
-            .accounts
-            .find_owner()
+    async fn passkeys_of(
+        &self,
+        identifier: &str,
+    ) -> Result<Vec<identity_domain::access::Passkey>, IdentityError> {
+        let identifier: Identifier = identifier.parse()?;
+        let account = find_account(self.accounts.as_ref(), &identifier)
             .await?
-            .ok_or(IdentityError::NoOwner)?;
-        let passkeys = self.access.passkeys_of(owner.id()).await?;
+            .ok_or(IdentityError::NoPasskey)?;
+        let passkeys = self.access.passkeys_of(account.id()).await?;
         if passkeys.is_empty() {
             return Err(IdentityError::NoPasskey);
         }
@@ -61,8 +68,8 @@ impl<A: AccountRepository, X: AccessRepository, W: PasskeyCeremony> CommandHandl
     type Output = Challenge;
     type Error = IdentityError;
 
-    async fn handle(&self, _command: StartSignIn) -> Result<Challenge, IdentityError> {
-        let passkeys = self.owner_passkeys().await?;
+    async fn handle(&self, command: StartSignIn) -> Result<Challenge, IdentityError> {
+        let passkeys = self.passkeys_of(&command.identifier).await?;
         Ok(self.ceremony.start_authentication(&passkeys)?)
     }
 }
@@ -74,7 +81,7 @@ impl<A: AccountRepository, X: AccessRepository, W: PasskeyCeremony> CommandHandl
     type Error = IdentityError;
 
     async fn handle(&self, command: FinishSignIn) -> Result<IssuedSecret, IdentityError> {
-        let passkeys = self.owner_passkeys().await?;
+        let passkeys = self.passkeys_of(&command.identifier).await?;
         let used =
             self.ceremony
                 .finish_authentication(command.ceremony, &command.response, &passkeys)?;
@@ -138,7 +145,7 @@ impl<X: AccessRepository> CommandHandler<SignOut> for SessionHandler<X> {
     }
 }
 
-async fn open_session<X: AccessRepository>(
+pub(crate) async fn open_session<X: AccessRepository>(
     access: &X,
     account: AccountId,
 ) -> Result<IssuedSecret, IdentityError> {
@@ -177,14 +184,21 @@ mod tests {
         )
     }
 
+    fn start() -> StartSignIn {
+        StartSignIn {
+            identifier: "owner@example.com".to_owned(),
+        }
+    }
+
     #[tokio::test]
     async fn the_owner_signs_in_with_a_passkey() {
         let (access, sign_in, _, owner) = handlers();
         access.add_passkey(owner);
 
-        let challenge = sign_in.handle(StartSignIn).await.expect("challenge");
+        let challenge = sign_in.handle(start()).await.expect("challenge");
         let session = sign_in
             .handle(FinishSignIn {
+                identifier: "+44 2079460000".to_owned(),
                 ceremony: challenge.ceremony,
                 response: FakeCeremony::VALID.to_owned(),
             })
@@ -200,10 +214,11 @@ mod tests {
     async fn a_forged_signature_opens_nothing() {
         let (access, sign_in, _, owner) = handlers();
         access.add_passkey(owner);
-        let challenge = sign_in.handle(StartSignIn).await.expect("challenge");
+        let challenge = sign_in.handle(start()).await.expect("challenge");
 
         let result = sign_in
             .handle(FinishSignIn {
+                identifier: "owner@example.com".to_owned(),
                 ceremony: challenge.ceremony,
                 response: "forged".to_owned(),
             })
@@ -218,7 +233,15 @@ mod tests {
         let (_, sign_in, _, _) = handlers();
 
         assert!(matches!(
-            sign_in.handle(StartSignIn).await,
+            sign_in.handle(start()).await,
+            Err(IdentityError::NoPasskey)
+        ));
+        assert!(matches!(
+            sign_in
+                .handle(StartSignIn {
+                    identifier: "nobody@example.com".to_owned()
+                })
+                .await,
             Err(IdentityError::NoPasskey)
         ));
     }

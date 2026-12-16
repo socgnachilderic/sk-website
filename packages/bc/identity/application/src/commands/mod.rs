@@ -1,9 +1,14 @@
+mod credentials;
 mod enrolment;
 mod recovery_codes;
 mod register_member;
 mod register_owner;
 mod sign_in;
 
+pub use credentials::{
+    CredentialsHandler, RequestSignInCode, SetPassword, SetPasswordHandler, SignInWithCode,
+    SignInWithPassword,
+};
 pub use enrolment::{
     EnrolmentAccess, FinishPasskeyEnrolment, IssueEnrolmentLink, IssueEnrolmentLinkHandler,
     PasskeyEnrolmentHandler, StartPasskeyEnrolment,

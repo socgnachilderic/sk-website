@@ -6,7 +6,7 @@ use crate::app::layout::Desk;
 use crate::app::routes::Page;
 use crate::features::account::{
     AccessFailure, AccountView, PasskeyView, fetch_account, register_passkey, renew_recovery_codes,
-    sign_out,
+    set_password, sign_out,
 };
 use crate::shared::browser;
 use crate::shared::hydration::use_hydrated;
@@ -14,9 +14,9 @@ use crate::shared::i18n::{fill, use_lang, use_messages};
 
 type AccountResource = Resource<Result<AccountView, ServerFnError>>;
 
-/// The owner's account: their passkeys, their recovery codes and the way to
-/// the administration. Opened from a sign-in link, it registers the first
-/// passkey.
+/// The account signed in: its password and passkeys; for the owner, also the
+/// recovery codes and the way to the administration. Opened from a sign-in
+/// link, it registers the first passkey.
 #[component]
 pub(crate) fn AccountPage() -> impl IntoView {
     let t = use_messages();
@@ -34,8 +34,18 @@ pub(crate) fn AccountPage() -> impl IntoView {
             <Suspense>
                 {move || Suspend::new(async move {
                     match account.await {
-                        Ok(AccountView::Owner { passkeys, unused_codes }) => {
-                            view! { <OwnerDesk passkeys unused_codes account new_codes /> }.into_any()
+                        Ok(AccountView::SignedIn { is_owner, has_password, passkeys, unused_codes }) => {
+                            view! {
+                                <AccountDesk
+                                    is_owner
+                                    has_password
+                                    passkeys
+                                    unused_codes
+                                    account
+                                    new_codes
+                                />
+                            }
+                                .into_any()
                         }
                         Ok(AccountView::Enrolling) => view! { <FirstPasskey account new_codes /> }.into_any(),
                         Ok(AccountView::Visitor) => {
@@ -131,7 +141,9 @@ fn PasskeyForm(
 }
 
 #[component]
-fn OwnerDesk(
+fn AccountDesk(
+    is_owner: bool,
+    has_password: bool,
     passkeys: Vec<PasskeyView>,
     unused_codes: usize,
     account: AccountResource,
@@ -166,10 +178,16 @@ fn OwnerDesk(
     view! {
         <section class="panel">
             <h1>{move || t.get().account.heading}</h1>
-            <a class="btn" href=move || Page::AdminAvailability.path(lang.get())>
-                {move || t.get().account.admin_link}
-            </a>
+            {is_owner
+                .then(|| {
+                    view! {
+                        <a class="btn" href=move || Page::AdminAvailability.path(lang.get())>
+                            {move || t.get().account.admin_link}
+                        </a>
+                    }
+                })}
         </section>
+        <PasswordForm has_password />
         <section class="panel">
             <h2>{move || t.get().account.passkeys_heading}</h2>
             <ul class="passkeys">
@@ -203,20 +221,98 @@ fn OwnerDesk(
             />
             <p class="done" role="status">{move || added.get().then(|| t.get().account.passkey_added)}</p>
         </section>
-        <section class="panel">
-            <h2>{move || t.get().account.codes_heading}</h2>
-            <p>{move || fill(t.get().account.codes_left, "count", &unused_codes.to_string())}</p>
-            <p class="hint">{move || t.get().account.codes_warning}</p>
-            <button class="btn btn-ghost" type="button" on:click=renew>
-                {move || t.get().account.renew_codes}
-            </button>
-            <p class="failure" role="alert">
-                {move || failure.get().map(|failure| failure.message(t.get()))}
-            </p>
-        </section>
+        {is_owner
+            .then(|| {
+                view! {
+                    <section class="panel">
+                        <h2>{move || t.get().account.codes_heading}</h2>
+                        <p>
+                            {move || {
+                                fill(t.get().account.codes_left, "count", &unused_codes.to_string())
+                            }}
+                        </p>
+                        <p class="hint">{move || t.get().account.codes_warning}</p>
+                        <button class="btn btn-ghost" type="button" on:click=renew>
+                            {move || t.get().account.renew_codes}
+                        </button>
+                        <p class="failure" role="alert">
+                            {move || failure.get().map(|failure| failure.message(t.get()))}
+                        </p>
+                    </section>
+                }
+            })}
         <button class="sign-out" type="button" on:click=leave>
             {move || t.get().account.sign_out}
         </button>
+    }
+}
+
+/// Sets or replaces the account's password.
+#[component]
+fn PasswordForm(has_password: bool) -> impl IntoView {
+    let t = use_messages();
+    let has_password = RwSignal::new(has_password);
+    let password = NodeRef::<Input>::new();
+    let pending = RwSignal::new(false);
+    let hydrated = use_hydrated();
+    let outcome = RwSignal::new(None::<Result<(), AccessFailure>>);
+    let submit = move |event: leptos::ev::SubmitEvent| {
+        event.prevent_default();
+        let Some(input) = password.get_untracked() else {
+            return;
+        };
+        let typed = input.value();
+        pending.set(true);
+        outcome.set(None);
+        spawn_local(async move {
+            let result = set_password(typed)
+                .await
+                .unwrap_or(Err(AccessFailure::Unexpected));
+            pending.set(false);
+            if result.is_ok() {
+                input.set_value("");
+                has_password.set(true);
+            }
+            outcome.set(Some(result));
+        });
+    };
+
+    view! {
+        <section class="panel">
+            <h2>{move || t.get().account.password_heading}</h2>
+            <p>
+                {move || {
+                    if has_password.get() { t.get().account.password_set } else { t.get().account.password_none }
+                }}
+            </p>
+            <form class="password-form" on:submit=submit>
+                <label for="new-password">{move || t.get().account.password_label}</label>
+                <input
+                    id="new-password"
+                    name="new-password"
+                    type="password"
+                    node_ref=password
+                    required
+                    minlength="12"
+                    maxlength="128"
+                    autocomplete="new-password"
+                    aria-describedby="new-password-hint"
+                />
+                <small id="new-password-hint">{move || t.get().account.password_hint}</small>
+                <button class="btn" type="submit" disabled=move || pending.get() || !hydrated.get()>
+                    {move || t.get().account.password_button}
+                </button>
+            </form>
+            <p class="done" role="status">
+                {move || matches!(outcome.get(), Some(Ok(()))).then(|| t.get().account.password_saved)}
+            </p>
+            <p class="failure" role="alert">
+                {move || match outcome.get() {
+                    Some(Err(failure)) => Some(failure.message(t.get())),
+                    _ => None,
+                }}
+            </p>
+        </section>
     }
 }
 

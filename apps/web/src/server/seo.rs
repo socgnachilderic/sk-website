@@ -90,7 +90,7 @@ mod tests {
         let xml = sitemap_xml("https://example.com");
         let public = Page::ALL.iter().filter(|page| page.is_public()).count();
         assert_eq!(xml.matches("<url>").count(), public * Lang::ALL.len());
-        assert!(!xml.contains("/fr/compte"));
+        assert!(!xml.contains("/fr/account"));
         assert!(xml.contains("<loc>https://example.com/fr</loc>"));
         assert!(xml.contains(r#"hreflang="en" href="https://example.com/en""#));
         assert!(xml.contains(r#"hreflang="x-default" href="https://example.com/""#));
@@ -102,9 +102,9 @@ mod tests {
         let robots = robots_txt("https://example.com");
         for path in [
             "/auth/",
-            "/fr/connexion",
+            "/fr/sign-in",
             "/en/account",
-            "/fr/admin/disponibilites",
+            "/fr/admin/availability",
         ] {
             assert!(robots.contains(&format!("Disallow: {path}\n")), "{path}");
         }

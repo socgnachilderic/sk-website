@@ -67,16 +67,30 @@ impl Actor {
     pub fn require(&self, grant: Grant) -> Result<uuid::Uuid, AccessDenied> {
         match self {
             Self::Account { id, grants } if grants.contains(&grant) => Ok(*id),
-            _ => Err(AccessDenied { required: grant }),
+            _ => Err(AccessDenied::GrantRequired(grant)),
+        }
+    }
+
+    /// The account acting, whatever its grants.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`AccessDenied::SignInRequired`] for a visitor.
+    pub fn signed_in(&self) -> Result<uuid::Uuid, AccessDenied> {
+        match self {
+            Self::Account { id, .. } => Ok(*id),
+            Self::Visitor => Err(AccessDenied::SignInRequired),
         }
     }
 }
 
-/// A use case refused to an actor without the grant it needs.
+/// A use case refused to an actor who lacks what it needs.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
-#[error("access denied: the `{required}` grant is required")]
-pub struct AccessDenied {
-    pub required: Grant,
+pub enum AccessDenied {
+    #[error("access denied: signing in is required")]
+    SignInRequired,
+    #[error("access denied: the `{0}` grant is required")]
+    GrantRequired(Grant),
 }
 
 #[cfg(test)]
@@ -106,5 +120,17 @@ mod tests {
         assert!(owner.require(Grant::Owner).is_ok());
         assert!(member.require(Grant::Owner).is_err());
         assert!(Actor::Visitor.require(Grant::Owner).is_err());
+    }
+
+    #[test]
+    fn any_account_is_signed_in_but_a_visitor() {
+        let id = uuid::Uuid::new_v4();
+        let member = Actor::Account { id, grants: vec![] };
+
+        assert_eq!(member.signed_in(), Ok(id));
+        assert_eq!(
+            Actor::Visitor.signed_in(),
+            Err(AccessDenied::SignInRequired)
+        );
     }
 }

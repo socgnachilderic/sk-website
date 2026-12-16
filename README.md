@@ -28,8 +28,14 @@ Le site est servi sur <http://localhost:3100>. Les passkeys exigent un nom de
 domaine : ouvrez `localhost`, pas `127.0.0.1`. Sans empreinte dans les noms de
 fichiers (`LEPTOS_HASH_FILES=false`), chaque reconstruction est servie aussitôt.
 
-Pour se connecter, imprimer le lien qui enregistre une passkey sur le compte du
-propriétaire, puis l'ouvrir dans les 15 minutes :
+La connexion (`/fr/sign-in`) demande l'email ou le téléphone du compte, puis un
+mot de passe, un code reçu ou une passkey. En développement, lancer le serveur
+avec `LOG_SIGN_IN_CODES=true` écrit les codes dans le journal au lieu de les
+envoyer ; en production, `SMTP_URL` et `MAIL_FROM` envoient ceux demandés par
+email. Le mot de passe se définit depuis le compte.
+
+Pour enregistrer une première passkey sur le compte du propriétaire, imprimer
+le lien suivant puis l'ouvrir dans les 15 minutes :
 
 ```bash
 cargo run -p sk-cli -- passkey-link

@@ -3,8 +3,8 @@
 
 use chrono::{TimeDelta, Utc};
 use identity_domain::access::{
-    AccessRepository, LinkPurpose, LoginLink, Passkey, PasskeyId, PasskeyName, RecoveryCodes,
-    Session, StoredCredential,
+    AccessRepository, Channel, LinkPurpose, LoginLink, OneTimeCode, Passkey, PasskeyId,
+    PasskeyName, Password, RecoveryCodes, Session, StoredCredential,
 };
 use identity_domain::value_objects::{Email, JobTitle, Location, PersonName};
 use identity_domain::{Account, AccountRepository, Profile};
@@ -146,5 +146,83 @@ async fn sessions_open_and_close(pool: PgPool) {
     assert_eq!(
         access.find_session(secret.hash()).await.expect("query"),
         None
+    );
+}
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn a_password_is_replaced_by_the_next(pool: PgPool) {
+    let owner = owner(&pool).await;
+    let access = PgAccessRepository::new(pool);
+    assert!(
+        access
+            .password_of(owner.id())
+            .await
+            .expect("query")
+            .is_none()
+    );
+
+    for typed in ["first password here", "second password here"] {
+        let digest = Password::new(typed).expect("valid").hash();
+        access
+            .set_password(owner.id(), &digest, Utc::now())
+            .await
+            .expect("stored");
+    }
+
+    let stored = access
+        .password_of(owner.id())
+        .await
+        .expect("query")
+        .expect("a password");
+    assert!(stored.verify("second password here"));
+    assert!(!stored.verify("first password here"));
+}
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn a_one_time_code_counts_attempts_and_serves_once(pool: PgPool) {
+    let owner = owner(&pool).await;
+    let access = PgAccessRepository::new(pool);
+    let now = Utc::now();
+    let (_, first) = OneTimeCode::issue(owner.id(), Channel::Email, now);
+    let (digits, second) = OneTimeCode::issue(owner.id(), Channel::Phone, now);
+    access.replace_one_time_code(&first).await.expect("stored");
+    access
+        .replace_one_time_code(&second)
+        .await
+        .expect("replaced");
+
+    access
+        .count_code_attempt(second.id())
+        .await
+        .expect("counted");
+    let stored = access
+        .latest_one_time_code(owner.id())
+        .await
+        .expect("query")
+        .expect("a code");
+
+    assert_eq!(stored.id(), second.id());
+    assert_eq!(stored.channel(), Channel::Phone);
+    assert_eq!(stored.attempts(), 1);
+    assert_eq!(stored.check(&digits, now), Ok(()));
+    assert!(
+        access
+            .use_one_time_code(second.id(), now)
+            .await
+            .expect("used")
+    );
+    assert!(
+        !access
+            .use_one_time_code(second.id(), now)
+            .await
+            .expect("query")
+    );
+    assert!(
+        !access
+            .use_one_time_code(first.id(), now)
+            .await
+            .expect("query")
     );
 }

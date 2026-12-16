@@ -1,7 +1,8 @@
 //! The route table: every page and its address in each language.
 //!
-//! Components never write a path by hand, they ask this table, so changing an
-//! address is a one-line change. The router in [`super::root`] declares the
+//! An address is the language followed by the same English segments in every
+//! language: `/fr/sign-in`, `/en/sign-in`. Components never write a path by
+//! hand, they ask this table, so changing an address is a one-line change. The router in [`super::root`] declares the
 //! same addresses; a test checks that both agree.
 
 use crate::shared::i18n::Lang;
@@ -26,11 +27,11 @@ impl Page {
         match (self, lang) {
             (Self::Home, Lang::Fr) => "/fr",
             (Self::Home, Lang::En) => "/en",
-            (Self::SignIn, Lang::Fr) => "/fr/connexion",
+            (Self::SignIn, Lang::Fr) => "/fr/sign-in",
             (Self::SignIn, Lang::En) => "/en/sign-in",
-            (Self::Account, Lang::Fr) => "/fr/compte",
+            (Self::Account, Lang::Fr) => "/fr/account",
             (Self::Account, Lang::En) => "/en/account",
-            (Self::AdminAvailability, Lang::Fr) => "/fr/admin/disponibilites",
+            (Self::AdminAvailability, Lang::Fr) => "/fr/admin/availability",
             (Self::AdminAvailability, Lang::En) => "/en/admin/availability",
         }
     }
@@ -68,6 +69,14 @@ pub(crate) fn translate_path(path: &str, to: Lang) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn addresses_differ_only_by_their_language() {
+        for page in Page::ALL {
+            let segments = |lang: Lang| page.path(lang)[1 + lang.code().len()..].to_owned();
+            assert_eq!(segments(Lang::Fr), segments(Lang::En), "{page:?}");
+        }
+    }
 
     #[test]
     fn every_page_is_found_at_its_own_address() {

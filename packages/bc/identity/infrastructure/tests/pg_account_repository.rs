@@ -7,6 +7,7 @@
 //! cargo test -p identity_infrastructure -- --ignored
 //! ```
 
+use identity_domain::access::PhoneDigits;
 use identity_domain::value_objects::{Email, JobTitle, Location, PersonName};
 use identity_domain::{Account, AccountRepository, Profile};
 use identity_infrastructure::postgres::PgAccountRepository;
@@ -40,6 +41,31 @@ async fn finds_an_inserted_account_by_email(pool: PgPool) {
     assert_eq!(found, account);
     assert_eq!(found.profile(), account.profile());
     assert!(!found.is_owner());
+}
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn finds_an_account_by_its_phone_however_written(pool: PgPool) {
+    let repository = PgAccountRepository::new(pool);
+    let account = Account::register(profile("ada@example.com", "+44 2079460000"));
+    repository.insert(&account).await.expect("insert succeeds");
+
+    for typed in ["+44 2079460000", "+442079460000", "0044 20 7946 0000"] {
+        let digits: PhoneDigits = typed.parse().expect("valid number");
+        let found = repository
+            .find_by_phone(&digits)
+            .await
+            .expect("query succeeds");
+        assert_eq!(found.map(|found| found.id()), Some(account.id()), "{typed}");
+    }
+    let other: PhoneDigits = "+44 2079460001".parse().expect("valid number");
+    assert!(
+        repository
+            .find_by_phone(&other)
+            .await
+            .expect("query succeeds")
+            .is_none()
+    );
 }
 
 #[ignore = "requires PostgreSQL: set DATABASE_URL"]

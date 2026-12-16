@@ -4,6 +4,7 @@
 mod auth_link;
 mod caching;
 mod config;
+mod delivery;
 mod seo;
 pub(crate) mod session;
 mod state;
@@ -18,6 +19,7 @@ use tower_http::compression::CompressionLayer;
 use crate::app::{App, shell};
 use caching::CachePolicy;
 pub use config::{InvalidOrigin, SiteConfig};
+pub use delivery::{InvalidDelivery, code_delivery_from_env};
 pub use state::AppState;
 
 /// The whole site: pages, server functions, static files and the answers for

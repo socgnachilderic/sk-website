@@ -9,8 +9,8 @@ use std::sync::{Mutex, MutexGuard};
 
 use chrono::{DateTime, Utc};
 use identity_domain::access::{
-    AccessRepository, LoginLink, Passkey, PasskeyId, PasskeyName, Secret, SecretHash, Session,
-    StoredCredential,
+    AccessRepository, Channel, LoginLink, OneTimeCode, Passkey, PasskeyId, PasskeyName,
+    PasswordDigest, PhoneDigits, Secret, SecretHash, Session, StoredCredential,
 };
 use identity_domain::value_objects::{AccountId, Email, JobTitle, Location, PersonName};
 use identity_domain::{Account, AccountRepository, Profile};
@@ -18,7 +18,8 @@ use sk_kernel::RepositoryError;
 use uuid::Uuid;
 
 use crate::ports::{
-    CeremonyError, CeremonyId, Challenge, NewCredential, PasskeyCeremony, UsedPasskey,
+    CeremonyError, CeremonyId, Challenge, CodeMessage, DeliveryError, NewCredential,
+    OneTimeCodeSender, PasskeyCeremony, UsedPasskey,
 };
 
 /// A poisoned lock only means another test thread panicked.
@@ -80,6 +81,13 @@ impl AccountRepository for InMemoryAccountRepository {
             .find(|account| &account.profile().email == email)
             .cloned())
     }
+
+    async fn find_by_phone(&self, phone: &PhoneDigits) -> Result<Option<Account>, RepositoryError> {
+        Ok(lock(&self.accounts)
+            .iter()
+            .find(|account| &PhoneDigits::from(&account.profile().phone_number) == phone)
+            .cloned())
+    }
 }
 
 #[derive(Debug)]
@@ -92,6 +100,8 @@ struct StoredCode {
 /// Keeps passkeys, codes, links and sessions in memory.
 #[derive(Debug, Default)]
 pub(crate) struct InMemoryAccessRepository {
+    passwords: Mutex<Vec<(AccountId, PasswordDigest)>>,
+    one_time_codes: Mutex<Vec<OneTimeCode>>,
     passkeys: Mutex<Vec<Passkey>>,
     codes: Mutex<Vec<StoredCode>>,
     links: Mutex<Vec<LoginLink>>,
@@ -137,6 +147,70 @@ impl InMemoryAccessRepository {
 }
 
 impl AccessRepository for InMemoryAccessRepository {
+    async fn password_of(
+        &self,
+        account: AccountId,
+    ) -> Result<Option<PasswordDigest>, RepositoryError> {
+        Ok(lock(&self.passwords)
+            .iter()
+            .find(|(owner, _)| *owner == account)
+            .map(|(_, digest)| digest.clone()))
+    }
+
+    async fn set_password(
+        &self,
+        account: AccountId,
+        digest: &PasswordDigest,
+        _at: DateTime<Utc>,
+    ) -> Result<(), RepositoryError> {
+        let mut passwords = lock(&self.passwords);
+        passwords.retain(|(owner, _)| *owner != account);
+        passwords.push((account, digest.clone()));
+        Ok(())
+    }
+
+    async fn replace_one_time_code(&self, code: &OneTimeCode) -> Result<(), RepositoryError> {
+        let mut codes = lock(&self.one_time_codes);
+        codes.retain(|stored| stored.account() != code.account());
+        codes.push(code.clone());
+        Ok(())
+    }
+
+    async fn latest_one_time_code(
+        &self,
+        account: AccountId,
+    ) -> Result<Option<OneTimeCode>, RepositoryError> {
+        Ok(lock(&self.one_time_codes)
+            .iter()
+            .find(|code| code.account() == account)
+            .cloned())
+    }
+
+    async fn count_code_attempt(&self, code: Uuid) -> Result<(), RepositoryError> {
+        for stored in lock(&self.one_time_codes).iter_mut() {
+            if stored.id() == code {
+                *stored = rewritten(stored, stored.attempts() + 1, stored.used_at());
+            }
+        }
+        Ok(())
+    }
+
+    async fn use_one_time_code(
+        &self,
+        code: Uuid,
+        at: DateTime<Utc>,
+    ) -> Result<bool, RepositoryError> {
+        let mut codes = lock(&self.one_time_codes);
+        let Some(stored) = codes
+            .iter_mut()
+            .find(|stored| stored.id() == code && stored.used_at().is_none())
+        else {
+            return Ok(false);
+        };
+        *stored = rewritten(stored, stored.attempts(), Some(at));
+        Ok(true)
+    }
+
     async fn insert_passkey(&self, passkey: &Passkey) -> Result<(), RepositoryError> {
         lock(&self.passkeys).push(passkey.clone());
         Ok(())
@@ -252,6 +326,51 @@ impl AccessRepository for InMemoryAccessRepository {
 
     async fn delete_session(&self, hash: SecretHash) -> Result<(), RepositoryError> {
         lock(&self.sessions).retain(|session| session.hash() != hash);
+        Ok(())
+    }
+}
+
+/// The code with other attempts and use, as storage would hand it back.
+fn rewritten(code: &OneTimeCode, attempts: u8, used_at: Option<DateTime<Utc>>) -> OneTimeCode {
+    OneTimeCode::restore(
+        code.id(),
+        code.account(),
+        code.channel(),
+        code.hash(),
+        code.created_at(),
+        attempts,
+        used_at,
+    )
+}
+
+/// Records the codes it is asked to send; sends by email only, as when no
+/// text message service is configured.
+#[derive(Debug, Default)]
+pub(crate) struct RecordingSender {
+    sent: Mutex<Vec<CodeMessage>>,
+}
+
+impl RecordingSender {
+    pub(crate) fn sent(&self) -> Vec<CodeMessage> {
+        lock(&self.sent).clone()
+    }
+
+    pub(crate) fn last_code(&self) -> String {
+        lock(&self.sent)
+            .last()
+            .expect("a code was sent")
+            .code
+            .clone()
+    }
+}
+
+impl OneTimeCodeSender for RecordingSender {
+    fn sends(&self, channel: Channel) -> bool {
+        channel == Channel::Email
+    }
+
+    async fn send(&self, message: &CodeMessage) -> Result<(), DeliveryError> {
+        lock(&self.sent).push(message.clone());
         Ok(())
     }
 }

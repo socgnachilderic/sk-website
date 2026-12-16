@@ -1,15 +1,15 @@
 use chrono::{DateTime, Utc};
 use identity_domain::access::{
-    AccessRepository, LinkPurpose, LoginLink, Passkey, PasskeyId, PasskeyName, SecretHash, Session,
-    StoredCredential,
+    AccessRepository, Channel, LinkPurpose, LoginLink, OneTimeCode, Passkey, PasskeyId,
+    PasskeyName, PasswordDigest, SecretHash, Session, StoredCredential,
 };
 use identity_domain::value_objects::AccountId;
 use sk_kernel::RepositoryError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-/// [`AccessRepository`] backed by the `passkeys`, `recovery_codes`,
-/// `login_links` and `sessions` tables.
+/// [`AccessRepository`] backed by the `passwords`, `one_time_codes`,
+/// `passkeys`, `recovery_codes`, `login_links` and `sessions` tables.
 #[derive(Debug, Clone)]
 pub struct PgAccessRepository {
     pool: PgPool,
@@ -81,6 +81,43 @@ impl TryFrom<LoginLinkRow> for LoginLink {
 }
 
 #[derive(Debug, sqlx::FromRow)]
+struct OneTimeCodeRow {
+    code_id: Uuid,
+    account_id: Uuid,
+    channel: String,
+    code_hash: Vec<u8>,
+    created_at: DateTime<Utc>,
+    attempts: i16,
+    used_at: Option<DateTime<Utc>>,
+}
+
+impl TryFrom<OneTimeCodeRow> for OneTimeCode {
+    type Error = RepositoryError;
+
+    fn try_from(row: OneTimeCodeRow) -> Result<Self, Self::Error> {
+        let id = row.code_id;
+        let channel = Channel::from_code(&row.channel).ok_or_else(|| {
+            corrupted(
+                "one-time code",
+                id,
+                &format!("unknown channel `{}`", row.channel),
+            )
+        })?;
+        let attempts =
+            u8::try_from(row.attempts).map_err(|error| corrupted("one-time code", id, &error))?;
+        Ok(Self::restore(
+            id,
+            AccountId::from_uuid(row.account_id),
+            channel,
+            hash(&row.code_hash, "one-time code", id)?,
+            row.created_at,
+            attempts,
+            row.used_at,
+        ))
+    }
+}
+
+#[derive(Debug, sqlx::FromRow)]
 struct SessionRow {
     token_hash: Vec<u8>,
     account_id: Uuid,
@@ -110,6 +147,103 @@ fn hash(bytes: &[u8], what: &str, id: Uuid) -> Result<SecretHash, RepositoryErro
 }
 
 impl AccessRepository for PgAccessRepository {
+    async fn password_of(
+        &self,
+        account: AccountId,
+    ) -> Result<Option<PasswordDigest>, RepositoryError> {
+        let digest: Option<String> =
+            sqlx::query_scalar("SELECT password_hash FROM passwords WHERE account_id = $1")
+                .bind(account.as_uuid())
+                .fetch_optional(&self.pool)
+                .await
+                .map_err(RepositoryError::storage)?;
+        Ok(digest.map(PasswordDigest::restore))
+    }
+
+    async fn set_password(
+        &self,
+        account: AccountId,
+        digest: &PasswordDigest,
+        at: DateTime<Utc>,
+    ) -> Result<(), RepositoryError> {
+        sqlx::query(
+            "INSERT INTO passwords (account_id, password_hash, updated_at) VALUES ($1, $2, $3) \
+             ON CONFLICT (account_id) \
+             DO UPDATE SET password_hash = EXCLUDED.password_hash, updated_at = EXCLUDED.updated_at",
+        )
+        .bind(account.as_uuid())
+        .bind(digest.as_str())
+        .bind(at)
+        .execute(&self.pool)
+        .await
+        .map_err(RepositoryError::storage)?;
+        Ok(())
+    }
+
+    async fn replace_one_time_code(&self, code: &OneTimeCode) -> Result<(), RepositoryError> {
+        sqlx::query(
+            "INSERT INTO one_time_codes \
+             (code_id, account_id, channel, code_hash, created_at, attempts, used_at) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7) \
+             ON CONFLICT (account_id) DO UPDATE SET code_id = EXCLUDED.code_id, \
+             channel = EXCLUDED.channel, code_hash = EXCLUDED.code_hash, \
+             created_at = EXCLUDED.created_at, attempts = EXCLUDED.attempts, \
+             used_at = EXCLUDED.used_at",
+        )
+        .bind(code.id())
+        .bind(code.account().as_uuid())
+        .bind(code.channel().code())
+        .bind(code.hash().as_bytes())
+        .bind(code.created_at())
+        .bind(i16::from(code.attempts()))
+        .bind(code.used_at())
+        .execute(&self.pool)
+        .await
+        .map_err(RepositoryError::storage)?;
+        Ok(())
+    }
+
+    async fn latest_one_time_code(
+        &self,
+        account: AccountId,
+    ) -> Result<Option<OneTimeCode>, RepositoryError> {
+        sqlx::query_as::<_, OneTimeCodeRow>(
+            "SELECT code_id, account_id, channel, code_hash, created_at, attempts, used_at \
+             FROM one_time_codes WHERE account_id = $1",
+        )
+        .bind(account.as_uuid())
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(RepositoryError::storage)?
+        .map(OneTimeCode::try_from)
+        .transpose()
+    }
+
+    async fn count_code_attempt(&self, code: Uuid) -> Result<(), RepositoryError> {
+        sqlx::query("UPDATE one_time_codes SET attempts = attempts + 1 WHERE code_id = $1")
+            .bind(code)
+            .execute(&self.pool)
+            .await
+            .map_err(RepositoryError::storage)?;
+        Ok(())
+    }
+
+    async fn use_one_time_code(
+        &self,
+        code: Uuid,
+        at: DateTime<Utc>,
+    ) -> Result<bool, RepositoryError> {
+        let used = sqlx::query(
+            "UPDATE one_time_codes SET used_at = $2 WHERE code_id = $1 AND used_at IS NULL",
+        )
+        .bind(code)
+        .bind(at)
+        .execute(&self.pool)
+        .await
+        .map_err(RepositoryError::storage)?;
+        Ok(used.rows_affected() == 1)
+    }
+
     async fn insert_passkey(&self, passkey: &Passkey) -> Result<(), RepositoryError> {
         sqlx::query(
             "INSERT INTO passkeys (passkey_id, account_id, credential_id, name, credential, \

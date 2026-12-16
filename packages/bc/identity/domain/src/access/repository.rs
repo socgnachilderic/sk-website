@@ -3,12 +3,56 @@ use std::future::Future;
 use chrono::{DateTime, Utc};
 use sk_kernel::RepositoryError;
 
-use super::{LoginLink, Passkey, PasskeyId, SecretHash, Session, StoredCredential};
+use uuid::Uuid;
+
+use super::{
+    LoginLink, OneTimeCode, Passkey, PasskeyId, PasswordDigest, SecretHash, Session,
+    StoredCredential,
+};
 use crate::value_objects::AccountId;
 
-/// Persistence port for what gives access to an account: passkeys, recovery
-/// codes, sign-in links and sessions.
+/// Persistence port for what gives access to an account: passwords, one-time
+/// codes, passkeys, recovery codes, sign-in links and sessions.
 pub trait AccessRepository: Send + Sync {
+    fn password_of(
+        &self,
+        account: AccountId,
+    ) -> impl Future<Output = Result<Option<PasswordDigest>, RepositoryError>> + Send;
+
+    /// Sets the account's password, replacing the previous one.
+    fn set_password(
+        &self,
+        account: AccountId,
+        digest: &PasswordDigest,
+        at: DateTime<Utc>,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// Stores a new one-time code; the account's previous ones stop working.
+    fn replace_one_time_code(
+        &self,
+        code: &OneTimeCode,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// The account's latest one-time code, if any.
+    fn latest_one_time_code(
+        &self,
+        account: AccountId,
+    ) -> impl Future<Output = Result<Option<OneTimeCode>, RepositoryError>> + Send;
+
+    /// Counts a wrong attempt on a one-time code.
+    fn count_code_attempt(
+        &self,
+        code: Uuid,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// Marks an unused one-time code as used, at once: two requests with the
+    /// same code cannot both succeed. Returns whether it was unused.
+    fn use_one_time_code(
+        &self,
+        code: Uuid,
+        at: DateTime<Utc>,
+    ) -> impl Future<Output = Result<bool, RepositoryError>> + Send;
+
     fn insert_passkey(
         &self,
         passkey: &Passkey,

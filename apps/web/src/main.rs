@@ -2,7 +2,7 @@
 
 use anyhow::Context;
 use leptos::prelude::*;
-use sk_web::server::{AppState, SiteConfig, router};
+use sk_web::server::{AppState, SiteConfig, code_delivery_from_env, router};
 use sqlx::PgPool;
 use tracing_subscriber::EnvFilter;
 
@@ -18,13 +18,14 @@ async fn main() -> anyhow::Result<()> {
     let leptos_options = configuration.leptos_options;
     let address = leptos_options.site_addr;
     let site = SiteConfig::from_env()?;
+    let delivery = code_delivery_from_env(&site)?;
 
     let database_url = std::env::var("DATABASE_URL").context("DATABASE_URL must be set")?;
     let pool = PgPool::connect(&database_url)
         .await
         .context("cannot connect to the database")?;
 
-    let state = AppState::new(pool, site)?;
+    let state = AppState::new(pool, site, delivery)?;
     let app = router(state, leptos_options);
     let listener = tokio::net::TcpListener::bind(address)
         .await

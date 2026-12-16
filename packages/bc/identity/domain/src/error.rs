@@ -22,6 +22,9 @@ pub enum ValidationError {
 
     #[error("not a valid recovery code, expected 12 letters and digits")]
     InvalidRecoveryCode,
+
+    #[error("a password needs {min} to {max} characters")]
+    WeakPassword { min: usize, max: usize },
 }
 
 /// Trims `value` and rejects it when nothing is left.

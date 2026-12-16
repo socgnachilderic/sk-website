@@ -84,4 +84,5 @@ impl From<&Passkey> for PasskeyDto {
 pub struct AccessOverview {
     pub passkeys: Vec<PasskeyDto>,
     pub unused_recovery_codes: usize,
+    pub has_password: bool,
 }

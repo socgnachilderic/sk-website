@@ -1,3 +1,4 @@
+use identity_domain::access::PhoneDigits;
 use identity_domain::value_objects::{AccountId, Email};
 use identity_domain::{Account, AccountRepository};
 use sk_kernel::RepositoryError;
@@ -93,6 +94,16 @@ impl AccountRepository for PgAccountRepository {
     async fn find_by_email(&self, email: &Email) -> Result<Option<Account>, RepositoryError> {
         self.fetch(
             sqlx::query_as(select_accounts!("WHERE a.email = $1")).bind(email.as_str().to_owned()),
+        )
+        .await
+    }
+
+    async fn find_by_phone(&self, phone: &PhoneDigits) -> Result<Option<Account>, RepositoryError> {
+        self.fetch(
+            sqlx::query_as(select_accounts!(
+                "WHERE regexp_replace(a.phone_number, '[^0-9]', '', 'g') = $1"
+            ))
+            .bind(phone.as_str().to_owned()),
         )
         .await
     }

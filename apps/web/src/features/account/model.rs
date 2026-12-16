@@ -13,7 +13,14 @@ pub(crate) enum AccessFailure {
     NoPasskey,
     PasskeyFailed,
     Unsupported,
-    CodeInvalid,
+    RecoveryCodeInvalid,
+    IdentifierInvalid,
+    InvalidCredentials,
+    OneTimeCodeInvalid,
+    PhoneUnavailable,
+    EmailUnavailable,
+    DeliveryFailed,
+    WeakPassword,
     Busy,
     Unexpected,
 }
@@ -29,7 +36,14 @@ impl AccessFailure {
             Self::NoPasskey => errors.no_passkey,
             Self::PasskeyFailed => errors.passkey_failed,
             Self::Unsupported => errors.unsupported,
-            Self::CodeInvalid => errors.code_invalid,
+            Self::RecoveryCodeInvalid => errors.recovery_code_invalid,
+            Self::IdentifierInvalid => errors.identifier_invalid,
+            Self::InvalidCredentials => errors.invalid_credentials,
+            Self::OneTimeCodeInvalid => errors.one_time_code_invalid,
+            Self::PhoneUnavailable => errors.phone_unavailable,
+            Self::EmailUnavailable => errors.email_unavailable,
+            Self::DeliveryFailed => errors.delivery_failed,
+            Self::WeakPassword => errors.weak_password,
             Self::Busy => errors.busy,
             Self::Unexpected => errors.unexpected,
         }
@@ -60,8 +74,9 @@ impl AccessFailure {
 impl From<identity_application::IdentityError> for AccessFailure {
     fn from(error: identity_application::IdentityError) -> Self {
         use identity_application::IdentityError;
-        use identity_application::ports::CeremonyError;
-        use identity_domain::access::LoginLinkError;
+        use identity_application::ports::{CeremonyError, DeliveryError};
+        use identity_domain::ValidationError;
+        use identity_domain::access::{Channel, LoginLinkError};
 
         match error {
             IdentityError::Link(LoginLinkError::Used) => Self::LinkUsed,
@@ -69,7 +84,23 @@ impl From<identity_application::IdentityError> for AccessFailure {
             IdentityError::UnknownLink => Self::LinkUnknown,
             IdentityError::NoSession | IdentityError::AccessDenied(_) => Self::SessionEnded,
             IdentityError::NoPasskey | IdentityError::NoOwner => Self::NoPasskey,
-            IdentityError::InvalidRecoveryCode => Self::CodeInvalid,
+            IdentityError::InvalidRecoveryCode => Self::RecoveryCodeInvalid,
+            IdentityError::InvalidCredentials => Self::InvalidCredentials,
+            IdentityError::InvalidOneTimeCode => Self::OneTimeCodeInvalid,
+            IdentityError::Validation(ValidationError::WeakPassword { .. }) => Self::WeakPassword,
+            IdentityError::Validation(
+                ValidationError::InvalidEmail { .. } | ValidationError::InvalidPhoneNumber { .. },
+            ) => Self::IdentifierInvalid,
+            IdentityError::Delivery(DeliveryError::Unavailable(Channel::Phone)) => {
+                Self::PhoneUnavailable
+            }
+            IdentityError::Delivery(DeliveryError::Unavailable(Channel::Email)) => {
+                Self::EmailUnavailable
+            }
+            IdentityError::Delivery(DeliveryError::Failed(error)) => {
+                tracing::error!(%error, "a sign-in code could not be sent");
+                Self::DeliveryFailed
+            }
             IdentityError::Ceremony(CeremonyError::Busy) => Self::Busy,
             IdentityError::Ceremony(error) => {
                 tracing::warn!(%error, "a passkey exchange failed");
@@ -125,7 +156,9 @@ pub(crate) enum AccountView {
     Visitor,
     /// A sign-in link is being used: register the first passkey.
     Enrolling,
-    Owner {
+    SignedIn {
+        is_owner: bool,
+        has_password: bool,
         passkeys: Vec<PasskeyView>,
         unused_codes: usize,
     },
@@ -146,7 +179,14 @@ mod tests {
             AccessFailure::NoPasskey,
             AccessFailure::PasskeyFailed,
             AccessFailure::Unsupported,
-            AccessFailure::CodeInvalid,
+            AccessFailure::RecoveryCodeInvalid,
+            AccessFailure::IdentifierInvalid,
+            AccessFailure::InvalidCredentials,
+            AccessFailure::OneTimeCodeInvalid,
+            AccessFailure::PhoneUnavailable,
+            AccessFailure::EmailUnavailable,
+            AccessFailure::DeliveryFailed,
+            AccessFailure::WeakPassword,
             AccessFailure::Busy,
             AccessFailure::Unexpected,
         ] {

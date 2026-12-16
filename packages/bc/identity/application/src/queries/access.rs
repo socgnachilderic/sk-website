@@ -7,7 +7,7 @@ use chrono::Utc;
 use identity_domain::AccountRepository;
 use identity_domain::access::{AccessRepository, LinkPurpose, Secret};
 use identity_domain::value_objects::AccountId;
-use sk_kernel::{Actor, Grant, QueryHandler};
+use sk_kernel::{Actor, QueryHandler};
 
 use crate::{AccessOverview, IdentityError, LinkDestination, PasskeyDto};
 
@@ -89,7 +89,8 @@ impl<A: AccountRepository, X: AccessRepository> QueryHandler<CheckLoginLink>
     }
 }
 
-/// The owner's passkeys and how many recovery codes they have left.
+/// What gives access to the account signed in: its passkeys, whether it has
+/// a password, and how many recovery codes it has left.
 #[derive(Debug, Clone)]
 pub struct GetAccessOverview {
     pub actor: Actor,
@@ -111,11 +112,12 @@ impl<X: AccessRepository> QueryHandler<GetAccessOverview> for GetAccessOverviewH
     type Error = IdentityError;
 
     async fn handle(&self, query: GetAccessOverview) -> Result<AccessOverview, IdentityError> {
-        let owner = AccountId::from_uuid(query.actor.require(Grant::Owner)?);
-        let passkeys = self.access.passkeys_of(owner).await?;
+        let account = AccountId::from_uuid(query.actor.signed_in()?);
+        let passkeys = self.access.passkeys_of(account).await?;
         Ok(AccessOverview {
             passkeys: passkeys.iter().map(PasskeyDto::from).collect(),
-            unused_recovery_codes: self.access.unused_recovery_codes(owner).await?,
+            unused_recovery_codes: self.access.unused_recovery_codes(account).await?,
+            has_password: self.access.password_of(account).await?.is_some(),
         })
     }
 }
@@ -127,7 +129,7 @@ mod tests {
     use chrono::TimeDelta;
     use identity_domain::Account;
     use identity_domain::access::{LoginLink, LoginLinkError, Session};
-    use sk_kernel::Language;
+    use sk_kernel::{Grant, Language};
 
     fn world() -> (
         Arc<InMemoryAccessRepository>,
@@ -244,6 +246,7 @@ mod tests {
             .await;
 
         assert_eq!(overview.passkeys.len(), 1);
+        assert!(!overview.has_password);
         assert!(matches!(visitor, Err(IdentityError::AccessDenied(_))));
     }
 }

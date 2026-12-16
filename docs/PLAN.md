@@ -10,23 +10,25 @@ functions, interface, tests) et se démontre seule.
 
 Décisions durables qui s'appliquent à toutes les phases :
 
-- **Adresses** : la langue ouvre chaque adresse ; les segments sont traduits.
+- **Adresses** : la langue ouvre chaque adresse ; les segments sont en anglais
+  dans les deux langues (décision du 16 décembre 2026, qui remplace les
+  segments traduits).
   Une table de routes typée produit les deux langues : aucun chemin n'est écrit
   en dur, et changer de langue garde la page.
 
   | Page | Français | Anglais |
   |---|---|---|
   | Accueil | `/fr` | `/en` |
-  | Méthode | `/fr/methode` | `/en/method` |
-  | Projets, étude de cas | `/fr/projets`, `/fr/projets/{slug}` | `/en/projects`, `/en/projects/{slug}` |
+  | Méthode | `/fr/method` | `/en/method` |
+  | Projets, étude de cas | `/fr/projects`, `/fr/projects/{slug}` | `/en/projects`, `/en/projects/{slug}` |
   | Technologie | `/fr/technologies/{slug}` | `/en/technologies/{slug}` |
-  | CV public | `/fr/cv` | `/en/resume` |
+  | CV public | `/fr/resume` | `/en/resume` |
   | Présentation d'un recruteur | `/fr/presentation/{id}` | `/en/presentation/{id}` |
-  | Articles, ateliers | `/fr/articles/{slug}`, `/fr/ateliers/{slug}` | `/en/articles/{slug}`, `/en/workshops/{slug}` |
-  | Carnet de lecture | `/fr/carnet` | `/en/reading` |
+  | Articles, ateliers | `/fr/articles/{slug}`, `/fr/workshops/{slug}` | `/en/articles/{slug}`, `/en/workshops/{slug}` |
+  | Carnet de lecture | `/fr/reading` | `/en/reading` |
   | Contact | `/fr/contact` | `/en/contact` |
-  | Connexion, compte | `/fr/connexion`, `/fr/compte` | `/en/sign-in`, `/en/account` |
-  | Espace client | `/fr/espace-client` | `/en/client-space` |
+  | Connexion, compte | `/fr/sign-in`, `/fr/account` | `/en/sign-in`, `/en/account` |
+  | Espace client | `/fr/client-space` | `/en/client-space` |
   | Administration | `/fr/admin/…` | `/en/admin/…` |
 
   - `/` redirige vers la langue retenue, sinon vers celle du navigateur.
@@ -77,8 +79,9 @@ Décisions durables qui s'appliquent à toutes les phases :
   - l'authentification est intégrée en Rust, sans fournisseur d'identité
     externe ni cryptographie maison ;
   - session en base, cookie `HttpOnly`, `Secure`, `SameSite=Lax` ;
-  - le propriétaire se connecte par passkey seulement ; recruteurs et clients
-    par passkey ou lien magique ; membres par lien magique, GitHub ou Google ;
+  - tout compte se connecte avec son email ou son téléphone, puis un mot de
+    passe, un code reçu ou une passkey (décision du 16 décembre 2026) ; GitHub
+    et Google viendront s'ajouter ;
   - un lien de connexion est à usage unique, valable 15 minutes, et les
     demandes sont limitées par adresse et par heure ;
   - les droits sont vérifiés dans les cas d'usage, jamais seulement dans

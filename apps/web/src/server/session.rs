@@ -77,6 +77,17 @@ pub(crate) fn send(cookie: &str) {
     }
 }
 
+/// Sends the cookie of a session just opened.
+///
+/// # Errors
+///
+/// When the state was not provided, which is a wiring mistake.
+pub(crate) fn open(issued: &identity_application::IssuedSecret) -> Result<(), ServerFnError> {
+    let secure = app_state()?.site().is_secure();
+    send(&set(SESSION, &issued.secret, issued.expires_at, secure));
+    Ok(())
+}
+
 /// Answers `403 Forbidden`: the request lacks the rights it needs.
 pub(crate) fn forbid() {
     if let Some(response) = use_context::<leptos_axum::ResponseOptions>() {

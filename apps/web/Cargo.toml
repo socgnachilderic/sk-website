@@ -49,6 +49,7 @@ identity_infrastructure = { workspace = true, optional = true }
 leptos_axum = { workspace = true, optional = true }
 resume_application = { workspace = true, optional = true }
 resume_infrastructure = { workspace = true, optional = true }
+thiserror = { workspace = true, optional = true }
 site_application = { workspace = true, optional = true }
 site_infrastructure = { workspace = true, optional = true }
 sk_kernel = { workspace = true, optional = true }
@@ -81,6 +82,7 @@ ssr = [
     "dep:resume_application",
     "dep:resume_infrastructure",
     "dep:site_application",
+    "dep:thiserror",
     "dep:site_infrastructure",
     "dep:sk_kernel",
     "dep:sqlx",

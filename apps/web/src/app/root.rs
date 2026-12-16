@@ -64,12 +64,12 @@ pub fn App() -> impl IntoView {
                     <Routes fallback=NotFoundPage>
                         <Route path=path!("/fr") view=HomePage ssr=SsrMode::Async />
                         <Route path=path!("/en") view=HomePage ssr=SsrMode::Async />
-                        <Route path=path!("/fr/connexion") view=SignInPage />
+                        <Route path=path!("/fr/sign-in") view=SignInPage />
                         <Route path=path!("/en/sign-in") view=SignInPage />
-                        <Route path=path!("/fr/compte") view=AccountPage ssr=SsrMode::Async />
+                        <Route path=path!("/fr/account") view=AccountPage ssr=SsrMode::Async />
                         <Route path=path!("/en/account") view=AccountPage ssr=SsrMode::Async />
                         <Route
-                            path=path!("/fr/admin/disponibilites")
+                            path=path!("/fr/admin/availability")
                             view=AdminAvailabilityPage
                             ssr=SsrMode::Async
                         />

@@ -1,11 +1,13 @@
 use std::sync::Arc;
 
 use identity_application::commands::{
-    PasskeyEnrolmentHandler, RenewRecoveryCodesHandler, SessionHandler, SignInHandler,
+    CredentialsHandler, PasskeyEnrolmentHandler, RenewRecoveryCodesHandler, SessionHandler,
+    SetPasswordHandler, SignInHandler,
 };
 use identity_application::queries::{
     AccessQueryHandler, GetAccessOverviewHandler, GetOwnerProfileHandler,
 };
+use identity_infrastructure::delivery::CodeDelivery;
 use identity_infrastructure::postgres::{PgAccessRepository, PgAccountRepository};
 use identity_infrastructure::webauthn::{InvalidRelyingParty, WebauthnCeremony};
 use resume_application::{GetAvailabilitiesHandler, StateAvailabilityHandler};
@@ -30,6 +32,8 @@ pub struct AppState {
     pub(crate) enrolment: Arc<PasskeyEnrolmentHandler<Accounts, Access, WebauthnCeremony>>,
     pub(crate) sign_in: Arc<SignInHandler<Accounts, Access, WebauthnCeremony>>,
     pub(crate) sessions: Arc<SessionHandler<Access>>,
+    pub(crate) credentials: Arc<CredentialsHandler<Accounts, Access, CodeDelivery>>,
+    pub(crate) set_password: Arc<SetPasswordHandler<Access>>,
     pub(crate) renew_recovery_codes: Arc<RenewRecoveryCodesHandler<Access>>,
     pub(crate) get_availabilities: Arc<GetAvailabilitiesHandler<PgAvailabilityRepository>>,
     pub(crate) state_availability: Arc<StateAvailabilityHandler<PgAvailabilityRepository>>,
@@ -41,7 +45,11 @@ impl AppState {
     ///
     /// [`InvalidRelyingParty`] when the site's origin cannot identify it to
     /// passkeys (an IP address).
-    pub fn new(pool: PgPool, site: SiteConfig) -> Result<Self, InvalidRelyingParty> {
+    pub fn new(
+        pool: PgPool,
+        site: SiteConfig,
+        delivery: CodeDelivery,
+    ) -> Result<Self, InvalidRelyingParty> {
         let accounts = Arc::new(PgAccountRepository::new(pool.clone()));
         let access = Arc::new(PgAccessRepository::new(pool.clone()));
         let quotes = Arc::new(PgQuoteRepository::new(pool.clone()));
@@ -57,7 +65,17 @@ impl AppState {
                 access.clone(),
                 ceremony.clone(),
             )),
-            sign_in: Arc::new(SignInHandler::new(accounts, access.clone(), ceremony)),
+            sign_in: Arc::new(SignInHandler::new(
+                accounts.clone(),
+                access.clone(),
+                ceremony,
+            )),
+            credentials: Arc::new(CredentialsHandler::new(
+                accounts,
+                access.clone(),
+                Arc::new(delivery),
+            )),
+            set_password: Arc::new(SetPasswordHandler::new(access.clone())),
             sessions: Arc::new(SessionHandler::new(access.clone())),
             renew_recovery_codes: Arc::new(RenewRecoveryCodesHandler::new(access)),
             get_availabilities: Arc::new(GetAvailabilitiesHandler::new(availabilities.clone())),

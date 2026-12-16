@@ -39,7 +39,7 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 
 | Contexte | État | Responsabilité |
 |---|---|---|
-| `identity` | en place | Comptes, profil du propriétaire, droits ; accès : passkeys, codes de secours, liens de connexion, sessions. |
+| `identity` | en place | Comptes, profil du propriétaire, droits ; accès : mots de passe, codes reçus, passkeys, codes de secours, liens de connexion, sessions. |
 | `site` | en place | Contenus éditoriaux du site : les citations et le parcours d'une requête qu'elles accompagnent. |
 | `resume` | commencé | Disponibilités du propriétaire (nouveau poste, mission) ; à venir : expériences, formations, compétences et leurs variantes par candidature. |
 | `portfolio` | prévu | Projets. |
@@ -54,8 +54,8 @@ migrations/                   migrations SQL, appliquées par `sk-cli migrate`
 packages/
   shared/kernel/              conventions communes : CommandHandler, QueryHandler, RepositoryError, Language, Actor, Grant
   bc/identity/
-    domain/                   Account, Profile, value objects ; access/ : Passkey, RecoveryCode, LoginLink, Session ; ports AccountRepository, AccessRepository
-    application/              RegisterMember, RegisterOwner, GetOwnerProfile ; enrôlement, connexion, codes de secours ; port PasskeyCeremony
+    domain/                   Account, Profile, value objects ; access/ : Identifier, Password, OneTimeCode, Passkey, RecoveryCode, LoginLink, Session ; ports AccountRepository, AccessRepository
+    application/              RegisterMember, RegisterOwner, GetOwnerProfile ; enrôlement, connexion (mot de passe, code reçu, passkey), codes de secours ; ports PasskeyCeremony, OneTimeCodeSender
     infrastructure/           PgAccountRepository, PgAccessRepository, WebauthnCeremony (webauthn-rs)
   bc/resume/
     domain/                   Availability, AvailabilityKind, AvailabilityStatus, port AvailabilityRepository
@@ -128,7 +128,8 @@ docs/
   affiché en 1,3 s et 3D en 4,1 s en 4G sur un téléphone simulé (processeur
   ralenti quatre fois).
 - **Deux langues, une adresse par langue.** Chaque page existe en français et en
-  anglais, sous `/fr/…` et `/en/…`, avec des segments traduits. Une table de
+  anglais, sous `/fr/…` et `/en/…` ; seul ce préfixe change, les segments
+  sont en anglais dans les deux langues (`/fr/sign-in`, `/en/sign-in`). Une table de
   routes typée donne l'adresse de chaque page dans chaque langue : aucun
   composant n'écrit de chemin à la main, et un test vérifie que le routeur sert
   toutes les adresses de la table. `/` envoie le visiteur dans la langue qu'il a
@@ -158,7 +159,18 @@ docs/
   Les droits sont vérifiés dans les cas d'usage : chacun reçoit un `Actor`
   (visiteur ou compte avec ses droits) et refuse ce qui ne lui revient pas. Les
   server functions ne font que lire la session et transmettre l'acteur.
-- **Connexion par passkey seulement.** Pas de mot de passe. `sk-cli passkey-link`
+- **Connexion par identifiant, puis mot de passe, code reçu ou passkey.** Tout
+  compte se connecte avec son email ou son numéro de téléphone (comparé sur ses
+  seuls chiffres), puis au choix : un mot de passe (12 à 128 caractères, haché
+  en Argon2id), un code à six chiffres reçu (valable 10 minutes, 5 essais, un
+  nouveau au plus chaque minute, seul le dernier compte) ou une passkey. Les
+  erreurs ne disent pas si le compte existe : un identifiant inconnu échoue
+  comme un mauvais mot de passe, après une vérification Argon2 factice, et la
+  demande de code répond pareil sans rien envoyer. L'envoi passe par le port
+  `OneTimeCodeSender` : SMTP (`SMTP_URL`, `MAIL_FROM`) pour l'email ; le SMS
+  attend un fournisseur. En développement, `LOG_SIGN_IN_CODES=true` écrit les
+  codes dans le journal (refusé si `SITE_URL` est en HTTPS). L'administration
+  reste réservée au propriétaire. `sk-cli passkey-link`
   émet un lien à usage unique valable 15 minutes (`/auth/link/…`, sans langue :
   il redirige vers la langue du compte). L'ouvrir ne le consomme pas, un
   scanner de courriel peut le suivre sans dommage : le secret passe dans un

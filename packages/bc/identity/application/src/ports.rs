@@ -1,7 +1,7 @@
 //! Ports of the application layer other than storage.
 
 use identity_domain::Account;
-use identity_domain::access::{Passkey, PasskeyId, StoredCredential};
+use identity_domain::access::{Channel, Passkey, PasskeyId, StoredCredential};
 use identity_domain::value_objects::AccountId;
 use uuid::Uuid;
 
@@ -101,4 +101,39 @@ pub trait PasskeyCeremony: Send + Sync {
         response: &str,
         passkeys: &[Passkey],
     ) -> Result<UsedPasskey, CeremonyError>;
+}
+
+/// A one-time code to send, and where.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CodeMessage {
+    pub channel: Channel,
+    /// The email address or the phone number, as the account holds it.
+    pub to: String,
+    pub code: String,
+    /// The language the account reads.
+    pub language: sk_kernel::Language,
+    pub valid_for_minutes: i64,
+}
+
+/// Why a one-time code was not sent.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum DeliveryError {
+    /// No service sends on this channel yet.
+    #[error("codes cannot be sent by {}", .0.code())]
+    Unavailable(Channel),
+    #[error("the code could not be sent: {0}")]
+    Failed(String),
+}
+
+/// Sends one-time codes by email or text message: an outside service behind
+/// a port, so the use cases can be tested without one.
+pub trait OneTimeCodeSender: Send + Sync {
+    /// Whether codes can be sent on `channel`. Asked before looking the
+    /// account up, so the answer is the same whether it exists or not.
+    fn sends(&self, channel: Channel) -> bool;
+
+    fn send(
+        &self,
+        message: &CodeMessage,
+    ) -> impl std::future::Future<Output = Result<(), DeliveryError>> + Send;
 }
