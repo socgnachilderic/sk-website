@@ -98,10 +98,6 @@
   --schema-line: #EFEBE3;
   --schema-ink-2: #A29D93;
   --ok-on-ink: #4FC38A;
-  /* The owner's figure in the drawing. */
-  --skin: #7A4A2C;
-  --hair: #1E1611;
-  --cloth: #1E1D1B;
   --pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.2C18 3.4 34 6.1 52 4.6S84 3.2 99 4.4' fill='none' stroke='%23D7261E' stroke-width='2.1' stroke-linecap='round'/%3E%3Cpath d='M8 6.1C30 4.9 61 6.4 92 5.3' fill='none' stroke='%23D7261E' stroke-width='.9' stroke-linecap='round' opacity='.55'/%3E%3C/svg%3E");
 }
 
@@ -126,7 +122,6 @@
   --side: #0A0908;
   --schema-bg: #151412;
   --ok-on-ink: #1F7A4D;
-  --cloth: #46433E;
   --shadow-color: rgba(0, 0, 0, .5);
   --tint: rgba(239, 235, 227, .07);
   --tint-strong: rgba(239, 235, 227, .13);

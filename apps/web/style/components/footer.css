@@ -28,6 +28,13 @@
     color: var(--ink);
     font-weight: 600;
   }
+  .foot .credit {
+    margin-top: 6px;
+    font-size: .8rem;
+  }
+  .foot .credit a {
+    font-weight: 500;
+  }
   .foot h2 {
     margin-bottom: 12px;
     font-size: .95rem;

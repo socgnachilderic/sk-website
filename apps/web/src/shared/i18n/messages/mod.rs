@@ -187,6 +187,10 @@ pub(crate) struct FooterMessages {
     pub(crate) back_to_top: &'static str,
     /// `{name}`
     pub(crate) copyright: &'static str,
+    /// Before the title of the work the 3D character's head comes from.
+    pub(crate) head_credit: &'static str,
+    /// After the title: its author, then the licence.
+    pub(crate) head_credit_author: &'static str,
 }
 
 #[derive(Debug)]

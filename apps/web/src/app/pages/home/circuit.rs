@@ -90,7 +90,8 @@ pub(super) fn Circuit(journey: Journey) -> impl IntoView {
                 </g>
             </g>
 
-            <Figure journey />
+            // The character stands here (see `character`): its shadow is drawn.
+            <ellipse class="shadow" cx="392" cy="221" rx="40" ry="8" />
 
             <g class="module" style="--delay: .25s">
                 <rect class="side" x="56" y="270" width="200" height="118" rx="16" />
@@ -223,30 +224,6 @@ pub(super) fn Circuit(journey: Journey) -> impl IntoView {
 
             <Notes />
         </svg>
-    }
-}
-
-/// The owner, drawn as a small figure beside the screen: the eyes follow the
-/// pointer and the arm waves hello.
-#[component]
-fn Figure(journey: Journey) -> impl IntoView {
-    view! {
-        <g class="figure" transform="translate(366 118)">
-            <ellipse class="shadow" cx="26" cy="104" rx="30" ry="7" />
-            <rect class="cloth" x="6" y="46" width="40" height="52" rx="16" />
-            <rect class="arm cloth" x="40" y="50" width="12" height="38" rx="6" />
-            <rect class="cloth" x="0" y="52" width="12" height="36" rx="6" />
-            <circle class="skin" cx="26" cy="26" r="24" />
-            <path class="hair" d="M3 22c2-16 14-22 23-22s21 6 23 22c-8-6-16-8-23-8S11 16 3 22Z" />
-            <g transform=move || {
-                let (x, y) = journey.eyes.get();
-                format!("translate({x:.2} {y:.2})")
-            }>
-                <circle class="hair" cx="18" cy="30" r="2.6" />
-                <circle class="hair" cx="34" cy="30" r="2.6" />
-            </g>
-            <path class="mouth" d="M19 38c4 3 10 3 14 0" />
-        </g>
     }
 }
 

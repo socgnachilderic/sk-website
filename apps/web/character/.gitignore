@@ -1,0 +1,5 @@
+# Third-party tools (fetch.sh), build outputs and the generated asset list (build.sh)
+/tools/
+/build/
+/scene/assets.js
+__pycache__/

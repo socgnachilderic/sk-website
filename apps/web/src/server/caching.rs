@@ -23,6 +23,9 @@ impl CachePolicy {
     fn for_path(self, path: &str) -> Option<&'static str> {
         if path.starts_with("/pkg/") {
             self.hashed_bundle.then_some(FOREVER)
+        } else if path.starts_with("/character/") {
+            // Always hashed: `apps/web/character/build.sh` names them.
+            Some(FOREVER)
         } else if path.starts_with("/fonts/") {
             Some(A_MONTH)
         } else if path.starts_with("/og/")
@@ -67,6 +70,17 @@ mod tests {
         };
         assert_eq!(hashed.for_path("/pkg/sk-website.0a1b.wasm"), Some(FOREVER));
         assert_eq!(plain.for_path("/pkg/sk-website.wasm"), None);
+    }
+
+    #[test]
+    fn the_character_is_always_immutable() {
+        let plain = CachePolicy {
+            hashed_bundle: false,
+        };
+        assert_eq!(
+            plain.for_path("/character/character.0a1b2c3d.glb"),
+            Some(FOREVER)
+        );
     }
 
     #[test]

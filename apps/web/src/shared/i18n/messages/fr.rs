@@ -185,6 +185,8 @@ pub(crate) const FR: Messages = Messages {
         follow: "Me suivre",
         back_to_top: "Retour en haut",
         copyright: "© 2026 {name}",
+        head_credit: "Tête du personnage 3D\u{a0}:",
+        head_credit_author: "de Ncubate Studios, sous licence",
     },
     not_found: NotFoundMessages {
         title: "Page introuvable · {name}",

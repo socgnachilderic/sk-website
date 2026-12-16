@@ -477,35 +477,43 @@
     transition-delay: var(--delay, 0s);
   }
 
-  .cloth {
-    fill: var(--cloth);
-    stroke: transparent;
-    stroke-width: 1.5;
-    transition: fill .6s var(--ease), stroke .6s;
+  /* The owner's character, beside the screen: a box of the drawing, 2:3,
+     its feet on the shadow drawn at (392, 221). The poster shows until the
+     3D is drawn, then the canvas fades in over it. */
+  .character {
+    position: absolute;
+    left: calc(324 / 600 * 100%);
+    top: calc(33 / 780 * 100%);
+    width: calc(136 / 600 * 100%);
+    aspect-ratio: 2 / 3;
   }
-  .skin { fill: var(--skin); }
-  .hair { fill: var(--hair); }
-  .mouth {
-    fill: none;
-    stroke: var(--hair);
-    stroke-width: 2;
-    stroke-linecap: round;
+  .character > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
   }
-  .arm {
-    transform-box: fill-box;
-    transform-origin: 10% 90%;
-    transition: transform .5s var(--ease);
+  .character .poster {
+    transition: opacity .5s var(--ease);
   }
-  .figure:hover .arm,
-  html:not(.prologue) .stage[data-step="0"] .arm {
-    animation: wave 1.6s var(--ease) 2;
+  .character :is(.night, .schema),
+  [data-theme="dark"] .character .day,
+  .stage.schema .character :is(.day, .night) {
+    display: none;
   }
-  .stage[data-step="7"] .arm {
-    transform: rotate(-150deg);
+  [data-theme="dark"] .character .night,
+  .stage.schema .character .schema {
+    display: block;
   }
-  @keyframes wave {
-    0%, 100% { transform: rotate(-120deg); }
-    50% { transform: rotate(-160deg); }
+  .character canvas {
+    opacity: 0;
+    transition: opacity .5s var(--ease);
+  }
+  .character canvas.drawn {
+    opacity: 1;
+  }
+  .character:has(canvas.drawn) .poster {
+    opacity: 0;
   }
 
   .stage .marble { fill: var(--accent); }
@@ -793,10 +801,6 @@
   .stage.schema .lbl {
     fill: var(--schema-ink-2);
   }
-  .stage.schema .cloth {
-    fill: transparent;
-    stroke: var(--schema-line);
-  }
   .stage.schema .rail-line {
     stroke: color-mix(in oklab, var(--schema-line) 22%, transparent);
   }
@@ -851,7 +855,7 @@
   .prologue .storm-note {
     animation: fold 1s var(--ease) calc(1.7s + var(--i) * 70ms) both;
   }
-  .prologue :is(.module, .rail-line, .marble-group, .figure) {
+  .prologue :is(.module, .rail-line, .marble-group, .character) {
     animation: assemble .7s var(--ease) calc(1.7s + var(--delay, 0s)) both;
   }
   @keyframes fold {

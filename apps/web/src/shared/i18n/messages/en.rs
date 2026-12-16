@@ -175,6 +175,8 @@ pub(crate) const EN: Messages = Messages {
         follow: "Follow me",
         back_to_top: "Back to top",
         copyright: "© 2026 {name}",
+        head_credit: "Head of the 3D character:",
+        head_credit_author: "by Ncubate Studios, under",
     },
     not_found: NotFoundMessages {
         title: "Page not found · {name}",

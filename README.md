@@ -26,6 +26,17 @@ cargo leptos watch
 
 Le site est servi sur <http://127.0.0.1:3100>.
 
+## Personnage 3D
+
+Les fichiers du personnage (`apps/web/public/character/`) sont versionnés : le
+site se construit sans les outils 3D. Pour les refaire :
+
+```bash
+apps/web/character/fetch.sh                        # une fois : three.js, esbuild, gltfpack, figés et vérifiés
+apps/web/character/build.sh character SOURCE.zip   # le modèle, depuis « Base Mesh – 01 » (Blender 5)
+apps/web/character/build.sh                        # le reste : matcaps, code, images fixes (Google Chrome)
+```
+
 ## Vérifier
 
 ```bash

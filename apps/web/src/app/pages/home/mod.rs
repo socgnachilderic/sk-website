@@ -3,6 +3,7 @@
 //! while the chapters, one per layer, scroll over it.
 
 mod chapters;
+mod character;
 mod circuit;
 mod contact;
 mod track;
@@ -12,6 +13,7 @@ use leptos::html::{Div, Section};
 use leptos::prelude::*;
 
 use self::chapters::Chapters;
+use self::character::Character;
 use self::circuit::Circuit;
 use self::contact::ContactCard;
 use self::track::{CHAPTERS, Stops, Track};
@@ -29,8 +31,6 @@ type JourneyQuotes = Resource<Result<Vec<QuoteView>, ServerFnError>>;
 const SAMPLE_SPACING: f64 = 2.0;
 /// The drawing's size, in drawing units.
 const DRAWING: Point = (600.0, 780.0);
-/// Where the figure's face is, in drawing units: its eyes look from there.
-const FACE: Point = (392.0, 144.0);
 /// Below this width, the drawing sits above the chapters instead of beside.
 const NARROW: &str = "(max-width: 920px)";
 /// Share of the viewport the drawing takes on narrow screens.
@@ -53,8 +53,8 @@ pub(super) struct Journey {
     /// The heading's phrases, and how much is written: `(phrase, characters)`.
     phrases: Signal<Vec<String>>,
     typed: RwSignal<(usize, usize)>,
-    /// Where the figure looks, as an offset of its eyes.
-    eyes: RwSignal<Point>,
+    /// Where the pointer is, in client pixels: the character looks at it.
+    pointer: RwSignal<Option<Point>>,
 }
 
 impl Journey {
@@ -76,7 +76,7 @@ impl Journey {
             ticks: RwSignal::new(0),
             phrases,
             typed: RwSignal::new((0, written)),
-            eyes: RwSignal::new((0.0, 0.0)),
+            pointer: RwSignal::new(None),
         }
     }
 
@@ -137,6 +137,7 @@ fn JourneyView(first_name: String, quotes: JourneyQuotes) -> impl IntoView {
             >
                 <div class="art" aria-hidden="true" node_ref=art>
                     <Circuit journey />
+                    <Character step schema pointer=journey.pointer />
                 </div>
                 <button
                     class="skip"
@@ -224,11 +225,13 @@ fn follow_scroll(journey: Journey, stage: NodeRef<Div>, chapters: [NodeRef<Secti
     });
 }
 
-/// The figure's eyes follow the pointer, and over the drawing a readout gives
+/// The character looks at the pointer, and over the drawing a readout gives
 /// the drawing coordinates under the crosshair.
 fn follow_pointer(journey: Journey, art: NodeRef<Div>, schema: Memo<bool>) {
     let readout = use_readout();
     let moved = window_event_listener(leptos::ev::pointermove, move |event| {
+        let (x, y) = (f64::from(event.client_x()), f64::from(event.client_y()));
+        journey.pointer.set(Some((x, y)));
         let Some(art) = art.get_untracked() else {
             return;
         };
@@ -239,16 +242,6 @@ fn follow_pointer(journey: Journey, art: NodeRef<Div>, schema: Memo<bool>) {
         if width <= 0.0 {
             return;
         }
-        let (x, y) = (f64::from(event.client_x()), f64::from(event.client_y()));
-        let face = (
-            left + FACE.0 / DRAWING.0 * width,
-            top + FACE.1 / DRAWING.1 * height,
-        );
-        journey.eyes.set((
-            ((x - face.0) / 80.0).clamp(-2.5, 2.5),
-            ((y - face.1) / 80.0).clamp(-2.0, 2.0),
-        ));
-
         let (art_left, art_top, art_width, art_height) = bounds(&art);
         let over_art = (art_left..=art_left + art_width).contains(&x)
             && (art_top..=art_top + art_height).contains(&y);

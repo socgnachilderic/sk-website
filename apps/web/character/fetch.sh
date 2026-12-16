@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fetch the prototype's third-party tools into tools/ (git-ignored), pinned and
+# Fetch the third-party tools of the character build into tools/ (git-ignored), pinned and
 # checked against their published hashes. No Node: npm packages are plain
 # tarballs read straight from the registry. Linux x86-64.
 #   three.js  the renderer, bundled into the page by esbuild

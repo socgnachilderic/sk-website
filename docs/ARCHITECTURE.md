@@ -71,13 +71,12 @@ apps/
     src/server/               côté serveur : AppState, réglages, routeur Axum, robots et plan du site, cache
     style/                    Tailwind CSS 4 : jetons du design, un fichier par composant et par page
     brand/                    sources des images de partage et de l'icône, et leur script de rendu
-    public/                   polices, images et fichiers statiques
+    character/                personnage 3D : script Blender, scène three.js, images fixes, construction
+    public/                   polices, images et fichiers statiques ; `character/` est produit par la construction
   cli/                        sk-cli : migrations, seed, import des citations
 content-example/              exemple du fichier de citations ; le vrai, `content/`, reste hors du dépôt
 deploy/                       production : Compose, Caddy, sauvegardes hors site
 .github/workflows/            intégration continue et déploiement
-prototypes/
-  figurine/                   personnage 3D : script Blender, pipeline glTF, page de mesure three.js
 docs/
 ```
 
@@ -97,21 +96,33 @@ docs/
   compilation, pour que le projet compile sans base de données ; des tests
   d'intégration les exécutent sur un vrai PostgreSQL.
 - **Migrations embarquées.** `sk-cli migrate` les applique ; aucun outil externe.
-- **3D : three.js piloté par Leptos.** Le personnage de l'accueil est rendu par
-  three.js, chargé à la demande sur l'accueil seulement, derrière une frontière
-  `wasm-bindgen` réduite : monter la scène, jouer une animation, regarder un
-  point, changer de thème, tout libérer. Le texte, rendu par le serveur, ne
-  l'attend jamais : une image fixe s'affiche d'abord et la 3D prend le relais une
-  fois prête. three.js plutôt que three-d (en Rust), qui ne gère ni le skinning,
-  ni les fondus entre animations, ni la compression meshopt. Le code JavaScript
-  est assemblé et minifié par esbuild, un exécutable autonome : pas de Node.
+- **3D : three.js piloté par Leptos.** Le personnage de l'accueil, debout à côté
+  de l'écran du circuit, est rendu par three.js, chargé sur l'accueil seulement,
+  derrière une frontière `wasm-bindgen` réduite : monter la scène, jouer une
+  animation, regarder un point, passer en vue d'architecte, tout libérer. Elle
+  suit le thème d'elle-même. Le texte, rendu par le serveur, ne l'attend jamais :
+  une image fixe (une par thème, une pour la vue d'architecte) s'affiche d'abord,
+  et la 3D la recouvre une fois dessinée. Un court script, juste après le canvas,
+  lance la scène pendant la lecture de la page, sans attendre l'hydratation ;
+  Leptos l'adopte ensuite, ou la lance lui-même après une navigation. Ni l'un ni
+  l'autre ne la lance si le visiteur a demandé moins d'animations, économise ses
+  données, a une connexion lente ou pas de WebGL 2 : l'image reste seule. Quitter
+  l'accueil libère tout, contexte WebGL compris. three.js plutôt que three-d (en
+  Rust), qui ne gère ni le skinning, ni les fondus entre animations, ni la
+  compression meshopt. Le code JavaScript est assemblé et minifié par esbuild,
+  un exécutable autonome : pas de Node.
 - **Personnage produit par script.** Un script Blender versionné construit le
   personnage (une seule maille déformée par un squelette de neuf os, les
   animations repos, salut et frappe au clavier, une forme pour la main qui sort
   de la poche), puis gltfpack le quantifie et le compresse (meshopt). Le rendu
-  utilise des matcaps : le téléphone n'a aucune lumière à calculer. Mesuré sur le
-  prototype : 478 Kio transférés en tout (modèle 320, code 138), personnage
-  affiché en 1,9 s en 4G, fluide sur mobile.
+  utilise des matcaps : le téléphone n'a aucune lumière à calculer.
+  `apps/web/character/build.sh` refait tout avec des outils figés et vérifiés
+  (`fetch.sh`) : le modèle, les matcaps, le code, les images fixes (rendues par
+  Chrome sans écran), publiés sous des noms hachés dans `public/character/`,
+  servis avec un cache d'un an ; un fichier Rust généré donne leurs adresses à la
+  page. Mesuré sur l'accueil : 484 Kio transférés pour le personnage, texte
+  affiché en 1,3 s et 3D en 4,1 s en 4G sur un téléphone simulé (processeur
+  ralenti quatre fois).
 - **Deux langues, une adresse par langue.** Chaque page existe en français et en
   anglais, sous `/fr/…` et `/en/…`, avec des segments traduits. Une table de
   routes typée donne l'adresse de chaque page dans chaque langue : aucun

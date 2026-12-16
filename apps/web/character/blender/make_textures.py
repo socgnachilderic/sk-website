@@ -172,11 +172,25 @@ MATCAPS = {
 }
 
 
+def chalk(ground: str, line: str, out: Path) -> None:
+    """The architect's view: a dark sphere lit only on its outline, so that the
+    character reads as a light stroke on the schema's ink (web page only)."""
+    ys, xs = np.mgrid[0:SIZE, 0:SIZE]
+    x = (xs + 0.5) / SIZE * 2 - 1
+    y = 1 - (ys + 0.5) / SIZE * 2
+    z = np.sqrt(1 - np.clip(x * x + y * y, 0, 1))
+    edge = np.clip(((1 - z) - 0.3) / 0.5, 0, 1) ** 1.6
+    color = hex_rgb(ground) * (1 - edge[..., None]) + hex_rgb(line) * edge[..., None]
+    image = Image.fromarray((np.clip(color, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6))
+    image.save(out.with_suffix(".webp"), quality=WEBP_QUALITY, method=6)
+
+
 def main() -> None:
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     for name, (light, dark, rim, spec) in MATCAPS.items():
         matcap(light, dark, rim, spec, out / f"matcap-{name}.png")
+    chalk("#151412", "#EFEBE3", out / "matcap-chalk.webp")
     face_sheet(out / "face.png")
     contact_shadow(out / "shadow.png")
 
