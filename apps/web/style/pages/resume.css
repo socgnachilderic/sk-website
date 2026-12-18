@@ -80,7 +80,9 @@
     padding-bottom: 8px;
     margin-bottom: 16px;
     border-bottom: 1px solid var(--line);
-    font: 500 12px/1 var(--font-mono);
+    /* Room for the accents (« COMPÉTENCES »): a line height of 1 lets them
+       spill over the box, and onto the previous page when printed. */
+    font: 500 12px/1.4 var(--font-mono);
     letter-spacing: .06em;
     text-transform: uppercase;
     color: var(--accent-ink);
@@ -209,22 +211,13 @@
     }
   }
 
-  /* On paper: the sheet alone, in black on white, whatever the theme. */
+  /* On paper: the sheet alone, in black on white, whatever the theme (the
+     colours are redefined below, outside the layer). */
   @page {
     size: A4;
     margin: 14mm 14mm 16mm;
   }
   @media print {
-    :root:has(.resume-sheet) {
-      --surface: #fff;
-      --bg: #fff;
-      --ink: #000;
-      --ink-2: #3d3c39;
-      --line: #c9c7c1;
-      --accent: #b81f17;
-      --accent-ink: #b81f17;
-      background: #fff;
-    }
     body:has(.resume-sheet) {
       background: #fff;
       font-size: 9.5pt;
@@ -236,8 +229,9 @@
     body:has(.resume-sheet) * {
       visibility: hidden;
     }
-    .resume-sheet,
-    .resume-sheet * {
+    /* As specific as the rule above, or the sheet stays hidden. */
+    body:has(.resume-sheet) .resume-sheet,
+    body:has(.resume-sheet) .resume-sheet * {
       visibility: visible;
     }
     .resume {
@@ -294,5 +288,22 @@
       text-decoration: none;
       color: inherit;
     }
+  }
+}
+
+/* The paper's colours, outside `@layer components`: the theme's tokens are
+   not layered, and a layered rule would lose to them in the dark theme. */
+@media print {
+  :root:has(.resume-sheet),
+  :root[data-theme="dark"]:has(.resume-sheet) {
+    color-scheme: light;
+    --surface: #fff;
+    --bg: #fff;
+    --ink: #000;
+    --ink-2: #3d3c39;
+    --line: #c9c7c1;
+    --accent: #b81f17;
+    --accent-ink: #b81f17;
+    background: #fff;
   }
 }
