@@ -31,6 +31,8 @@ impl HomeSection {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Page {
     Home,
+    /// The list of projects, filtered by `?technology=…&kind=…`.
+    Projects,
     /// `/admin`, the way in: it leads to the account, or to signing in.
     Admin,
     SignIn,
@@ -40,8 +42,9 @@ pub(crate) enum Page {
 }
 
 impl Page {
-    pub(crate) const ALL: [Self; 6] = [
+    pub(crate) const ALL: [Self; 7] = [
         Self::Home,
+        Self::Projects,
         Self::Admin,
         Self::SignIn,
         Self::SetUp,
@@ -53,6 +56,8 @@ impl Page {
         match (self, lang) {
             (Self::Home, Locale::fr) => "/fr",
             (Self::Home, Locale::en) => "/en",
+            (Self::Projects, Locale::fr) => "/fr/projects",
+            (Self::Projects, Locale::en) => "/en/projects",
             (Self::Admin, Locale::fr) => "/fr/admin",
             (Self::Admin, Locale::en) => "/en/admin",
             (Self::SignIn, Locale::fr) => "/fr/admin/auth/sign-in",
@@ -70,7 +75,7 @@ impl Page {
     /// signing in nor what lies behind it.
     #[cfg(any(test, feature = "ssr"))]
     pub(crate) fn is_public(self) -> bool {
-        matches!(self, Self::Home)
+        matches!(self, Self::Home | Self::Projects)
     }
 
     /// The page and language an address leads to, if the table knows it.
@@ -84,6 +89,57 @@ impl Page {
             .flat_map(|page| Locale::ALL.map(|lang| (page, lang)))
             .find(|(page, lang)| page.path(*lang) == path)
     }
+}
+
+/// A page about one thing named by its slug: a case study, a technology.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Detail {
+    CaseStudy,
+    Technology,
+}
+
+impl Detail {
+    #[cfg(test)]
+    pub(crate) const ALL: [Self; 2] = [Self::CaseStudy, Self::Technology];
+
+    /// The address with the slug as a parameter, as the router declares it.
+    #[cfg(test)]
+    pub(crate) fn pattern(self, lang: Locale) -> &'static str {
+        match (self, lang) {
+            (Self::CaseStudy, Locale::fr) => "/fr/projects/{slug}",
+            (Self::CaseStudy, Locale::en) => "/en/projects/{slug}",
+            (Self::Technology, Locale::fr) => "/fr/technologies/{slug}",
+            (Self::Technology, Locale::en) => "/en/technologies/{slug}",
+        }
+    }
+
+    pub(crate) fn path(self, lang: Locale, slug: &str) -> String {
+        let section = match self {
+            Self::CaseStudy => "projects",
+            Self::Technology => "technologies",
+        };
+        format!("/{}/{section}/{slug}", lang.code())
+    }
+}
+
+/// The list of projects filtered by a technology, a kind, or both.
+pub(crate) fn projects_filtered(
+    lang: Locale,
+    technology: Option<&str>,
+    kind: Option<&str>,
+) -> String {
+    let mut path = Page::Projects.path(lang).to_owned();
+    let mut separator = '?';
+    for (name, value) in [("technology", technology), ("kind", kind)] {
+        if let Some(value) = value {
+            path.push(separator);
+            path.push_str(name);
+            path.push('=');
+            path.push_str(value);
+            separator = '&';
+        }
+    }
+    path
 }
 
 /// The address of the page on screen in another language: the same page when
@@ -132,7 +188,37 @@ mod tests {
             .into_iter()
             .filter(|page| page.is_public())
             .collect();
-        assert_eq!(public, [Page::Home]);
+        assert_eq!(public, [Page::Home, Page::Projects]);
+    }
+
+    #[test]
+    fn a_detail_page_follows_its_pattern() {
+        for detail in Detail::ALL {
+            for lang in Locale::ALL {
+                let pattern = detail.pattern(lang).replace("{slug}", "rust");
+                assert_eq!(detail.path(lang, "rust"), pattern);
+            }
+        }
+        assert_eq!(
+            translate_path(
+                &Detail::CaseStudy.path(Locale::fr, "sk-website"),
+                Locale::en
+            ),
+            "/en/projects/sk-website"
+        );
+    }
+
+    #[test]
+    fn a_filter_goes_in_the_query() {
+        assert_eq!(projects_filtered(Locale::fr, None, None), "/fr/projects");
+        assert_eq!(
+            projects_filtered(Locale::en, Some("rust"), Some("personal")),
+            "/en/projects?technology=rust&kind=personal"
+        );
+        assert_eq!(
+            projects_filtered(Locale::fr, None, Some("client")),
+            "/fr/projects?kind=client"
+        );
     }
 
     #[test]

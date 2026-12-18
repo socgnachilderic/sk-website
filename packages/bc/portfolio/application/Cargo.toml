@@ -1,0 +1,23 @@
+[package]
+name = "portfolio_application"
+description = "Portfolio use cases: import case studies, list and read them"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+portfolio_domain.workspace = true
+sk_kernel.workspace = true
+
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+uuid.workspace = true
+
+[lints]
+workspace = true

@@ -5,8 +5,8 @@ use leptos_router::{SsrMode, path};
 
 use super::layout::DraftingAids;
 use super::pages::{
-    AccountPage, AdminAvailabilityPage, AdminEntrance, HomePage, NotFoundPage, SetUpPage,
-    SignInPage,
+    AccountPage, AdminAvailabilityPage, AdminEntrance, CaseStudyPage, HomePage, NotFoundPage,
+    ProjectsPage, SetUpPage, SignInPage, TechnologyPage,
 };
 use crate::features::profile::provide_owner;
 use crate::shared::i18n::LanguageScope;
@@ -67,6 +67,28 @@ pub fn App() -> impl IntoView {
                     <Routes fallback=NotFoundPage>
                         <Route path=path!("/fr") view=HomePage ssr=SsrMode::Async />
                         <Route path=path!("/en") view=HomePage ssr=SsrMode::Async />
+                        <Route path=path!("/fr/projects") view=ProjectsPage ssr=SsrMode::Async />
+                        <Route path=path!("/en/projects") view=ProjectsPage ssr=SsrMode::Async />
+                        <Route
+                            path=path!("/fr/projects/:slug")
+                            view=CaseStudyPage
+                            ssr=SsrMode::Async
+                        />
+                        <Route
+                            path=path!("/en/projects/:slug")
+                            view=CaseStudyPage
+                            ssr=SsrMode::Async
+                        />
+                        <Route
+                            path=path!("/fr/technologies/:slug")
+                            view=TechnologyPage
+                            ssr=SsrMode::Async
+                        />
+                        <Route
+                            path=path!("/en/technologies/:slug")
+                            view=TechnologyPage
+                            ssr=SsrMode::Async
+                        />
                         <Route path=path!("/fr/admin") view=AdminEntrance />
                         <Route path=path!("/en/admin") view=AdminEntrance />
                         <Route
@@ -105,7 +127,7 @@ mod tests {
     use leptos_axum::generate_route_list;
 
     use super::App;
-    use crate::app::routes::Page;
+    use crate::app::routes::{Detail, Page};
     use crate::i18n::Locale;
 
     #[test]
@@ -114,17 +136,23 @@ mod tests {
             .iter()
             .map(|route| route.path().to_owned())
             .collect();
-        for page in Page::ALL {
-            for lang in Locale::ALL {
+        for lang in Locale::ALL {
+            for page in Page::ALL {
                 assert!(
                     routed.iter().any(|path| path == page.path(lang)),
                     "{page:?} in {lang:?}"
                 );
             }
+            for detail in Detail::ALL {
+                assert!(
+                    routed.iter().any(|path| path == detail.pattern(lang)),
+                    "{detail:?} in {lang:?}: {routed:?}"
+                );
+            }
         }
         assert_eq!(
             routed.len(),
-            Page::ALL.len() * Locale::ALL.len(),
+            (Page::ALL.len() + Detail::ALL.len()) * Locale::ALL.len(),
             "{routed:?}"
         );
     }

@@ -7,8 +7,9 @@ use axum::http::HeaderMap;
 use axum::http::header::{ACCEPT_LANGUAGE, CONTENT_TYPE, COOKIE, VARY};
 use axum::response::{IntoResponse, Redirect, Response};
 
-use crate::app::routes::Page;
+use crate::app::routes::{Detail, Page};
 use crate::i18n::Locale;
+use crate::server::AppState;
 
 /// `/` has no language: send the visitor to the home page in the language
 /// they chose before, else in their browser's language.
@@ -43,31 +44,70 @@ fn robots_txt(origin: &str) -> String {
     body
 }
 
-pub(super) fn sitemap(origin: &str) -> Response {
+/// The sitemap, with the published case studies and the technologies they
+/// use. When the portfolio cannot be read, the static pages are still listed.
+pub(super) async fn sitemap(state: AppState) -> Response {
+    let details = published_details(&state).await.unwrap_or_else(|error| {
+        tracing::error!(?error, "cannot list the case studies for the sitemap");
+        Vec::new()
+    });
     (
         [(CONTENT_TYPE, "application/xml; charset=utf-8")],
-        sitemap_xml(origin),
+        sitemap_xml(state.site().origin(), &details),
     )
         .into_response()
 }
 
+/// What a visitor may read: the slugs are the same in every language.
+async fn published_details(
+    state: &AppState,
+) -> Result<Vec<(Detail, String)>, portfolio_application::PortfolioError> {
+    use portfolio_application::queries::ListCaseStudies;
+    use sk_kernel::{Actor, Language, QueryHandler};
+
+    let list = state
+        .portfolio
+        .handle(ListCaseStudies {
+            actor: Actor::Visitor,
+            language: Language::French,
+            technology: None,
+            kind: None,
+        })
+        .await?;
+    let case_studies = list
+        .case_studies
+        .into_iter()
+        .map(|case_study| (Detail::CaseStudy, case_study.slug));
+    let technologies = list
+        .technologies
+        .into_iter()
+        .map(|technology| (Detail::Technology, technology.slug));
+    Ok(case_studies.chain(technologies).collect())
+}
+
 /// One `<url>` per page and language, each listing all the translations.
-fn sitemap_xml(origin: &str) -> String {
+fn sitemap_xml(origin: &str, details: &[(Detail, String)]) -> String {
     let mut xml = String::from(concat!(
         r#"<?xml version="1.0" encoding="UTF-8"?>"#,
         "\n",
         r#"<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">"#,
         "\n",
     ));
-    for page in Page::ALL.into_iter().filter(|page| page.is_public()) {
-        for lang in Locale::ALL {
-            _ = writeln!(xml, "  <url>\n    <loc>{origin}{}</loc>", page.path(lang));
-            for alternate in Locale::ALL {
+    let pages = Page::ALL
+        .into_iter()
+        .filter(|page| page.is_public())
+        .map(|page| Locale::ALL.map(|lang| (lang, page.path(lang).to_owned())));
+    let details = details
+        .iter()
+        .map(|(detail, slug)| Locale::ALL.map(|lang| (lang, detail.path(lang, slug))));
+    for paths in pages.chain(details) {
+        for (_, path) in &paths {
+            _ = writeln!(xml, "  <url>\n    <loc>{origin}{path}</loc>");
+            for (alternate, path) in &paths {
                 _ = writeln!(
                     xml,
-                    r#"    <xhtml:link rel="alternate" hreflang="{}" href="{origin}{}"/>"#,
+                    r#"    <xhtml:link rel="alternate" hreflang="{}" href="{origin}{path}"/>"#,
                     alternate.code(),
-                    page.path(alternate)
                 );
             }
             _ = writeln!(
@@ -87,9 +127,17 @@ mod tests {
 
     #[test]
     fn the_sitemap_lists_every_public_page_with_its_translations() {
-        let xml = sitemap_xml("https://example.com");
+        let xml = sitemap_xml(
+            "https://example.com",
+            &[(Detail::CaseStudy, "sk-website".to_owned())],
+        );
         let public = Page::ALL.iter().filter(|page| page.is_public()).count();
-        assert_eq!(xml.matches("<url>").count(), public * Locale::ALL.len());
+        assert_eq!(
+            xml.matches("<url>").count(),
+            (public + 1) * Locale::ALL.len()
+        );
+        assert!(xml.contains("<loc>https://example.com/en/projects/sk-website</loc>"));
+        assert!(xml.contains(r#"hreflang="fr" href="https://example.com/fr/projects/sk-website""#));
         assert!(!xml.contains("/admin"));
         assert!(xml.contains("<loc>https://example.com/fr</loc>"));
         assert!(xml.contains(r#"hreflang="en" href="https://example.com/en""#));

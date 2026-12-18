@@ -56,6 +56,9 @@ identity_application = { workspace = true, optional = true }
 identity_domain = { workspace = true, optional = true }
 identity_infrastructure = { workspace = true, optional = true }
 leptos_axum = { workspace = true, optional = true }
+portfolio_application = { workspace = true, optional = true }
+portfolio_domain = { workspace = true, optional = true }
+portfolio_infrastructure = { workspace = true, optional = true }
 resume_application = { workspace = true, optional = true }
 resume_infrastructure = { workspace = true, optional = true }
 thiserror = { workspace = true, optional = true }
@@ -63,6 +66,7 @@ site_application = { workspace = true, optional = true }
 site_infrastructure = { workspace = true, optional = true }
 sk_kernel = { workspace = true, optional = true }
 sqlx = { workspace = true, optional = true }
+syntect = { workspace = true, optional = true }
 tokio = { workspace = true, optional = true }
 tower-http = { workspace = true, optional = true }
 tracing = { workspace = true, optional = true }
@@ -98,6 +102,9 @@ ssr = [
     "dep:identity_application",
     "dep:identity_domain",
     "dep:identity_infrastructure",
+    "dep:portfolio_application",
+    "dep:portfolio_domain",
+    "dep:portfolio_infrastructure",
     "dep:leptos_axum",
     "dep:resume_application",
     "dep:resume_infrastructure",
@@ -105,6 +112,7 @@ ssr = [
     "dep:thiserror",
     "dep:site_infrastructure",
     "dep:sk_kernel",
+    "dep:syntect",
     "dep:sqlx",
     "dep:tokio",
     "dep:tower-http",

@@ -1,0 +1,19 @@
+# Technologies imported by `sk-cli import-portfolio --folder content/portfolio`.
+#
+# Real content lives in `content/`, which git ignores; this folder shows the
+# format. The slug is the technology's address (`/en/technologies/rust`); a
+# case study names its technologies by slug, so every one it uses is listed
+# here. Importing replaces the technologies and case studies with the same
+# slug.
+
+technologies:
+  - slug: rust
+    name: Rust
+  - slug: axum
+    name: Axum
+  - slug: postgresql
+    name: PostgreSQL
+  - slug: leptos
+    name: Leptos
+  - slug: docker
+    name: Docker

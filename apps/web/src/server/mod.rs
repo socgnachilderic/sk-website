@@ -5,6 +5,7 @@ mod auth_link;
 mod caching;
 mod config;
 mod delivery;
+pub(crate) mod highlight;
 mod identity_provider;
 mod seo;
 pub(crate) mod session;
@@ -33,7 +34,7 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
     };
     let link_state = state.clone();
     let origin = state.site().origin().to_owned();
-    let sitemap_origin = origin.clone();
+    let sitemap_state = state.clone();
     let policy = CachePolicy {
         hashed_bundle: options.hash_files,
     };
@@ -46,7 +47,7 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
         )
         .route(
             "/sitemap.xml",
-            get(move || async move { seo::sitemap(&sitemap_origin) }),
+            get(move || seo::sitemap(sitemap_state.clone())),
         )
         .route(
             "/admin/auth/link/{secret}",

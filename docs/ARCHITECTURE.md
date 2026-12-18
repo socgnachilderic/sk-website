@@ -43,7 +43,7 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 | `site` | en place | Contenus éditoriaux du site : les citations et le parcours d'une requête qu'elles accompagnent. |
 | `resume` | commencé | Disponibilités du propriétaire (nouveau poste, mission) ; à venir : expériences, formations, compétences et leurs variantes par candidature. |
 | `geography` | en place | Pays (keshvar : noms en français et en anglais, drapeaux, indicatifs) et villes de GeoNames, cherchés par le début de leur nom. |
-| `portfolio` | prévu | Projets. |
+| `portfolio` | en place | Études de cas des projets (faits, chiffres, récit structuré, schémas SVG) et technologies qui les relient. |
 | `blog` | prévu | Articles et commentaires. |
 | `workshop` | prévu | Concepts, diagrammes, extraits de code, ateliers. |
 
@@ -164,6 +164,21 @@ docs/
   traduction sans mention, et une mention sur le texte original). Elles viennent
   d'un fichier YAML importé par `sk-cli import-quotes`, qui valide tout avant
   d'écrire : un import invalide ne change rien.
+- **Études de cas à deux niveaux.** Une étude de cas se lit d'abord en trente
+  secondes (rôle, période, équipe, un à quatre chiffres clés, trois à cinq
+  technologies principales, un dessin), sur le premier écran, puis en détail
+  (contexte, rôle, architecture, décisions et alternatives, résultats). Le récit
+  est écrit en Markdown dans `content/portfolio/` et converti à l'import en un
+  document structuré et versionné (titres, paragraphes, listes, code, citations,
+  figures), stocké en JSONB : la page n'interprète jamais de Markdown ni de HTML
+  venu du contenu. Les schémas sont des SVG dessinés au style du site, vérifiés
+  à l'import (ni script, ni attribut d'événement, ni lien sortant) et coloriés
+  par le thème via quelques classes. Le code est colorié côté serveur par
+  syntect, en classes que le thème colore. La liste se filtre par technologie et
+  par type de projet (personnel, client, employeur) dans l'adresse
+  (`?technology=…&kind=…`) ; chaque technologie a sa page. Un brouillon n'est
+  visible que du propriétaire ; seules les études publiées entrent dans le plan
+  du site. Un projet client ou employeur n'est publié qu'avec son accord.
 - **Comptes et droits.** Les utilisateurs sont des comptes ; le propriétaire est
   le compte qui détient le droit `owner` (un seul, garanti par un index unique).
   Les droits sont vérifiés dans les cas d'usage : chacun reçoit un `Actor`

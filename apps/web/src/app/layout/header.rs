@@ -202,14 +202,25 @@ pub(crate) fn SiteHeader(owner: OwnerIdentity, #[prop(optional)] cartouche: bool
     }
 }
 
-/// The links to the home page's sections.
+/// The projects, then the home page's sections.
 #[component]
 fn SectionLinks() -> impl IntoView {
     let i18n = use_i18n();
     let section = use_section_link();
+    let location = use_location();
+    let projects = move || Page::Projects.path(i18n.get_locale());
+    // The projects' pages are the case studies' too.
+    let in_projects = move || {
+        location
+            .pathname
+            .get()
+            .starts_with(Page::Projects.path(i18n.get_locale()))
+    };
     view! {
         <li>
-            <a href=move || section(HomeSection::Work)>{move || t_string!(i18n, header.work)}</a>
+            <a href=projects aria-current=move || in_projects().then_some("page")>
+                {move || t_string!(i18n, header.work)}
+            </a>
         </li>
         <li>
             <a href=move || section(HomeSection::Path)>{move || t_string!(i18n, header.path)}</a>

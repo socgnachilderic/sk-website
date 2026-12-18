@@ -21,6 +21,9 @@ members = [
     "packages/bc/geography/domain",
     "packages/bc/geography/application",
     "packages/bc/geography/infrastructure",
+    "packages/bc/portfolio/domain",
+    "packages/bc/portfolio/application",
+    "packages/bc/portfolio/infrastructure",
 
     # Applications (presentation layer)
     "apps/web",
@@ -50,6 +53,9 @@ resume_infrastructure = { path = "packages/bc/resume/infrastructure" }
 geography_domain = { path = "packages/bc/geography/domain" }
 geography_application = { path = "packages/bc/geography/application" }
 geography_infrastructure = { path = "packages/bc/geography/infrastructure" }
+portfolio_domain = { path = "packages/bc/portfolio/domain" }
+portfolio_application = { path = "packages/bc/portfolio/application" }
+portfolio_infrastructure = { path = "packages/bc/portfolio/infrastructure" }
 
 # Domain & application
 argon2 = "0.6.0"
@@ -81,6 +87,8 @@ webpki-roots = "1.0.12"
 keshvar = { version = "0.7.0", features = ["emojis", "translations"] }
 phonenumber = "0.3.10"
 unicode-normalization = "0.1.26"
+pulldown-cmark = { version = "0.13", default-features = false }
+syntect = { version = "5.3", default-features = false, features = ["default-fancy"] }
 leptos-use = { version = "0.19.3", default-features = false, features = [
     "on_click_outside",
     "signal_debounced",

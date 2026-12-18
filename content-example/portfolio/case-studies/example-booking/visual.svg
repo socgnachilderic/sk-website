@@ -1,0 +1,6 @@
+<svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
+  <rect class="d-paper d-line" x="40" y="40" width="240" height="160" rx="8"/>
+  <path class="d-soft" d="M40 80h240M100 40v160M160 40v160M220 40v160M40 120h240M40 160h240"/>
+  <rect class="d-accent" x="104" y="84" width="52" height="32" rx="4"/>
+  <circle class="d-dot" cx="130" cy="100" r="5"/>
+</svg>
