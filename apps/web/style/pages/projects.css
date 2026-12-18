@@ -84,6 +84,27 @@
     color: inherit;
     opacity: .7;
   }
+  /* Rarer technologies wait behind « + n more ». */
+  .chip-row:has(.more-chips:not([open])) .extra-chip {
+    display: none;
+  }
+  .more-chips summary {
+    list-style: none;
+    cursor: pointer;
+    border-style: dashed;
+  }
+  .more-chips summary::-webkit-details-marker {
+    display: none;
+  }
+  .more-chips[open] .when-closed,
+  .more-chips:not([open]) .when-open {
+    display: none;
+  }
+  /* « Fewer » closes the row at its end. */
+  .chip-row ul:has(.more-chips[open]) > li:has(.more-chips) {
+    order: 1;
+  }
+
   .projects-count {
     margin: 20px 0 24px;
     font: 500 11px/1 var(--font-mono);

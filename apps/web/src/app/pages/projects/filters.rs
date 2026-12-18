@@ -39,6 +39,9 @@ impl Label {
     }
 }
 
+/// Technologies shown before « + n more »: the most used ones.
+const SHOWN_TECHNOLOGIES: usize = 8;
+
 /// A chip leads to the list filtered as it says, keeping the other row's
 /// choice.
 #[derive(Debug, Clone)]
@@ -59,6 +62,8 @@ pub(super) fn Filters(
     kinds: Vec<FacetView>,
 ) -> impl IntoView {
     let i18n = use_i18n();
+    let technologies = with_current(technologies, filter.technology.as_deref());
+    let kinds = with_current(kinds, filter.kind.as_deref());
     let technology_row = std::iter::once(Chip {
         leads_to: Filter {
             technology: None,
@@ -100,24 +105,81 @@ pub(super) fn Filters(
 
     view! {
         <nav class="filters" aria-label=move || t_string!(i18n, projects.filter_label)>
-            <ChipRow label=Signal::derive(move || t_string!(i18n, projects.technology)) chips=technology_row />
+            <ChipRow
+                label=Signal::derive(move || t_string!(i18n, projects.technology))
+                chips=technology_row
+                shown=SHOWN_TECHNOLOGIES
+            />
             <ChipRow label=Signal::derive(move || t_string!(i18n, projects.kind)) chips=kind_row />
         </nav>
     }
 }
 
+/// The values to filter on, and the one applied even when no project has it
+/// any more (an old link): the reader sees what filters the list.
+fn with_current(mut facets: Vec<FacetView>, current: Option<&str>) -> Vec<FacetView> {
+    if let Some(current) = current
+        && !facets.iter().any(|facet| facet.slug == current)
+    {
+        facets.push(FacetView {
+            slug: current.to_owned(),
+            name: current.to_owned(),
+            count: 0,
+        });
+    }
+    facets
+}
+
+/// A row of chips. Past `shown` (« All » not counted), the others wait behind
+/// « + n more », opened without JavaScript; the applied one always shows.
 #[component]
-fn ChipRow(label: Signal<&'static str>, chips: Vec<Chip>) -> impl IntoView {
+fn ChipRow(
+    label: Signal<&'static str>,
+    chips: Vec<Chip>,
+    #[prop(optional)] shown: Option<usize>,
+) -> impl IntoView {
+    let i18n = use_i18n();
+    // « All » comes first and always shows, like the applied value.
+    let extra =
+        |index: usize, chip: &Chip| shown.is_some_and(|shown| index > shown) && !chip.current;
+    let hidden = chips
+        .iter()
+        .enumerate()
+        .filter(|(index, chip)| extra(*index, chip))
+        .count();
+    let items = chips
+        .into_iter()
+        .enumerate()
+        .map(|(index, chip)| {
+            let extra = extra(index, &chip);
+            view! { <ChipLink chip extra /> }
+        })
+        .collect_view();
     view! {
         <div class="chip-row">
             <span class="chip-row-label">{label}</span>
-            <ul>{chips.into_iter().map(|chip| view! { <ChipLink chip /> }).collect_view()}</ul>
+            <ul>
+                {items}
+                {(hidden > 0)
+                    .then(|| view! {
+                        <li>
+                            <details class="more-chips">
+                                <summary class="filter-chip">
+                                    <span class="when-closed">
+                                        {move || t_string!(i18n, projects.more, count = hidden)}
+                                    </span>
+                                    <span class="when-open">{move || t_string!(i18n, projects.less)}</span>
+                                </summary>
+                            </details>
+                        </li>
+                    })}
+            </ul>
         </div>
     }
 }
 
 #[component]
-fn ChipLink(chip: Chip) -> impl IntoView {
+fn ChipLink(chip: Chip, #[prop(optional)] extra: bool) -> impl IntoView {
     let i18n = use_i18n();
     let Chip {
         leads_to,
@@ -133,7 +195,7 @@ fn ChipLink(chip: Chip) -> impl IntoView {
         )
     };
     view! {
-        <li>
+        <li class:extra-chip=extra>
             <a class="filter-chip" href=href aria-current=current.then_some("true")>
                 {move || label.text(i18n.get_locale())}
                 {count.map(|count| view! { <small>{count}</small> })}

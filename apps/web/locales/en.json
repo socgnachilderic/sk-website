@@ -487,7 +487,9 @@
     "none_yet": "The first case studies are coming soon.",
     "draft": "Draft",
     "read": "Read the case study",
-    "unavailable": "The list cannot be read right now. Please try again in a moment."
+    "unavailable": "The list cannot be read right now. Please try again in a moment.",
+    "more": "+ {{ count }} more",
+    "less": "Fewer"
   },
   "case_study": {
     "title": "{{ project }} · {{ name }}",

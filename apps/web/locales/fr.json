@@ -487,7 +487,9 @@
     "none_yet": "Les premières études de cas arrivent bientôt.",
     "draft": "Brouillon",
     "read": "Lire l'étude de cas",
-    "unavailable": "La liste ne peut pas être lue pour l'instant. Réessayez dans un moment."
+    "unavailable": "La liste ne peut pas être lue pour l'instant. Réessayez dans un moment.",
+    "more": "+ {{ count }} autres",
+    "less": "Moins"
   },
   "case_study": {
     "title": "{{ project }} · {{ name }}",
