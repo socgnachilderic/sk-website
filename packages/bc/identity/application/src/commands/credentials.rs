@@ -140,6 +140,26 @@ impl<A: AccountRepository, X: AccessRepository, S, P: IdentityProvider>
         )
     }
 
+    /// How to name the account to the provider. The provider may not know a
+    /// phone number: once the account is linked, its email address stands
+    /// for it, so a phone signs in as well as the email.
+    async fn provider_identifier(
+        &self,
+        identifier: &Identifier,
+    ) -> Result<Identifier, IdentityError> {
+        if let Identifier::Phone(_) = identifier
+            && let Some(account) = find_account(self.accounts.as_ref(), identifier).await?
+            && self
+                .access
+                .provider_link(account.id(), self.provider.name())
+                .await?
+                .is_some()
+        {
+            return Ok(Identifier::Email(account.profile().email.clone()));
+        }
+        Ok(identifier.clone())
+    }
+
     /// Keeps a copy of the password the provider just accepted, to check it
     /// while the provider is away. It is hashed again only when it changed.
     async fn keep_copy(&self, account: AccountId, password: &str) -> Result<(), IdentityError> {
@@ -184,9 +204,10 @@ impl<A: AccountRepository, X: AccessRepository, S: Send + Sync, P: IdentityProvi
 
     async fn handle(&self, command: SignInWithPassword) -> Result<IssuedSecret, IdentityError> {
         let identifier: Identifier = command.identifier.parse()?;
+        let asked = self.provider_identifier(&identifier).await?;
         match self
             .provider
-            .sign_in_with_password(&identifier, &command.password)
+            .sign_in_with_password(&asked, &command.password)
             .await
         {
             Ok(identity) => {
@@ -669,6 +690,32 @@ mod tests {
             .expect("read")
             .expect("a copy");
         assert!(copy.verify("casdoor pass"));
+    }
+
+    #[tokio::test]
+    async fn a_linked_account_signs_in_at_the_provider_by_phone_too() {
+        let world = world();
+        world.provider.knows("ada@example.com", "casdoor pass");
+        world
+            .handler
+            .handle(password("ada@example.com", "casdoor pass"))
+            .await
+            .expect("signed in and linked");
+        world
+            .provider
+            .knows("ada@example.com", "changed at casdoor");
+
+        let by_phone = world
+            .handler
+            .handle(password("+44 20 7946 0000", "changed at casdoor"))
+            .await;
+        let old = world
+            .handler
+            .handle(password("+44 20 7946 0000", "casdoor pass"))
+            .await;
+
+        assert!(by_phone.is_ok());
+        assert!(matches!(old, Err(IdentityError::InvalidCredentials)));
     }
 
     #[tokio::test]
