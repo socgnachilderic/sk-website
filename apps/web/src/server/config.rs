@@ -4,6 +4,7 @@ use std::fmt;
 #[derive(Debug, Clone)]
 pub struct SiteConfig {
     origin: String,
+    behind_proxy: bool,
 }
 
 /// Why the site settings are invalid.
@@ -41,22 +42,45 @@ impl SiteConfig {
         }
         Ok(Self {
             origin: origin.to_owned(),
+            behind_proxy: false,
         })
     }
 
-    /// Reads `SITE_URL`, the address visitors type (scheme and host); falls
-    /// back to the local development server.
+    /// Says whether requests come through a reverse proxy (Caddy in
+    /// production), which then tells the visitor's address.
+    #[must_use]
+    pub fn with_proxy(mut self, behind_proxy: bool) -> Self {
+        self.behind_proxy = behind_proxy;
+        self
+    }
+
+    /// Reads `SITE_URL`, the address visitors type (scheme and host), which
+    /// falls back to the local development server, and `BEHIND_PROXY`
+    /// (`true` when a reverse proxy forwards the requests).
     ///
     /// # Errors
     ///
     /// Returns [`InvalidOrigin`] when `SITE_URL` is set but invalid.
     pub fn from_env() -> Result<Self, InvalidOrigin> {
-        Self::new(&std::env::var("SITE_URL").unwrap_or_else(|_| Self::LOCAL_ORIGIN.to_owned()))
+        let behind_proxy =
+            std::env::var("BEHIND_PROXY").is_ok_and(|value| matches!(value.trim(), "true" | "1"));
+        Ok(
+            Self::new(
+                &std::env::var("SITE_URL").unwrap_or_else(|_| Self::LOCAL_ORIGIN.to_owned()),
+            )?
+            .with_proxy(behind_proxy),
+        )
     }
 
     /// Scheme and host, without a trailing slash: `https://example.com`.
     pub fn origin(&self) -> &str {
         &self.origin
+    }
+
+    /// Whether a reverse proxy forwards the requests: the visitor's address
+    /// is then the last one it adds to `X-Forwarded-For`.
+    pub fn behind_proxy(&self) -> bool {
+        self.behind_proxy
     }
 
     /// Whether the site is served over HTTPS: its cookies are then `Secure`.

@@ -10,8 +10,9 @@ use std::sync::{Mutex, MutexGuard};
 
 use chrono::{DateTime, Utc};
 use identity_domain::access::{
-    AccessRepository, Channel, Identifier, LoginLink, OneTimeCode, Passkey, PasskeyId, PasskeyName,
-    PasswordDigest, PhoneDigits, ProviderLink, Secret, SecretHash, Session, StoredCredential,
+    AccessRepository, Channel, Failures, Identifier, LoginLink, OneTimeCode, Passkey, PasskeyId,
+    PasskeyName, PasswordDigest, PhoneDigits, ProviderLink, Secret, SecretHash, Session,
+    StoredCredential, ThrottleRepository,
 };
 use identity_domain::value_objects::{AccountId, Email, JobTitle, Location, PersonName};
 use identity_domain::{Account, AccountRepository, Profile};
@@ -619,6 +620,56 @@ impl IdentityProvider for FakeProvider {
             password.clone_into(&mut user.password);
         }
         lock(&self.passwords_set).push(password.to_owned());
+        Ok(())
+    }
+}
+
+/// Counts failed sign-ins in memory.
+#[derive(Debug, Default)]
+pub(crate) struct InMemoryThrottle {
+    failures: Mutex<Vec<(SecretHash, Failures)>>,
+}
+
+impl InMemoryThrottle {
+    /// How many attempters failed.
+    pub(crate) fn len(&self) -> usize {
+        lock(&self.failures).len()
+    }
+}
+
+impl ThrottleRepository for InMemoryThrottle {
+    async fn failures(
+        &self,
+        key: SecretHash,
+        now: DateTime<Utc>,
+    ) -> Result<Option<Failures>, RepositoryError> {
+        Ok(lock(&self.failures)
+            .iter()
+            .find(|(stored, failures)| *stored == key && now - failures.last_at < Failures::MEMORY)
+            .map(|(_, failures)| *failures))
+    }
+
+    async fn record_failure(
+        &self,
+        key: SecretHash,
+        now: DateTime<Utc>,
+    ) -> Result<Failures, RepositoryError> {
+        let mut all = lock(&self.failures);
+        let count = all
+            .iter()
+            .find(|(stored, failures)| *stored == key && now - failures.last_at < Failures::MEMORY)
+            .map_or(1, |(_, failures)| failures.count + 1);
+        let failures = Failures {
+            count,
+            last_at: now,
+        };
+        all.retain(|(stored, _)| *stored != key);
+        all.push((key, failures));
+        Ok(failures)
+    }
+
+    async fn forget(&self, key: SecretHash) -> Result<(), RepositoryError> {
+        lock(&self.failures).retain(|(stored, _)| *stored != key);
         Ok(())
     }
 }

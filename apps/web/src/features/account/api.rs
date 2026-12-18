@@ -161,7 +161,7 @@ pub(crate) async fn sign_in_with_password(
     use identity_application::commands::SignInWithPassword;
     use sk_kernel::CommandHandler;
 
-    use crate::server::session::app_state;
+    use crate::server::session::{app_state, origin};
 
     signed_in(
         app_state()?
@@ -169,6 +169,7 @@ pub(crate) async fn sign_in_with_password(
             .handle(SignInWithPassword {
                 identifier,
                 password,
+                origin: origin().await,
             })
             .await,
     )
@@ -186,7 +187,7 @@ pub(crate) async fn request_sign_in_code(
     use crate::server::session::app_state;
 
     Ok(app_state()?
-        .credentials
+        .sign_in_codes
         .handle(RequestSignInCode { identifier })
         .await
         .map_err(AccessFailure::from))
@@ -201,12 +202,16 @@ pub(crate) async fn sign_in_with_one_time_code(
     use identity_application::commands::SignInWithCode;
     use sk_kernel::CommandHandler;
 
-    use crate::server::session::app_state;
+    use crate::server::session::{app_state, origin};
 
     signed_in(
         app_state()?
             .credentials
-            .handle(SignInWithCode { identifier, code })
+            .handle(SignInWithCode {
+                identifier,
+                code,
+                origin: origin().await,
+            })
             .await,
     )
 }
@@ -264,12 +269,15 @@ pub(crate) async fn sign_in_with_recovery_code(
     use identity_application::commands::SignInWithRecoveryCode;
     use sk_kernel::CommandHandler;
 
-    use crate::server::session::app_state;
+    use crate::server::session::{app_state, origin};
 
     signed_in(
         app_state()?
-            .sessions
-            .handle(SignInWithRecoveryCode { code })
+            .recovery
+            .handle(SignInWithRecoveryCode {
+                code,
+                origin: origin().await,
+            })
             .await,
     )
 }

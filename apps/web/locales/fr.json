@@ -318,6 +318,7 @@
       "recovery_code_invalid": "Ce code de secours n'est pas valable, ou a déjà servi.",
       "identifier_invalid": "Saisissez une adresse email, ou un numéro de téléphone avec son indicatif (+237…).",
       "invalid_credentials": "Identifiant ou mot de passe incorrect.",
+      "too_many_attempts": "Trop d'essais pour l'instant. Patientez quelques minutes avant de réessayer.",
       "one_time_code_invalid": "Ce code n'est pas le bon, ou n'est plus valable. Demandez-en un nouveau après plusieurs essais.",
       "phone_unavailable": "L'envoi de codes par SMS n'est pas encore en service. Utilisez votre adresse email.",
       "email_unavailable": "L'envoi de codes par email n'est pas encore en service. Utilisez votre mot de passe ou une passkey.",

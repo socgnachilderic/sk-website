@@ -34,7 +34,11 @@ async fn main() -> anyhow::Result<()> {
         .await
         .with_context(|| format!("cannot listen on {address}"))?;
     tracing::info!("listening on http://{address}");
-    axum::serve(listener, app.into_make_service())
-        .await
-        .context("server stopped unexpectedly")
+    // The peer's address is the visitor's, unless a proxy forwards them.
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .await
+    .context("server stopped unexpectedly")
 }

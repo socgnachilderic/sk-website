@@ -67,6 +67,36 @@ pub(crate) async fn cookie(name: &str) -> Result<Option<Secret>, ServerFnError> 
     Ok(read(&headers, name))
 }
 
+/// The last address a proxy added to `X-Forwarded-For`: the visitor's, as
+/// the proxy saw it. The ones before could be written by anybody.
+pub(crate) fn forwarded_for(headers: &HeaderMap) -> Option<std::net::IpAddr> {
+    headers
+        .get_all("x-forwarded-for")
+        .iter()
+        .filter_map(|value| value.to_str().ok())
+        .flat_map(|header| header.split(','))
+        .next_back()
+        .and_then(|address| address.trim().parse().ok())
+}
+
+/// The address the current request comes from, for counting failed
+/// sign-ins; `None` when it cannot be told.
+pub(crate) async fn origin() -> Option<std::net::IpAddr> {
+    use std::net::SocketAddr;
+
+    use axum::extract::ConnectInfo;
+
+    if app_state().ok()?.site().behind_proxy() {
+        let headers: HeaderMap = leptos_axum::extract().await.ok()?;
+        forwarded_for(&headers)
+    } else {
+        let ConnectInfo(peer) = leptos_axum::extract::<ConnectInfo<SocketAddr>>()
+            .await
+            .ok()?;
+        Some(peer.ip())
+    }
+}
+
 /// Adds a `Set-Cookie` header to the response.
 pub(crate) fn send(cookie: &str) {
     if let (Some(response), Ok(value)) = (
@@ -116,6 +146,24 @@ pub(crate) async fn actor() -> Result<Actor, ServerFnError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_visitor_is_the_last_address_the_proxy_added() {
+        let mut headers = HeaderMap::new();
+        assert_eq!(forwarded_for(&headers), None);
+
+        headers.insert(
+            "x-forwarded-for",
+            HeaderValue::from_static("10.0.0.1, 203.0.113.7"),
+        );
+        assert_eq!(forwarded_for(&headers), "203.0.113.7".parse().ok());
+
+        headers.insert(
+            "x-forwarded-for",
+            HeaderValue::from_static("not an address"),
+        );
+        assert_eq!(forwarded_for(&headers), None);
+    }
 
     #[test]
     fn reads_a_cookie_among_others() {

@@ -7,14 +7,16 @@ use geography_infrastructure::KeshvarCountries;
 use geography_infrastructure::postgres::PgCityRepository;
 use identity_application::commands::{
     CredentialsHandler, PasskeyEnrolmentHandler, RenewRecoveryCodesHandler, SessionHandler,
-    SetPasswordHandler, SetUpHandler, SignInHandler,
+    SetPasswordHandler, SetUpHandler, SignInHandler, Throttled,
 };
 use identity_application::queries::{
     AccessQueryHandler, GetAccessOverviewHandler, GetOwnerProfileHandler,
 };
 use identity_infrastructure::delivery::CodeDelivery;
 use identity_infrastructure::identity_provider::ConfiguredProvider;
-use identity_infrastructure::postgres::{PgAccessRepository, PgAccountRepository};
+use identity_infrastructure::postgres::{
+    PgAccessRepository, PgAccountRepository, PgThrottleRepository,
+};
 use identity_infrastructure::webauthn::{InvalidRelyingParty, WebauthnCeremony};
 use resume_application::{GetAvailabilitiesHandler, StateAvailabilityHandler};
 use resume_infrastructure::postgres::PgAvailabilityRepository;
@@ -27,6 +29,8 @@ use super::SiteConfig;
 type Accounts = PgAccountRepository;
 type Access = PgAccessRepository;
 type Provider = ConfiguredProvider;
+type Credentials = CredentialsHandler<Accounts, Access, CodeDelivery, Provider>;
+type Throttle = PgThrottleRepository;
 
 /// Dependency container, cloned into every request: the use case handlers,
 /// built once at start-up, and the site settings.
@@ -39,7 +43,13 @@ pub struct AppState {
     pub(crate) enrolment: Arc<PasskeyEnrolmentHandler<Accounts, Access, WebauthnCeremony>>,
     pub(crate) sign_in: Arc<SignInHandler<Accounts, Access, WebauthnCeremony>>,
     pub(crate) sessions: Arc<SessionHandler<Access>>,
-    pub(crate) credentials: Arc<CredentialsHandler<Accounts, Access, CodeDelivery, Provider>>,
+    /// Signing in with a recovery code, slowed down for whoever keeps failing.
+    pub(crate) recovery: Arc<Throttled<SessionHandler<Access>, Throttle>>,
+    /// Signing in with a password or a one-time code, slowed down for
+    /// whoever keeps failing.
+    pub(crate) credentials: Arc<Throttled<Credentials, Throttle>>,
+    /// Sending one-time codes.
+    pub(crate) sign_in_codes: Arc<Credentials>,
     pub(crate) set_password: Arc<SetPasswordHandler<Access, Provider>>,
     pub(crate) set_up: Arc<SetUpHandler<Accounts, Access, Provider>>,
     pub(crate) renew_recovery_codes: Arc<RenewRecoveryCodesHandler<Access>>,
@@ -64,12 +74,20 @@ impl AppState {
     ) -> Result<Self, InvalidRelyingParty> {
         let accounts = Arc::new(PgAccountRepository::new(pool.clone()));
         let access = Arc::new(PgAccessRepository::new(pool.clone()));
+        let throttle = Arc::new(PgThrottleRepository::new(pool.clone()));
         let quotes = Arc::new(PgQuoteRepository::new(pool.clone()));
         let availabilities = Arc::new(PgAvailabilityRepository::new(pool.clone()));
         let cities = Arc::new(PgCityRepository::new(pool));
         let countries = Arc::new(KeshvarCountries);
         let ceremony = Arc::new(WebauthnCeremony::new(site.origin(), "skc")?);
         let provider = Arc::new(provider);
+        let credentials = Arc::new(CredentialsHandler::new(
+            accounts.clone(),
+            access.clone(),
+            Arc::new(delivery),
+            provider.clone(),
+        ));
+        let sessions = Arc::new(SessionHandler::new(access.clone()));
         Ok(Self {
             get_owner_profile: Arc::new(GetOwnerProfileHandler::new(accounts.clone())),
             get_journey_quotes: Arc::new(GetJourneyQuotesHandler::new(quotes)),
@@ -90,14 +108,11 @@ impl AppState {
                 access.clone(),
                 provider.clone(),
             )),
-            credentials: Arc::new(CredentialsHandler::new(
-                accounts,
-                access.clone(),
-                Arc::new(delivery),
-                provider.clone(),
-            )),
+            credentials: Arc::new(Throttled::new(credentials.clone(), throttle.clone())),
+            sign_in_codes: credentials,
             set_password: Arc::new(SetPasswordHandler::new(access.clone(), provider)),
-            sessions: Arc::new(SessionHandler::new(access.clone())),
+            recovery: Arc::new(Throttled::new(sessions.clone(), throttle)),
+            sessions,
             renew_recovery_codes: Arc::new(RenewRecoveryCodesHandler::new(access)),
             get_availabilities: Arc::new(GetAvailabilitiesHandler::new(availabilities.clone())),
             state_availability: Arc::new(StateAvailabilityHandler::new(availabilities)),

@@ -54,6 +54,12 @@ pub enum IdentityError {
     #[error("unknown or already used recovery code")]
     InvalidRecoveryCode,
 
+    /// Too many wrong guesses: the next attempt must wait until `until`.
+    #[error("too many failed sign-ins, the next attempt must wait until {until}")]
+    TooManyAttempts {
+        until: chrono::DateTime<chrono::Utc>,
+    },
+
     #[error(transparent)]
     Ceremony(#[from] CeremonyError),
 

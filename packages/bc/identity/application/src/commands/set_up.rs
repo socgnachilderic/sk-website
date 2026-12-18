@@ -246,6 +246,7 @@ mod tests {
                 .handle(SignInWithPassword {
                     identifier: "ada@example.com".to_owned(),
                     password: PASSWORD.to_owned(),
+                    origin: None,
                 })
                 .await
                 .is_ok()

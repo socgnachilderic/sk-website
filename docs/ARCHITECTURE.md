@@ -190,6 +190,15 @@ docs/
   base, son cookie `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS, valable 14
   jours. Les échanges WebAuthn en cours restent en mémoire, cinq minutes au
   plus : le site tourne en une seule instance.
+- **Qui insiste attend.** Les connexions par mot de passe, par code et par
+  code de secours comptent les échecs par identifiant saisi (qu'un compte
+  l'ait ou non) et par adresse IP, en base et hachés. Après 5 échecs pour un
+  identifiant, 20 pour une adresse (bureau, réseau mobile partagés), l'essai
+  suivant attend 30 s, puis 1 min, 5 min, 15 min, 1 h ; le mot de passe n'est
+  même pas vérifié pendant l'attente. Une connexion réussie efface les échecs
+  de l'identifiant, pas ceux de l'adresse ; un compte oublie ses échecs après
+  24 h. Derrière Caddy (`BEHIND_PROXY=true`), l'adresse est la dernière
+  ajoutée à `X-Forwarded-For`, les précédentes pouvant être forgées.
 - **Casdoor d'abord, le site en relais.** Un fournisseur d'identité (Casdoor
   aujourd'hui, `IDP_TYPE=casdoor`) vérifie d'abord les mots de passe et les
   codes, appelé par le serveur à travers son API comme le ferait sa propre page

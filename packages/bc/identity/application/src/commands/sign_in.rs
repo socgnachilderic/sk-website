@@ -101,6 +101,8 @@ impl<A: AccountRepository, X: AccessRepository, W: PasskeyCeremony> CommandHandl
 #[derive(Debug, Clone)]
 pub struct SignInWithRecoveryCode {
     pub code: String,
+    /// The address the attempt comes from, when known.
+    pub origin: Option<std::net::IpAddr>,
 }
 
 /// Ends a session.
@@ -257,9 +259,14 @@ mod tests {
         let code = codes.codes()[3].printed();
 
         let first = sessions
-            .handle(SignInWithRecoveryCode { code: code.clone() })
+            .handle(SignInWithRecoveryCode {
+                code: code.clone(),
+                origin: None,
+            })
             .await;
-        let second = sessions.handle(SignInWithRecoveryCode { code }).await;
+        let second = sessions
+            .handle(SignInWithRecoveryCode { code, origin: None })
+            .await;
 
         assert!(first.is_ok());
         assert!(matches!(second, Err(IdentityError::InvalidRecoveryCode)));
@@ -274,6 +281,7 @@ mod tests {
             let result = sessions
                 .handle(SignInWithRecoveryCode {
                     code: code.to_owned(),
+                    origin: None,
                 })
                 .await;
             assert!(

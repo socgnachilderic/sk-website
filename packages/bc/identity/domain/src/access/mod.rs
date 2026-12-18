@@ -3,6 +3,7 @@
 //! secret sent once (a session cookie, a sign-in link). Secrets are only ever
 //! stored as their hash. An account may also be linked to its identity at an
 //! outside identity provider, which then checks passwords and codes first.
+//! Whoever keeps failing to sign in is slowed down.
 
 mod identifier;
 mod login_link;
@@ -14,6 +15,7 @@ mod recovery_code;
 mod repository;
 mod secret;
 mod session;
+mod throttle;
 
 pub use identifier::{Identifier, PhoneDigits};
 pub use login_link::{LinkPurpose, LoginLink, LoginLinkError};
@@ -25,3 +27,4 @@ pub use recovery_code::{RECOVERY_CODE_COUNT, RecoveryCode, RecoveryCodes};
 pub use repository::AccessRepository;
 pub use secret::{Secret, SecretHash};
 pub use session::Session;
+pub use throttle::{Attempter, Failures, ThrottleRepository};

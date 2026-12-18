@@ -26,6 +26,8 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@postgres:5432/${POSTGRES_DB:?}
       SITE_URL: https://${SITE_DOMAIN}
+      # Caddy forwards the requests and tells the visitor's address.
+      BEHIND_PROXY: "true"
       # Optional: unset or empty leaves the feature off.
       SMTP_URL: ${SMTP_URL:-}
       MAIL_FROM: ${MAIL_FROM:-}

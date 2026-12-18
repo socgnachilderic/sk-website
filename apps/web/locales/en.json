@@ -318,6 +318,7 @@
       "recovery_code_invalid": "This recovery code is not valid, or has already been used.",
       "identifier_invalid": "Enter an email address, or a phone number with its country code (+44…).",
       "invalid_credentials": "Wrong identifier or password.",
+      "too_many_attempts": "Too many attempts for now. Wait a few minutes before trying again.",
       "one_time_code_invalid": "This code is wrong or no longer valid. Ask for a new one after a few tries.",
       "phone_unavailable": "Codes by text message are not available yet. Use your email address.",
       "email_unavailable": "Codes by email are not available yet. Use your password or a passkey.",

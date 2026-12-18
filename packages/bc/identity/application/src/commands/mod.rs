@@ -5,6 +5,7 @@ mod register_member;
 mod register_owner;
 mod set_up;
 mod sign_in;
+mod throttled;
 
 pub use credentials::{
     CredentialsHandler, RequestSignInCode, SetPassword, SetPasswordHandler, SignInWithCode,
@@ -21,3 +22,4 @@ pub use set_up::{SetUpHandler, SetUpOwner};
 pub use sign_in::{
     FinishSignIn, SessionHandler, SignInHandler, SignInWithRecoveryCode, SignOut, StartSignIn,
 };
+pub use throttled::{Attempt, Throttled};

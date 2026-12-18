@@ -32,12 +32,15 @@ use crate::{IdentityError, IssuedSecret};
 pub struct SignInWithPassword {
     pub identifier: String,
     pub password: String,
+    /// The address the attempt comes from, when known.
+    pub origin: Option<std::net::IpAddr>,
 }
 
 impl std::fmt::Debug for SignInWithPassword {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("SignInWithPassword")
             .field("identifier", &self.identifier)
+            .field("origin", &self.origin)
             .finish_non_exhaustive()
     }
 }
@@ -53,6 +56,8 @@ pub struct RequestSignInCode {
 pub struct SignInWithCode {
     pub identifier: String,
     pub code: String,
+    /// The address the attempt comes from, when known.
+    pub origin: Option<std::net::IpAddr>,
 }
 
 #[derive(Debug)]
@@ -419,6 +424,7 @@ mod tests {
         SignInWithPassword {
             identifier: identifier.to_owned(),
             password: password.to_owned(),
+            origin: None,
         }
     }
 
@@ -509,6 +515,7 @@ mod tests {
         SignInWithCode {
             identifier: identifier.to_owned(),
             code: code.to_owned(),
+            origin: None,
         }
     }
 
