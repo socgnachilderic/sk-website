@@ -2,6 +2,7 @@ use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos_router::hooks::use_location;
+use leptos_use::on_click_outside;
 
 use crate::app::routes::translate_path;
 use crate::i18n::{Locale, t_string, use_i18n};
@@ -23,14 +24,7 @@ pub(crate) fn LanguageMenu(
     let container = NodeRef::<Div>::new();
     let button = NodeRef::<leptos::html::Button>::new();
 
-    let outside_click = window_event_listener(ev::click, move |event| {
-        let inside = container.get_untracked().is_some_and(|container| {
-            event_target_node(&event).is_some_and(|target| container.contains(Some(&target)))
-        });
-        if !inside {
-            open.set(false);
-        }
-    });
+    let _ = on_click_outside(container, move |_| open.set(false));
     let escape = window_event_listener(ev::keydown, move |event| {
         if event.key() == "Escape" && open.get_untracked() {
             open.set(false);
@@ -39,10 +33,7 @@ pub(crate) fn LanguageMenu(
             }
         }
     });
-    on_cleanup(move || {
-        outside_click.remove();
-        escape.remove();
-    });
+    on_cleanup(move || escape.remove());
 
     view! {
         <div class="lang" data-open=move || open.get().to_string() node_ref=container>
@@ -89,13 +80,6 @@ pub(crate) fn LanguageMenu(
             </div>
         </div>
     }
-}
-
-/// The node a DOM event was dispatched to.
-fn event_target_node(event: &ev::MouseEvent) -> Option<leptos::web_sys::Node> {
-    use leptos::wasm_bindgen::JsCast;
-
-    event.target()?.dyn_into().ok()
 }
 
 /// Stores the chosen language in a cookie, so that `/` opens the site in it

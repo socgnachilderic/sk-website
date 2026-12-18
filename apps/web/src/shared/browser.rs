@@ -24,7 +24,6 @@ pub(crate) type Point = (f64, f64);
 mod imp {
     use leptos::prelude::*;
     use leptos::wasm_bindgen::JsCast;
-    use leptos::wasm_bindgen::prelude::Closure;
     use leptos::web_sys::{self, Element, js_sys};
 
     use super::Point;
@@ -66,36 +65,6 @@ mod imp {
             &"font:700 16px/1.6 sans-serif".into(),
             &"font:400 12px/1.7 sans-serif;color:#55534E".into(),
         );
-    }
-
-    /// Runs `then` once, the first time `threshold` of the element is visible.
-    pub(crate) fn when_visible(element: &Element, threshold: f64, then: impl FnOnce() + 'static) {
-        let mut then = Some(then);
-        let callback = Closure::<dyn FnMut(js_sys::Array, web_sys::IntersectionObserver)>::new(
-            move |entries: js_sys::Array, observer: web_sys::IntersectionObserver| {
-                let visible = entries.iter().any(|entry| {
-                    entry
-                        .unchecked_into::<web_sys::IntersectionObserverEntry>()
-                        .is_intersecting()
-                });
-                if visible {
-                    observer.disconnect();
-                    if let Some(then) = then.take() {
-                        then();
-                    }
-                }
-            },
-        );
-        let options = web_sys::IntersectionObserverInit::new();
-        options.set_threshold(&threshold.into());
-        if let Ok(observer) = web_sys::IntersectionObserver::new_with_options(
-            callback.as_ref().unchecked_ref(),
-            &options,
-        ) {
-            observer.observe(element);
-            // The observer holds the callback until it disconnects.
-            callback.forget();
-        }
     }
 
     /// The length of an SVG path, and points along it: one every `spacing`
@@ -141,10 +110,6 @@ mod imp {
 
     pub(crate) fn set_document_title(title: &str) {
         document().set_title(title);
-    }
-
-    pub(crate) fn document_hidden() -> bool {
-        document().hidden()
     }
 
     /// Loads `path` as a new page, rendered by the server.
@@ -246,13 +211,6 @@ mod imp {
 
     pub(crate) fn log_greeting(_logo: &str, _title: &str, _body: &str) {}
 
-    pub(crate) fn when_visible(
-        _element: &Element,
-        _threshold: f64,
-        _then: impl FnOnce() + 'static,
-    ) {
-    }
-
     pub(crate) fn sample_path(_path: &Element, _spacing: f64) -> (f64, Vec<Point>) {
         (0.0, Vec::new())
     }
@@ -268,10 +226,6 @@ mod imp {
     }
 
     pub(crate) fn set_document_title(_title: &str) {}
-
-    pub(crate) fn document_hidden() -> bool {
-        false
-    }
 
     pub(crate) fn go_to(_path: &str) {}
 

@@ -81,7 +81,12 @@ webpki-roots = "1.0.12"
 keshvar = { version = "0.7.0", features = ["emojis", "translations"] }
 phonenumber = "0.3.10"
 unicode-normalization = "0.1.26"
-leptos-use = { version = "0.19.3", default-features = false, features = ["signal_debounced"] }
+leptos-use = { version = "0.19.3", default-features = false, features = [
+    "on_click_outside",
+    "signal_debounced",
+    "use_document_visibility",
+    "use_intersection_observer",
+] }
 
 # Applications
 anyhow = "1.0.105"

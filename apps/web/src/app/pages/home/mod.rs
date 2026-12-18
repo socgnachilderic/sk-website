@@ -331,9 +331,15 @@ fn Greeting(owner: OwnerIdentity) -> impl IntoView {
     });
 
     let hidden_title = StoredValue::new(String::new());
-    let visibility = window_event_listener(leptos::ev::visibilitychange, move |_| {
+    let visibility = leptos_use::use_document_visibility();
+    // On each change only, not on the first run.
+    Effect::new(move |previous: Option<leptos::web_sys::VisibilityState>| {
+        let state = visibility.get();
+        if previous.is_none_or(|previous| previous == state) {
+            return state;
+        }
         let locale = scope_locale!(i18n.get_locale_untracked(), greeting);
-        if browser::document_hidden() {
+        if state == leptos::web_sys::VisibilityState::Hidden {
             hidden_title.set_value(browser::document_title());
             browser::set_document_title(td_string!(locale, tab_waiting));
         } else {
@@ -343,6 +349,6 @@ fn Greeting(owner: OwnerIdentity) -> impl IntoView {
             }
             flash(td_string!(locale, tab_back).to_owned(), 1400);
         }
+        state
     });
-    on_cleanup(move || visibility.remove());
 }

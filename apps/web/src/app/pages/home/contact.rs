@@ -3,6 +3,7 @@
 
 use leptos::html::Section;
 use leptos::prelude::*;
+use leptos_use::{UseIntersectionObserverOptions, use_intersection_observer_with_options};
 
 use crate::app::layout::{GITHUB_PROFILE, LINKEDIN_PROFILE, PUBLIC_EMAIL, mail_to};
 use crate::app::routes::HomeSection;
@@ -23,16 +24,23 @@ pub(super) fn ContactCard(first_name: String) -> impl IntoView {
     let signed = RwSignal::new(false);
     let done = RwSignal::new(false);
 
-    Effect::new(move |_| {
-        let Some(card) = card.get() else { return };
-        browser::when_visible(&card, SIGN_WHEN_VISIBLE, move || {
-            signed.set(true);
-            leptos::task::spawn_local(async move {
-                browser::sleep(SIGNING).await;
-                done.try_set(true);
-            });
-        });
-    });
+    let _ = use_intersection_observer_with_options(
+        card,
+        move |entries, observer| {
+            if entries
+                .iter()
+                .any(leptos::web_sys::IntersectionObserverEntry::is_intersecting)
+            {
+                observer.disconnect();
+                signed.set(true);
+                leptos::task::spawn_local(async move {
+                    browser::sleep(SIGNING).await;
+                    done.try_set(true);
+                });
+            }
+        },
+        UseIntersectionObserverOptions::default().thresholds(vec![SIGN_WHEN_VISIBLE]),
+    );
 
     let label = {
         let first_name = first_name.clone();
