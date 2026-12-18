@@ -1,0 +1,43 @@
+# The reading notebook, imported by `sk-cli import-reading --file
+# content/reading.yaml` (or `make import`), after the quotes.
+#
+# Real content lives in `content/`, which git ignores; this file shows the
+# format. Each book keeps one passage: the slug of a quote of quotes.yaml,
+# which the footer of every page may show and which links back here. The
+# file is the whole notebook: importing replaces it, in this order.
+
+books:
+  - slug: terre-des-hommes
+    passage: saint-exupery-perfection
+    finished: 2018
+    texts:
+      fr:
+        title: Terre des hommes
+        author: Antoine de Saint-Exupéry
+        note: Le métier comme école de la simplicité.
+      en:
+        title: Wind, Sand and Stars
+        author: Antoine de Saint-Exupéry
+        note: The craft as a school of simplicity.
+
+  - slug: systemantics
+    passage: gall-simple-systems
+    texts:
+      fr:
+        title: Systemantics
+        author: John Gall
+        note: Pourquoi je livre tôt une version simple, avant de la faire grandir.
+      en:
+        title: Systemantics
+        author: John Gall
+        note: Why I ship a simple version early, then let it grow.
+
+  - slug: apologie-pour-l-histoire
+    passage: bloch-present
+    texts:
+      fr:
+        title: Apologie pour l'histoire
+        author: Marc Bloch
+      en:
+        title: The Historian's Craft
+        author: Marc Bloch

@@ -6,6 +6,7 @@ mod chapters;
 mod character;
 mod circuit;
 mod contact;
+mod posts;
 mod track;
 mod typewriter;
 
@@ -16,6 +17,7 @@ use self::chapters::Chapters;
 use self::character::Character;
 use self::circuit::Circuit;
 use self::contact::ContactCard;
+use self::posts::NotablePosts;
 use self::track::{CHAPTERS, Stops, Track};
 use crate::app::layout::{
     PageMeta, SOURCE_REPOSITORY, SiteFooter, SiteHeader, WithOwner, use_readout,
@@ -116,6 +118,7 @@ pub(crate) fn HomePage() -> impl IntoView {
                 <SiteHeader owner=owner.clone() cartouche=true />
                 <main id="content" tabindex="-1">
                     <JourneyView first_name=owner.first_name.clone() quotes />
+                    <NotablePosts />
                     <ContactCard first_name=owner.first_name.clone() />
                 </main>
                 <SiteFooter owner=owner.clone() />

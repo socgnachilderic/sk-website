@@ -203,7 +203,7 @@ pub(crate) fn SiteHeader(owner: OwnerIdentity, #[prop(optional)] cartouche: bool
     }
 }
 
-/// The projects and the résumé, then the home page's sections.
+/// The projects, the résumé, the home page's path and the method.
 #[component]
 fn SectionLinks() -> impl IntoView {
     let i18n = use_i18n();
@@ -219,6 +219,8 @@ fn SectionLinks() -> impl IntoView {
     };
     let resume = move || Page::Resume.path(i18n.get_locale());
     let in_resume = move || location.pathname.get() == resume();
+    let method = move || Page::Method.path(i18n.get_locale());
+    let in_method = move || location.pathname.get() == method();
     view! {
         <li>
             <a href=projects aria-current=move || in_projects().then_some("page")>
@@ -234,7 +236,9 @@ fn SectionLinks() -> impl IntoView {
             <a href=move || section(HomeSection::Path)>{move || t_string!(i18n, header.path)}</a>
         </li>
         <li>
-            <a href=move || section(HomeSection::Method)>{move || t_string!(i18n, header.method)}</a>
+            <a href=method aria-current=move || in_method().then_some("page")>
+                {move || t_string!(i18n, header.method)}
+            </a>
         </li>
     }
 }

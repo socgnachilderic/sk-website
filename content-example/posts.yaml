@@ -1,0 +1,34 @@
+# Publications put forward on the home page, imported by `sk-cli
+# import-posts --file content/posts.yaml` (or `make import`).
+#
+# Real content lives in `content/`, which git ignores; this file shows the
+# format. Each one is a link out (https only): the site never embeds a
+# network's widget, so no third-party script runs and nobody is tracked.
+# `network` is linkedin, github, x, mastodon, youtube or blog; `published` is
+# the month. The file is the whole list: importing replaces it, in this
+# order. Keep it short: three or four.
+
+posts:
+  - slug: bounded-contexts-in-rust
+    network: linkedin
+    url: https://www.linkedin.com/posts/example-bounded-contexts
+    published: 2026-11
+    texts:
+      fr:
+        title: Des bounded contexts en crates Rust
+        excerpt: Pourquoi chaque contexte métier devient trois crates, et ce que le compilateur vérifie à notre place.
+      en:
+        title: Bounded contexts as Rust crates
+        excerpt: Why each business context becomes three crates, and what the compiler checks for us.
+
+  - slug: print-friendly-resume
+    network: github
+    url: https://github.com/example/discussions/1
+    published: 2026-12
+    texts:
+      fr:
+        title: Un CV qui s'imprime tel qu'il s'affiche
+        excerpt: "Une seule source pour l'écran et le papier : la feuille A4, sans entrée coupée."
+      en:
+        title: A résumé that prints as it shows
+        excerpt: "One source for screen and paper: the A4 sheet, no entry cut in two."

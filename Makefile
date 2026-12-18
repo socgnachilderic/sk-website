@@ -49,8 +49,10 @@ help:
 	@echo "Data (sk-cli):"
 	@echo "  make migrate             Apply the migrations"
 	@echo "  make seed                Register the accounts of sk-config.yaml"
-	@echo "  make import              Import the quotes, the résumé and the portfolio of $(CONTENT)/"
+	@echo "  make import              Import the quotes, reading notebook, posts, résumé and portfolio of $(CONTENT)/"
 	@echo "  make import-quotes       Import $(CONTENT)/quotes.yaml"
+	@echo "  make import-reading      Import $(CONTENT)/reading.yaml (books and the passage kept from each)"
+	@echo "  make import-posts        Import $(CONTENT)/posts.yaml (posts put forward on the home page)"
 	@echo "  make import-resume       Import $(CONTENT)/resume.yaml (profile and career catalogue)"
 	@echo "  make import-portfolio    Import $(CONTENT)/portfolio/ (case studies and technologies)"
 	@echo "  make passkey-link        Print a link that registers a passkey on the owner's account"
@@ -118,17 +120,23 @@ dev-down: down
 # Data
 #
 
-.PHONY: migrate seed import import-quotes import-resume import-portfolio passkey-link
+.PHONY: migrate seed import import-quotes import-reading import-posts import-resume import-portfolio passkey-link
 migrate: db
 	$(CLI) migrate
 
 seed: db
 	$(CLI) seed --config sk-config.yaml
 
-import: import-quotes import-resume import-portfolio
+import: import-quotes import-reading import-posts import-resume import-portfolio
 
 import-quotes: db
 	$(CLI) import-quotes --file $(CONTENT)/quotes.yaml
+
+import-reading: import-quotes
+	$(CLI) import-reading --file $(CONTENT)/reading.yaml
+
+import-posts: db
+	$(CLI) import-posts --file $(CONTENT)/posts.yaml
 
 import-resume: db
 	$(CLI) import-resume --file $(CONTENT)/resume.yaml

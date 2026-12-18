@@ -12,6 +12,7 @@ publish.workspace = true
 site_domain.workspace = true
 sk_kernel.workspace = true
 
+chrono.workspace = true
 sqlx.workspace = true
 thiserror.workspace = true
 uuid.workspace = true

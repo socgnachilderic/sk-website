@@ -323,6 +323,15 @@ Un bouton pilule teinté « FR » avec un chevron qui pivote de 180° à l'ouver
 ### Boutons icônes
 Ronds, 40px sur papier appuyé (survol filet), 38px sur une teinte d'encre à 6 % dans la barre (11 % au survol). Icônes en trait de 2px. Désactivé : opacité .35.
 
+### Méthode
+Étapes numérotées en mono vermillon d'encre (01 à 08) dans une colonne de 5rem, titre display, texte en graphite, puis « Ce qui en sort » en mono capitales suivi du livrable en encre grasse ; un filet sépare les étapes. La page finit sur la boucle qui ramène la production à la vision, avec une action pleine (les projets) et une secondaire (le contact).
+
+### Carnet de lecture et citation du pied de page
+Chaque livre est une carte (filet, rayon 16px) : titre display, auteur et année en graphite, passage en display 500 derrière un filet vermillon de 2px, référence en mono, puis la note du propriétaire. Le livre visé par l'adresse prend un filet vermillon. En tête du pied de page, un passage tiré au hasard entre guillemets vermillon (« » en français, “ ” en anglais), l'auteur et le titre au trait de crayon vers le carnet, séparé du reste par un filet.
+
+### Publications
+Sur l'accueil, avant le contact : cartes en grille (réseau et mois en mono capitales, titre, extrait en graphite, lien « Lire sur … »). Des liens, jamais d'intégration ; la section n'existe pas sans publication.
+
 ### CV
 Une feuille blanche posée sur la table (filet, pas d'ombre), 920px au plus : en-tête nom, titre en vermillon d'encre, accroche, puis coordonnées publiques en mono ; sections titrées en mono capitales vermillon sur un filet ; chaque entrée en deux colonnes, période et lieu en mono à gauche, titre, organisation et réalisations (puces carrées vermillon) à droite ; technologies en pastilles mono, soulignées en vermillon quand elles mènent à des projets. Au-dessus, hors feuille, les lectures (mêmes pastilles que les filtres des projets) et le bouton d'impression. À l'impression, la feuille seule sur A4, noir sur blanc, 9,5pt, sans entrée coupée.
 

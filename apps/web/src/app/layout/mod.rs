@@ -4,6 +4,7 @@
 mod desk;
 mod drafting;
 mod footer;
+mod footer_quote;
 mod header;
 mod language_menu;
 mod links;

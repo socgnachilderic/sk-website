@@ -35,6 +35,10 @@ pub(crate) enum Page {
     Projects,
     /// The résumé, told from an angle by `?angle=…`.
     Resume,
+    /// How the owner leads a project, from the need to production.
+    Method,
+    /// The reading notebook: books and the passage kept from each.
+    Reading,
     /// `/admin`, the way in: it leads to the account, or to signing in.
     Admin,
     SignIn,
@@ -44,10 +48,12 @@ pub(crate) enum Page {
 }
 
 impl Page {
-    pub(crate) const ALL: [Self; 8] = [
+    pub(crate) const ALL: [Self; 10] = [
         Self::Home,
         Self::Projects,
         Self::Resume,
+        Self::Method,
+        Self::Reading,
         Self::Admin,
         Self::SignIn,
         Self::SetUp,
@@ -63,6 +69,10 @@ impl Page {
             (Self::Projects, Locale::en) => "/en/projects",
             (Self::Resume, Locale::fr) => "/fr/resume",
             (Self::Resume, Locale::en) => "/en/resume",
+            (Self::Method, Locale::fr) => "/fr/method",
+            (Self::Method, Locale::en) => "/en/method",
+            (Self::Reading, Locale::fr) => "/fr/reading",
+            (Self::Reading, Locale::en) => "/en/reading",
             (Self::Admin, Locale::fr) => "/fr/admin",
             (Self::Admin, Locale::en) => "/en/admin",
             (Self::SignIn, Locale::fr) => "/fr/admin/auth/sign-in",
@@ -80,7 +90,10 @@ impl Page {
     /// signing in nor what lies behind it.
     #[cfg(any(test, feature = "ssr"))]
     pub(crate) fn is_public(self) -> bool {
-        matches!(self, Self::Home | Self::Projects | Self::Resume)
+        matches!(
+            self,
+            Self::Home | Self::Projects | Self::Resume | Self::Method | Self::Reading
+        )
     }
 
     /// The page and language an address leads to, if the table knows it.
@@ -152,6 +165,11 @@ pub(crate) fn resume_skill(lang: Locale, skill: &str) -> String {
     format!("{}#skill-{skill}", Page::Resume.path(lang))
 }
 
+/// The notebook, at one book.
+pub(crate) fn reading_book(lang: Locale, anchor: &str) -> String {
+    format!("{}#{anchor}", Page::Reading.path(lang))
+}
+
 /// The address of the page on screen in another language: the same page when
 /// the table knows it, otherwise the same address under the other language.
 pub(crate) fn translate_path(path: &str, to: Locale) -> String {
@@ -198,7 +216,16 @@ mod tests {
             .into_iter()
             .filter(|page| page.is_public())
             .collect();
-        assert_eq!(public, [Page::Home, Page::Projects, Page::Resume]);
+        assert_eq!(
+            public,
+            [
+                Page::Home,
+                Page::Projects,
+                Page::Resume,
+                Page::Method,
+                Page::Reading
+            ]
+        );
     }
 
     #[test]

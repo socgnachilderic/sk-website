@@ -6,6 +6,8 @@
 //! sk-cli import-quotes --file content/quotes.yaml   # import quotes and the home journey
 //! sk-cli import-portfolio --folder content/portfolio # import case studies and technologies
 //! sk-cli import-resume --file content/resume.yaml   # import the profile and the career catalogue
+//! sk-cli import-reading --file content/reading.yaml # replace the reading notebook (after the quotes)
+//! sk-cli import-posts --file content/posts.yaml     # replace the posts put forward on the home page
 //! sk-cli import-cities --cities cities5000.txt --regions admin1CodesASCII.txt
 //!                                                   # import GeoNames' cities
 //! sk-cli passkey-link                               # print a link to register the owner's passkey
@@ -15,12 +17,14 @@ mod import_cities;
 mod import_portfolio;
 mod import_quotes;
 mod import_resume;
+mod import_site;
 mod passkey_link;
 mod portfolio_files;
 mod quotes_file;
 mod resume_file;
 mod seed;
 mod seed_file;
+mod site_files;
 
 use std::path::PathBuf;
 
@@ -72,6 +76,20 @@ enum Command {
         #[arg(long)]
         file: PathBuf,
     },
+    /// Replace the reading notebook with a YAML file: each book and the
+    /// quote kept from it, which must already be imported.
+    ImportReading {
+        /// Path to the YAML file (see `content-example/reading.yaml`).
+        #[arg(long)]
+        file: PathBuf,
+    },
+    /// Replace the publications put forward on the home page with a YAML
+    /// file: links out to the owner's social networks.
+    ImportPosts {
+        /// Path to the YAML file (see `content-example/posts.yaml`).
+        #[arg(long)]
+        file: PathBuf,
+    },
     /// Replace the cities offered by the city field with GeoNames' dumps
     /// (fetched by `apps/cli/geonames/fetch.sh`).
     ImportCities {
@@ -116,6 +134,8 @@ async fn main() -> anyhow::Result<()> {
         Command::ImportQuotes { file } => import_quotes::run(pool, &file).await,
         Command::ImportPortfolio { folder } => import_portfolio::run(pool, &folder).await,
         Command::ImportResume { file } => import_resume::run(pool, &file).await,
+        Command::ImportReading { file } => import_site::reading(pool, &file).await,
+        Command::ImportPosts { file } => import_site::posts(pool, &file).await,
         Command::ImportCities { cities, regions } => {
             import_cities::run(pool, &cities, &regions).await
         }

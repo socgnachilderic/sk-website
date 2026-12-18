@@ -160,3 +160,126 @@ async fn a_journey_naming_an_unknown_quote_changes_nothing(pool: PgPool) {
     assert_eq!(journey.len(), 1);
     assert_eq!(journey[0].0, JourneyStep::Api);
 }
+
+mod reading_and_posts {
+    use std::collections::BTreeMap;
+
+    use site_domain::{
+        Book, BookText, Network, NotablePost, NotablePostRepository, PostText, Quote,
+        QuoteRepository, QuoteTranslation, ReadingRepository,
+    };
+    use site_infrastructure::postgres::{
+        PgNotablePostRepository, PgQuoteRepository, PgReadingRepository,
+    };
+    use sk_kernel::Language;
+    use sqlx::PgPool;
+
+    fn in_every_language<T: Clone>(value: &T) -> BTreeMap<Language, T> {
+        Language::ALL
+            .into_iter()
+            .map(|language| (language, value.clone()))
+            .collect()
+    }
+
+    fn quote(slug: &str) -> Quote {
+        let text = |note: Option<&str>| {
+            QuoteTranslation::new("Know thyself.", "Delphi", Some("Maxims"), None, note)
+                .expect("a text")
+        };
+        Quote::new(
+            slug.parse().expect("a slug"),
+            "en".parse().expect("a code"),
+            [
+                (Language::English, text(None)),
+                (Language::French, text(Some("traduit de l'anglais"))),
+            ],
+        )
+        .expect("a quote")
+    }
+
+    fn book(slug: &str, passage: &str, note: Option<&str>) -> Book {
+        let text = BookText::new("Maxims", "Delphi", note).expect("a text");
+        Book::new(
+            slug.parse().expect("a slug"),
+            passage.parse().expect("a slug"),
+            Some(2021),
+            in_every_language(&text),
+        )
+        .expect("a book")
+    }
+
+    fn post(slug: &str) -> NotablePost {
+        let text = PostText::new("On boundaries", "Why contexts stay apart.").expect("a text");
+        NotablePost::new(
+            slug.parse().expect("a slug"),
+            Network::GitHub,
+            "https://github.com/example/discussions/1",
+            "2026-10".parse().expect("a month"),
+            in_every_language(&text),
+        )
+        .expect("a post")
+    }
+
+    #[ignore = "requires PostgreSQL: set DATABASE_URL"]
+    #[sqlx::test(migrations = "../../../../migrations")]
+    async fn the_notebook_reads_back_with_its_passages(pool: PgPool) {
+        let quotes = PgQuoteRepository::new(pool.clone());
+        quotes.save(&quote("delphi")).await.expect("saved");
+        quotes.save(&quote("socrates")).await.expect("saved");
+        let reading = PgReadingRepository::new(pool);
+
+        reading
+            .replace_books(&[
+                book("maxims", "delphi", Some("Read twice.")),
+                book("apology", "socrates", None),
+            ])
+            .await
+            .expect("saved");
+        reading
+            .replace_books(&[book("apology", "socrates", None)])
+            .await
+            .expect("replaced");
+
+        assert_eq!(
+            reading.books().await.expect("read"),
+            [(book("apology", "socrates", None), quote("socrates"))]
+        );
+    }
+
+    #[ignore = "requires PostgreSQL: set DATABASE_URL"]
+    #[sqlx::test(migrations = "../../../../migrations")]
+    async fn a_book_without_its_quote_changes_nothing(pool: PgPool) {
+        PgQuoteRepository::new(pool.clone())
+            .save(&quote("delphi"))
+            .await
+            .expect("saved");
+        let reading = PgReadingRepository::new(pool);
+        reading
+            .replace_books(&[book("maxims", "delphi", None)])
+            .await
+            .expect("saved");
+
+        let result = reading
+            .replace_books(&[book("apology", "nowhere", None)])
+            .await;
+
+        assert!(result.is_err());
+        assert_eq!(reading.books().await.expect("read").len(), 1);
+    }
+
+    #[ignore = "requires PostgreSQL: set DATABASE_URL"]
+    #[sqlx::test(migrations = "../../../../migrations")]
+    async fn posts_read_back_in_their_order(pool: PgPool) {
+        let posts = PgNotablePostRepository::new(pool);
+
+        posts
+            .replace_posts(&[post("second"), post("first")])
+            .await
+            .expect("saved");
+
+        assert_eq!(
+            posts.posts().await.expect("read"),
+            [post("second"), post("first")]
+        );
+    }
+}

@@ -4,6 +4,7 @@ use crate::features::profile::OwnerIdentity;
 use crate::i18n::{t_string, use_i18n};
 use crate::shared::components::Logo;
 
+use super::footer_quote::FooterQuote;
 use super::links::{GITHUB_PROFILE, LINKEDIN_PROFILE, PUBLIC_EMAIL, SOURCE_REPOSITORY, mail_to};
 /// The work the 3D character's head comes from, and its licence (CC BY 4.0
 /// asks for this credit).
@@ -11,9 +12,9 @@ const HEAD_SOURCE: &str =
     "https://sketchfab.com/3d-models/base-mesh-01-7fd03337ae85486192094b506722375c";
 const HEAD_LICENCE: &str = "https://creativecommons.org/licenses/by/4.0/";
 
-/// The foot of every page: who the owner is, where to follow them, and the
-/// workshop line that links to the source code and credits the 3D character's
-/// head.
+/// The foot of every page: a passage of the reading notebook, who the owner
+/// is, where to follow them, and the workshop line that links to the source
+/// code and credits the 3D character's head.
 #[component]
 pub(crate) fn SiteFooter(owner: OwnerIdentity) -> impl IntoView {
     let i18n = use_i18n();
@@ -22,6 +23,7 @@ pub(crate) fn SiteFooter(owner: OwnerIdentity) -> impl IntoView {
     view! {
         <footer class="site-footer">
             <div class="layout-container">
+                <FooterQuote />
                 <div class="foot">
                     <div>
                         <a class="logo" href="#top" aria-label=move || t_string!(i18n, footer.back_to_top)>

@@ -5172,6 +5172,7 @@ dependencies = [
 name = "site_infrastructure"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "site_domain",
  "sk_kernel",
  "sqlx",

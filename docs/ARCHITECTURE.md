@@ -40,7 +40,7 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 | Contexte | État | Responsabilité |
 |---|---|---|
 | `identity` | en place | Comptes, profil du propriétaire, droits ; accès : mots de passe, codes reçus, passkeys, codes de secours, liens de connexion, sessions. |
-| `site` | en place | Contenus éditoriaux du site : les citations et le parcours d'une requête qu'elles accompagnent. |
+| `site` | en place | Contenus éditoriaux du site : les citations et le parcours d'une requête qu'elles accompagnent, le carnet de lecture (livres et passage retenu de chacun) et les publications des réseaux mises en avant sur l'accueil. |
 | `resume` | en place | Disponibilités du propriétaire (nouveau poste, mission), profil professionnel et catalogue du parcours : expériences, formations, compétences et certifications, racontées sous plusieurs angles ; à venir : présentations composées par candidature dans l'administration. |
 | `geography` | en place | Pays (keshvar : noms en français et en anglais, drapeaux, indicatifs) et villes de GeoNames, cherchés par le début de leur nom. |
 | `portfolio` | en place | Études de cas des projets (faits, chiffres, récit structuré, schémas SVG) et technologies qui les relient. |
@@ -179,6 +179,18 @@ docs/
   (`?technology=…&kind=…`) ; chaque technologie a sa page. Un brouillon n'est
   visible que du propriétaire ; seules les études publiées entrent dans le plan
   du site. Un projet client ou employeur n'est publié qu'avec son accord.
+- **Carnet de lecture et publications.** Un livre du carnet garde un passage :
+  une citation de la bibliothèque (`sk-cli import-reading`, après les
+  citations). Le pied de chaque page en tire une au hasard, côté serveur, à
+  chaque visite, et renvoie à son livre (`/fr/reading#book-…`) ; le cas
+  d'usage reçoit le tirage en paramètre et reste déterministe. Les
+  publications mises en avant sur l'accueil (`sk-cli import-posts`) sont de
+  simples liens sortants en https avec un court texte par langue : jamais de
+  widget ni de script d'un réseau, donc aucun pistage ; la section disparaît
+  tant qu'il n'y en a pas. La page Méthode (`/fr/method`) suit la démarche du
+  propriétaire, de la vision à la supervision ; son texte vit dans les
+  traductions, comme celui de l'accueil, jusqu'au CMS. Ces contenus
+  deviendront éditables dans l'administration.
 - **Un catalogue, plusieurs angles.** Chaque expérience, formation, compétence
   ou certification est saisie une fois, dans chaque langue du site, et peut se
   raconter sous plusieurs angles (`leadership`, `management`…) : un angle

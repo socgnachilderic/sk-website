@@ -1,4 +1,4 @@
-use sk_kernel::Language;
+use sk_kernel::{InvalidValue, Language};
 
 /// A value rejected because it breaks a domain invariant.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -26,6 +26,38 @@ pub enum ValidationError {
 
     #[error("the {language} text is the original: it takes no translation note")]
     UnexpectedTranslationNote { language: Language },
+
+    #[error(transparent)]
+    Value(#[from] InvalidValue),
+
+    #[error("{what} has no {language} text")]
+    MissingText { what: String, language: Language },
+
+    #[error("`{value}` is not a year")]
+    InvalidYear { value: String },
+
+    #[error("`{href}` is not an https address")]
+    InvalidLink { href: String },
+
+    #[error("`{value}` is not a known network: linkedin, github, x, mastodon, youtube or blog")]
+    UnknownNetwork { value: String },
+}
+
+/// Every language of the site has a value in `texts`.
+pub(crate) fn every_language<T>(
+    what: &str,
+    texts: &std::collections::BTreeMap<Language, T>,
+) -> Result<(), ValidationError> {
+    match Language::ALL
+        .into_iter()
+        .find(|language| !texts.contains_key(language))
+    {
+        Some(language) => Err(ValidationError::MissingText {
+            what: what.to_owned(),
+            language,
+        }),
+        None => Ok(()),
+    }
 }
 
 /// Trims `value` and rejects it when nothing is left.

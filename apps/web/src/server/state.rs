@@ -23,8 +23,13 @@ use portfolio_infrastructure::postgres::PgPortfolioRepository;
 use resume_application::catalogue::{GetProfileHandler, GetResumeHandler};
 use resume_application::{GetAvailabilitiesHandler, StateAvailabilityHandler};
 use resume_infrastructure::postgres::{PgAvailabilityRepository, PgCatalogueRepository};
-use site_application::queries::GetJourneyQuotesHandler;
-use site_infrastructure::postgres::PgQuoteRepository;
+use site_application::queries::{
+    GetFooterQuoteHandler, GetJourneyQuotesHandler, GetNotablePostsHandler,
+    GetReadingNotebookHandler,
+};
+use site_infrastructure::postgres::{
+    PgNotablePostRepository, PgQuoteRepository, PgReadingRepository,
+};
 use sqlx::PgPool;
 
 use super::SiteConfig;
@@ -41,6 +46,9 @@ type Throttle = PgThrottleRepository;
 pub struct AppState {
     pub(crate) get_owner_profile: Arc<GetOwnerProfileHandler<Accounts>>,
     pub(crate) get_journey_quotes: Arc<GetJourneyQuotesHandler<PgQuoteRepository>>,
+    pub(crate) get_reading_notebook: Arc<GetReadingNotebookHandler<PgReadingRepository>>,
+    pub(crate) get_footer_quote: Arc<GetFooterQuoteHandler<PgReadingRepository>>,
+    pub(crate) get_notable_posts: Arc<GetNotablePostsHandler<PgNotablePostRepository>>,
     pub(crate) access: Arc<AccessQueryHandler<Accounts, Access>>,
     pub(crate) access_overview: Arc<GetAccessOverviewHandler<Access>>,
     pub(crate) enrolment: Arc<PasskeyEnrolmentHandler<Accounts, Access, WebauthnCeremony>>,
@@ -82,6 +90,8 @@ impl AppState {
         let access = Arc::new(PgAccessRepository::new(pool.clone()));
         let throttle = Arc::new(PgThrottleRepository::new(pool.clone()));
         let quotes = Arc::new(PgQuoteRepository::new(pool.clone()));
+        let reading = Arc::new(PgReadingRepository::new(pool.clone()));
+        let posts = Arc::new(PgNotablePostRepository::new(pool.clone()));
         let availabilities = Arc::new(PgAvailabilityRepository::new(pool.clone()));
         let cities = Arc::new(PgCityRepository::new(pool.clone()));
         let catalogue = Arc::new(PgCatalogueRepository::new(pool.clone()));
@@ -99,6 +109,9 @@ impl AppState {
         Ok(Self {
             get_owner_profile: Arc::new(GetOwnerProfileHandler::new(accounts.clone())),
             get_journey_quotes: Arc::new(GetJourneyQuotesHandler::new(quotes)),
+            get_reading_notebook: Arc::new(GetReadingNotebookHandler::new(reading.clone())),
+            get_footer_quote: Arc::new(GetFooterQuoteHandler::new(reading)),
+            get_notable_posts: Arc::new(GetNotablePostsHandler::new(posts)),
             access: Arc::new(AccessQueryHandler::new(accounts.clone(), access.clone())),
             access_overview: Arc::new(GetAccessOverviewHandler::new(access.clone())),
             enrolment: Arc::new(PasskeyEnrolmentHandler::new(

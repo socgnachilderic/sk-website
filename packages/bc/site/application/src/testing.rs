@@ -8,7 +8,10 @@
 use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use site_domain::{JourneyStep, Quote, QuoteRepository, QuoteSlug, QuoteTranslation};
+use site_domain::{
+    Book, BookText, JourneyStep, Network, NotablePost, NotablePostRepository, PostText, Quote,
+    QuoteRepository, QuoteSlug, QuoteTranslation, ReadingRepository,
+};
 use sk_kernel::{Language, RepositoryError};
 
 /// Keeps quotes and the journey in memory; enough to exercise the use cases
@@ -80,4 +83,87 @@ pub(crate) fn quote(slug: &str) -> Quote {
 
 pub(crate) fn slug(value: &str) -> QuoteSlug {
     value.parse().expect("valid slug")
+}
+
+/// Keeps the reading notebook in memory, each book with its quote.
+#[derive(Debug, Default)]
+pub(crate) struct InMemoryReading {
+    books: Mutex<Vec<(Book, Quote)>>,
+}
+
+impl InMemoryReading {
+    pub(crate) fn store(&self, books: Vec<(Book, Quote)>) {
+        *lock(&self.books) = books;
+    }
+
+    pub(crate) fn slugs(&self) -> Vec<String> {
+        lock(&self.books)
+            .iter()
+            .map(|(book, _)| book.slug().to_string())
+            .collect()
+    }
+}
+
+impl ReadingRepository for InMemoryReading {
+    async fn replace_books(&self, books: &[Book]) -> Result<(), RepositoryError> {
+        let stored = books
+            .iter()
+            .map(|book| (book.clone(), quote(book.passage().as_str())))
+            .collect();
+        self.store(stored);
+        Ok(())
+    }
+
+    async fn books(&self) -> Result<Vec<(Book, Quote)>, RepositoryError> {
+        Ok(lock(&self.books).clone())
+    }
+}
+
+/// Keeps the publications in memory.
+#[derive(Debug, Default)]
+pub(crate) struct InMemoryPosts {
+    posts: Mutex<Vec<NotablePost>>,
+}
+
+impl NotablePostRepository for InMemoryPosts {
+    async fn replace_posts(&self, posts: &[NotablePost]) -> Result<(), RepositoryError> {
+        *lock(&self.posts) = posts.to_vec();
+        Ok(())
+    }
+
+    async fn posts(&self) -> Result<Vec<NotablePost>, RepositoryError> {
+        Ok(lock(&self.posts).clone())
+    }
+}
+
+fn in_every_language<T: Clone>(value: &T) -> BTreeMap<Language, T> {
+    Language::ALL
+        .into_iter()
+        .map(|language| (language, value.clone()))
+        .collect()
+}
+
+/// A book that keeps the quote `passage`.
+pub(crate) fn book(slug: &str, passage: &str) -> Book {
+    let text = BookText::new("Know Thyself", "Delphi", None).expect("a text");
+    Book::new(
+        slug.parse().expect("a slug"),
+        passage.parse().expect("a slug"),
+        Some(2020),
+        in_every_language(&text),
+    )
+    .expect("a book")
+}
+
+/// A post on `LinkedIn`, of November 2026.
+pub(crate) fn post(slug: &str) -> NotablePost {
+    let text = PostText::new("On boundaries", "Why contexts stay apart.").expect("a text");
+    NotablePost::new(
+        slug.parse().expect("a slug"),
+        Network::LinkedIn,
+        "https://www.linkedin.com/posts/example",
+        "2026-11".parse().expect("a month"),
+        in_every_language(&text),
+    )
+    .expect("a post")
 }

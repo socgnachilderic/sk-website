@@ -13,6 +13,15 @@ pub enum SiteError {
     #[error("the journey names the quote `{0}`, which does not exist")]
     UnknownQuote(QuoteSlug),
 
+    #[error("the book `{0}` is listed twice")]
+    DuplicateBook(String),
+
+    #[error("the book `{book}` keeps the quote `{quote}`, which does not exist")]
+    UnknownPassage { book: String, quote: QuoteSlug },
+
+    #[error("the post `{0}` is listed twice")]
+    DuplicatePost(String),
+
     #[error(transparent)]
     Repository(#[from] RepositoryError),
 }

@@ -194,6 +194,11 @@
         "delivery": "CI / CD",
         "monitoring": "Monitoring"
       }
+    },
+    "posts": {
+      "layer": "Elsewhere",
+      "heading": "A few posts",
+      "read_on": "Read on {{ network }}"
     }
   },
   "drafting": {
@@ -214,7 +219,8 @@
     "back_to_top": "Back to top",
     "copyright": "© 2026 {{ name }}",
     "head_credit": "Head of the 3D character:",
-    "head_credit_author": "by Ncubate Studios, under"
+    "head_credit_author": "by Ncubate Studios, under",
+    "from_notebook": "From my reading notebook"
   },
   "not_found": {
     "title": "Page not found · {{ name }}",
@@ -544,5 +550,66 @@
     "certifications": "Certifications",
     "empty": "The résumé is not published yet.",
     "unavailable": "The résumé is unavailable for a moment. Try again shortly."
+  },
+  "method": {
+    "title": "Method · {{ name }}",
+    "kicker": "Method",
+    "heading": "From the need to production, and back",
+    "lede": "How I lead a project: each step answers a question and yields something concrete that the next one builds on.",
+    "output": "What comes out:",
+    "steps": {
+      "vision": {
+        "title": "Product vision",
+        "body": "I start from the why: a Product Vision Board, or a Value Proposition Canvas, with a study of competitors and of what already exists.",
+        "output": "a shared vision and its measures of success."
+      },
+      "impact_mapping": {
+        "title": "Impact mapping",
+        "body": "I tie the goal to the actors and the changes in behaviour we expect, and only then to deliverables.",
+        "output": "deliverables ranked by their measurable impact."
+      },
+      "personas": {
+        "title": "Personas",
+        "body": "I give the users a face: their needs, their constraints, their day-to-day.",
+        "output": "the people we design for."
+      },
+      "event_storming": {
+        "title": "Event storming",
+        "body": "With the client, in front of a wall of sticky notes, we tell the business as events. The shared language is born there, and commands, queries and events go into the code as they are.",
+        "output": "the domain's language and its boundaries."
+      },
+      "story_mapping": {
+        "title": "Story mapping",
+        "body": "The events become a user journey, cut into slices that ship end to end.",
+        "output": "the scope of the first useful product."
+      },
+      "example_mapping": {
+        "title": "Example mapping",
+        "body": "Each story is sharpened by rules and examples written in Gherkin: they become the acceptance tests, and the code moves forward test first.",
+        "output": "executable acceptance criteria."
+      },
+      "delivery": {
+        "title": "Continuous integration and delivery",
+        "body": "Every change passes the tests and ships through the pipeline, onto environments described as code.",
+        "output": "a product shipped often, without ceremony."
+      },
+      "monitoring": {
+        "title": "Monitoring",
+        "body": "Logs, metrics and alerts tell what users go through in production.",
+        "output": "decisions grounded in what production measures."
+      }
+    },
+    "loop_heading": "And the loop starts again",
+    "loop_body": "What production measures goes back to the vision: the measures set during impact mapping are checked in operation, and the story map is reordered. A request lasts a second; a product, years.",
+    "projects": "See the method at work"
+  },
+  "reading": {
+    "title": "Reading notebook · {{ name }}",
+    "kicker": "Reading notebook",
+    "heading": "What I read, and what I keep",
+    "lede": "Books that mattered, and for each the passage I come back to. One of them closes every page of the site.",
+    "finished": "read in {{ year }}",
+    "empty": "The notebook is still empty.",
+    "unavailable": "The notebook is unavailable for a moment. Try again shortly."
   }
 }

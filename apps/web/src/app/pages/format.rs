@@ -22,7 +22,7 @@ fn month(locale: Locale, number: &str) -> &'static str {
 }
 
 /// `2026-11` as « nov. 2026 » or "Nov 2026".
-fn year_month(locale: Locale, value: &str) -> String {
+pub(crate) fn year_month(locale: Locale, value: &str) -> String {
     match value.split_once('-') {
         Some((year, number)) => format!("{} {year}", month(locale, number)),
         None => value.to_owned(),
