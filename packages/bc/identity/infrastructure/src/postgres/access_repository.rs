@@ -55,6 +55,7 @@ struct LoginLinkRow {
     token_hash: Vec<u8>,
     account_id: Uuid,
     purpose: String,
+    target: Option<Uuid>,
     expires_at: DateTime<Utc>,
     used_at: Option<DateTime<Utc>>,
 }
@@ -75,6 +76,7 @@ impl TryFrom<LoginLinkRow> for LoginLink {
             hash(&row.token_hash, "login link of account", account)?,
             AccountId::from_uuid(account),
             purpose,
+            row.target,
             row.expires_at,
             row.used_at,
         ))
@@ -430,12 +432,13 @@ impl AccessRepository for PgAccessRepository {
 
     async fn insert_login_link(&self, link: &LoginLink) -> Result<(), RepositoryError> {
         sqlx::query(
-            "INSERT INTO login_links (token_hash, account_id, purpose, expires_at, used_at) \
-             VALUES ($1, $2, $3, $4, $5)",
+            "INSERT INTO login_links (token_hash, account_id, purpose, target, expires_at, used_at) \
+             VALUES ($1, $2, $3, $4, $5, $6)",
         )
         .bind(link.hash().as_bytes())
         .bind(link.account().as_uuid())
         .bind(link.purpose().code())
+        .bind(link.target())
         .bind(link.expires_at())
         .bind(link.used_at())
         .execute(&self.pool)
@@ -444,12 +447,31 @@ impl AccessRepository for PgAccessRepository {
         Ok(())
     }
 
+    async fn count_login_links(
+        &self,
+        account: AccountId,
+        purpose: LinkPurpose,
+        since: DateTime<Utc>,
+    ) -> Result<usize, RepositoryError> {
+        let count: i64 = sqlx::query_scalar(
+            "SELECT count(*) FROM login_links \
+             WHERE account_id = $1 AND purpose = $2 AND created_at >= $3",
+        )
+        .bind(account.as_uuid())
+        .bind(purpose.code())
+        .bind(since)
+        .fetch_one(&self.pool)
+        .await
+        .map_err(RepositoryError::storage)?;
+        usize::try_from(count).map_err(RepositoryError::storage)
+    }
+
     async fn find_login_link(
         &self,
         hash: SecretHash,
     ) -> Result<Option<LoginLink>, RepositoryError> {
         sqlx::query_as::<_, LoginLinkRow>(
-            "SELECT token_hash, account_id, purpose, expires_at, used_at \
+            "SELECT token_hash, account_id, purpose, target, expires_at, used_at \
              FROM login_links WHERE token_hash = $1",
         )
         .bind(hash.as_bytes())

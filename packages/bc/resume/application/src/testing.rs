@@ -9,11 +9,13 @@ use std::sync::Mutex;
 
 use resume_domain::{
     Availability, AvailabilityRepository, CatalogueItem, CatalogueRepository, OwnerProfile,
-    Presentation, PresentationId, PresentationRepository, SkillGroup,
+    Presentation, PresentationId, PresentationRepository, PresentationSnapshot, SkillGroup,
+    SnapshotId, SnapshotRepository, ViewEvent,
 };
 use sk_kernel::{Language, RepositoryError};
 
 use crate::presentation::{ProjectCard, ProjectDirectory};
+use crate::sent::{ReaderAccess, ReaderAccessCheck};
 
 #[derive(Debug, Default)]
 pub(crate) struct InMemoryAvailabilityRepository {
@@ -171,6 +173,98 @@ impl ProjectDirectory for FixedProjects {
                 technologies: vec!["rust".to_owned()],
             })
             .collect())
+    }
+}
+
+/// Sent presentations and their views, in memory.
+#[derive(Debug, Default)]
+pub(crate) struct InMemorySnapshots {
+    snapshots: Mutex<Vec<PresentationSnapshot>>,
+    pub(crate) views: Mutex<Vec<ViewEvent>>,
+}
+
+impl InMemorySnapshots {
+    pub(crate) fn view_count(&self) -> usize {
+        self.views
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .len()
+    }
+}
+
+impl SnapshotRepository for InMemorySnapshots {
+    async fn add(&self, snapshot: &PresentationSnapshot) -> Result<(), RepositoryError> {
+        self.snapshots
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .push(snapshot.clone());
+        Ok(())
+    }
+
+    async fn find(&self, id: SnapshotId) -> Result<Option<PresentationSnapshot>, RepositoryError> {
+        Ok(self
+            .snapshots
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .iter()
+            .find(|snapshot| snapshot.id == id)
+            .cloned())
+    }
+
+    async fn of_presentation(
+        &self,
+        presentation: PresentationId,
+    ) -> Result<Vec<PresentationSnapshot>, RepositoryError> {
+        Ok(self
+            .snapshots
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .iter()
+            .rev()
+            .filter(|snapshot| snapshot.presentation == Some(presentation))
+            .cloned()
+            .collect())
+    }
+
+    async fn record_view(&self, view: ViewEvent) -> Result<(), RepositoryError> {
+        self.views
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .push(view);
+        Ok(())
+    }
+
+    async fn views(&self, snapshot: SnapshotId) -> Result<Vec<ViewEvent>, RepositoryError> {
+        Ok(self
+            .views
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .iter()
+            .rev()
+            .filter(|view| view.snapshot == snapshot)
+            .copied()
+            .collect())
+    }
+}
+
+/// One account's access to every sent presentation; everyone else has none.
+#[derive(Debug)]
+pub(crate) struct FixedAccess {
+    pub(crate) account: uuid::Uuid,
+    pub(crate) access: ReaderAccess,
+}
+
+impl ReaderAccessCheck for FixedAccess {
+    async fn access(
+        &self,
+        account: uuid::Uuid,
+        _snapshot: SnapshotId,
+    ) -> Result<ReaderAccess, RepositoryError> {
+        Ok(if account == self.account {
+            self.access
+        } else {
+            ReaderAccess::None
+        })
     }
 }
 

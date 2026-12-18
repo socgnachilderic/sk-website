@@ -25,6 +25,9 @@ pub enum ValidationError {
 
     #[error("a password needs {min} to {max} characters")]
     WeakPassword { min: usize, max: usize },
+
+    #[error("an access ends after now and within a year")]
+    InvalidAccessEnd,
 }
 
 /// Trims `value` and rejects it when nothing is left.

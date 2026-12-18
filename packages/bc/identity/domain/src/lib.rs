@@ -8,9 +8,10 @@
 pub mod access;
 mod account;
 mod error;
+pub mod invitation;
 mod repository;
 pub mod value_objects;
 
-pub use account::{Account, Profile};
+pub use account::{Account, PersonalDetails, Profile};
 pub use error::ValidationError;
-pub use repository::AccountRepository;
+pub use repository::{AccountRepository, InvitationRepository};

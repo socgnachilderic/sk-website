@@ -7,18 +7,20 @@ use identity_domain::access::{
     PasskeyName, Password, ProviderLink, RecoveryCodes, Session, StoredCredential,
 };
 use identity_domain::value_objects::{Email, JobTitle, Location, PersonName};
-use identity_domain::{Account, AccountRepository, Profile};
+use identity_domain::{Account, AccountRepository, PersonalDetails, Profile};
 use identity_infrastructure::postgres::{PgAccessRepository, PgAccountRepository};
 use sqlx::PgPool;
 
 async fn owner(pool: &PgPool) -> Account {
     let owner = Account::register_owner(Profile {
         name: PersonName::new("Ada", "Lovelace").expect("valid name"),
-        job_title: JobTitle::new("Developer").expect("valid job title"),
-        birthdate: "1815-12-10".parse().expect("valid birthdate"),
         email: Email::parse("owner@example.com").expect("valid email"),
-        phone_number: "+44 2079460000".parse().expect("valid phone number"),
-        location: Location::new("United Kingdom", "London").expect("valid location"),
+        phone_number: Some("+44 2079460000".parse().expect("valid phone number")),
+        details: Some(PersonalDetails {
+            job_title: JobTitle::new("Developer").expect("valid job title"),
+            birthdate: "1815-12-10".parse().expect("valid birthdate"),
+            location: Location::new("United Kingdom", "London").expect("valid location"),
+        }),
     });
     PgAccountRepository::new(pool.clone())
         .insert(&owner)

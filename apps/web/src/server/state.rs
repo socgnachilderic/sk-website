@@ -9,22 +9,24 @@ use identity_application::commands::{
     CredentialsHandler, PasskeyEnrolmentHandler, RenewRecoveryCodesHandler, SessionHandler,
     SetPasswordHandler, SetUpHandler, SignInHandler, Throttled,
 };
+use identity_application::invitations::{InvitationCommandHandler, InvitationQueryHandler};
 use identity_application::queries::{
     AccessQueryHandler, GetAccessOverviewHandler, GetOwnerProfileHandler,
 };
-use identity_infrastructure::delivery::CodeDelivery;
+use identity_infrastructure::delivery::{CodeDelivery, LinkDelivery};
 use identity_infrastructure::identity_provider::ConfiguredProvider;
 use identity_infrastructure::postgres::{
-    PgAccessRepository, PgAccountRepository, PgThrottleRepository,
+    PgAccessRepository, PgAccountRepository, PgInvitationRepository, PgThrottleRepository,
 };
 use identity_infrastructure::webauthn::{InvalidRelyingParty, WebauthnCeremony};
 use portfolio_application::queries::PortfolioQueryHandler;
 use portfolio_infrastructure::postgres::PgPortfolioRepository;
 use resume_application::catalogue::{GetProfileHandler, GetResumeHandler};
 use resume_application::presentation::{PresentationCommandHandler, PresentationQueryHandler};
+use resume_application::sent::{FreezePresentationHandler, ReadSentPresentationHandler};
 use resume_application::{GetAvailabilitiesHandler, StateAvailabilityHandler};
 use resume_infrastructure::postgres::{
-    PgAvailabilityRepository, PgCatalogueRepository, PgPresentationRepository,
+    PgAvailabilityRepository, PgCatalogueRepository, PgPresentationRepository, PgSnapshotRepository,
 };
 use site_application::queries::{
     GetFooterQuoteHandler, GetJourneyQuotesHandler, GetNotablePostsHandler,
@@ -35,8 +37,9 @@ use site_infrastructure::postgres::{
 };
 use sqlx::PgPool;
 
-use super::SiteConfig;
 use super::projects::PortfolioProjects;
+use super::readers::InvitedReaders;
+use super::{Deliveries, SiteConfig};
 
 type Accounts = PgAccountRepository;
 type Access = PgAccessRepository;
@@ -45,6 +48,8 @@ type Credentials = CredentialsHandler<Accounts, Access, CodeDelivery, Provider>;
 type Throttle = PgThrottleRepository;
 type Presentations = PgPresentationRepository;
 type Catalogue = PgCatalogueRepository;
+type Invitations = PgInvitationRepository;
+type Snapshots = PgSnapshotRepository;
 
 /// Dependency container, cloned into every request: the use case handlers,
 /// built once at start-up, and the site settings.
@@ -82,6 +87,11 @@ pub struct AppState {
         Arc<PresentationQueryHandler<Presentations, Catalogue, PortfolioProjects>>,
     pub(crate) compose_presentation:
         Arc<PresentationCommandHandler<Presentations, Catalogue, PortfolioProjects>>,
+    pub(crate) freeze_presentation:
+        Arc<FreezePresentationHandler<Presentations, Catalogue, PortfolioProjects, Snapshots>>,
+    pub(crate) read_sent_presentation: Arc<ReadSentPresentationHandler<Snapshots, InvitedReaders>>,
+    pub(crate) invitations: Arc<InvitationQueryHandler<Accounts, Access, Invitations>>,
+    pub(crate) invite: Arc<InvitationCommandHandler<Accounts, Access, Invitations, LinkDelivery>>,
     site: SiteConfig,
 }
 
@@ -93,9 +103,10 @@ impl AppState {
     pub fn new(
         pool: PgPool,
         site: SiteConfig,
-        delivery: CodeDelivery,
+        deliveries: Deliveries,
         provider: ConfiguredProvider,
     ) -> Result<Self, InvalidRelyingParty> {
+        let Deliveries { codes, links } = deliveries;
         let accounts = Arc::new(PgAccountRepository::new(pool.clone()));
         let access = Arc::new(PgAccessRepository::new(pool.clone()));
         let throttle = Arc::new(PgThrottleRepository::new(pool.clone()));
@@ -106,6 +117,13 @@ impl AppState {
         let cities = Arc::new(PgCityRepository::new(pool.clone()));
         let catalogue = Arc::new(PgCatalogueRepository::new(pool.clone()));
         let presentations = Arc::new(PgPresentationRepository::new(pool.clone()));
+        let snapshots = Arc::new(PgSnapshotRepository::new(pool.clone()));
+        let invitations = Arc::new(PgInvitationRepository::new(pool.clone()));
+        let invitation_queries = Arc::new(InvitationQueryHandler::new(
+            accounts.clone(),
+            access.clone(),
+            invitations.clone(),
+        ));
         let portfolio = Arc::new(PortfolioQueryHandler::new(Arc::new(
             PgPortfolioRepository::new(pool),
         )));
@@ -116,7 +134,7 @@ impl AppState {
         let credentials = Arc::new(CredentialsHandler::new(
             accounts.clone(),
             access.clone(),
-            Arc::new(delivery),
+            Arc::new(codes),
             provider.clone(),
         ));
         let sessions = Arc::new(SessionHandler::new(access.clone()));
@@ -148,7 +166,7 @@ impl AppState {
             set_password: Arc::new(SetPasswordHandler::new(access.clone(), provider)),
             recovery: Arc::new(Throttled::new(sessions.clone(), throttle)),
             sessions,
-            renew_recovery_codes: Arc::new(RenewRecoveryCodesHandler::new(access)),
+            renew_recovery_codes: Arc::new(RenewRecoveryCodesHandler::new(access.clone())),
             get_availabilities: Arc::new(GetAvailabilitiesHandler::new(availabilities.clone())),
             state_availability: Arc::new(StateAvailabilityHandler::new(availabilities)),
             get_profile: Arc::new(GetProfileHandler::new(catalogue.clone())),
@@ -159,10 +177,27 @@ impl AppState {
                 projects.clone(),
             )),
             compose_presentation: Arc::new(PresentationCommandHandler::new(
+                presentations.clone(),
+                catalogue.clone(),
+                projects.clone(),
+            )),
+            freeze_presentation: Arc::new(FreezePresentationHandler::new(
                 presentations,
                 catalogue,
                 projects,
+                snapshots.clone(),
             )),
+            read_sent_presentation: Arc::new(ReadSentPresentationHandler::new(
+                snapshots,
+                Arc::new(InvitedReaders::new(invitation_queries.clone())),
+            )),
+            invite: Arc::new(InvitationCommandHandler::new(
+                accounts.clone(),
+                access.clone(),
+                invitations,
+                Arc::new(links),
+            )),
+            invitations: invitation_queries,
             search_countries: Arc::new(SearchCountriesHandler::new(countries.clone())),
             search_cities: Arc::new(SearchCitiesHandler::new(cities.clone())),
             resolve_place: Arc::new(ResolvePlaceHandler::new(countries, cities)),

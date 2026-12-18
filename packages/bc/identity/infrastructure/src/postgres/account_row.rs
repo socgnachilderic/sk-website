@@ -2,7 +2,7 @@ use chrono::NaiveDate;
 use identity_domain::value_objects::{
     AccountId, Birthdate, Email, JobTitle, Location, PersonName, PhoneNumber,
 };
-use identity_domain::{Account, Profile, ValidationError};
+use identity_domain::{Account, PersonalDetails, Profile, ValidationError};
 use sk_kernel::{Grant, Language, RepositoryError};
 use uuid::Uuid;
 
@@ -12,12 +12,12 @@ pub(super) struct AccountRow {
     pub(super) account_id: Uuid,
     pub(super) first_name: String,
     pub(super) last_name: String,
-    pub(super) jobs: String,
-    pub(super) birthdate: NaiveDate,
+    pub(super) jobs: Option<String>,
+    pub(super) birthdate: Option<NaiveDate>,
     pub(super) email: Option<String>,
     pub(super) phone_number: Option<String>,
-    pub(super) country: String,
-    pub(super) city: String,
+    pub(super) country: Option<String>,
+    pub(super) city: Option<String>,
     pub(super) language: String,
     pub(super) grants: Vec<String>,
 }
@@ -34,18 +34,26 @@ impl TryFrom<AccountRow> for Account {
         let missing = |column: &str| corrupted(&format!("`{column}` is null"));
 
         let email = row.email.as_deref().ok_or_else(|| missing("email"))?;
-        let phone_number = row
-            .phone_number
-            .as_deref()
-            .ok_or_else(|| missing("phone_number"))?;
+        let details = match (row.jobs, row.birthdate, row.country, row.city) {
+            (Some(jobs), Some(birthdate), Some(country), Some(city)) => Some(PersonalDetails {
+                job_title: JobTitle::new(&jobs).map_err(invalid)?,
+                birthdate: Birthdate::new(birthdate),
+                location: Location::new(&country, &city).map_err(invalid)?,
+            }),
+            (None, None, None, None) => None,
+            _ => return Err(missing("part of the personal details")),
+        };
 
         let profile = Profile {
             name: PersonName::new(&row.first_name, &row.last_name).map_err(invalid)?,
-            job_title: JobTitle::new(&row.jobs).map_err(invalid)?,
-            birthdate: Birthdate::new(row.birthdate),
             email: Email::parse(email).map_err(invalid)?,
-            phone_number: phone_number.parse::<PhoneNumber>().map_err(invalid)?,
-            location: Location::new(&row.country, &row.city).map_err(invalid)?,
+            phone_number: row
+                .phone_number
+                .as_deref()
+                .map(str::parse::<PhoneNumber>)
+                .transpose()
+                .map_err(invalid)?,
+            details,
         };
         let language = row
             .language

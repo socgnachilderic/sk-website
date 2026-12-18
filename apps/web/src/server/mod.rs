@@ -5,10 +5,12 @@ mod auth_link;
 mod caching;
 mod config;
 mod delivery;
+mod entry_link;
 pub(crate) mod highlight;
 mod identity_provider;
 pub mod logging;
 mod projects;
+mod readers;
 mod seo;
 pub(crate) mod session;
 mod state;
@@ -24,7 +26,7 @@ use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetReques
 use crate::app::{App, shell};
 use caching::CachePolicy;
 pub use config::{InvalidOrigin, SiteConfig};
-pub use delivery::{InvalidDelivery, code_delivery_from_env};
+pub use delivery::{Deliveries, InvalidDelivery, deliveries_from_env};
 pub use identity_provider::{InvalidProvider, identity_provider_from_env};
 pub use state::AppState;
 
@@ -37,6 +39,7 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
         move || provide_context(state.clone())
     };
     let link_state = state.clone();
+    let entry_state = state.clone();
     let origin = state.site().origin().to_owned();
     let sitemap_state = state.clone();
     let policy = CachePolicy {
@@ -56,6 +59,10 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
         .route(
             "/admin/auth/link/{secret}",
             get(move |secret, headers| auth_link::open(link_state.clone(), secret, headers)),
+        )
+        .route(
+            "/auth/link/{secret}",
+            get(move |secret, headers| entry_link::open(entry_state.clone(), secret, headers)),
         )
         .leptos_routes_with_context(&options, generate_route_list(App), provide_state.clone(), {
             let options = options.clone();

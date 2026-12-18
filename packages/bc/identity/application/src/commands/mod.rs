@@ -23,3 +23,5 @@ pub use sign_in::{
     FinishSignIn, SessionHandler, SignInHandler, SignInWithRecoveryCode, SignOut, StartSignIn,
 };
 pub use throttled::{Attempt, Throttled};
+
+pub(crate) use sign_in::open_session;

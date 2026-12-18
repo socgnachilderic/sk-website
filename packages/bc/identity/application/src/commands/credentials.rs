@@ -256,6 +256,13 @@ impl<A: AccountRepository, X: AccessRepository, S: OneTimeCodeSender, P: Identit
         let Some(account) = find_account(self.accounts.as_ref(), &identifier).await? else {
             return Ok(());
         };
+        let profile = account.profile();
+        // An account known by its phone has a phone number.
+        let to = match (channel, &profile.phone_number) {
+            (Channel::Email, _) => profile.email.as_str().to_owned(),
+            (Channel::Phone, Some(phone)) => phone.to_string(),
+            (Channel::Phone, None) => return Ok(()),
+        };
         let now = Utc::now();
         if let Some(previous) = self.access.latest_one_time_code(account.id()).await?
             && !previous.allows_another(now)
@@ -264,11 +271,6 @@ impl<A: AccountRepository, X: AccessRepository, S: OneTimeCodeSender, P: Identit
         }
         let (code, stored) = OneTimeCode::issue(account.id(), channel, now);
         self.access.replace_one_time_code(&stored).await?;
-        let profile = account.profile();
-        let to = match channel {
-            Channel::Email => profile.email.as_str().to_owned(),
-            Channel::Phone => profile.phone_number.to_string(),
-        };
         self.sender
             .send(&CodeMessage {
                 channel,

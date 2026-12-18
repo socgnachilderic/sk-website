@@ -1,0 +1,158 @@
+use chrono::{TimeDelta, Utc};
+use identity_domain::access::{AccessRepository, LinkPurpose, LoginLink, LoginLinkError, Secret};
+use identity_domain::value_objects::Email;
+use identity_domain::{AccountRepository, InvitationRepository};
+use sk_kernel::{CommandHandler, QueryHandler};
+
+use super::{InvitationCommandHandler, InvitationQueryHandler, LinkPreview, OpenedLink};
+use crate::IdentityError;
+use crate::commands::open_session;
+use crate::ports::{LinkSender, SignInLinkMessage};
+
+/// How many sign-in links an address may ask for in an hour.
+const LINKS_PER_HOUR: usize = 3;
+
+/// The purposes of the links a recruiter is sent.
+fn signs_in(purpose: LinkPurpose) -> bool {
+    matches!(purpose, LinkPurpose::SignIn | LinkPurpose::Invitation)
+}
+
+/// What a sign-in or invitation link would do, without using it.
+#[derive(Debug, Clone)]
+pub struct PreviewLink {
+    pub link: Secret,
+}
+
+impl<A, X, I> QueryHandler<PreviewLink> for InvitationQueryHandler<A, X, I>
+where
+    A: AccountRepository,
+    X: AccessRepository,
+    I: InvitationRepository,
+{
+    type Output = LinkPreview;
+    type Error = IdentityError;
+
+    async fn handle(&self, query: PreviewLink) -> Result<LinkPreview, IdentityError> {
+        let link = self
+            .access
+            .find_login_link(query.link.hash())
+            .await?
+            .filter(|link| signs_in(link.purpose()))
+            .ok_or(IdentityError::UnknownLink)?;
+        link.check(Utc::now())?;
+        let account = self
+            .accounts
+            .find(link.account())
+            .await?
+            .ok_or(IdentityError::UnknownLink)?;
+        Ok(LinkPreview {
+            purpose: link.purpose(),
+            first_name: account.profile().name.first_name().to_owned(),
+            language: account.language(),
+            target: link.target(),
+        })
+    }
+}
+
+/// Uses a sign-in or invitation link: it signs its account in, once, and
+/// an invitation is marked opened.
+#[derive(Debug, Clone)]
+pub struct OpenLink {
+    pub link: Secret,
+}
+
+impl<A, X, I, L> CommandHandler<OpenLink> for InvitationCommandHandler<A, X, I, L>
+where
+    A: AccountRepository,
+    X: AccessRepository,
+    I: InvitationRepository,
+    L: LinkSender,
+{
+    type Output = OpenedLink;
+    type Error = IdentityError;
+
+    async fn handle(&self, command: OpenLink) -> Result<OpenedLink, IdentityError> {
+        let hash = command.link.hash();
+        let link = self
+            .access
+            .find_login_link(hash)
+            .await?
+            .filter(|link| signs_in(link.purpose()))
+            .ok_or(IdentityError::UnknownLink)?;
+        let now = Utc::now();
+        link.check(now)?;
+        if !self.access.use_login_link(hash, now).await? {
+            return Err(LoginLinkError::Used.into());
+        }
+        let account = self
+            .accounts
+            .find(link.account())
+            .await?
+            .ok_or(IdentityError::UnknownLink)?;
+        if let (LinkPurpose::Invitation, Some(resource)) = (link.purpose(), link.target()) {
+            for mut invitation in self
+                .invitations
+                .of_account_to(account.id(), resource)
+                .await?
+            {
+                invitation.open(now);
+                self.invitations.save(&invitation).await?;
+            }
+        }
+        Ok(OpenedLink {
+            session: open_session(self.access.as_ref(), account.id()).await?,
+            language: account.language(),
+            target: link.target(),
+        })
+    }
+}
+
+/// Emails a sign-in link to a recruiter who asks for one. The answer is the
+/// same whether the address is known or not, and past a few links an hour
+/// nothing more is sent. The owner signs in otherwise.
+#[derive(Debug, Clone)]
+pub struct SendSignInLink {
+    pub email: String,
+}
+
+impl<A, X, I, L> CommandHandler<SendSignInLink> for InvitationCommandHandler<A, X, I, L>
+where
+    A: AccountRepository,
+    X: AccessRepository,
+    I: InvitationRepository,
+    L: LinkSender,
+{
+    type Output = ();
+    type Error = IdentityError;
+
+    async fn handle(&self, command: SendSignInLink) -> Result<(), IdentityError> {
+        let email = Email::parse(&command.email)?;
+        let Some(account) = self.accounts.find_by_email(&email).await? else {
+            return Ok(());
+        };
+        if account.is_owner() {
+            return Ok(());
+        }
+        let now = Utc::now();
+        let recent = self
+            .access
+            .count_login_links(account.id(), LinkPurpose::SignIn, now - TimeDelta::hours(1))
+            .await?;
+        if recent >= LINKS_PER_HOUR {
+            tracing::warn!("sign-in links asked for too often: none sent");
+            return Ok(());
+        }
+        let (secret, link) = LoginLink::issue(account.id(), LinkPurpose::SignIn, now);
+        self.access.insert_login_link(&link).await?;
+        self.sender
+            .send_sign_in_link(&SignInLinkMessage {
+                to: email.to_string(),
+                name: account.profile().name.first_name().to_owned(),
+                secret: secret.expose().to_owned(),
+                language: account.language(),
+                valid_for_minutes: LinkPurpose::SignIn.lifetime().num_minutes(),
+            })
+            .await?;
+        Ok(())
+    }
+}

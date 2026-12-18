@@ -34,11 +34,16 @@ pub(super) fn robots(origin: &str) -> Response {
 }
 
 fn robots_txt(origin: &str) -> String {
-    let mut body = String::from("User-agent: *\nDisallow: /api/\nDisallow: /admin/\n");
+    let mut body =
+        String::from("User-agent: *\nDisallow: /api/\nDisallow: /admin/\nDisallow: /auth/\n");
     for page in Page::ALL.into_iter().filter(|page| !page.is_public()) {
         for lang in Locale::ALL {
             _ = writeln!(body, "Disallow: {}", page.path(lang));
         }
+    }
+    // What recruiters are invited to read.
+    for lang in Locale::ALL {
+        _ = writeln!(body, "Disallow: /{}/presentation/", lang.code());
     }
     _ = write!(body, "\nSitemap: {origin}/sitemap.xml\n");
     body
@@ -155,6 +160,8 @@ mod tests {
             "/en/admin/auth/setup",
             "/en/admin/account",
             "/fr/admin/availability",
+            "/auth/",
+            "/fr/presentation/",
         ] {
             assert!(robots.contains(&format!("Disallow: {path}\n")), "{path}");
         }

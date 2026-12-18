@@ -40,7 +40,7 @@ impl OwnerIdentity {
         Self {
             first_name: user.first_name,
             last_name: user.last_name,
-            job_title: user.job_title,
+            job_title: user.job_title.unwrap_or_default(),
             titles: profile
                 .into_iter()
                 .map(|text| (text.language.code().to_owned(), text.title))

@@ -3,7 +3,7 @@
 use anyhow::Context;
 use leptos::prelude::*;
 use sk_web::server::{
-    AppState, SiteConfig, code_delivery_from_env, identity_provider_from_env, logging, router,
+    AppState, SiteConfig, deliveries_from_env, identity_provider_from_env, logging, router,
 };
 use sqlx::PgPool;
 
@@ -22,7 +22,7 @@ async fn main() -> anyhow::Result<()> {
         !site.is_secure() || site.hosting().is_some(),
         "HOSTING_PROVIDER must name the host (name, address, contact) when SITE_URL is https"
     );
-    let delivery = code_delivery_from_env(&site)?;
+    let deliveries = deliveries_from_env(&site)?;
     let provider = identity_provider_from_env()?;
 
     let database_url = std::env::var("DATABASE_URL").context("DATABASE_URL must be set")?;
@@ -30,7 +30,7 @@ async fn main() -> anyhow::Result<()> {
         .await
         .context("cannot connect to the database")?;
 
-    let state = AppState::new(pool, site, delivery, provider)?;
+    let state = AppState::new(pool, site, deliveries, provider)?;
     let app = router(state, leptos_options);
     let listener = tokio::net::TcpListener::bind(address)
         .await

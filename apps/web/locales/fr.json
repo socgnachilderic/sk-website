@@ -389,6 +389,18 @@
       "profile": "profil + mot de passe",
       "create": "créer",
       "created": "compte créé"
+    },
+    "link_request": {
+      "heading": "Recruteur\u202f?",
+      "body": "Recevez un lien de connexion à l'adresse qui a reçu votre invitation. Il vaut un quart d'heure et ne sert qu'une fois.",
+      "email": "Votre e-mail",
+      "send": "Recevoir un lien",
+      "sent": "Si cette adresse a reçu une invitation, un lien de connexion vient de partir.",
+      "invalid": "Saisissez une adresse e-mail valable.",
+      "failed": "Le lien n'a pas pu partir. Réessayez dans quelques minutes.",
+      "expired": "Ce lien a expiré. Demandez-en un nouveau ci-dessous.",
+      "used": "Ce lien a déjà servi. Demandez-en un nouveau ci-dessous.",
+      "unknown": "Ce lien n'est pas valable. Demandez-en un nouveau ci-dessous."
     }
   },
   "account": {
@@ -422,7 +434,11 @@
     "password_button": "Enregistrer le mot de passe",
     "password_saved": "Mot de passe enregistré.",
     "sign_out": "Se déconnecter",
-    "presentations_link": "Mes présentations"
+    "presentations_link": "Mes présentations",
+    "my_presentations": "Vos présentations",
+    "my_presentations_body": "Ce que l'on vous a invité à lire.",
+    "until": "jusqu'au {{ date }}",
+    "ended": "accès terminé"
   },
   "admin": {
     "availability_title": "Disponibilités · {{ name }}",
@@ -692,6 +708,10 @@
     "rights": {
       "heading": "Vos droits",
       "body": "Pour toute question, ou pour accéder à vos données, les corriger ou les faire effacer\u00a0:"
+    },
+    "invitations": {
+      "heading": "Invitations des recruteurs",
+      "body": "Un recruteur invité reçoit par e-mail un lien qui ouvre la présentation préparée pour lui\u00a0: son compte garde son nom, son adresse e-mail et sa langue, l'invitation le nom de son entreprise. Chaque visite de la présentation est enregistrée (le moment seulement), pour savoir quand le relancer\u202f; l'e-mail d'invitation le dit. L'accès dure soixante jours par défaut et peut être retiré à tout moment. Le lien ouvert attend votre clic dans un cookie «\u202fsk_entry\u202f» d'une heure."
     }
   },
   "presentations": {
@@ -741,5 +761,67 @@
       "certification": "Certifications",
       "project": "Projets"
     }
+  },
+  "presentation": {
+    "title": "{{ title }} · {{ name }}",
+    "fallback_title": "Présentation · {{ name }}",
+    "sent_on": "Envoyée le {{ date }}",
+    "parts_heading": "Choisi pour ce poste",
+    "tracking_note": "Vos visites de cette page sont enregistrées (le moment de chacune), pour que {{ name }} sache quand vous relancer. Rien d'autre n'est collecté.",
+    "sign_in_heading": "Cette présentation vous attend",
+    "sign_in_body": "Connectez-vous pour la lire\u00a0: demandez un lien de connexion à l'adresse qui a reçu l'invitation. Aucun mot de passe n'est nécessaire.",
+    "sign_in_link": "Recevoir un lien de connexion",
+    "entry_heading": "Bonjour {{ name }},",
+    "entry_invitation": "{{ name }} vous a préparé une présentation. Ouvrez-la d'un clic\u00a0: aucun mot de passe n'est nécessaire.",
+    "entry_sign_in": "Votre lien de connexion est prêt. Continuez pour retrouver vos présentations.",
+    "entry_open": "Ouvrir la présentation",
+    "entry_continue": "Continuer",
+    "entry_failed": "Ce lien ne fonctionne plus. Demandez-en un nouveau depuis la page de connexion.",
+    "expired_heading": "Cet accès a pris fin",
+    "expired_body": "La période prévue pour lire cette présentation est passée. Écrivez à {{ name }} pour en obtenir un nouvel accès.",
+    "revoked_heading": "Cet accès a été retiré",
+    "revoked_body": "{{ name }} a retiré l'accès à cette présentation. Pour en reparler, écrivez-lui.",
+    "not_found_heading": "Aucune présentation ici",
+    "not_found_body": "Cette adresse ne mène à aucune présentation ouverte à votre compte. Vérifiez le lien reçu, ou écrivez à {{ name }}.",
+    "contact": "Écrire à {{ name }}",
+    "part": {
+      "experience": "Expérience",
+      "education": "Formation",
+      "skill": "Compétence",
+      "certification": "Certification",
+      "project": "Projet"
+    }
+  },
+  "invitations": {
+    "heading": "Invitations",
+    "body": "Inviter un recruteur fige la présentation telle qu'elle est\u00a0: modifier ensuite le catalogue ou la présentation ne change rien pour lui. Il reçoit un e-mail qui l'ouvre d'un clic, sans mot de passe, et l'informe que ses visites sont enregistrées.",
+    "first_name": "Prénom",
+    "last_name": "Nom",
+    "email": "E-mail",
+    "company": "Entreprise",
+    "until": "Accès jusqu'au",
+    "until_hint": "Soixante jours si vous ne choisissez rien.",
+    "invite": "Inviter et envoyer",
+    "invited": "Invitation envoyée.",
+    "failed": "L'invitation n'est pas partie. Vérifiez les champs, puis réessayez.",
+    "owner": "C'est votre propre adresse\u00a0: invitez un recruteur.",
+    "delivery": "L'invitation est enregistrée, mais l'e-mail n'est pas parti. Réessayez l'envoi plus tard.",
+    "empty": "Personne n'est invité pour l'instant.",
+    "invited_on": "invitation du {{ date }}",
+    "expires_on": "accès jusqu'au {{ date }}",
+    "opened_on": "ouverte le {{ date }}",
+    "state": {
+      "sent": "Envoyée",
+      "opened": "Ouverte",
+      "expired": "Expirée",
+      "revoked": "Retirée"
+    },
+    "revoke": "Retirer l'accès",
+    "extend": "Prolonger",
+    "extend_until": "Nouvelle fin d'accès pour {{ name }}",
+    "resend": "Renvoyer le lien",
+    "preview": "Voir la version envoyée",
+    "done": "C'est fait.",
+    "views": "Lue {{ count }}\u00a0fois, la dernière le {{ date }}"
   }
 }

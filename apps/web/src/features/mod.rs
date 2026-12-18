@@ -4,6 +4,7 @@
 pub(crate) mod account;
 pub(crate) mod availability;
 pub(crate) mod geography;
+pub(crate) mod invitations;
 pub(crate) mod legal;
 pub(crate) mod portfolio;
 pub(crate) mod posts;

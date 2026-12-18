@@ -137,11 +137,18 @@ pub(crate) enum Detail {
     CaseStudy,
     Technology,
     AdminPresentation,
+    /// A presentation as it was sent, read by the recruiter invited to it.
+    Presentation,
 }
 
 impl Detail {
     #[cfg(test)]
-    pub(crate) const ALL: [Self; 3] = [Self::CaseStudy, Self::Technology, Self::AdminPresentation];
+    pub(crate) const ALL: [Self; 4] = [
+        Self::CaseStudy,
+        Self::Technology,
+        Self::AdminPresentation,
+        Self::Presentation,
+    ];
 
     /// The address with the slug as a parameter, as the router declares it.
     #[cfg(test)]
@@ -153,6 +160,8 @@ impl Detail {
             (Self::Technology, Locale::en) => "/en/technologies/{slug}",
             (Self::AdminPresentation, Locale::fr) => "/fr/admin/presentations/{slug}",
             (Self::AdminPresentation, Locale::en) => "/en/admin/presentations/{slug}",
+            (Self::Presentation, Locale::fr) => "/fr/presentation/{slug}",
+            (Self::Presentation, Locale::en) => "/en/presentation/{slug}",
         }
     }
 
@@ -161,6 +170,7 @@ impl Detail {
             Self::CaseStudy => "projects",
             Self::Technology => "technologies",
             Self::AdminPresentation => "admin/presentations",
+            Self::Presentation => "presentation",
         };
         format!("/{}/{section}/{slug}", lang.code())
     }

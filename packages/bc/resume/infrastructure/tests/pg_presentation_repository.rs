@@ -96,3 +96,63 @@ async fn deletes_a_presentation(pool: PgPool) {
 
     assert!(repository.find(saved.id()).await.expect("read").is_none());
 }
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn a_snapshot_outlives_its_presentation(pool: PgPool) {
+    use resume_domain::{
+        PresentationSnapshot, SentProject, SentSection, SnapshotContent, SnapshotId,
+        SnapshotRepository, ViewEvent,
+    };
+    use resume_infrastructure::postgres::PgSnapshotRepository;
+
+    let presentations = PgPresentationRepository::new(pool.clone());
+    let snapshots = PgSnapshotRepository::new(pool);
+    let saved = presentation("Backend at Acme", vec![]);
+    presentations.save(&saved).await.expect("saved");
+    let snapshot = PresentationSnapshot {
+        id: SnapshotId::generate(),
+        presentation: Some(saved.id()),
+        language: Language::English,
+        title: "Backend at Acme".to_owned(),
+        sent_at: chrono::DateTime::from_timestamp(1_800_000_000, 0).expect("a date"),
+        content: SnapshotContent {
+            version: SnapshotContent::VERSION,
+            hook: None,
+            profile: None,
+            sections: vec![SentSection::Project(SentProject {
+                slug: "maduka".to_owned(),
+                title: "Maduka".to_owned(),
+                tagline: "Payments".to_owned(),
+                started: "2024-01".to_owned(),
+                technologies: vec![],
+            })],
+        },
+    };
+    snapshots.add(&snapshot).await.expect("added");
+    let view = ViewEvent {
+        snapshot: snapshot.id,
+        account: uuid::Uuid::new_v4(),
+        viewed_at: snapshot.sent_at,
+    };
+    snapshots.record_view(view).await.expect("recorded");
+    assert_eq!(
+        snapshots
+            .of_presentation(saved.id())
+            .await
+            .expect("listed")
+            .len(),
+        1
+    );
+
+    presentations.delete(saved.id()).await.expect("deleted");
+
+    let kept = snapshots
+        .find(snapshot.id)
+        .await
+        .expect("read")
+        .expect("kept");
+    assert_eq!(kept.presentation, None);
+    assert_eq!(kept.content, snapshot.content);
+    assert_eq!(snapshots.views(snapshot.id).await.expect("read"), [view]);
+}

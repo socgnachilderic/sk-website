@@ -4,7 +4,7 @@ use std::path::Path;
 
 use anyhow::Context;
 use identity_domain::value_objects::{Email, JobTitle, Location, PersonName};
-use identity_domain::{Profile, ValidationError};
+use identity_domain::{PersonalDetails, Profile, ValidationError};
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
@@ -49,11 +49,13 @@ impl TryFrom<&SeedUser> for Profile {
     fn try_from(user: &SeedUser) -> Result<Self, Self::Error> {
         Ok(Self {
             name: PersonName::new(&user.first_name, &user.last_name)?,
-            job_title: JobTitle::new(&user.jobs)?,
-            birthdate: user.birthdate.parse()?,
             email: Email::parse(&user.email)?,
-            phone_number: user.phone_number.parse()?,
-            location: Location::new(&user.country, &user.city)?,
+            phone_number: Some(user.phone_number.parse()?),
+            details: Some(PersonalDetails {
+                job_title: JobTitle::new(&user.jobs)?,
+                birthdate: user.birthdate.parse()?,
+                location: Location::new(&user.country, &user.city)?,
+            }),
         })
     }
 }

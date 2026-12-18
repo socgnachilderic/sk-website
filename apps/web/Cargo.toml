@@ -60,6 +60,8 @@ portfolio_application = { workspace = true, optional = true }
 portfolio_domain = { workspace = true, optional = true }
 portfolio_infrastructure = { workspace = true, optional = true }
 resume_application = { workspace = true, optional = true }
+resume_domain = { workspace = true, optional = true }
+uuid = { workspace = true, optional = true }
 resume_infrastructure = { workspace = true, optional = true }
 thiserror = { workspace = true, optional = true }
 site_application = { workspace = true, optional = true }
@@ -107,6 +109,8 @@ ssr = [
     "dep:portfolio_infrastructure",
     "dep:leptos_axum",
     "dep:resume_application",
+    "dep:resume_domain",
+    "dep:uuid",
     "dep:resume_infrastructure",
     "dep:site_application",
     "dep:thiserror",

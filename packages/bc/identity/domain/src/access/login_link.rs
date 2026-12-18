@@ -1,4 +1,5 @@
 use chrono::{DateTime, TimeDelta, Utc};
+use uuid::Uuid;
 
 use super::{Secret, SecretHash};
 use crate::value_objects::AccountId;
@@ -9,17 +10,34 @@ pub enum LinkPurpose {
     /// Register a passkey on an account that has none it can use: the owner's
     /// first one, issued from the command line.
     EnrolPasskey,
+    /// Sign in, for an account without a password: a recruiter coming back.
+    SignIn,
+    /// Open what the owner invited a recruiter to read, signing them in.
+    Invitation,
 }
 
 impl LinkPurpose {
+    pub const ALL: [Self; 3] = [Self::EnrolPasskey, Self::SignIn, Self::Invitation];
+
     pub fn code(self) -> &'static str {
         match self {
             Self::EnrolPasskey => "enrol-passkey",
+            Self::SignIn => "sign-in",
+            Self::Invitation => "invitation",
         }
     }
 
     pub fn from_code(code: &str) -> Option<Self> {
-        (code == Self::EnrolPasskey.code()).then_some(Self::EnrolPasskey)
+        Self::ALL.into_iter().find(|purpose| purpose.code() == code)
+    }
+
+    /// How long a link works: a quarter of an hour, but a fortnight for an
+    /// invitation, which waits in a mailbox.
+    pub fn lifetime(self) -> TimeDelta {
+        match self {
+            Self::EnrolPasskey | Self::SignIn => LoginLink::LIFETIME,
+            Self::Invitation => TimeDelta::days(14),
+        }
     }
 }
 
@@ -32,27 +50,41 @@ pub enum LoginLinkError {
     Used,
 }
 
-/// A link sent once, used once, within a quarter of an hour.
+/// A link sent once and used once, within the lifetime of its purpose. It
+/// may lead somewhere: the presentation an invitation opens.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoginLink {
     hash: SecretHash,
     account: AccountId,
     purpose: LinkPurpose,
+    target: Option<Uuid>,
     expires_at: DateTime<Utc>,
     used_at: Option<DateTime<Utc>>,
 }
 
 impl LoginLink {
+    /// The lifetime of a sign-in link.
     pub const LIFETIME: TimeDelta = TimeDelta::minutes(15);
 
     /// Issues a link for `account`; the secret goes into the address.
     pub fn issue(account: AccountId, purpose: LinkPurpose, now: DateTime<Utc>) -> (Secret, Self) {
+        Self::issue_to(account, purpose, None, now)
+    }
+
+    /// Issues a link that leads to `target`.
+    pub fn issue_to(
+        account: AccountId,
+        purpose: LinkPurpose,
+        target: Option<Uuid>,
+        now: DateTime<Utc>,
+    ) -> (Secret, Self) {
         let secret = Secret::generate();
         let link = Self {
             hash: secret.hash(),
             account,
             purpose,
-            expires_at: now + Self::LIFETIME,
+            target,
+            expires_at: now + purpose.lifetime(),
             used_at: None,
         };
         (secret, link)
@@ -62,6 +94,7 @@ impl LoginLink {
         hash: SecretHash,
         account: AccountId,
         purpose: LinkPurpose,
+        target: Option<Uuid>,
         expires_at: DateTime<Utc>,
         used_at: Option<DateTime<Utc>>,
     ) -> Self {
@@ -69,9 +102,15 @@ impl LoginLink {
             hash,
             account,
             purpose,
+            target,
             expires_at,
             used_at,
         }
+    }
+
+    /// Where the link leads, if anywhere in particular.
+    pub fn target(&self) -> Option<Uuid> {
+        self.target
     }
 
     pub fn hash(&self) -> SecretHash {
@@ -134,6 +173,7 @@ mod tests {
             link.hash(),
             link.account(),
             link.purpose(),
+            None,
             link.expires_at(),
             Some(now),
         );
@@ -143,8 +183,28 @@ mod tests {
 
     #[test]
     fn purposes_read_back() {
-        let purpose = LinkPurpose::EnrolPasskey;
-        assert_eq!(LinkPurpose::from_code(purpose.code()), Some(purpose));
+        for purpose in LinkPurpose::ALL {
+            assert_eq!(LinkPurpose::from_code(purpose.code()), Some(purpose));
+        }
         assert_eq!(LinkPurpose::from_code("reset"), None);
+    }
+
+    #[test]
+    fn an_invitation_waits_a_fortnight() {
+        let now = Utc::now();
+        let target = Uuid::new_v4();
+        let (_, link) = LoginLink::issue_to(
+            AccountId::generate(),
+            LinkPurpose::Invitation,
+            Some(target),
+            now,
+        );
+
+        assert_eq!(link.target(), Some(target));
+        assert_eq!(link.check(now + TimeDelta::days(13)), Ok(()));
+        assert_eq!(
+            link.check(now + TimeDelta::days(14)),
+            Err(LoginLinkError::Expired)
+        );
     }
 }

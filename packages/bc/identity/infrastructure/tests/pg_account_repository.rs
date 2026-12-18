@@ -9,19 +9,22 @@
 
 use identity_domain::access::PhoneDigits;
 use identity_domain::value_objects::{Email, JobTitle, Location, PersonName};
-use identity_domain::{Account, AccountRepository, Profile};
+use identity_domain::{Account, AccountRepository, PersonalDetails, Profile};
 use identity_infrastructure::postgres::PgAccountRepository;
+use sk_kernel::{Grant, Language};
 use sqlx::PgPool;
 
 /// The `accounts` table requires both the email and the phone number to be unique.
 fn profile(email: &str, phone_number: &str) -> Profile {
     Profile {
         name: PersonName::new("Ada", "Lovelace").expect("valid name"),
-        job_title: JobTitle::new("Developer").expect("valid job title"),
-        birthdate: "1815-12-10".parse().expect("valid birthdate"),
         email: Email::parse(email).expect("valid email"),
-        phone_number: phone_number.parse().expect("valid phone number"),
-        location: Location::new("United Kingdom", "London").expect("valid location"),
+        phone_number: Some(phone_number.parse().expect("valid phone number")),
+        details: Some(PersonalDetails {
+            job_title: JobTitle::new("Developer").expect("valid job title"),
+            birthdate: "1815-12-10".parse().expect("valid birthdate"),
+            location: Location::new("United Kingdom", "London").expect("valid location"),
+        }),
     }
 }
 
@@ -134,5 +137,41 @@ async fn the_users_become_accounts_without_loss(pool: PgPool) {
         .expect("query succeeds")
         .expect("the member is kept");
     assert!(!member.is_owner());
-    assert_eq!(member.profile().job_title.as_str(), "Mathematician");
+    assert_eq!(
+        member
+            .profile()
+            .details
+            .as_ref()
+            .map(|details| details.job_title.as_str()),
+        Some("Mathematician")
+    );
+}
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn a_recruiter_is_kept_with_a_name_and_an_email_alone(pool: PgPool) {
+    let repository = PgAccountRepository::new(pool);
+    let recruiter = Account::register_recruiter(
+        PersonName::new("Grace", "Hopper").expect("valid name"),
+        Email::parse("grace@example.com").expect("valid email"),
+        Language::English,
+    );
+    repository
+        .insert(&recruiter)
+        .await
+        .expect("insert succeeds");
+    repository
+        .add_grant(recruiter.id(), Grant::Recruiter)
+        .await
+        .expect("a grant held already changes nothing");
+
+    let found = repository
+        .find(recruiter.id())
+        .await
+        .expect("query succeeds")
+        .expect("account is found");
+
+    assert_eq!(found.profile(), recruiter.profile());
+    assert_eq!(found.language(), Language::English);
+    assert_eq!(found.grants().collect::<Vec<_>>(), [Grant::Recruiter]);
 }

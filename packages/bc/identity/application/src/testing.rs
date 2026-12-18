@@ -10,13 +10,13 @@ use std::sync::{Mutex, MutexGuard};
 
 use chrono::{DateTime, Utc};
 use identity_domain::access::{
-    AccessRepository, Channel, Failures, Identifier, LoginLink, OneTimeCode, Passkey, PasskeyId,
-    PasskeyName, PasswordDigest, PhoneDigits, ProviderLink, Secret, SecretHash, Session,
+    AccessRepository, Channel, Failures, Identifier, LinkPurpose, LoginLink, OneTimeCode, Passkey,
+    PasskeyId, PasskeyName, PasswordDigest, PhoneDigits, ProviderLink, Secret, SecretHash, Session,
     StoredCredential, ThrottleRepository,
 };
 use identity_domain::value_objects::{AccountId, Email, JobTitle, Location, PersonName};
-use identity_domain::{Account, AccountRepository, Profile};
-use sk_kernel::RepositoryError;
+use identity_domain::{Account, AccountRepository, PersonalDetails, Profile};
+use sk_kernel::{Grant, RepositoryError};
 use uuid::Uuid;
 
 use crate::ports::{
@@ -88,8 +88,24 @@ impl AccountRepository for InMemoryAccountRepository {
     async fn find_by_phone(&self, phone: &PhoneDigits) -> Result<Option<Account>, RepositoryError> {
         Ok(lock(&self.accounts)
             .iter()
-            .find(|account| &PhoneDigits::from(&account.profile().phone_number) == phone)
+            .find(|account| {
+                account
+                    .profile()
+                    .phone_number
+                    .as_ref()
+                    .is_some_and(|number| &PhoneDigits::from(number) == phone)
+            })
             .cloned())
+    }
+
+    async fn add_grant(&self, account: AccountId, grant: Grant) -> Result<(), RepositoryError> {
+        if let Some(stored) = lock(&self.accounts)
+            .iter_mut()
+            .find(|stored| stored.id() == account)
+        {
+            stored.grant(grant);
+        }
+        Ok(())
     }
 }
 
@@ -345,10 +361,24 @@ impl AccessRepository for InMemoryAccessRepository {
             link.hash(),
             link.account(),
             link.purpose(),
+            link.target(),
             link.expires_at(),
             Some(at),
         );
         Ok(true)
+    }
+
+    async fn count_login_links(
+        &self,
+        account: AccountId,
+        purpose: LinkPurpose,
+        since: DateTime<Utc>,
+    ) -> Result<usize, RepositoryError> {
+        Ok(lock(&self.login_links)
+            .iter()
+            .filter(|link| link.account() == account && link.purpose() == purpose)
+            .filter(|link| link.expires_at() - purpose.lifetime() >= since)
+            .count())
     }
 
     async fn insert_session(&self, session: &Session) -> Result<(), RepositoryError> {
@@ -483,11 +513,13 @@ impl PasskeyCeremony for FakeCeremony {
 pub(crate) fn profile(email: &str) -> Profile {
     Profile {
         name: PersonName::new("Ada", "Lovelace").expect("valid name"),
-        job_title: JobTitle::new("Developer").expect("valid job title"),
-        birthdate: "1815-12-10".parse().expect("valid birthdate"),
         email: Email::parse(email).expect("valid email"),
-        phone_number: "+44 2079460000".parse().expect("valid phone number"),
-        location: Location::new("United Kingdom", "London").expect("valid location"),
+        phone_number: Some("+44 2079460000".parse().expect("valid phone number")),
+        details: Some(PersonalDetails {
+            job_title: JobTitle::new("Developer").expect("valid job title"),
+            birthdate: "1815-12-10".parse().expect("valid birthdate"),
+            location: Location::new("United Kingdom", "London").expect("valid location"),
+        }),
     }
 }
 
@@ -670,6 +702,104 @@ impl ThrottleRepository for InMemoryThrottle {
 
     async fn forget(&self, key: SecretHash) -> Result<(), RepositoryError> {
         lock(&self.failures).retain(|(stored, _)| *stored != key);
+        Ok(())
+    }
+}
+
+/// The owner's invitations, in memory, the latest first.
+#[derive(Debug, Default)]
+pub(crate) struct InMemoryInvitations {
+    invitations: Mutex<Vec<identity_domain::invitation::Invitation>>,
+}
+
+impl identity_domain::InvitationRepository for InMemoryInvitations {
+    async fn save(
+        &self,
+        invitation: &identity_domain::invitation::Invitation,
+    ) -> Result<(), RepositoryError> {
+        let mut invitations = lock(&self.invitations);
+        if let Some(stored) = invitations
+            .iter_mut()
+            .find(|stored| stored.id() == invitation.id())
+        {
+            *stored = invitation.clone();
+        } else {
+            invitations.insert(0, invitation.clone());
+        }
+        Ok(())
+    }
+
+    async fn find(
+        &self,
+        id: identity_domain::invitation::InvitationId,
+    ) -> Result<Option<identity_domain::invitation::Invitation>, RepositoryError> {
+        Ok(lock(&self.invitations)
+            .iter()
+            .find(|invitation| invitation.id() == id)
+            .cloned())
+    }
+
+    async fn of_account_to(
+        &self,
+        account: AccountId,
+        resource: Uuid,
+    ) -> Result<Vec<identity_domain::invitation::Invitation>, RepositoryError> {
+        Ok(lock(&self.invitations)
+            .iter()
+            .filter(|invitation| {
+                invitation.account() == account && invitation.resource() == resource
+            })
+            .cloned()
+            .collect())
+    }
+
+    async fn of_account(
+        &self,
+        account: AccountId,
+    ) -> Result<Vec<identity_domain::invitation::Invitation>, RepositoryError> {
+        Ok(lock(&self.invitations)
+            .iter()
+            .filter(|invitation| invitation.account() == account)
+            .cloned()
+            .collect())
+    }
+
+    async fn all(&self) -> Result<Vec<identity_domain::invitation::Invitation>, RepositoryError> {
+        Ok(lock(&self.invitations).clone())
+    }
+}
+
+/// Keeps the invitations and sign-in links it is asked to send.
+#[derive(Debug, Default)]
+pub(crate) struct RecordingLinks {
+    invitations: Mutex<Vec<crate::ports::InvitationMessage>>,
+    sign_in_links: Mutex<Vec<crate::ports::SignInLinkMessage>>,
+}
+
+impl RecordingLinks {
+    pub(crate) fn invitations(&self) -> Vec<crate::ports::InvitationMessage> {
+        lock(&self.invitations).clone()
+    }
+
+    pub(crate) fn sign_in_links(&self) -> Vec<crate::ports::SignInLinkMessage> {
+        lock(&self.sign_in_links).clone()
+    }
+}
+
+impl crate::ports::LinkSender for RecordingLinks {
+    async fn send_invitation(
+        &self,
+        message: &crate::ports::InvitationMessage,
+    ) -> Result<(), DeliveryError> {
+        lock(&self.invitations).push(message.clone());
+        Ok(())
+    }
+
+    async fn send_sign_in_link(
+        &self,
+        message: &crate::ports::SignInLinkMessage,
+    ) -> Result<(), DeliveryError> {
+        lock(&self.sign_in_links).push(message.clone());
         Ok(())
     }
 }

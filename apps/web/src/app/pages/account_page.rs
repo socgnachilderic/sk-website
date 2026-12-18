@@ -2,6 +2,7 @@ use leptos::html::Input;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 
+use super::my_presentations::MyPresentations;
 use crate::app::layout::Desk;
 use crate::app::routes::Page;
 use crate::features::account::{
@@ -14,8 +15,9 @@ use crate::shared::hydration::use_hydrated;
 
 type AccountResource = Resource<Result<AccountView, ServerFnError>>;
 
-/// The account signed in: its password and passkeys; for the owner, also the
-/// recovery codes and the way to the administration. Opened from a sign-in
+/// The account signed in: its passkeys; for the owner, also the password,
+/// the recovery codes and the way to the administration; for a recruiter,
+/// the presentations they were invited to. Opened from a sign-in
 /// link, it registers the first passkey.
 #[component]
 pub(crate) fn AccountPage() -> impl IntoView {
@@ -193,7 +195,12 @@ fn AccountDesk(
                     }
                 })}
         </section>
-        <PasswordForm has_password />
+        // Recruiters come back by link or passkey, never by password.
+        {if is_owner {
+            view! { <PasswordForm has_password /> }.into_any()
+        } else {
+            view! { <MyPresentations /> }.into_any()
+        }}
         <section class="panel">
             <h2>{move || t_string!(i18n, account.passkeys_heading)}</h2>
             <ul class="passkeys">

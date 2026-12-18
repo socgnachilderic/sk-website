@@ -2,7 +2,10 @@ use std::future::Future;
 
 use sk_kernel::RepositoryError;
 
-use crate::{Availability, CatalogueItem, OwnerProfile, Presentation, PresentationId, SkillGroup};
+use crate::{
+    Availability, CatalogueItem, OwnerProfile, Presentation, PresentationId, PresentationSnapshot,
+    SkillGroup, SnapshotId, ViewEvent,
+};
 
 /// Persistence port for the owner's [`Availability`].
 pub trait AvailabilityRepository: Send + Sync {
@@ -72,4 +75,35 @@ pub trait PresentationRepository: Send + Sync {
         &self,
         id: PresentationId,
     ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+}
+
+/// Persistence port for the presentations as they were sent, and the views
+/// of them: both are only ever added.
+pub trait SnapshotRepository: Send + Sync {
+    fn add(
+        &self,
+        snapshot: &PresentationSnapshot,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    fn find(
+        &self,
+        id: SnapshotId,
+    ) -> impl Future<Output = Result<Option<PresentationSnapshot>, RepositoryError>> + Send;
+
+    /// What was sent from a presentation, the latest first.
+    fn of_presentation(
+        &self,
+        presentation: PresentationId,
+    ) -> impl Future<Output = Result<Vec<PresentationSnapshot>, RepositoryError>> + Send;
+
+    fn record_view(
+        &self,
+        view: ViewEvent,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// Every visit of what was sent at `snapshot`, the latest first.
+    fn views(
+        &self,
+        snapshot: SnapshotId,
+    ) -> impl Future<Output = Result<Vec<ViewEvent>, RepositoryError>> + Send;
 }

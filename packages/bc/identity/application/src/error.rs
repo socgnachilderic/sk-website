@@ -26,6 +26,13 @@ pub enum IdentityError {
     #[error("the session is unknown or has expired")]
     NoSession,
 
+    #[error("no invitation has this identifier")]
+    UnknownInvitation,
+
+    /// The email belongs to the owner, who cannot be invited.
+    #[error("the owner cannot be invited")]
+    OwnerInvited,
+
     #[error("the account has no passkey yet")]
     NoPasskey,
 

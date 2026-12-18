@@ -8,6 +8,7 @@
 mod availability;
 pub mod catalogue;
 pub mod presentation;
+pub mod sent;
 #[cfg(test)]
 mod testing;
 

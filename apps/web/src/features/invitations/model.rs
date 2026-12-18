@@ -1,0 +1,144 @@
+use serde::{Deserialize, Serialize};
+
+use crate::shared::i18n::Date;
+
+/// An invitation as the owner follows it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct InvitationView {
+    pub(crate) id: String,
+    /// The presentation as it was sent: the address the recruiter opens.
+    pub(crate) sent: String,
+    pub(crate) recruiter: String,
+    pub(crate) email: String,
+    pub(crate) company: Option<String>,
+    pub(crate) invited: Date,
+    pub(crate) expires: Date,
+    pub(crate) opened: Option<Date>,
+    /// How many times the recruiter read it.
+    pub(crate) views: usize,
+    pub(crate) last_view: Option<Date>,
+    /// `sent`, `opened`, `expired` or `revoked`.
+    pub(crate) state: String,
+}
+
+impl InvitationView {
+    /// Whether the recruiter may read it now.
+    pub(crate) fn is_live(&self) -> bool {
+        matches!(self.state.as_str(), "sent" | "opened")
+    }
+}
+
+/// What a recruiter was invited to.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct MyInvitationView {
+    pub(crate) sent: String,
+    pub(crate) label: String,
+    pub(crate) expires: Date,
+    pub(crate) live: bool,
+}
+
+/// A link opened in this browser and not used yet: who it signs in, and
+/// whether it opens an invitation.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct EntryView {
+    pub(crate) first_name: String,
+    pub(crate) invitation: bool,
+}
+
+/// One part of a sent presentation.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) enum SentPart {
+    Item {
+        kind: String,
+        title: String,
+        subtitle: Option<String>,
+        organisation: Option<String>,
+        place: Option<String>,
+        /// `YYYY-MM`.
+        started: Option<String>,
+        ended: Option<String>,
+        summary: Option<String>,
+        highlights: Vec<String>,
+    },
+    Project {
+        slug: String,
+        title: String,
+        tagline: String,
+        started: String,
+        technologies: Vec<String>,
+    },
+}
+
+/// A presentation as it was sent, ready to read.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct SentPresentationView {
+    pub(crate) title: String,
+    /// `fr` or `en`.
+    pub(crate) language: String,
+    pub(crate) sent: Date,
+    pub(crate) hook: Option<String>,
+    pub(crate) profile_title: Option<String>,
+    pub(crate) profile_tagline: Option<String>,
+    pub(crate) profile_summary: Option<String>,
+    pub(crate) parts: Vec<SentPart>,
+}
+
+/// What the reader of a presentation's address gets.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) enum SentView {
+    Readable(Box<SentPresentationView>),
+    /// Not signed in: a link opened in this browser may sign them in.
+    SignInRequired(Option<EntryView>),
+    Expired,
+    Revoked,
+    NotFound,
+}
+
+#[cfg(feature = "ssr")]
+mod convert {
+    use resume_application::sent::SentPresentationDto;
+    use resume_domain::SentSection;
+
+    use super::{SentPart, SentPresentationView};
+    use crate::shared::i18n::Date;
+
+    impl From<SentPresentationDto> for SentPresentationView {
+        fn from(dto: SentPresentationDto) -> Self {
+            let content = dto.content;
+            let profile = content.profile;
+            Self {
+                title: dto.title,
+                language: dto.language.code().to_owned(),
+                sent: Date::from(dto.sent_at),
+                hook: content.hook,
+                profile_title: profile.as_ref().map(|profile| profile.title.clone()),
+                profile_tagline: profile.as_ref().map(|profile| profile.tagline.clone()),
+                profile_summary: profile.map(|profile| profile.summary),
+                parts: content
+                    .sections
+                    .into_iter()
+                    .map(|section| match section {
+                        SentSection::Item(item) => SentPart::Item {
+                            kind: item.kind,
+                            title: item.title,
+                            subtitle: item.subtitle,
+                            organisation: item.organisation,
+                            place: item.place,
+                            started: item.started,
+                            ended: item.ended,
+                            summary: item.summary,
+                            highlights: item.highlights,
+                        },
+                        SentSection::Project(project) => SentPart::Project {
+                            slug: project.slug,
+                            title: project.title,
+                            tagline: project.tagline,
+                            started: project.started,
+                            technologies: project.technologies,
+                        },
+                    })
+                    .collect(),
+            }
+        }
+    }
+}

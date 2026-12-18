@@ -6,8 +6,8 @@ use leptos_router::{SsrMode, path};
 use super::layout::{DraftingAids, RouteProgress};
 use super::pages::{
     AccountPage, AdminAvailabilityPage, AdminEntrance, CaseStudyPage, HomePage, LegalPage,
-    MethodPage, NotFoundPage, PresentationEditorPage, PresentationsPage, PrivacyPage, ProjectsPage,
-    ReadingPage, ResumePage, SetUpPage, SignInPage, TechnologyPage,
+    MethodPage, NotFoundPage, PresentationEditorPage, PresentationPage, PresentationsPage,
+    PrivacyPage, ProjectsPage, ReadingPage, ResumePage, SetUpPage, SignInPage, TechnologyPage,
 };
 use crate::features::profile::provide_owner;
 use crate::shared::i18n::LanguageScope;
@@ -56,6 +56,10 @@ pub fn shell(options: LeptosOptions) -> impl IntoView {
 
 /// Every page exists once per language. The addresses repeat the route table
 /// (`routes.rs`), which a test keeps in step.
+#[allow(
+    clippy::too_many_lines,
+    reason = "the route table: two lines per page, read as one list"
+)]
 #[component]
 pub fn App() -> impl IntoView {
     provide_meta_context();
@@ -102,6 +106,16 @@ pub fn App() -> impl IntoView {
                         <Route
                             path=path!("/en/technologies/:slug")
                             view=TechnologyPage
+                            ssr=SsrMode::Async
+                        />
+                        <Route
+                            path=path!("/fr/presentation/:slug")
+                            view=PresentationPage
+                            ssr=SsrMode::Async
+                        />
+                        <Route
+                            path=path!("/en/presentation/:slug")
+                            view=PresentationPage
                             ssr=SsrMode::Async
                         />
                         <Route path=path!("/fr/admin") view=AdminEntrance />

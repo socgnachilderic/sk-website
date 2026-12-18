@@ -16,6 +16,9 @@ use super::AppState;
 pub(crate) const SESSION: &str = "sk_session";
 /// A sign-in link being used, between opening it and registering a passkey.
 pub(crate) const LINK: &str = "sk_link";
+/// A recruiter's sign-in or invitation link, between opening it and the
+/// click that uses it.
+pub(crate) const ENTRY: &str = "sk_entry";
 
 /// The secret a cookie of the request carries, if it can be one.
 pub(crate) fn read(headers: &HeaderMap, name: &str) -> Option<Secret> {

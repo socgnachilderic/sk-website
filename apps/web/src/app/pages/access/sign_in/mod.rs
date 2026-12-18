@@ -4,6 +4,7 @@
 mod code;
 mod credentials;
 mod identifier;
+mod link_request;
 mod method;
 mod methods;
 mod password;
@@ -17,10 +18,14 @@ use leptos_router::hooks::use_query_map;
 use super::TornEdge;
 use super::sequence::{Script, Sequence};
 use crate::app::layout::Desk;
+use crate::app::pages::EntryPanel;
 use crate::app::routes::Page;
 use crate::features::account::{AccessFailure, signed_in_already};
+use crate::features::invitations::pending_entry;
+use crate::features::profile::use_owner;
 use crate::i18n::{t_string, td_string, use_i18n};
 use credentials::CredentialsForm;
+use link_request::{Entry, LinkRequestForm};
 pub(super) use method::Method;
 use recovery::RecoveryCodeForm;
 use state::SignIn;
@@ -46,6 +51,21 @@ pub(crate) fn SignInPage() -> impl IntoView {
         code_sent: RwSignal::new(false),
         identifier: RwSignal::new(String::new()),
     };
+    let entry_param = query.get_untracked().get("entry");
+    // A recruiter's sign-in link was opened: one click uses it.
+    let ready = entry_param.as_deref() == Some("ready");
+    let entry = entry_param.as_deref().and_then(Entry::parse);
+    let pending = Resource::new(
+        move || (),
+        move |()| async move {
+            if ready {
+                pending_entry().await.ok().flatten()
+            } else {
+                None
+            }
+        },
+    );
+    let owner = use_owner();
     let script = Signal::derive(move || Script::SignIn(sign_in.method.get()));
     let trace = Signal::derive(move || sign_in.trace());
     let session = Resource::new(
@@ -65,6 +85,15 @@ pub(crate) fn SignInPage() -> impl IntoView {
                         let account = Page::Account.path(i18n.get_locale_untracked());
                         return view! { <Redirect path=account /> }.into_any();
                     }
+                    if let Some(found) = pending.await {
+                        let owner = owner
+                            .await
+                            .ok()
+                            .flatten()
+                            .map(|owner| owner.full_name())
+                            .unwrap_or_default();
+                        return view! { <EntryPanel entry=Some(found) owner /> }.into_any();
+                    }
                     view! {
             <section class="access">
                 <div class="access-sheet">
@@ -74,6 +103,7 @@ pub(crate) fn SignInPage() -> impl IntoView {
                     <p class="failure" role="alert">
                         {move || sign_in.failure.get().map(|failure| failure.message(i18n.get_locale()))}
                     </p>
+                    <LinkRequestForm entry />
                     <RecoveryCodeForm sign_in />
                 </div>
                 <div class="access-trace">

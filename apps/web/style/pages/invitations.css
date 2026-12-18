@@ -1,0 +1,188 @@
+/* Recruiters: the invitations panel of the presentation editor, the
+   presentation as they read it, and the notices of a link or an access that
+   no longer works. */
+
+@layer components {
+  /* The editor's panel. */
+  .desk-wide .invitations {
+    margin-top: 18px;
+  }
+  .invite-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 14px 18px;
+    width: 100%;
+  }
+  .invite-form .field {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+  .invite-form .field input:not([type="radio"]) {
+    width: 100%;
+  }
+  .invite-send {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    align-items: center;
+  }
+  .invitation-list {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .invitation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 16px;
+    align-items: center;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--bg);
+  }
+  .invitation-who {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .invitation-who span {
+    overflow-wrap: anywhere;
+    color: var(--ink-2);
+  }
+  .invitation-state {
+    padding: 3px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font: 600 11px/1.4 var(--font-mono);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .invitation-state.is-opened {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .invitation-state.is-revoked,
+  .invitation-state.is-expired {
+    border-color: var(--accent-ink);
+    color: var(--accent-ink);
+  }
+  .invitation-when,
+  .invitation-views,
+  .invitation-actions,
+  .invitation-extend,
+  .invitation > .failure {
+    grid-column: 1 / -1;
+  }
+  .invitation-when {
+    margin: 0;
+    font: 500 11px/1.5 var(--font-mono);
+    letter-spacing: .03em;
+    color: var(--ink-2);
+  }
+  .invitation-views {
+    margin: 0;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .invitation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .invitation-actions .danger {
+    color: var(--accent-ink);
+  }
+  .invitation-extend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    align-items: center;
+  }
+
+  /* The recruiter's account. */
+  .my-presentations {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .my-presentations li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: baseline;
+  }
+  .my-presentations li.ended span:first-child {
+    color: var(--ink-2);
+  }
+
+  /* A notice instead of the presentation. */
+  .access-notice {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+    max-width: 36rem;
+    margin: clamp(32px, 8vw, 96px) auto;
+    padding: clamp(22px, 4vw, 36px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+  }
+  .access-notice h1 {
+    margin: 0;
+    font: 700 clamp(1.7rem, 4vw, 2.3rem)/1.15 var(--font-display);
+  }
+  .access-notice p {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .access-notice .hint {
+    font-size: .9rem;
+  }
+  .access-notice-address {
+    font: 500 12px/1.4 var(--font-mono);
+  }
+  .access .entry-panel {
+    margin: 0;
+  }
+
+  /* The presentation as it was sent. */
+  .sent-label {
+    margin: 0 0 6px;
+    font: 600 11px/1.4 var(--font-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+  }
+  .sent-hook {
+    margin: 0 0 8px;
+    padding-left: 16px;
+    border-left: 3px solid var(--accent);
+    font: 500 1.15rem/1.5 var(--font-display);
+  }
+  .sent-kind {
+    font: 600 11px/1.4 var(--font-mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .sent-note {
+    margin: 24px 0 0;
+    font-size: .85rem;
+    color: var(--ink-2);
+  }
+
+  @media print {
+    body:has(.sent-sheet) .sent-note {
+      display: none;
+    }
+  }
+}

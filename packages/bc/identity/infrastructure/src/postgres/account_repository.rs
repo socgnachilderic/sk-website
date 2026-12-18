@@ -1,7 +1,7 @@
 use identity_domain::access::PhoneDigits;
 use identity_domain::value_objects::{AccountId, Email};
 use identity_domain::{Account, AccountRepository};
-use sk_kernel::RepositoryError;
+use sk_kernel::{Grant, RepositoryError};
 use sqlx::PgPool;
 
 use super::account_row::AccountRow;
@@ -48,6 +48,7 @@ impl PgAccountRepository {
 impl AccountRepository for PgAccountRepository {
     async fn insert(&self, account: &Account) -> Result<(), RepositoryError> {
         let profile = account.profile();
+        let details = profile.details.as_ref();
         let mut transaction = self.pool.begin().await.map_err(RepositoryError::storage)?;
         sqlx::query(
             "INSERT INTO accounts (account_id, first_name, last_name, email, phone_number, jobs, \
@@ -58,11 +59,11 @@ impl AccountRepository for PgAccountRepository {
         .bind(profile.name.first_name())
         .bind(profile.name.last_name())
         .bind(profile.email.as_str())
-        .bind(profile.phone_number.to_string())
-        .bind(profile.job_title.as_str())
-        .bind(profile.birthdate.date())
-        .bind(profile.location.country())
-        .bind(profile.location.city())
+        .bind(profile.phone_number.as_ref().map(ToString::to_string))
+        .bind(details.map(|details| details.job_title.as_str()))
+        .bind(details.map(|details| details.birthdate.date()))
+        .bind(details.map(|details| details.location.country()))
+        .bind(details.map(|details| details.location.city()))
         .bind(account.language().code())
         .execute(&mut *transaction)
         .await
@@ -76,6 +77,19 @@ impl AccountRepository for PgAccountRepository {
                 .map_err(RepositoryError::storage)?;
         }
         transaction.commit().await.map_err(RepositoryError::storage)
+    }
+
+    async fn add_grant(&self, account: AccountId, grant: Grant) -> Result<(), RepositoryError> {
+        sqlx::query(
+            "INSERT INTO account_grants (account_id, grant_name) VALUES ($1, $2) \
+             ON CONFLICT DO NOTHING",
+        )
+        .bind(account.as_uuid())
+        .bind(grant.code())
+        .execute(&self.pool)
+        .await
+        .map_err(RepositoryError::storage)?;
+        Ok(())
     }
 
     async fn find_owner(&self) -> Result<Option<Account>, RepositoryError> {

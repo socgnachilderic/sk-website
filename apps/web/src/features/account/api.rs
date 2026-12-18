@@ -371,8 +371,8 @@ pub(crate) async fn set_up_owner(
     use geography_application::GeographyError;
     use geography_application::queries::ResolvePlace;
     use identity_application::commands::SetUpOwner;
-    use identity_domain::Profile;
     use identity_domain::value_objects::Location;
+    use identity_domain::{PersonalDetails, Profile};
     use sk_kernel::{CommandHandler, Language, QueryHandler};
 
     use super::model::SetupField;
@@ -414,11 +414,13 @@ pub(crate) async fn set_up_owner(
             .handle(SetUpOwner {
                 profile: Profile {
                     name: owner.name,
-                    job_title: owner.job_title,
-                    birthdate: owner.birthdate,
                     email: owner.email,
-                    phone_number: owner.phone_number,
-                    location,
+                    phone_number: Some(owner.phone_number),
+                    details: Some(PersonalDetails {
+                        job_title: owner.job_title,
+                        birthdate: owner.birthdate,
+                        location,
+                    }),
                 },
                 password: setup.password,
             })

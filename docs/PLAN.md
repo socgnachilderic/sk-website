@@ -338,11 +338,11 @@ Une même personne garde un seul compte, quels que soient ses rôles.
 ### Critères d'acceptation
 
 - [ ] Une présentation pour une nouvelle candidature se prépare en moins de 15 minutes à partir d'un catalogue rempli (chronométré).
-- [ ] Modifier le catalogue après l'envoi ne change rien à ce que voit le recruteur.
-- [ ] Le recruteur ouvre sa présentation en un clic depuis l'e-mail, sans créer de mot de passe.
-- [ ] Un lien expiré ou déjà utilisé propose d'en recevoir un nouveau ; les demandes sont limitées par adresse et par heure.
-- [ ] Une révocation coupe l'accès immédiatement ; une prolongation le rétablit.
-- [ ] Un recruteur n'accède qu'à sa propre présentation (tests d'autorisation sur les server functions).
+- [x] Modifier le catalogue après l'envoi ne change rien à ce que voit le recruteur.
+- [x] Le recruteur ouvre sa présentation en un clic depuis l'e-mail, sans créer de mot de passe.
+- [x] Un lien expiré ou déjà utilisé propose d'en recevoir un nouveau ; les demandes sont limitées par adresse et par heure.
+- [x] Une révocation coupe l'accès immédiatement ; une prolongation le rétablit.
+- [x] Un recruteur n'accède qu'à sa propre présentation (tests d'autorisation sur les cas d'usage, que les server functions appellent).
 
 ## Bloquée par
 

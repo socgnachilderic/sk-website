@@ -4480,6 +4480,8 @@ name = "resume_domain"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "serde",
+ "serde_json",
  "sk_kernel",
  "thiserror 2.0.21",
  "uuid",
@@ -5241,6 +5243,7 @@ dependencies = [
  "portfolio_domain",
  "portfolio_infrastructure",
  "resume_application",
+ "resume_domain",
  "resume_infrastructure",
  "serde",
  "serde_json",
@@ -5254,6 +5257,7 @@ dependencies = [
  "tower-http",
  "tracing",
  "tracing-subscriber",
+ "uuid",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",

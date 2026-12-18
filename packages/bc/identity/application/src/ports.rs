@@ -237,3 +237,45 @@ pub trait IdentityProvider: Send + Sync {
         password: &str,
     ) -> impl std::future::Future<Output = Result<(), ProviderError>> + Send;
 }
+
+/// The email inviting a recruiter to read what the owner prepared.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InvitationMessage {
+    pub to: String,
+    /// The recruiter's first name, to greet them.
+    pub recruiter: String,
+    /// The owner's full name, who invites.
+    pub owner: String,
+    /// What is sent: the presentation's title.
+    pub label: String,
+    /// The secret of the link that opens it.
+    pub secret: String,
+    pub language: sk_kernel::Language,
+    pub link_valid_for_days: i64,
+    pub access_until: chrono::DateTime<chrono::Utc>,
+}
+
+/// The email carrying a sign-in link.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SignInLinkMessage {
+    pub to: String,
+    pub name: String,
+    pub secret: String,
+    pub language: sk_kernel::Language,
+    pub valid_for_minutes: i64,
+}
+
+/// Sends invitations and sign-in links by email: an outside service behind
+/// a port. The adapter knows the site's address, and builds the link from
+/// the secret.
+pub trait LinkSender: Send + Sync {
+    fn send_invitation(
+        &self,
+        message: &InvitationMessage,
+    ) -> impl std::future::Future<Output = Result<(), DeliveryError>> + Send;
+
+    fn send_sign_in_link(
+        &self,
+        message: &SignInLinkMessage,
+    ) -> impl std::future::Future<Output = Result<(), DeliveryError>> + Send;
+}

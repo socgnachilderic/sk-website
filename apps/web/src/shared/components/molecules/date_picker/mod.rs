@@ -30,7 +30,7 @@ const PANEL_HEIGHT: f64 = 470.0;
 
 #[component]
 pub(crate) fn DatePicker(
-    id: &'static str,
+    #[prop(into)] id: String,
     value: RwSignal<Option<Date>>,
     /// The last day that can be picked.
     #[prop(into)]

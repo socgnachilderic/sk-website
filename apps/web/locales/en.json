@@ -389,6 +389,18 @@
       "profile": "profile + password",
       "create": "create",
       "created": "account created"
+    },
+    "link_request": {
+      "heading": "Recruiter?",
+      "body": "Get a sign-in link at the address that received your invitation. It lasts a quarter of an hour and works once.",
+      "email": "Your email",
+      "send": "Get a link",
+      "sent": "If this address received an invitation, a sign-in link has just left.",
+      "invalid": "Enter a valid email address.",
+      "failed": "The link could not leave. Try again in a few minutes.",
+      "expired": "This link has expired. Ask for a new one below.",
+      "used": "This link has already been used. Ask for a new one below.",
+      "unknown": "This link is not valid. Ask for a new one below."
     }
   },
   "account": {
@@ -422,7 +434,11 @@
     "password_button": "Save the password",
     "password_saved": "Password saved.",
     "sign_out": "Sign out",
-    "presentations_link": "My presentations"
+    "presentations_link": "My presentations",
+    "my_presentations": "Your presentations",
+    "my_presentations_body": "What you were invited to read.",
+    "until": "until {{ date }}",
+    "ended": "access ended"
   },
   "admin": {
     "availability_title": "Availability · {{ name }}",
@@ -692,6 +708,10 @@
     "rights": {
       "heading": "Your rights",
       "body": "For any question, or to see, correct or erase your data:"
+    },
+    "invitations": {
+      "heading": "Recruiters' invitations",
+      "body": "An invited recruiter gets an email with a link that opens the presentation prepared for them: their account keeps their name, email address and language, the invitation their company's name. Each visit of the presentation is recorded (its time only), to know when to follow up; the invitation email says so. Access lasts sixty days by default and can be withdrawn at any time. The opened link waits for your click in an “sk_entry” cookie for one hour."
     }
   },
   "presentations": {
@@ -741,5 +761,67 @@
       "certification": "Certifications",
       "project": "Projects"
     }
+  },
+  "presentation": {
+    "title": "{{ title }} · {{ name }}",
+    "fallback_title": "Presentation · {{ name }}",
+    "sent_on": "Sent on {{ date }}",
+    "parts_heading": "Chosen for this position",
+    "tracking_note": "Your visits to this page are recorded (when each one happened), so that {{ name }} knows when to follow up. Nothing else is collected.",
+    "sign_in_heading": "This presentation is waiting for you",
+    "sign_in_body": "Sign in to read it: ask for a sign-in link at the address that received the invitation. No password is needed.",
+    "sign_in_link": "Get a sign-in link",
+    "entry_heading": "Hello {{ name }},",
+    "entry_invitation": "{{ name }} prepared a presentation for you. Open it in one click: no password is needed.",
+    "entry_sign_in": "Your sign-in link is ready. Continue to find your presentations.",
+    "entry_open": "Open the presentation",
+    "entry_continue": "Continue",
+    "entry_failed": "This link no longer works. Ask for a new one from the sign-in page.",
+    "expired_heading": "This access has ended",
+    "expired_body": "The time set to read this presentation is over. Write to {{ name }} for a new access.",
+    "revoked_heading": "This access was withdrawn",
+    "revoked_body": "{{ name }} withdrew the access to this presentation. To talk about it, write to them.",
+    "not_found_heading": "No presentation here",
+    "not_found_body": "This address leads to no presentation open to your account. Check the link you received, or write to {{ name }}.",
+    "contact": "Write to {{ name }}",
+    "part": {
+      "experience": "Experience",
+      "education": "Education",
+      "skill": "Skill",
+      "certification": "Certification",
+      "project": "Project"
+    }
+  },
+  "invitations": {
+    "heading": "Invitations",
+    "body": "Inviting a recruiter freezes the presentation as it stands: changing the catalogue or the presentation afterwards changes nothing for them. They get an email that opens it in one click, without a password, and tells them their visits are recorded.",
+    "first_name": "First name",
+    "last_name": "Last name",
+    "email": "Email",
+    "company": "Company",
+    "until": "Access until",
+    "until_hint": "Sixty days if you choose nothing.",
+    "invite": "Invite and send",
+    "invited": "Invitation sent.",
+    "failed": "The invitation did not leave. Check the fields, then try again.",
+    "owner": "That is your own address: invite a recruiter.",
+    "delivery": "The invitation is recorded, but the email did not leave. Send it again later.",
+    "empty": "Nobody is invited yet.",
+    "invited_on": "invited on {{ date }}",
+    "expires_on": "access until {{ date }}",
+    "opened_on": "opened on {{ date }}",
+    "state": {
+      "sent": "Sent",
+      "opened": "Opened",
+      "expired": "Expired",
+      "revoked": "Withdrawn"
+    },
+    "revoke": "Withdraw access",
+    "extend": "Extend",
+    "extend_until": "New end of access for {{ name }}",
+    "resend": "Send the link again",
+    "preview": "See the version sent",
+    "done": "Done.",
+    "views": "Read {{ count }} time(s), last on {{ date }}"
   }
 }

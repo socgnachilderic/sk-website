@@ -5,6 +5,7 @@
 mod choice_panel;
 mod draft;
 mod heading_fields;
+mod invitations;
 mod selection_card;
 mod selection_tools;
 mod telling_field;
@@ -16,6 +17,7 @@ use leptos_router::hooks::use_params_map;
 use self::choice_panel::ChoicePanel;
 use self::draft::Draft;
 use self::heading_fields::HeadingFields;
+use self::invitations::InvitationsPanel;
 use self::selection_card::SelectionCard;
 use crate::app::layout::Desk;
 use crate::app::routes::Page;
@@ -141,5 +143,6 @@ fn Editor(
             </form>
             <ChoicePanel />
         </div>
+        <InvitationsPanel presentation=draft.id.get_value() />
     }
 }

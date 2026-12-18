@@ -6,14 +6,22 @@ use crate::value_objects::{
     AccountId, Birthdate, Email, JobTitle, Location, PersonName, PhoneNumber,
 };
 
-/// Personal information describing the person behind an account.
+/// Who is behind an account: a name and an email for everyone, the rest
+/// only for whoever gave it (the owner, at setup). A recruiter invited by
+/// the owner is known by name and email alone.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Profile {
     pub name: PersonName,
+    pub email: Email,
+    pub phone_number: Option<PhoneNumber>,
+    pub details: Option<PersonalDetails>,
+}
+
+/// What the owner tells about themselves at setup.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PersonalDetails {
     pub job_title: JobTitle,
     pub birthdate: Birthdate,
-    pub email: Email,
-    pub phone_number: PhoneNumber,
     pub location: Location,
 }
 
@@ -44,6 +52,26 @@ impl Account {
         let mut account = Self::register(profile);
         account.grants.insert(Grant::Owner);
         account
+    }
+
+    /// Registers a recruiter the owner invites, known by name and email,
+    /// spoken to in `language`.
+    pub fn register_recruiter(name: PersonName, email: Email, language: Language) -> Self {
+        let mut account = Self::register(Profile {
+            name,
+            email,
+            phone_number: None,
+            details: None,
+        });
+        account.language = language;
+        account.grants.insert(Grant::Recruiter);
+        account
+    }
+
+    /// Adds a grant: a person keeps a single account whatever their roles.
+    /// Answers whether the account did not hold it yet.
+    pub fn grant(&mut self, grant: Grant) -> bool {
+        self.grants.insert(grant)
     }
 
     /// Rebuilds an account already known to the system, e.g. read from storage.
@@ -99,11 +127,13 @@ mod tests {
     fn profile() -> Profile {
         Profile {
             name: PersonName::new("Ada", "Lovelace").expect("valid name"),
-            job_title: JobTitle::new("Developer").expect("valid job title"),
-            birthdate: "1815-12-10".parse().expect("valid birthdate"),
             email: Email::parse("ada@example.com").expect("valid email"),
-            phone_number: "+44 2079460000".parse().expect("valid phone number"),
-            location: Location::new("United Kingdom", "London").expect("valid location"),
+            phone_number: Some("+44 2079460000".parse().expect("valid phone number")),
+            details: Some(PersonalDetails {
+                job_title: JobTitle::new("Developer").expect("valid job title"),
+                birthdate: "1815-12-10".parse().expect("valid birthdate"),
+                location: Location::new("United Kingdom", "London").expect("valid location"),
+            }),
         }
     }
 
@@ -121,6 +151,20 @@ mod tests {
 
         assert!(owner.is_owner());
         assert_eq!(owner.grants().collect::<Vec<_>>(), [Grant::Owner]);
+    }
+
+    #[test]
+    fn a_recruiter_is_known_by_name_and_email_and_can_hold_more_grants() {
+        let mut recruiter = Account::register_recruiter(
+            PersonName::new("Grace", "Hopper").expect("valid name"),
+            Email::parse("grace@example.com").expect("valid email"),
+            Language::English,
+        );
+
+        assert_eq!(recruiter.grants().collect::<Vec<_>>(), [Grant::Recruiter]);
+        assert_eq!(recruiter.language(), Language::English);
+        assert!(recruiter.profile().details.is_none());
+        assert!(!recruiter.grant(Grant::Recruiter));
     }
 
     #[test]

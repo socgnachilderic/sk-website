@@ -120,6 +120,14 @@ pub trait AccessRepository: Send + Sync {
         link: &LoginLink,
     ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
 
+    /// How many links for `purpose` the account was sent since `since`.
+    fn count_login_links(
+        &self,
+        account: AccountId,
+        purpose: super::LinkPurpose,
+        since: DateTime<Utc>,
+    ) -> impl Future<Output = Result<usize, RepositoryError>> + Send;
+
     fn find_login_link(
         &self,
         hash: SecretHash,

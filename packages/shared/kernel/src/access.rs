@@ -7,15 +7,18 @@ use std::str::FromStr;
 pub enum Grant {
     /// The owner of the website: everything. There is at most one.
     Owner,
+    /// Invited by the owner to read a presentation.
+    Recruiter,
 }
 
 impl Grant {
-    pub const ALL: [Self; 1] = [Self::Owner];
+    pub const ALL: [Self; 2] = [Self::Owner, Self::Recruiter];
 
     /// The name stored in the database.
     pub fn code(self) -> &'static str {
         match self {
             Self::Owner => "owner",
+            Self::Recruiter => "recruiter",
         }
     }
 }
