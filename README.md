@@ -30,8 +30,8 @@ apps/cli/geonames/fetch.sh             # villes GeoNames (environ 12 Mo, une foi
 DATABASE_URL=postgres://postgres:test@127.0.0.1:55432/sk_setup cargo run -p sk-cli -- import-cities \
   --cities apps/cli/geonames/data/cities5000.txt \
   --regions apps/cli/geonames/data/admin1CodesASCII.txt
-make dev                               # base, migrations puis serveur de développement
-make down                              # arrête le serveur et la base
+make dev                               # base, boîte mail, migrations puis serveur de développement
+make down                              # arrête le serveur, la base et la boîte mail
 ```
 
 `make dev-offline` lance le serveur sans le fournisseur d'identité : le site
@@ -43,10 +43,12 @@ domaine : ouvrez `localhost`, pas `127.0.0.1`. Sans empreinte dans les noms de
 fichiers (`LEPTOS_HASH_FILES=false`), chaque reconstruction est servie aussitôt.
 
 L'administration est sous `/fr/admin`. La connexion (`/fr/admin/auth/sign-in`) demande l'email ou le téléphone du compte, puis un
-mot de passe, un code reçu ou une passkey. En développement, lancer le serveur
-avec `LOG_SIGN_IN_CODES=true` écrit les codes dans le journal au lieu de les
-envoyer ; en production, `SMTP_URL` et `MAIL_FROM` envoient ceux demandés par
-email. Le mot de passe se définit depuis le compte.
+mot de passe, un code reçu ou une passkey. En développement, `make dev`
+démarre aussi une boîte mail locale (maildev, conteneur `sk-dev-mail`) : les
+codes, les invitations et les liens de connexion y arrivent, lisibles sur
+<http://localhost:51080>, et rien ne sort de la machine. En production,
+`SMTP_URL` et `MAIL_FROM` les envoient. Le mot de passe se définit depuis le
+compte.
 
 Avec `IDP_TYPE=casdoor` et les réglages `IDP_*` de `.env.example`, Casdoor
 vérifie d'abord les mots de passe et les codes, et le compte du site est lié à

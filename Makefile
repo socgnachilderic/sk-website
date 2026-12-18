@@ -12,13 +12,21 @@ DATABASE_URL ?= postgres://postgres:$(DB_PASSWORD)@127.0.0.1:$(DB_PORT)/$(DB_NAM
 # `#[sqlx::test]` creates a fresh database per test on this server.
 TEST_DATABASE_URL ?= postgres://postgres:$(DB_PASSWORD)@127.0.0.1:$(DB_PORT)/postgres
 
+# Local mailbox: maildev catches every email the site sends in development
+# (nothing leaves the machine) and shows them at http://localhost:$(MAIL_WEB_PORT).
+MAIL_CONTAINER ?= sk-dev-mail
+MAIL_IMAGE ?= maildev/maildev:latest
+MAIL_SMTP_PORT ?= 51025
+MAIL_WEB_PORT ?= 51080
+
 # Low memory: two compiler jobs (cargo-leptos refuses `-j`).
 JOBS ?= 2
 CARGO := cargo
 CLI := DATABASE_URL=$(DATABASE_URL) $(CARGO) run -q -j $(JOBS) -p sk-cli --
 
 CONTENT ?= content
-DEV_ENV := CARGO_BUILD_JOBS=$(JOBS) DATABASE_URL=$(DATABASE_URL) LEPTOS_HASH_FILES=false LOG_SIGN_IN_CODES=true
+DEV_ENV := CARGO_BUILD_JOBS=$(JOBS) DATABASE_URL=$(DATABASE_URL) LEPTOS_HASH_FILES=false LOG_SIGN_IN_CODES=true \
+	SMTP_URL=smtp://127.0.0.1:$(MAIL_SMTP_PORT) MAIL_FROM="SKC <no-reply@localhost>"
 # An address nothing answers on: the site checks passwords itself.
 OFFLINE_IDP := IDP_ISSUER=http://127.0.0.1:9
 
@@ -41,7 +49,9 @@ help:
 	@echo "Development:"
 	@echo "  make dev                 Start the database, apply migrations, then the dev server (http://localhost:3100)"
 	@echo "  make dev-offline         Same, with passwords checked by the site instead of the identity provider"
-	@echo "  make down                Stop the dev server and the database"
+	@echo "  make down                Stop the dev server, the database and the mailbox"
+	@echo "  make mail                Start the local mailbox (maildev): emails at http://localhost:$(MAIL_WEB_PORT)"
+	@echo "  make mail-stop           Stop the local mailbox"
 	@echo "  make db                  Start (or create) the local PostgreSQL ($(DB_CONTAINER), port $(DB_PORT), database $(DB_NAME))"
 	@echo "  make db-stop             Stop the local PostgreSQL"
 	@echo "  make psql                Open a SQL shell on the dev database"
@@ -79,17 +89,18 @@ help:
 # Development
 #
 
-.PHONY: dev dev-offline down dev-down up db db-stop psql
-dev: db migrate
+.PHONY: dev dev-offline down dev-down up db db-stop psql mail mail-stop
+dev: db mail migrate
 	$(DEV_ENV) $(CARGO) leptos watch
 
-dev-offline: db migrate
+dev-offline: db mail migrate
 	$(DEV_ENV) $(OFFLINE_IDP) $(CARGO) leptos watch
 
 down:
 	-@pkill -f "[c]argo-leptos" || true
 	-@pkill -f "[d]ebug/sk-web" || true
 	@$(MAKE) --no-print-directory db-stop
+	@$(MAKE) --no-print-directory mail-stop
 
 db:
 	@if ! docker container inspect $(DB_CONTAINER) >/dev/null 2>&1; then \
@@ -108,6 +119,19 @@ db:
 
 db-stop:
 	-@docker stop $(DB_CONTAINER) >/dev/null 2>&1 && echo "$(DB_CONTAINER) stopped" || true
+
+mail:
+	@if ! docker container inspect $(MAIL_CONTAINER) >/dev/null 2>&1; then \
+		echo "Creating $(MAIL_CONTAINER)"; \
+		docker run -d --name $(MAIL_CONTAINER) -p 127.0.0.1:$(MAIL_SMTP_PORT):1025 \
+			-p 127.0.0.1:$(MAIL_WEB_PORT):1080 $(MAIL_IMAGE) >/dev/null; \
+	elif [ "$$(docker inspect -f '{{.State.Running}}' $(MAIL_CONTAINER))" != true ]; then \
+		docker start $(MAIL_CONTAINER) >/dev/null; \
+	fi
+	@echo "Mailbox ready: http://localhost:$(MAIL_WEB_PORT)"
+
+mail-stop:
+	-@docker stop $(MAIL_CONTAINER) >/dev/null 2>&1 && echo "$(MAIL_CONTAINER) stopped" || true
 
 psql: db
 	docker exec -it $(DB_CONTAINER) psql -U postgres -d $(DB_NAME)
