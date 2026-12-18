@@ -4,8 +4,7 @@ use crate::features::profile::OwnerIdentity;
 use crate::i18n::{t_string, use_i18n};
 use crate::shared::components::Logo;
 
-pub(crate) const GITHUB_PROFILE: &str = "https://github.com/socgnachilderic";
-const SOURCE_REPOSITORY: &str = "https://github.com/socgnachilderic/sk-website";
+use super::links::{GITHUB_PROFILE, LINKEDIN_PROFILE, PUBLIC_EMAIL, SOURCE_REPOSITORY, mail_to};
 /// The work the 3D character's head comes from, and its licence (CC BY 4.0
 /// asks for this credit).
 const HEAD_SOURCE: &str =
@@ -58,9 +57,17 @@ pub(crate) fn SiteFooter(owner: OwnerIdentity) -> impl IntoView {
                         <h2 id="footer-follow">{move || t_string!(i18n, footer.follow)}</h2>
                         <ul>
                             <li>
+                                <a href=LINKEDIN_PROFILE rel="me">
+                                    "LinkedIn"
+                                </a>
+                            </li>
+                            <li>
                                 <a href=GITHUB_PROFILE rel="me">
                                     "GitHub"
                                 </a>
+                            </li>
+                            <li>
+                                <a href=mail_to()>{PUBLIC_EMAIL}</a>
                             </li>
                         </ul>
                     </nav>

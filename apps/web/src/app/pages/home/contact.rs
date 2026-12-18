@@ -4,7 +4,7 @@
 use leptos::html::Section;
 use leptos::prelude::*;
 
-use crate::app::layout::GITHUB_PROFILE;
+use crate::app::layout::{GITHUB_PROFILE, LINKEDIN_PROFILE, PUBLIC_EMAIL, mail_to};
 use crate::app::routes::HomeSection;
 use crate::i18n::{t_string, use_i18n};
 use crate::shared::browser;
@@ -68,11 +68,22 @@ pub(super) fn ContactCard(first_name: String) -> impl IntoView {
                         </svg>
                     </div>
                     <div class="actions">
-                        <a class="btn" href=GITHUB_PROFILE rel="me">
-                            {move || t_string!(i18n, home.contact.github)}
+                        <a class="btn" href=mail_to()>
+                            {move || t_string!(i18n, home.contact.write)}
                             <ArrowIcon />
                         </a>
+                        <a class="btn btn-line" href=LINKEDIN_PROFILE rel="me">
+                            "LinkedIn"
+                        </a>
+                        <a class="btn btn-line" href=GITHUB_PROFILE rel="me">
+                            "GitHub"
+                        </a>
                     </div>
+                    <p class="mailbox">
+                        {move || t_string!(i18n, home.contact.mailbox)}
+                        " "
+                        <a href=mail_to()>{PUBLIC_EMAIL}</a>
+                    </p>
                 </div>
             </div>
         </section>

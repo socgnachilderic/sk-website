@@ -17,7 +17,9 @@ use self::character::Character;
 use self::circuit::Circuit;
 use self::contact::ContactCard;
 use self::track::{CHAPTERS, Stops, Track};
-use crate::app::layout::{PageMeta, SiteFooter, SiteHeader, WithOwner, use_readout};
+use crate::app::layout::{
+    PageMeta, SOURCE_REPOSITORY, SiteFooter, SiteHeader, WithOwner, use_readout,
+};
 use crate::app::routes::{HomeSection, Page};
 use crate::features::availability::{provide_availabilities, share_line};
 use crate::features::profile::OwnerIdentity;
@@ -292,7 +294,6 @@ fn end_prologue() {
 #[component]
 fn Greeting(owner: OwnerIdentity) -> impl IntoView {
     const LOGO: &str = "\n  ▄▄▄  ▄  ▄  ▄▄▄\n  ▀▄▄  █▄▀  █\n  ▄▄▀  █ ▀▄ ▀▄▄\n";
-    const SOURCE: &str = "https://github.com/socgnachilderic/sk-website";
     let i18n = use_i18n();
     let name = owner.full_name();
 
@@ -315,7 +316,13 @@ fn Greeting(owner: OwnerIdentity) -> impl IntoView {
             browser::page_address(),
             HomeSection::Contact.anchor()
         );
-        let body = td_string!(locale, console_body, source = SOURCE, contact = contact).to_string();
+        let body = td_string!(
+            locale,
+            console_body,
+            source = SOURCE_REPOSITORY,
+            contact = contact
+        )
+        .to_string();
         browser::log_greeting(LOGO, td_string!(locale, console_title), &body);
         flash(
             td_string!(locale, tab_ready, name = &name).to_string(),

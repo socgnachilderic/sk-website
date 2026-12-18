@@ -150,7 +150,8 @@
       "body": "I answer recruiters and project owners, in French or in English.",
       "signoff": "Looking forward to hearing from you,",
       "signature": "Signature: {{ first_name }}",
-      "github": "Follow me on GitHub"
+      "write": "Write to me",
+      "mailbox": "Or directly:"
     },
     "drawing": {
       "interface": "interface",

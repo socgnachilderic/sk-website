@@ -150,7 +150,8 @@
       "body": "Je réponds aux recruteurs et aux porteurs de projet, en français ou en anglais.",
       "signoff": "Au plaisir de vous lire,",
       "signature": "Signature\u00a0: {{ first_name }}",
-      "github": "Me suivre sur GitHub"
+      "write": "M'écrire",
+      "mailbox": "Ou directement\u00a0:"
     },
     "drawing": {
       "interface": "interface",
