@@ -106,6 +106,34 @@
     width: min(720px, 100%);
   }
 
+  /* The interface step's wireframe, on its paper. */
+  .interface-sketch {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--bg-2);
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+  }
+  .interface-sketch svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .interface-sketch .screen {
+    fill: var(--surface);
+  }
+  .interface-sketch .ink {
+    fill: var(--line);
+  }
+  .interface-sketch .action {
+    fill: var(--accent);
+    opacity: .85;
+  }
+  .interface-sketch .picture {
+    fill: var(--bg-2);
+  }
+
   /* The projects' rail: tiles side by side, one tile at a time. */
   .rail {
     display: grid;
@@ -997,12 +1025,90 @@
   .contact {
     padding-block: clamp(64px, 8vw, 104px);
   }
+  /* The ink card: the words on the left, the availability on the right. */
   .contact-card {
-    max-width: 760px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 40px clamp(40px, 6vw, 88px);
     padding: clamp(36px, 6vw, 76px);
     border-radius: 30px;
     background: var(--ink);
     color: var(--bg);
+  }
+  .contact-card .more-link {
+    color: var(--bg);
+  }
+
+  /* The availability board, ruled like a title block. */
+  .contact-card .availability {
+    max-width: none;
+    margin: 0;
+    padding: 28px 26px 24px;
+    border: 1px solid color-mix(in oklab, var(--bg) 22%, var(--ink));
+    border-radius: 20px;
+    background: transparent;
+  }
+  .availability-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 16px;
+    max-width: none;
+    margin: 0;
+    padding-bottom: 16px;
+    border-bottom: 1px solid color-mix(in oklab, var(--bg) 22%, var(--ink));
+    font-size: .92rem;
+  }
+  .contact-card .availability-head {
+    margin-top: 0;
+  }
+  .availability-head b {
+    color: var(--bg);
+  }
+  .contact-card .availability ul {
+    gap: 0;
+  }
+  .contact-card .availability li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 11rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding-block: 18px;
+    border-bottom: 1px solid color-mix(in oklab, var(--bg) 22%, var(--ink));
+  }
+  .contact-card .availability li b {
+    font: 700 1.05rem/1.3 var(--font-display);
+    color: var(--bg);
+  }
+  .contact-card .availability li span {
+    color: color-mix(in oklab, var(--bg) 78%, var(--ink));
+  }
+  .contact-card .availability > p:last-child {
+    margin-top: 18px;
+    padding-top: 0;
+    border-top: 0;
+    font-size: .92rem;
+  }
+
+  @media (max-width: 920px) {
+    .contact-card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* On a phone, the status goes under its kind of work. */
+  @media (max-width: 560px) {
+    .contact-card .availability {
+      padding-inline: 20px;
+    }
+    .contact-card .availability li {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 4px 12px;
+    }
+    .contact-card .availability li span {
+      grid-column: 2;
+    }
   }
   .contact-card .layer {
     display: flex;
@@ -1023,23 +1129,6 @@
   }
   .contact-card .btn {
     box-shadow: none;
-  }
-  /* On the ink card, the secondary links are drawn in paper. */
-  .contact-card .btn-line {
-    background: transparent;
-    color: var(--bg);
-    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--bg) 55%, var(--ink));
-  }
-  .contact-card .btn-line:hover {
-    box-shadow: inset 0 0 0 1.5px var(--bg);
-  }
-  .contact-card .mailbox {
-    margin-top: 16px;
-    font: 500 14px/1.4 var(--font-mono);
-  }
-  .contact-card .mailbox a {
-    color: var(--bg);
-    text-underline-offset: 3px;
   }
   .signoff {
     margin-top: 26px;

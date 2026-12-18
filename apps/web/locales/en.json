@@ -154,8 +154,6 @@
       "body": "I reply to recruiters and to anyone with a project, in French or in English.",
       "signoff": "Looking forward to hearing from you,",
       "signature": "Signature: {{ first_name }}",
-      "write": "Write to me",
-      "mailbox": "Or directly:",
       "resume": "See my résumé"
     },
     "drawing": {
@@ -299,9 +297,22 @@
       "listening": "open to offers",
       "unavailable": "unavailable"
     },
-    "updated": "as of {{ date }}",
     "every_proposal": "I read every proposal, even when I'm not looking.",
-    "share": "New position: {{ position }} · mission: {{ mission }} (as of {{ date }})."
+    "share": "New position: {{ position }} · mission: {{ mission }} (as of {{ date }}).",
+    "updated_on": "updated on {{ date }}",
+    "line": {
+      "position": {
+        "available": "available for a new position",
+        "listening": "open to a new position",
+        "unavailable": "not available for a new position"
+      },
+      "mission": {
+        "available": "available for a mission",
+        "listening": "open to a mission",
+        "unavailable": "not available for a mission"
+      }
+    },
+    "updated": "as of {{ date }}"
   },
   "sign_in": {
     "title": "Sign in · {{ name }}",

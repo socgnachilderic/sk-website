@@ -9,7 +9,7 @@ use super::track::CHAPTERS;
 use super::typewriter::Typewriter;
 use super::{Journey, JourneyQuotes};
 use crate::app::routes::{HomeSection, Page};
-use crate::features::availability::AvailabilityBoard;
+use crate::features::availability::AvailabilityHeadline;
 use crate::features::quotes::Epigraph;
 use crate::i18n::{Locale, scope_locale, t_string, td_string, use_i18n};
 use crate::shared::components::ArrowIcon;
@@ -108,7 +108,7 @@ pub(super) fn Chapters(
     view! {
         <div class="chapters">
             {chapter(0, "hello", None, greeting(journey).into_any(), None)}
-            {chapter(1, "c1", None, step_text(1, lines!(interface), None).into_any(), None)}
+            {chapter(1, "c1", None, step_text(1, lines!(interface), Some(interface_sketch())).into_any(), None)}
             {chapter(2, "c2", None, step_text(2, lines!(api), Some(gherkin())).into_any(), None)}
             {chapter(3, "c3", None, step_text(3, lines!(domain), Some(domain_extras())).into_any(), None)}
             {chapter(
@@ -145,7 +145,7 @@ fn greeting(journey: Journey) -> impl IntoView {
     view! {
         <Typewriter journey />
         <p class="lede">{move || t_string!(i18n, home.lede)}</p>
-        <AvailabilityBoard />
+        <AvailabilityHeadline />
         <div class="actions">
             <a class="btn" href=projects>
                 {move || t_string!(i18n, home.projects_button)}
@@ -203,6 +203,25 @@ fn step_text(number: usize, lines: Lines, extra: Option<AnyView>) -> impl IntoVi
         <p>{line(2)}</p>
         {extra}
     }
+}
+
+/// The interface step's illustration: a screen drawn as its wireframe, the
+/// way an interface starts. Decorative: the text says what it shows.
+fn interface_sketch() -> AnyView {
+    view! {
+        <div class="interface-sketch" aria-hidden="true">
+            <svg viewBox="0 0 640 360">
+                <rect class="screen" x="40" y="36" width="560" height="288" rx="14" />
+                <rect class="ink" x="64" y="64" width="150" height="14" rx="7" />
+                <rect class="ink" x="64" y="100" width="300" height="26" rx="8" />
+                <rect class="ink" x="64" y="146" width="240" height="12" rx="6" />
+                <rect class="ink" x="64" y="166" width="200" height="12" rx="6" />
+                <rect class="action" x="64" y="206" width="120" height="34" rx="17" />
+                <rect class="picture" x="392" y="96" width="180" height="200" rx="12" />
+            </svg>
+        </div>
+    }
+    .into_any()
 }
 
 /// The acceptance test of the API step, keyword then text, line by line.

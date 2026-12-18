@@ -154,8 +154,6 @@
       "body": "Je réponds aux recruteurs et aux porteurs de projet, en français ou en anglais.",
       "signoff": "Au plaisir de vous lire,",
       "signature": "Signature\u00a0: {{ first_name }}",
-      "write": "M'écrire",
-      "mailbox": "Ou directement\u00a0:",
       "resume": "Voir mon CV"
     },
     "drawing": {
@@ -299,9 +297,22 @@
       "listening": "à l'écoute",
       "unavailable": "indisponible"
     },
-    "updated": "au {{ date }}",
     "every_proposal": "Toute proposition est lue, même quand je ne cherche pas.",
-    "share": "Nouveau poste\u00a0: {{ position }} · mission\u00a0: {{ mission }} (au {{ date }})."
+    "share": "Nouveau poste\u00a0: {{ position }} · mission\u00a0: {{ mission }} (au {{ date }}).",
+    "updated_on": "mises à jour le {{ date }}",
+    "line": {
+      "position": {
+        "available": "disponible pour un nouveau poste",
+        "listening": "à l'écoute pour un nouveau poste",
+        "unavailable": "pas disponible pour un nouveau poste"
+      },
+      "mission": {
+        "available": "disponible pour une mission",
+        "listening": "à l'écoute pour une mission",
+        "unavailable": "pas disponible pour une mission"
+      }
+    },
+    "updated": "au {{ date }}"
   },
   "sign_in": {
     "title": "Connexion · {{ name }}",

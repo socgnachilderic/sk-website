@@ -1,15 +1,17 @@
 //! The owner's availability for a new position and for a mission: shown on the
-//! home page and in the link preview, stated from the administration. Backed
+//! home page (a line on the first screen, a board in the contact card) and in the link preview, stated from the administration. Backed
 //! by the resume bounded context.
 
 mod api;
 mod board;
+mod headline;
 mod model;
 
 use leptos::prelude::*;
 
 pub(crate) use api::{fetch_admin_availabilities, state_availability};
 pub(crate) use board::AvailabilityBoard;
+pub(crate) use headline::AvailabilityHeadline;
 pub(crate) use model::{AvailabilityView, Status, share_line};
 
 /// The availability, read once per page load, before the page is sent: the

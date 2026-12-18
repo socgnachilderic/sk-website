@@ -1,10 +1,12 @@
 use leptos::prelude::*;
 
+use super::model::{capitalized, latest_update};
 use super::{AvailabilityResource, AvailabilityView, Status};
 use crate::i18n::{t_string, use_i18n};
 
-/// On the home page: the owner's availability, each with its date, and the
-/// promise that every proposal is read. Nothing until the owner states one.
+/// In the contact card: the owner's availability for each kind of work, the
+/// day it was last stated, and the promise that every proposal is read.
+/// Nothing until the owner states one.
 #[component]
 pub(crate) fn AvailabilityBoard() -> impl IntoView {
     let i18n = use_i18n();
@@ -19,27 +21,32 @@ pub(crate) fn AvailabilityBoard() -> impl IntoView {
                     .into_iter()
                     .filter(|availability| availability.status.is_some())
                     .collect();
+                let updated = latest_update(&stated);
                 (!stated.is_empty()).then(|| view! {
-                    <section class="availability" aria-label=move || t_string!(i18n, availability.heading)>
+                    <section class="availability" aria-labelledby="availability-title">
+                        <p class="availability-head">
+                            <b id="availability-title">{move || t_string!(i18n, availability.heading)}</b>
+                            {updated.map(|day| view! {
+                                <span>
+                                    {move || {
+                                        t_string!(i18n, availability.updated_on, date = &day.written(i18n.get_locale()))
+                                            .to_string()
+                                    }}
+                                </span>
+                            })}
+                        </p>
                         <ul>
                             {stated
                                 .into_iter()
                                 .map(|availability| {
                                     let status = availability.status;
-                                    let updated = availability.updated;
                                     view! {
                                         <li data-status=status.map(Status::code)>
                                             <i aria-hidden="true"></i>
-                                            <span class="kind">{move || availability.kind.label(i18n.get_locale())}</span>
-                                            " · "
-                                            <b>{move || status.map(|status| status.label(i18n.get_locale()))}</b>
-                                            <small>
-                                                {move || {
-                                                    updated.map(|day| {
-                                                        t_string!(i18n, availability.updated, date = &day.written(i18n.get_locale())).to_string()
-                                                    })
-                                                }}
-                                            </small>
+                                            <b>{move || availability.kind.label(i18n.get_locale())}</b>
+                                            <span>
+                                                {move || status.map(|status| capitalized(status.label(i18n.get_locale())))}
+                                            </span>
                                         </li>
                                     }
                                 })
