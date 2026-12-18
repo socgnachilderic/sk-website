@@ -10,7 +10,7 @@
 
   .foot {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
     gap: 32px;
   }
   .foot p {
@@ -44,6 +44,10 @@
     display: grid;
     gap: 8px;
   }
+  /* The email address breaks rather than run off a phone's screen. */
+  .foot li {
+    overflow-wrap: anywhere;
+  }
   .foot ul a {
     color: var(--ink-2);
     text-decoration: none;
@@ -69,9 +73,13 @@
     color: var(--ink-2);
   }
 
+  /* The two lists of links side by side, under who the owner is. */
   @media (max-width: 920px) {
     .foot {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .foot > :first-child {
+      grid-column: 1 / -1;
     }
   }
 }

@@ -16,7 +16,9 @@
     "open_menu": "Ouvrir le menu",
     "close_menu": "Fermer le menu",
     "sheet": "SKC · planche 01 / 08",
-    "resume": "CV"
+    "resume": "CV",
+    "home": "Accueil",
+    "loading": "Chargement de la page…"
   },
   "language": {
     "button_label": "Langue\u00a0: français",
@@ -93,13 +95,14 @@
     },
     "data": {
       "layer": "4 · les données",
-      "heading": "Des données qui restent justes.",
-      "body": "Un modèle clair, des écritures qui supportent d'être rejouées, des rejets motivés plutôt que des pertes silencieuses, et des lectures préparées pour ceux qui consultent. La donnée est ce qui reste quand le code a changé."
+      "heading": "Ce que j'ai construit.",
+      "body": "Des systèmes métier livrés et suivis en production, chacun raconté en étude de cas\u00a0: le contexte, ma part, les résultats."
     },
     "back": {
       "layer": "5 · le retour",
       "heading": "Le chemin parcouru.",
-      "body": "Chaque requête laisse une trace, et je surveille ce qui tourne en production. Mon parcours se lit comme un journal."
+      "body": "Chaque requête laisse une trace, et je surveille ce qui tourne en production. Mon parcours se lit comme un journal.",
+      "further": "Parcours complet"
     },
     "log": {
       "degree": {
@@ -126,7 +129,8 @@
     "long_loop": {
       "layer": "6 · la boucle longue",
       "heading": "Une requête dure une seconde. Un produit, des années.",
-      "body": "Le circuit n'est pas né par hasard. Je conduis le produit de l'idée à l'exploitation, et ce que mesure la production revient nourrir la vision."
+      "body": "Le circuit n'est pas né par hasard. Je conduis le produit de l'idée à l'exploitation, et ce que mesure la production revient nourrir la vision.",
+      "further": "Découvrir ma méthode"
     },
     "method_steps": {
       "vision": "Vision produit",
@@ -151,7 +155,8 @@
       "signoff": "Au plaisir de vous lire,",
       "signature": "Signature\u00a0: {{ first_name }}",
       "write": "M'écrire",
-      "mailbox": "Ou directement\u00a0:"
+      "mailbox": "Ou directement\u00a0:",
+      "resume": "Voir mon CV"
     },
     "drawing": {
       "interface": "interface",
@@ -199,6 +204,13 @@
       "layer": "Ailleurs",
       "heading": "Quelques publications",
       "read_on": "Lire sur {{ network }}"
+    },
+    "projects_button": "Voir mes projets",
+    "projects": {
+      "label": "Projets",
+      "previous": "Projet précédent",
+      "next": "Projet suivant",
+      "all": "Tous les projets"
     }
   },
   "drafting": {
@@ -220,7 +232,9 @@
     "copyright": "© 2026 {{ name }}",
     "head_credit": "Tête du personnage 3D\u00a0:",
     "head_credit_author": "de Ncubate Studios, sous licence",
-    "from_notebook": "Dans mon carnet de lecture"
+    "from_notebook": "Dans mon carnet de lecture",
+    "explore": "Explorer",
+    "reading": "Carnet de lecture"
   },
   "not_found": {
     "title": "Page introuvable · {{ name }}",

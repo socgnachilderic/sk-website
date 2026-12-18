@@ -116,7 +116,7 @@ impl BarState {
 
 /// The address of a home page section: on the home page itself, the anchor
 /// alone.
-fn use_section_link() -> impl Fn(HomeSection) -> String + Copy {
+pub(super) fn use_section_link() -> impl Fn(HomeSection) -> String + Copy {
     let i18n = use_i18n();
     let location = use_location();
     move |section: HomeSection| {
@@ -203,40 +203,44 @@ pub(crate) fn SiteHeader(owner: OwnerIdentity, #[prop(optional)] cartouche: bool
     }
 }
 
-/// The projects, the résumé, the home page's path and the method.
+/// The home page, the projects, the résumé and the method. The home page's
+/// sections are reached from the page itself and from the footer.
 #[component]
 fn SectionLinks() -> impl IntoView {
     let i18n = use_i18n();
-    let section = use_section_link();
     let location = use_location();
+    let here = move || location.pathname.get();
+    let link = move |page: Page| {
+        let current = move || here().trim_end_matches('/') == page.path(i18n.get_locale());
+        (
+            move || page.path(i18n.get_locale()),
+            move || current().then_some("page"),
+        )
+    };
+    let (home, in_home) = link(Page::Home);
+    let (resume, in_resume) = link(Page::Resume);
+    let (method, in_method) = link(Page::Method);
     let projects = move || Page::Projects.path(i18n.get_locale());
     // The projects' pages are the case studies' too.
-    let in_projects = move || {
-        location
-            .pathname
-            .get()
-            .starts_with(Page::Projects.path(i18n.get_locale()))
-    };
-    let resume = move || Page::Resume.path(i18n.get_locale());
-    let in_resume = move || location.pathname.get() == resume();
-    let method = move || Page::Method.path(i18n.get_locale());
-    let in_method = move || location.pathname.get() == method();
+    let in_projects = move || here().starts_with(projects()).then_some("page");
     view! {
         <li>
-            <a href=projects aria-current=move || in_projects().then_some("page")>
+            <a href=home aria-current=in_home>
+                {move || t_string!(i18n, header.home)}
+            </a>
+        </li>
+        <li>
+            <a href=projects aria-current=in_projects>
                 {move || t_string!(i18n, header.work)}
             </a>
         </li>
         <li>
-            <a href=resume aria-current=move || in_resume().then_some("page")>
+            <a href=resume aria-current=in_resume>
                 {move || t_string!(i18n, header.resume)}
             </a>
         </li>
         <li>
-            <a href=move || section(HomeSection::Path)>{move || t_string!(i18n, header.path)}</a>
-        </li>
-        <li>
-            <a href=method aria-current=move || in_method().then_some("page")>
+            <a href=method aria-current=in_method>
                 {move || t_string!(i18n, header.method)}
             </a>
         </li>

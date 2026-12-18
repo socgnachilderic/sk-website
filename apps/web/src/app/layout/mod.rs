@@ -9,6 +9,7 @@ mod header;
 mod language_menu;
 mod links;
 mod page_meta;
+mod route_progress;
 mod theme_toggle;
 mod with_owner;
 
@@ -21,5 +22,6 @@ pub(crate) use links::{
     GITHUB_PROFILE, LINKEDIN_PROFILE, PUBLIC_EMAIL, SOURCE_REPOSITORY, mail_to,
 };
 pub(crate) use page_meta::PageMeta;
+pub(crate) use route_progress::RouteProgress;
 pub(crate) use theme_toggle::ThemeToggle;
 pub(crate) use with_owner::WithOwner;

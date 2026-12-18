@@ -16,7 +16,9 @@
     "open_menu": "Open the menu",
     "close_menu": "Close the menu",
     "sheet": "SKC · sheet 01 / 08",
-    "resume": "Résumé"
+    "resume": "Résumé",
+    "home": "Home",
+    "loading": "Loading the page…"
   },
   "language": {
     "button_label": "Language: English",
@@ -93,13 +95,14 @@
     },
     "data": {
       "layer": "4 · the data",
-      "heading": "Data that stays right.",
-      "body": "A clear model, writes that can safely be replayed, explained rejections rather than silent losses, and reads shaped for the people who use them. Data is what remains once the code has changed."
+      "heading": "What I have built.",
+      "body": "Business systems shipped and run in production, each told as a case study: the context, my part, the results."
     },
     "back": {
       "layer": "5 · the way back",
       "heading": "The road so far.",
-      "body": "Every request leaves a trace, and I watch over what runs in production. My career reads like a log."
+      "body": "Every request leaves a trace, and I watch over what runs in production. My career reads like a log.",
+      "further": "Full résumé"
     },
     "log": {
       "degree": {
@@ -126,7 +129,8 @@
     "long_loop": {
       "layer": "6 · the long loop",
       "heading": "A request lasts a second. A product, years.",
-      "body": "This circuit is no accident. I carry a product from the idea to operations, and what production measures feeds back into the vision."
+      "body": "This circuit is no accident. I carry a product from the idea to operations, and what production measures feeds back into the vision.",
+      "further": "Discover my method"
     },
     "method_steps": {
       "vision": "Product vision",
@@ -151,7 +155,8 @@
       "signoff": "Looking forward to hearing from you,",
       "signature": "Signature: {{ first_name }}",
       "write": "Write to me",
-      "mailbox": "Or directly:"
+      "mailbox": "Or directly:",
+      "resume": "See my résumé"
     },
     "drawing": {
       "interface": "interface",
@@ -199,6 +204,13 @@
       "layer": "Elsewhere",
       "heading": "A few posts",
       "read_on": "Read on {{ network }}"
+    },
+    "projects_button": "See my projects",
+    "projects": {
+      "label": "Projects",
+      "previous": "Previous project",
+      "next": "Next project",
+      "all": "All projects"
     }
   },
   "drafting": {
@@ -220,7 +232,9 @@
     "copyright": "© 2026 {{ name }}",
     "head_credit": "Head of the 3D character:",
     "head_credit_author": "by Ncubate Studios, under",
-    "from_notebook": "From my reading notebook"
+    "from_notebook": "From my reading notebook",
+    "explore": "Explore",
+    "reading": "Reading notebook"
   },
   "not_found": {
     "title": "Page not found · {{ name }}",

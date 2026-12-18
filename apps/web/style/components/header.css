@@ -94,7 +94,9 @@
     background: var(--pencil) 0 100% / 0 7px no-repeat;
     transition: background-size .45s var(--ease), color .2s;
   }
-  .links a:hover {
+  /* The page being read keeps its pencil stroke. */
+  .links a:hover,
+  .links a[aria-current="page"] {
     background-size: 100% 7px;
   }
 
@@ -259,6 +261,9 @@
       border-bottom: 1px solid var(--line);
       font: 700 1.8rem/1.15 var(--font-display);
       text-decoration: none;
+    }
+    .sheet > ul > li > a[aria-current="page"] {
+      color: var(--accent-ink);
     }
     .sheet .lang {
       align-self: flex-start;

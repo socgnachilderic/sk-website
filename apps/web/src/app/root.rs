@@ -3,7 +3,7 @@ use leptos_meta::{HashedStylesheet, MetaTags, provide_meta_context};
 use leptos_router::components::{Route, Router, Routes};
 use leptos_router::{SsrMode, path};
 
-use super::layout::DraftingAids;
+use super::layout::{DraftingAids, RouteProgress};
 use super::pages::{
     AccountPage, AdminAvailabilityPage, AdminEntrance, CaseStudyPage, HomePage, MethodPage,
     NotFoundPage, ProjectsPage, ReadingPage, ResumePage, SetUpPage, SignInPage, TechnologyPage,
@@ -60,9 +60,13 @@ pub fn App() -> impl IntoView {
     provide_meta_context();
     provide_owner();
 
+    // Pages wait for their data before they show: meanwhile, a line says so.
+    let (loading, set_loading) = signal(false);
+
     view! {
-        <Router>
+        <Router set_is_routing=set_loading>
             <LanguageScope>
+                <RouteProgress loading />
                 <DraftingAids>
                     <Routes fallback=NotFoundPage>
                         <Route path=path!("/fr") view=HomePage ssr=SsrMode::Async />

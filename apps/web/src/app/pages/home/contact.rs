@@ -6,7 +6,7 @@ use leptos::prelude::*;
 use leptos_use::{UseIntersectionObserverOptions, use_intersection_observer_with_options};
 
 use crate::app::layout::{GITHUB_PROFILE, LINKEDIN_PROFILE, PUBLIC_EMAIL, mail_to};
-use crate::app::routes::HomeSection;
+use crate::app::routes::{HomeSection, Page};
 use crate::i18n::{t_string, use_i18n};
 use crate::shared::browser;
 use crate::shared::components::ArrowIcon;
@@ -79,6 +79,9 @@ pub(super) fn ContactCard(first_name: String) -> impl IntoView {
                         <a class="btn" href=mail_to()>
                             {move || t_string!(i18n, home.contact.write)}
                             <ArrowIcon />
+                        </a>
+                        <a class="btn btn-line" href=move || Page::Resume.path(i18n.get_locale())>
+                            {move || t_string!(i18n, home.contact.resume)}
                         </a>
                         <a class="btn btn-line" href=LINKEDIN_PROFILE rel="me">
                             "LinkedIn"

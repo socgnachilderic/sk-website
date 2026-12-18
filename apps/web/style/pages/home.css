@@ -105,6 +105,109 @@
   .chapter.wide .copy {
     width: min(720px, 100%);
   }
+
+  /* The projects' rail: tiles side by side, one tile at a time. */
+  .rail {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(300px, 80%);
+    gap: 16px;
+    margin: 4px -2px 0;
+    padding: 4px 2px 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 2px;
+    scroll-behavior: smooth;
+    /* The arrows and a swipe move it: no bar under the tiles. */
+    scrollbar-width: none;
+  }
+  .rail > li {
+    display: flex;
+    scroll-snap-align: start;
+  }
+  .rail-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .rail-nav {
+    display: flex;
+    gap: 8px;
+  }
+  .rail-nav .flip {
+    display: inline-flex;
+    transform: scaleX(-1);
+  }
+  .rail-nav svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .project-tile {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--surface);
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+  }
+  .project-tile:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 30px -18px var(--shadow-color);
+  }
+  .project-tile:focus-visible {
+    outline: 2px solid var(--accent);
+  }
+  /* The case study's drawing, on its squared paper (`projects.css`). */
+  .project-tile .cover {
+    aspect-ratio: 16 / 10;
+    padding: 12px 16px;
+    border-radius: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .project-tile .cover svg {
+    height: 100%;
+  }
+  .project-tile .body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 20px 20px;
+  }
+  .project-tile h3 {
+    font-size: 1.12rem;
+    line-height: 1.25;
+  }
+  .project-tile .meta {
+    font-size: .88rem;
+    color: var(--ink-2);
+  }
+  .project-tile .metric {
+    font: 700 1rem/1.25 var(--font-display);
+    color: var(--accent-ink);
+  }
+  .project-tile .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 6px;
+  }
+  .project-tile .tags li {
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--bg-2);
+    font-size: .78rem;
+    font-weight: 700;
+  }
   .chapter .layer::before {
     background: var(--line);
     transition: background-color .4s var(--ease);

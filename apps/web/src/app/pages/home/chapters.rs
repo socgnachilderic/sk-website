@@ -4,10 +4,11 @@
 use leptos::html::Section;
 use leptos::prelude::*;
 
+use super::project_rail::ProjectRail;
 use super::track::CHAPTERS;
 use super::typewriter::Typewriter;
 use super::{Journey, JourneyQuotes};
-use crate::app::routes::HomeSection;
+use crate::app::routes::{HomeSection, Page};
 use crate::features::availability::AvailabilityBoard;
 use crate::features::quotes::Epigraph;
 use crate::i18n::{Locale, scope_locale, t_string, td_string, use_i18n};
@@ -68,10 +69,12 @@ pub(super) fn Chapters(
 ) -> impl IntoView {
     let step = journey.step();
 
+    // A chapter's text, its epigraph, then where it leads, if anywhere.
     let chapter = move |index: usize,
                         labelled_by: &'static str,
                         id: Option<HomeSection>,
-                        content: AnyView| {
+                        content: AnyView,
+                        further: Option<AnyView>| {
         let epigraph = (index > 0).then(|| {
             let step_name = STEPS[index - 1];
             view! {
@@ -96,7 +99,7 @@ pub(super) fn Chapters(
                 node_ref=refs[index]
             >
                 <div class="inner">
-                    <div class="copy">{content} {epigraph}</div>
+                    <div class="copy">{content} {epigraph} {further}</div>
                 </div>
             </section>
         }
@@ -104,14 +107,32 @@ pub(super) fn Chapters(
 
     view! {
         <div class="chapters">
-            {chapter(0, "hello", None, greeting(journey).into_any())}
-            {chapter(1, "c1", None, step_text(1, lines!(interface), None).into_any())}
-            {chapter(2, "c2", None, step_text(2, lines!(api), Some(gherkin())).into_any())}
-            {chapter(3, "c3", None, step_text(3, lines!(domain), Some(domain_extras())).into_any())}
-            {chapter(4, "c4", Some(HomeSection::Work), step_text(4, lines!(data), None).into_any())}
-            {chapter(5, "c5", Some(HomeSection::Path), step_text(5, lines!(back), Some(log())).into_any())}
-            {chapter(6, "c6", Some(HomeSection::Method), step_text(6, lines!(long_loop), Some(method_steps())).into_any())}
-            {chapter(7, "c7", None, step_text(7, lines!(response), None).into_any())}
+            {chapter(0, "hello", None, greeting(journey).into_any(), None)}
+            {chapter(1, "c1", None, step_text(1, lines!(interface), None).into_any(), None)}
+            {chapter(2, "c2", None, step_text(2, lines!(api), Some(gherkin())).into_any(), None)}
+            {chapter(3, "c3", None, step_text(3, lines!(domain), Some(domain_extras())).into_any(), None)}
+            {chapter(
+                4,
+                "c4",
+                Some(HomeSection::Work),
+                step_text(4, lines!(data), Some(view! { <ProjectRail /> }.into_any())).into_any(),
+                None,
+            )}
+            {chapter(
+                5,
+                "c5",
+                Some(HomeSection::Path),
+                step_text(5, lines!(back), Some(log())).into_any(),
+                Some(further(Page::Resume, |locale| td_string!(locale, home.back.further))),
+            )}
+            {chapter(
+                6,
+                "c6",
+                Some(HomeSection::Method),
+                step_text(6, lines!(long_loop), Some(method_steps())).into_any(),
+                Some(further(Page::Method, |locale| td_string!(locale, home.long_loop.further))),
+            )}
+            {chapter(7, "c7", None, step_text(7, lines!(response), None).into_any(), None)}
         </div>
     }
 }
@@ -119,15 +140,19 @@ pub(super) fn Chapters(
 /// The first screen: the pencil heading, who the owner is, and the way in.
 fn greeting(journey: Journey) -> impl IntoView {
     let i18n = use_i18n();
+    let projects = format!("#{}", HomeSection::Work.anchor());
     let contact = format!("#{}", HomeSection::Contact.anchor());
     view! {
         <Typewriter journey />
         <p class="lede">{move || t_string!(i18n, home.lede)}</p>
         <AvailabilityBoard />
         <div class="actions">
-            <a class="btn" href=contact>
-                {move || t_string!(i18n, home.contact_button)}
+            <a class="btn" href=projects>
+                {move || t_string!(i18n, home.projects_button)}
                 <ArrowIcon />
+            </a>
+            <a class="more-link" href=contact>
+                {move || t_string!(i18n, home.contact_button)}
             </a>
         </div>
         <span class="hint">
@@ -135,6 +160,18 @@ fn greeting(journey: Journey) -> impl IntoView {
             {move || t_string!(i18n, home.scroll_hint)}
         </span>
     }
+}
+
+/// The link that closes a chapter, to the page that tells the rest.
+fn further(page: Page, label: fn(Locale) -> &'static str) -> AnyView {
+    let i18n = use_i18n();
+    view! {
+        <a class="more-link" href=move || page.path(i18n.get_locale())>
+            {move || label(i18n.get_locale())}
+            <ArrowIcon />
+        </a>
+    }
+    .into_any()
 }
 
 /// A step chapter's layer, heading and text, in a language.

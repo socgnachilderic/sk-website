@@ -77,3 +77,34 @@
     display: block;
   }
 }
+
+/* A link that leads further, with its arrow: a pencil stroke on hover. */
+@layer components {
+  .more-link {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 5px;
+    color: var(--ink);
+    font: 700 16px/1 var(--font-display);
+    text-decoration: none;
+    background: var(--pencil) 0 100% / 0 7px no-repeat;
+    transition: background-size .45s var(--ease);
+  }
+  .more-link:hover {
+    background-size: 100% 7px;
+  }
+  /* Beside a button, on its line. */
+  .actions .more-link {
+    align-self: center;
+  }
+  .more-link svg {
+    width: 18px;
+    height: 18px;
+    transition: transform .3s var(--ease);
+  }
+  .more-link:hover svg {
+    transform: translateX(3px);
+  }
+}

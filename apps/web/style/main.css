@@ -11,6 +11,7 @@
 @import "./components/footer.css";
 @import "./components/drawing.css";
 @import "./components/drafting.css";
+@import "./components/route-progress.css";
 @import "./components/availability.css";
 @import "./components/combobox.css";
 @import "./components/date-picker.css";

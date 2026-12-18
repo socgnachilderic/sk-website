@@ -7,6 +7,8 @@ mod character;
 mod circuit;
 mod contact;
 mod posts;
+mod project_rail;
+mod project_tile;
 mod track;
 mod typewriter;
 
