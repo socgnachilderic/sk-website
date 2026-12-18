@@ -35,12 +35,12 @@ fn Passage(book: BookView) -> impl IntoView {
                 <p>{book.passage}</p>
             </blockquote>
             <figcaption>
-                <span>{format!("{},", book.author)}</span>
-                <a class="pencil" href=href>
-                    <cite>{book.title}</cite>
-                </a>
-                <small>{move || t_string!(i18n, footer.from_notebook)}</small>
+                {format!("{}, ", book.author)}
+                <cite>{book.title}</cite>
             </figcaption>
+            <a class="layer footer-notebook" href=href>
+                {move || t_string!(i18n, footer.reading)}
+            </a>
         </figure>
     }
 }

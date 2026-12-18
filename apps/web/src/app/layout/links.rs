@@ -10,3 +10,13 @@ pub(crate) const SOURCE_REPOSITORY: &str = "https://github.com/socgnachilderic/s
 pub(crate) fn mail_to() -> String {
     format!("mailto:{PUBLIC_EMAIL}")
 }
+
+/// The licence of the repository: all rights reserved.
+pub(crate) const SOURCE_LICENCE: &str =
+    "https://github.com/socgnachilderic/sk-website/blob/main/LICENSE";
+
+/// The work the 3D character's head comes from, and its licence (CC BY 4.0
+/// asks for this credit).
+pub(crate) const HEAD_SOURCE: &str =
+    "https://sketchfab.com/3d-models/base-mesh-01-7fd03337ae85486192094b506722375c";
+pub(crate) const HEAD_LICENCE: &str = "https://creativecommons.org/licenses/by/4.0/";

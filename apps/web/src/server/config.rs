@@ -5,6 +5,7 @@ use std::fmt;
 pub struct SiteConfig {
     origin: String,
     behind_proxy: bool,
+    hosting: Option<String>,
 }
 
 /// Why the site settings are invalid.
@@ -43,6 +44,7 @@ impl SiteConfig {
         Ok(Self {
             origin: origin.to_owned(),
             behind_proxy: false,
+            hosting: None,
         })
     }
 
@@ -54,9 +56,20 @@ impl SiteConfig {
         self
     }
 
+    /// Names the host of the site, as the legal notice gives it: name,
+    /// address and how to reach it.
+    #[must_use]
+    pub fn with_hosting(mut self, hosting: Option<String>) -> Self {
+        self.hosting = hosting
+            .map(|hosting| hosting.trim().to_owned())
+            .filter(|hosting| !hosting.is_empty());
+        self
+    }
+
     /// Reads `SITE_URL`, the address visitors type (scheme and host), which
-    /// falls back to the local development server, and `BEHIND_PROXY`
-    /// (`true` when a reverse proxy forwards the requests).
+    /// falls back to the local development server, `BEHIND_PROXY` (`true`
+    /// when a reverse proxy forwards the requests) and `HOSTING_PROVIDER`
+    /// (the host named by the legal notice).
     ///
     /// # Errors
     ///
@@ -68,7 +81,8 @@ impl SiteConfig {
             Self::new(
                 &std::env::var("SITE_URL").unwrap_or_else(|_| Self::LOCAL_ORIGIN.to_owned()),
             )?
-            .with_proxy(behind_proxy),
+            .with_proxy(behind_proxy)
+            .with_hosting(std::env::var("HOSTING_PROVIDER").ok()),
         )
     }
 
@@ -81,6 +95,11 @@ impl SiteConfig {
     /// is then the last one it adds to `X-Forwarded-For`.
     pub fn behind_proxy(&self) -> bool {
         self.behind_proxy
+    }
+
+    /// The host of the site, for the legal notice; `None` until it is set.
+    pub fn hosting(&self) -> Option<&str> {
+        self.hosting.as_deref()
     }
 
     /// Whether the site is served over HTTPS: its cookies are then `Secure`.
@@ -99,6 +118,20 @@ mod tests {
         assert_eq!(site.origin(), "https://example.com");
         let site = SiteConfig::new("http://127.0.0.1:3100").expect("valid origin");
         assert_eq!(site.origin(), "http://127.0.0.1:3100");
+    }
+
+    #[test]
+    fn a_blank_host_is_no_host() {
+        let site = SiteConfig::new("https://example.com").expect("valid origin");
+        assert_eq!(
+            site.clone().with_hosting(Some("  ".to_owned())).hosting(),
+            None
+        );
+        assert_eq!(
+            site.with_hosting(Some(" Host, 1 street ".to_owned()))
+                .hosting(),
+            Some("Host, 1 street")
+        );
     }
 
     #[test]

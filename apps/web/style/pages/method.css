@@ -1,5 +1,5 @@
 /* The method page (numbered steps, each with what it yields, then the loop
-   back to the vision), the reading notebook and the footer's passage. */
+   back to the vision), the reading notebook and the notable posts. */
 
 @layer components {
   .method,
@@ -107,49 +107,6 @@
     margin-top: 16px;
     color: var(--ink-2);
     line-height: 1.6;
-  }
-
-  .footer-quote {
-    padding-bottom: 36px;
-    margin-bottom: 40px;
-    border-bottom: 1px solid var(--line);
-  }
-  .footer-quote > * {
-    max-width: 720px;
-  }
-  .footer-quote blockquote p {
-    font: 500 clamp(1.1rem, 2vw, 1.35rem)/1.5 var(--font-display);
-  }
-  .footer-quote blockquote p::before {
-    content: "« ";
-    color: var(--accent);
-  }
-  :lang(en) .footer-quote blockquote p::before {
-    content: "“";
-  }
-  .footer-quote blockquote p::after {
-    content: " »";
-    color: var(--accent);
-  }
-  :lang(en) .footer-quote blockquote p::after {
-    content: "”";
-  }
-  .footer-quote figcaption {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 6px;
-    margin-top: 10px;
-    color: var(--ink-2);
-  }
-  .footer-quote cite {
-    font-style: italic;
-  }
-  .footer-quote small {
-    margin-left: 8px;
-    font: 500 10.5px/1 var(--font-mono);
-    letter-spacing: .04em;
-    text-transform: uppercase;
   }
 
   .notable-posts {

@@ -17,6 +17,11 @@ async fn main() -> anyhow::Result<()> {
     let leptos_options = configuration.leptos_options;
     let address = leptos_options.site_addr;
     let site = SiteConfig::from_env()?;
+    // A public site names its host in its legal notice.
+    anyhow::ensure!(
+        !site.is_secure() || site.hosting().is_some(),
+        "HOSTING_PROVIDER must name the host (name, address, contact) when SITE_URL is https"
+    );
     let delivery = code_delivery_from_env(&site)?;
     let provider = identity_provider_from_env()?;
 

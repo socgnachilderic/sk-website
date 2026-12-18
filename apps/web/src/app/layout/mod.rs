@@ -20,7 +20,8 @@ pub(crate) use footer::SiteFooter;
 pub(crate) use header::SiteHeader;
 pub(crate) use language_menu::LanguageMenu;
 pub(crate) use links::{
-    GITHUB_PROFILE, LINKEDIN_PROFILE, PUBLIC_EMAIL, SOURCE_REPOSITORY, mail_to,
+    GITHUB_PROFILE, HEAD_LICENCE, HEAD_SOURCE, LINKEDIN_PROFILE, PUBLIC_EMAIL, SOURCE_LICENCE,
+    SOURCE_REPOSITORY, mail_to,
 };
 pub(crate) use page_meta::PageMeta;
 pub(crate) use route_progress::RouteProgress;

@@ -40,6 +40,8 @@ services:
       # One JSON object per line, read with `docker compose logs web`.
       LOG_FORMAT: json
       RUST_LOG: ${RUST_LOG:-info}
+      # The host named by the legal notice: required over HTTPS.
+      HOSTING_PROVIDER: ${HOSTING_PROVIDER:?}
       # Optional: unset or empty leaves the feature off.
       SMTP_URL: ${SMTP_URL:-}
       MAIL_FROM: ${MAIL_FROM:-}

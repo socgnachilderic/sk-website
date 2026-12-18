@@ -230,11 +230,11 @@
     "follow": "Me suivre",
     "back_to_top": "Retour en haut",
     "copyright": "© 2026 {{ name }}",
-    "head_credit": "Tête du personnage 3D\u00a0:",
-    "head_credit_author": "de Ncubate Studios, sous licence",
-    "from_notebook": "Dans mon carnet de lecture",
     "explore": "Explorer",
-    "reading": "Carnet de lecture"
+    "reading": "Carnet de lecture",
+    "legal": "Mentions légales",
+    "privacy": "Confidentialité",
+    "contact": "Contact"
   },
   "not_found": {
     "title": "Page introuvable · {{ name }}",
@@ -625,5 +625,61 @@
     "finished": "lu en {{ year }}",
     "empty": "Le carnet est encore vide.",
     "unavailable": "Le carnet est momentanément indisponible. Réessayez dans un instant."
+  },
+  "legal": {
+    "title": "Mentions légales · {{ name }}",
+    "kicker": "Le site",
+    "heading": "Mentions légales",
+    "contact": "Contact\u00a0:",
+    "publisher": {
+      "heading": "Éditeur",
+      "body": "Ce site est édité à titre personnel par {{ name }}, qui en est aussi le directeur de la publication."
+    },
+    "hosting": {
+      "heading": "Hébergement",
+      "pending": "L'hébergeur sera indiqué à la mise en ligne."
+    },
+    "rights": {
+      "heading": "Propriété intellectuelle",
+      "body": "Tous droits réservés. Le code source est public pour être lu, notamment par les recruteurs, mais il n'est pas libre. Le copier, l'exécuter, le modifier ou en réutiliser une partie (code, design, textes, dessins, personnage 3D) demande mon accord écrit.",
+      "licence": "Lire la licence du dépôt"
+    },
+    "credits": {
+      "heading": "Crédits",
+      "head": "Tête du personnage 3D\u00a0:",
+      "head_author": "de Ncubate Studios, sous licence",
+      "head_changes": ", modifiée pour ce site.",
+      "fonts": "Polices Familjen Grotesk, Albert Sans, Martian Mono et Mrs Saint Delafield, sous SIL Open Font License, servies par le site lui-même."
+    }
+  },
+  "privacy": {
+    "title": "Confidentialité · {{ name }}",
+    "kicker": "Le site",
+    "heading": "Confidentialité",
+    "lede": "Ce site ne suit pas ses visiteurs. Il n'a ni mesure d'audience, ni publicité, ni script, police ou cookie venu d'un tiers.",
+    "browser": {
+      "heading": "Dans votre navigateur",
+      "body": "Le site retient votre thème dans le stockage local et, si vous changez de langue, votre choix dans un cookie «\u202flang\u202f» d'un an, pour rouvrir le site dans cette langue. Il note aussi, le temps de la session, que l'introduction de l'accueil a été jouée. Aucun de ces choix ne vous identifie."
+    },
+    "accounts": {
+      "heading": "Comptes",
+      "body": "Seuls le propriétaire et les recruteurs invités ont un compte. La connexion pose un cookie de session «\u202fsk_session\u202f», strictement nécessaire, retiré à la déconnexion. Un lien de connexion à usage unique pose «\u202fsk_link\u202f» pour quinze minutes. Les données d'un compte (nom, adresse e-mail, téléphone, clés d'accès) ne servent qu'à s'y connecter, et les codes de connexion partent par e-mail."
+    },
+    "security": {
+      "heading": "Sécurité",
+      "body": "Pour freiner les essais répétés, le site garde une empreinte non réversible de l'identifiant saisi et de l'adresse IP des connexions échouées. Elle est oubliée après vingt-quatre heures sans nouvel échec."
+    },
+    "journal": {
+      "heading": "Journaux du serveur",
+      "body": "Pour diagnostiquer les pannes, le serveur note pour chaque requête la date, la page demandée sans ses paramètres, la réponse et sa durée, ainsi que les connexions acceptées ou refusées. Il n'y écrit ni adresse IP ni identifiant, et ces journaux tournent sur 50 Mo au plus."
+    },
+    "mail": {
+      "heading": "Courriels",
+      "body": "Si vous m'écrivez, votre message reste dans ma boîte et ne sert qu'à vous répondre."
+    },
+    "rights": {
+      "heading": "Vos droits",
+      "body": "Pour toute question, ou pour accéder à vos données, les corriger ou les faire effacer\u00a0:"
+    }
   }
 }

@@ -39,6 +39,10 @@ pub(crate) enum Page {
     Method,
     /// The reading notebook: books and the passage kept from each.
     Reading,
+    /// Who publishes the site, who hosts it, and the rights on its work.
+    Legal,
+    /// What the site keeps about its visitors, and for how long.
+    Privacy,
     /// `/admin`, the way in: it leads to the account, or to signing in.
     Admin,
     SignIn,
@@ -48,12 +52,14 @@ pub(crate) enum Page {
 }
 
 impl Page {
-    pub(crate) const ALL: [Self; 10] = [
+    pub(crate) const ALL: [Self; 12] = [
         Self::Home,
         Self::Projects,
         Self::Resume,
         Self::Method,
         Self::Reading,
+        Self::Legal,
+        Self::Privacy,
         Self::Admin,
         Self::SignIn,
         Self::SetUp,
@@ -73,6 +79,10 @@ impl Page {
             (Self::Method, Locale::en) => "/en/method",
             (Self::Reading, Locale::fr) => "/fr/reading",
             (Self::Reading, Locale::en) => "/en/reading",
+            (Self::Legal, Locale::fr) => "/fr/legal",
+            (Self::Legal, Locale::en) => "/en/legal",
+            (Self::Privacy, Locale::fr) => "/fr/privacy",
+            (Self::Privacy, Locale::en) => "/en/privacy",
             (Self::Admin, Locale::fr) => "/fr/admin",
             (Self::Admin, Locale::en) => "/en/admin",
             (Self::SignIn, Locale::fr) => "/fr/admin/auth/sign-in",
@@ -92,7 +102,13 @@ impl Page {
     pub(crate) fn is_public(self) -> bool {
         matches!(
             self,
-            Self::Home | Self::Projects | Self::Resume | Self::Method | Self::Reading
+            Self::Home
+                | Self::Projects
+                | Self::Resume
+                | Self::Method
+                | Self::Reading
+                | Self::Legal
+                | Self::Privacy
         )
     }
 
@@ -223,7 +239,9 @@ mod tests {
                 Page::Projects,
                 Page::Resume,
                 Page::Method,
-                Page::Reading
+                Page::Reading,
+                Page::Legal,
+                Page::Privacy,
             ]
         );
     }

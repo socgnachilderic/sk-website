@@ -1,21 +1,67 @@
-/* The foot of every page: an introduction column, link columns, then a single
-   base row. */
+/* The foot of every page: a passage of the reading notebook, then an
+   introduction column and link columns, then a single base row. Generous
+   room between them, like the margins of a drawing sheet. */
 
 @layer components {
   .site-footer {
     border-top: 1px solid var(--line);
-    padding-block: clamp(64px, 8vw, 104px) 40px;
+    padding-block: clamp(72px, 9vw, 120px) 44px;
     font-size: .95rem;
   }
 
+  /* The passage: large, its source, then the way to the notebook. */
+  .footer-quote {
+    padding-bottom: clamp(48px, 6vw, 72px);
+    margin-bottom: clamp(48px, 6vw, 72px);
+    border-bottom: 1px solid var(--line);
+  }
+  .footer-quote blockquote p {
+    max-width: 52ch;
+    font: 600 clamp(1.25rem, 2.2vw, 1.7rem)/1.35 var(--font-display);
+    letter-spacing: -.01em;
+    text-wrap: balance;
+  }
+  .footer-quote blockquote p::before {
+    content: "«\202f";
+  }
+  .footer-quote blockquote p::after {
+    content: "\202f»";
+  }
+  :lang(en) .footer-quote blockquote p::before {
+    content: "“";
+  }
+  :lang(en) .footer-quote blockquote p::after {
+    content: "”";
+  }
+  .footer-quote figcaption {
+    margin-top: 18px;
+    color: var(--ink-2);
+  }
+  .footer-quote cite {
+    font-style: italic;
+  }
+  .footer-notebook {
+    margin-top: 28px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .footer-notebook:hover {
+    color: var(--accent-ink);
+  }
+
+  /* The introduction, then the link columns; « Me suivre » keeps the last
+     column, the others fill in from the left. */
   .foot {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
-    gap: 32px;
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+    gap: 40px 32px;
+  }
+  .foot > nav:last-child {
+    grid-column: -2;
   }
   .foot p {
-    max-width: 32ch;
-    margin-top: 14px;
+    max-width: 34ch;
+    margin-top: 16px;
     color: var(--ink-2);
   }
   .foot .logo-mark {
@@ -28,34 +74,26 @@
     color: var(--ink);
     font-weight: 600;
   }
-  .foot .credit {
-    margin-top: 6px;
-    font-size: .8rem;
-  }
-  .foot .credit a {
-    font-weight: 500;
-  }
   .foot h2 {
-    margin-bottom: 12px;
+    margin-bottom: 18px;
     font-size: .95rem;
     letter-spacing: -.01em;
   }
   .foot ul {
     display: grid;
-    gap: 8px;
+    gap: 12px;
   }
-  /* The email address breaks rather than run off a phone's screen. */
-  .foot li {
-    overflow-wrap: anywhere;
-  }
-  .foot ul a {
+  .foot ul a,
+  .base nav a {
     color: var(--ink-2);
     text-decoration: none;
     background: var(--pencil) 0 100% / 0 7px no-repeat;
     padding-bottom: 5px;
     transition: background-size .45s var(--ease), color .2s;
   }
-  .foot ul a:hover {
+  .foot ul a:hover,
+  .base nav a:hover,
+  .base nav a[aria-current="page"] {
     color: var(--ink);
     background-size: 100% 7px;
   }
@@ -66,20 +104,28 @@
     justify-content: space-between;
     align-items: baseline;
     gap: 12px 24px;
-    margin-top: 72px;
+    margin-top: clamp(56px, 7vw, 88px);
     padding-top: 28px;
     border-top: 1px solid var(--line);
     font-size: .88rem;
     color: var(--ink-2);
   }
+  .base nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+  }
 
-  /* The two lists of links side by side, under who the owner is. */
+  /* The link columns side by side, under who the owner is. */
   @media (max-width: 920px) {
     .foot {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .foot > :first-child {
       grid-column: 1 / -1;
+    }
+    .foot > nav:last-child {
+      grid-column: auto;
     }
   }
 }
