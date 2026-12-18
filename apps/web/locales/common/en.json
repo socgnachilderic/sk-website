@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "home_title": "{{ name }} · Software engineer and architect",
+    "description": "Software engineer and architect. I design business systems with the people who use them, build them, then keep them running in production.",
+    "share_description": "Business systems designed with their users, built and run in production.",
+    "share_image_alt": "An architect's drawing: the name, the title and a marble rolling along a rail."
+  },
+  "header": {
+    "skip_link": "Skip to content",
+    "home_link": "{{ name }}, home",
+    "navigation": "Main navigation",
+    "work": "Projects",
+    "path": "Career",
+    "method": "Method",
+    "contact": "Contact me",
+    "open_menu": "Open the menu",
+    "close_menu": "Close the menu",
+    "sheet": "SKC · sheet 01 / 08",
+    "resume": "Résumé",
+    "home": "Home",
+    "loading": "Loading the page…"
+  },
+  "language": {
+    "button_label": "Language: English",
+    "caption": "Langue · Language"
+  },
+  "theme": {
+    "to_dark": "Switch to the dark theme",
+    "to_light": "Switch to the light theme"
+  },
+  "drafting": {
+    "construction_on": "Construction layer · D to hide"
+  },
+  "greeting": {
+    "console_title": "Reading the code? So am I.",
+    "console_body": "The whole site is written in Rust, and its code can be read here: {{ source }}\nTip: press D to see the page's construction layer.\nA question, an idea, a job? Let's talk: {{ contact }}",
+    "tab_ready": "200 OK · {{ name }}",
+    "tab_waiting": "● Request pending · skc",
+    "tab_back": "200 OK · welcome back"
+  },
+  "footer": {
+    "summary": "Software engineer and architect. Business systems designed with their users, built and run in production.",
+    "colophon": "Drawn on paper, forged in Rust, with a craftsman's care.",
+    "source_link": "The source code can be read",
+    "follow": "Follow me",
+    "back_to_top": "Back to top",
+    "copyright": "© 2026 {{ name }}",
+    "explore": "Explore",
+    "reading": "Reading notebook",
+    "legal": "Legal notice",
+    "privacy": "Privacy",
+    "contact": "Contact"
+  },
+  "not_found": {
+    "title": "Page not found · {{ name }}",
+    "sheet": "SKC · drawing 404 / not found",
+    "label": "Error 404 · drawing not found",
+    "heading": "The request got lost on the way.",
+    "body": "This page does not exist, or no longer does. The plan is still here: let's start again from the home page.",
+    "back_home": "Back to the home page",
+    "dimension": "404 · not found",
+    "broken_rail": "broken rail",
+    "marble": "the marble · the request"
+  },
+  "unavailable": {
+    "title": "Site temporarily unavailable",
+    "heading": "The site will be back in a moment.",
+    "body": "A technical incident prevents this page from loading. Please try again in a few minutes."
+  },
+  "dates": {
+    "day": "{{ month }} {{ day }}, {{ year }}",
+    "months": {
+      "january": "January",
+      "february": "February",
+      "march": "March",
+      "april": "April",
+      "may": "May",
+      "june": "June",
+      "july": "July",
+      "august": "August",
+      "september": "September",
+      "october": "October",
+      "november": "November",
+      "december": "December"
+    },
+    "weekdays": {
+      "monday": "Mon",
+      "tuesday": "Tue",
+      "wednesday": "Wed",
+      "thursday": "Thu",
+      "friday": "Fri",
+      "saturday": "Sat",
+      "sunday": "Sun"
+    },
+    "picker": {
+      "placeholder": "Pick a date",
+      "title": "Pick a date",
+      "month": "Month",
+      "year": "Year",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "previous": "Previous",
+      "next": "Next"
+    }
+  },
+  "months": {
+    "m01": "Jan",
+    "m02": "Feb",
+    "m03": "Mar",
+    "m04": "Apr",
+    "m05": "May",
+    "m06": "Jun",
+    "m07": "Jul",
+    "m08": "Aug",
+    "m09": "Sep",
+    "m10": "Oct",
+    "m11": "Nov",
+    "m12": "Dec"
+  }
+}

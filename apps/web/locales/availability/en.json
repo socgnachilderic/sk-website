@@ -1,0 +1,41 @@
+{
+  "admin": {
+    "availability_title": "Availability · {{ name }}",
+    "sheet": "SKC · sheet 00 / availability",
+    "availability_heading": "My availability",
+    "availability_body": "It shows at once on the home page and in link previews, with its date.",
+    "never_stated": "never stated",
+    "save": "Save",
+    "saved": "Saved.",
+    "back_to_account": "Back to the account",
+    "failed": "Saving failed. Try again."
+  },
+  "availability": {
+    "heading": "Availability",
+    "kinds": {
+      "position": "New position",
+      "mission": "Mission or contract"
+    },
+    "statuses": {
+      "available": "available",
+      "listening": "open to offers",
+      "unavailable": "unavailable"
+    },
+    "every_proposal": "I read every proposal, even when I'm not looking.",
+    "share": "New position: {{ position }} · mission: {{ mission }} (as of {{ date }}).",
+    "updated_on": "updated on {{ date }}",
+    "line": {
+      "position": {
+        "available": "available for a new position",
+        "listening": "open to a new position",
+        "unavailable": "not available for a new position"
+      },
+      "mission": {
+        "available": "available for a mission",
+        "listening": "open to a mission",
+        "unavailable": "not available for a mission"
+      }
+    },
+    "updated": "as of {{ date }}"
+  }
+}

@@ -76,6 +76,7 @@ tracing-subscriber = { workspace = true, optional = true }
 
 [build-dependencies]
 leptos_i18n_build.workspace = true
+serde_json.workspace = true
 
 [features]
 hydrate = [

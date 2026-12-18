@@ -1,0 +1,54 @@
+{
+  "method": {
+    "title": "Méthode · {{ name }}",
+    "kicker": "Méthode",
+    "heading": "Du besoin à la production, et retour",
+    "lede": "Comment je conduis un projet\u00a0: chaque étape répond à une question et produit quelque chose de concret, que la suivante reprend.",
+    "output": "Ce qui en sort\u00a0:",
+    "steps": {
+      "vision": {
+        "title": "Vision produit",
+        "body": "Je pars du pourquoi\u00a0: un Product Vision Board, ou un Value Proposition Canvas, avec l'étude des concurrents et de l'existant.",
+        "output": "une vision partagée et ses indicateurs de réussite."
+      },
+      "impact_mapping": {
+        "title": "Impact mapping",
+        "body": "Je relie l'objectif aux acteurs et aux changements de comportement attendus, puis seulement aux livrables.",
+        "output": "des livrables classés par leur impact mesurable."
+      },
+      "personas": {
+        "title": "Personas",
+        "body": "Je donne un visage aux utilisateurs\u00a0: leurs besoins, leurs contraintes, leur quotidien.",
+        "output": "les personnes pour qui l'on conçoit."
+      },
+      "event_storming": {
+        "title": "Event storming",
+        "body": "Avec le client, devant un mur de post-it, nous racontons le métier en événements. Le langage commun naît là, et commandes, requêtes et événements passent tels quels dans le code.",
+        "output": "le langage du domaine et ses frontières."
+      },
+      "story_mapping": {
+        "title": "Story mapping",
+        "body": "Les événements deviennent un parcours utilisateur, découpé en tranches livrables de bout en bout.",
+        "output": "le périmètre du premier produit utile."
+      },
+      "example_mapping": {
+        "title": "Example mapping",
+        "body": "Chaque histoire se précise par des règles et des exemples écrits en Gherkin\u00a0: ils deviennent les tests d'acceptation, et le code avance par les tests.",
+        "output": "des critères d'acceptation exécutables."
+      },
+      "delivery": {
+        "title": "Intégration et livraison continues",
+        "body": "Chaque modification passe les tests et se déploie par la chaîne d'intégration, sur des environnements décrits en code.",
+        "output": "un produit livré souvent, sans cérémonie."
+      },
+      "monitoring": {
+        "title": "Supervision",
+        "body": "Journaux, métriques et alertes disent ce que vivent les utilisateurs en production.",
+        "output": "des décisions fondées sur ce que mesure la production."
+      }
+    },
+    "loop_heading": "Et la boucle recommence",
+    "loop_body": "Ce que mesure la production revient à la vision\u00a0: les indicateurs posés à l'impact mapping se vérifient en exploitation, et la carte des histoires se réordonne. Une requête dure une seconde\u202f; un produit, des années.",
+    "projects": "Voir la méthode à l'œuvre"
+  }
+}

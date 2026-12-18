@@ -1,0 +1,41 @@
+{
+  "admin": {
+    "availability_title": "Disponibilités · {{ name }}",
+    "sheet": "SKC · planche 00 / disponibilités",
+    "availability_heading": "Mes disponibilités",
+    "availability_body": "L'accueil et l'aperçu des liens partagés les affichent aussitôt, avec la date.",
+    "never_stated": "jamais renseignée",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "back_to_account": "Retour au compte",
+    "failed": "L'enregistrement a échoué. Réessayez."
+  },
+  "availability": {
+    "heading": "Disponibilités",
+    "kinds": {
+      "position": "Nouveau poste",
+      "mission": "Mission ou marché"
+    },
+    "statuses": {
+      "available": "disponible",
+      "listening": "à l'écoute",
+      "unavailable": "indisponible"
+    },
+    "every_proposal": "Toute proposition est lue, même quand je ne cherche pas.",
+    "share": "Nouveau poste\u00a0: {{ position }} · mission\u00a0: {{ mission }} (au {{ date }}).",
+    "updated_on": "mises à jour le {{ date }}",
+    "line": {
+      "position": {
+        "available": "disponible pour un nouveau poste",
+        "listening": "à l'écoute pour un nouveau poste",
+        "unavailable": "pas disponible pour un nouveau poste"
+      },
+      "mission": {
+        "available": "disponible pour une mission",
+        "listening": "à l'écoute pour une mission",
+        "unavailable": "pas disponible pour une mission"
+      }
+    },
+    "updated": "au {{ date }}"
+  }
+}

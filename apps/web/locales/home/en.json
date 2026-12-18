@@ -1,0 +1,185 @@
+{
+  "home": {
+    "phrases": {
+      "greeting": "Hello, I'm {{ first_name }}.",
+      "design": "I design business systems.",
+      "code": "I code them, down to the pixel.",
+      "run": "I run them in production."
+    },
+    "lede": "Software engineer and architect. I design business systems with the people who use them, build them, then keep them running in production.",
+    "contact_button": "Contact me",
+    "scroll_hint": "Scroll down: follow a request from end to end.",
+    "skip_intro": "Skip the introduction",
+    "interface": {
+      "layer": "1 · the interface",
+      "heading": "It all starts with what you see.",
+      "body": "I'm a frontend developer who does backend. An interface designed for a specific persona and aligned to the pixel matters to me as much as a sound system behind it."
+    },
+    "api": {
+      "layer": "2 · the API",
+      "heading": "A contract, not a promise.",
+      "body": "Every rule starts in an example mapping workshop, is written down in Gherkin and becomes an acceptance test before the first line of code. Nothing that breaks the contract gets through."
+    },
+    "gherkin": {
+      "feature": {
+        "keyword": "Feature:",
+        "text": "Read a case study"
+      },
+      "scenario": {
+        "keyword": "Scenario:",
+        "text": "a recruiter opens a public case study"
+      },
+      "given": {
+        "keyword": "Given",
+        "text": "a published case study"
+      },
+      "when": {
+        "keyword": "When",
+        "text": "a recruiter opens it"
+      },
+      "then": {
+        "keyword": "Then",
+        "text": "they see the context, my contribution and the results"
+      }
+    },
+    "domain": {
+      "layer": "3 · the domain",
+      "heading": "The core: business rules.",
+      "body": "I explore the need with the client through event storming: together we find the shared language, the commands, the queries and the events, which translate straight into code. Here, reading goes through a prepared read model, and the domain records the event."
+    },
+    "figures": {
+      "years": {
+        "value": "5+",
+        "label": "years in production"
+      },
+      "team": {
+        "value": "4",
+        "label": "developers led"
+      }
+    },
+    "practices": {
+      "event_storming": "Event storming",
+      "ddd": "DDD",
+      "cqrs": "CQRS",
+      "hexagonal": "Hexagonal architecture",
+      "tdd": "TDD · ATDD"
+    },
+    "data": {
+      "layer": "4 · the data",
+      "heading": "What I have built.",
+      "body": "Business systems shipped and run in production, each told as a case study: the context, my part, the results."
+    },
+    "back": {
+      "layer": "5 · the way back",
+      "heading": "The road so far.",
+      "body": "Every request leaves a trace, and I watch over what runs in production. My career reads like a log.",
+      "further": "Full résumé"
+    },
+    "log": {
+      "degree": {
+        "years": "2021",
+        "role": "Engineering degree"
+      },
+      "frontend": {
+        "years": "2021 – 2022",
+        "role": "React frontend developer"
+      },
+      "lead": {
+        "years": "2022 – 2025",
+        "role": "Technical Lead"
+      },
+      "full_stack": {
+        "years": "2025 – 2026",
+        "role": "Full stack engineer"
+      },
+      "consultant": {
+        "years": "2026 –",
+        "role": "Information systems consultant"
+      }
+    },
+    "long_loop": {
+      "layer": "6 · the long loop",
+      "heading": "A request lasts a second. A product, years.",
+      "body": "This circuit is no accident. I carry a product from the idea to operations, and what production measures feeds back into the vision.",
+      "further": "Discover my method"
+    },
+    "method_steps": {
+      "vision": "Product vision",
+      "impact_mapping": "Impact mapping",
+      "personas": "Personas",
+      "event_storming": "Event storming",
+      "story_mapping": "Story mapping",
+      "example_mapping": "Example mapping",
+      "tests": "Green tests",
+      "delivery": "Continuous integration and delivery",
+      "monitoring": "Monitoring"
+    },
+    "response": {
+      "layer": "7 · the response",
+      "heading": "200 OK. Your request has arrived.",
+      "body": "All that's left is to get acquainted: you'll find how to reach me just below."
+    },
+    "contact": {
+      "layer": "8 · getting in touch",
+      "heading": "A job, a project? Let's talk.",
+      "body": "I reply to recruiters and to anyone with a project, in French or in English.",
+      "signoff": "Looking forward to hearing from you,",
+      "signature": "Signature: {{ first_name }}",
+      "resume": "See my résumé"
+    },
+    "drawing": {
+      "interface": "interface",
+      "api": "API",
+      "domain": "domain",
+      "contexts": {
+        "identity": "identity",
+        "resume": "résumé",
+        "projects": "projects"
+      },
+      "event": {
+        "subject": "CASE STUDY",
+        "verb": "READ"
+      },
+      "data": "data",
+      "facts": "facts",
+      "trace": "trace",
+      "next": "what's next",
+      "persona": "recruiter",
+      "answered": "Let's talk.",
+      "notes": {
+        "need": "Need",
+        "command": "Command",
+        "rule": "Rule",
+        "event": "Event",
+        "query": "Query",
+        "actor": "Actor",
+        "outcome": "Event",
+        "view": "View",
+        "policy": "Policy"
+      },
+      "product_loop": {
+        "vision": "Vision",
+        "impact": "Impact",
+        "personas": "Personas",
+        "event_storming": "Event storming",
+        "story_map": "Story map",
+        "example_map": "Example map",
+        "tests": "Tests",
+        "delivery": "CI / CD",
+        "monitoring": "Monitoring"
+      }
+    },
+    "posts": {
+      "layer": "Elsewhere",
+      "heading": "A few posts",
+      "read_on": "Read on {{ network }}"
+    },
+    "projects_button": "See my projects",
+    "projects": {
+      "label": "Projects",
+      "previous": "Previous project",
+      "next": "Next project",
+      "all": "All projects"
+    }
+  }
+}

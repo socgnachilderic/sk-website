@@ -1,0 +1,62 @@
+{
+  "legal": {
+    "title": "Legal notice · {{ name }}",
+    "kicker": "The site",
+    "heading": "Legal notice",
+    "contact": "Contact:",
+    "publisher": {
+      "heading": "Publisher",
+      "body": "This site is published in a personal capacity by {{ name }}, who is also its director of publication."
+    },
+    "hosting": {
+      "heading": "Hosting",
+      "pending": "The host will be named when the site goes live."
+    },
+    "rights": {
+      "heading": "Intellectual property",
+      "body": "All rights reserved. The source code is public to be read, by recruiters among others, but it is not free. Copying, running, modifying or reusing any part of it (code, design, texts, drawings, 3D character) needs my written permission.",
+      "licence": "Read the repository's licence"
+    },
+    "credits": {
+      "heading": "Credits",
+      "head": "Head of the 3D character:",
+      "head_author": "by Ncubate Studios, under",
+      "head_changes": ", changed for this site.",
+      "fonts": "Fonts Familjen Grotesk, Albert Sans, Martian Mono and Mrs Saint Delafield, under the SIL Open Font License, served by the site itself."
+    }
+  },
+  "privacy": {
+    "title": "Privacy · {{ name }}",
+    "kicker": "The site",
+    "heading": "Privacy",
+    "lede": "This site follows no one. It has no analytics, no advertising, and no script, font or cookie from a third party.",
+    "browser": {
+      "heading": "In your browser",
+      "body": "The site keeps your theme in local storage and, if you change language, your choice in a one-year “lang” cookie, to open the site in that language again. For the session, it also notes that the home page's introduction was played. None of these identifies you."
+    },
+    "accounts": {
+      "heading": "Accounts",
+      "body": "Only the owner and invited recruiters have an account. Signing in sets a strictly necessary “sk_session” cookie, removed on signing out. A single-use sign-in link sets “sk_link” for fifteen minutes. An account's data (name, email address, phone, passkeys) serves only to sign in, and sign-in codes are sent by email."
+    },
+    "security": {
+      "heading": "Security",
+      "body": "To slow down repeated attempts, the site keeps a one-way fingerprint of the identifier typed and of the IP address of failed sign-ins. It is forgotten after twenty-four hours without a new failure."
+    },
+    "journal": {
+      "heading": "Server logs",
+      "body": "To diagnose failures, the server writes down for each request the date, the page asked for without its parameters, the answer and how long it took, as well as accepted and refused sign-ins. It writes no IP address and no identifier, and these logs rotate within 50 MB."
+    },
+    "mail": {
+      "heading": "Emails",
+      "body": "If you write to me, your message stays in my mailbox and serves only to answer you."
+    },
+    "rights": {
+      "heading": "Your rights",
+      "body": "For any question, or to see, correct or erase your data:"
+    },
+    "invitations": {
+      "heading": "Recruiters' invitations",
+      "body": "An invited recruiter gets an email with a link that opens the presentation prepared for them: their account keeps their name, email address and language, the invitation their company's name. Each visit of the presentation is recorded (its time only), to know when to follow up; the invitation email says so. Access lasts sixty days by default and can be withdrawn at any time. The opened link waits for your click in an “sk_entry” cookie for one hour."
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "home_title": "{{ name }} · Ingénieur logiciel et architecte",
+    "description": "Ingénieur logiciel et architecte. Je conçois des systèmes métier avec ceux qui les utilisent, je les code, puis je les fais vivre en production.",
+    "share_description": "Des systèmes métier conçus avec leurs utilisateurs, codés et suivis en production.",
+    "share_image_alt": "Planche d'architecte\u00a0: le nom, le titre et une bille qui parcourt un rail."
+  },
+  "header": {
+    "skip_link": "Aller au contenu",
+    "home_link": "{{ name }}, accueil",
+    "navigation": "Navigation principale",
+    "work": "Projets",
+    "path": "Parcours",
+    "method": "Méthode",
+    "contact": "Me contacter",
+    "open_menu": "Ouvrir le menu",
+    "close_menu": "Fermer le menu",
+    "sheet": "SKC · planche 01 / 08",
+    "resume": "CV",
+    "home": "Accueil",
+    "loading": "Chargement de la page…"
+  },
+  "language": {
+    "button_label": "Langue\u00a0: français",
+    "caption": "Langue · Language"
+  },
+  "theme": {
+    "to_dark": "Activer le thème sombre",
+    "to_light": "Activer le thème clair"
+  },
+  "drafting": {
+    "construction_on": "Calque de construction · D pour masquer"
+  },
+  "greeting": {
+    "console_title": "Vous lisez le code\u202f? Moi aussi.",
+    "console_body": "Tout le site est en Rust, et son code se lit ici\u00a0: {{ source }}\nAstuce\u00a0: appuyez sur D pour voir le calque de construction de la page.\nUne question, une idée, un poste\u202f? Parlons-en\u00a0: {{ contact }}",
+    "tab_ready": "200 OK · {{ name }}",
+    "tab_waiting": "● Requête en attente · skc",
+    "tab_back": "200 OK · de retour"
+  },
+  "footer": {
+    "summary": "Ingénieur logiciel et architecte. Des systèmes métier conçus avec leurs utilisateurs, codés et suivis en production.",
+    "colophon": "Dessiné sur papier, forgé en Rust, avec un soin d'artisan.",
+    "source_link": "Le code source est consultable",
+    "follow": "Me suivre",
+    "back_to_top": "Retour en haut",
+    "copyright": "© 2026 {{ name }}",
+    "explore": "Explorer",
+    "reading": "Carnet de lecture",
+    "legal": "Mentions légales",
+    "privacy": "Confidentialité",
+    "contact": "Contact"
+  },
+  "not_found": {
+    "title": "Page introuvable · {{ name }}",
+    "sheet": "SKC · planche 404 / introuvable",
+    "label": "Erreur 404 · planche introuvable",
+    "heading": "La requête s'est perdue en chemin.",
+    "body": "Cette page n'existe pas, ou plus. Le plan, lui, est toujours là\u00a0: reprenons depuis l'accueil.",
+    "back_home": "Revenir à l'accueil",
+    "dimension": "404 · introuvable",
+    "broken_rail": "rail interrompu",
+    "marble": "la bille · requête"
+  },
+  "unavailable": {
+    "title": "Site momentanément indisponible",
+    "heading": "Le site revient dans un instant.",
+    "body": "Un incident technique empêche d'afficher cette page. Merci de réessayer dans quelques minutes."
+  },
+  "dates": {
+    "day": "{{ day }} {{ month }} {{ year }}",
+    "months": {
+      "january": "janvier",
+      "february": "février",
+      "march": "mars",
+      "april": "avril",
+      "may": "mai",
+      "june": "juin",
+      "july": "juillet",
+      "august": "août",
+      "september": "septembre",
+      "october": "octobre",
+      "november": "novembre",
+      "december": "décembre"
+    },
+    "weekdays": {
+      "monday": "lun",
+      "tuesday": "mar",
+      "wednesday": "mer",
+      "thursday": "jeu",
+      "friday": "ven",
+      "saturday": "sam",
+      "sunday": "dim"
+    },
+    "picker": {
+      "placeholder": "Choisir une date",
+      "title": "Choisir une date",
+      "month": "Mois",
+      "year": "Année",
+      "cancel": "Annuler",
+      "confirm": "Valider",
+      "previous": "Précédent",
+      "next": "Suivant"
+    }
+  },
+  "months": {
+    "m01": "janv.",
+    "m02": "févr.",
+    "m03": "mars",
+    "m04": "avr.",
+    "m05": "mai",
+    "m06": "juin",
+    "m07": "juil.",
+    "m08": "août",
+    "m09": "sept.",
+    "m10": "oct.",
+    "m11": "nov.",
+    "m12": "déc."
+  }
+}

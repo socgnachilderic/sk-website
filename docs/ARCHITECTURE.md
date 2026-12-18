@@ -140,11 +140,12 @@ docs/
   composant n'écrit de chemin à la main, et un test vérifie que le routeur sert
   toutes les adresses de la table. `/` envoie le visiteur dans la langue qu'il a
   choisie (cookie), sinon dans celle de son navigateur. Les textes de
-  l'interface sont dans `apps/web/locales/{fr,en}.json`, compilés par
-  leptos_i18n (`build.rs`) en un module typé : une clé inconnue ne compile pas,
+  l'interface sont rangés par domaine, un fichier par langue
+  (`apps/web/locales/<domaine>/{fr,en}.json`) ; `build.rs`
+  les réunit et leptos_i18n les compile en un module typé : une clé inconnue ne compile pas,
   et `t!`/`td_string!` lisent la langue du contexte. Ce contexte suit l'adresse
   (sous-contexte piloté par le préfixe, sans le cookie de la bibliothèque).
-  Des tests vérifient que les deux fichiers ont les mêmes clés et variables, et
+  Des tests vérifient que chaque domaine a ses deux fichiers, avec les mêmes clés et variables, et
   la typographie française. Sans ses fonctionnalités par défaut (cookie,
   données ICU), la bibliothèque ajoute 18 Kio (brotli) au WebAssembly.
 - **Thème sans flash.** Un script de quelques octets, en tête du document, pose

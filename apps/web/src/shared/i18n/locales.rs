@@ -1,13 +1,47 @@
-//! Checks on `locales/{en,fr}.json` that `leptos_i18n` does not make: both
-//! languages hold the same keys and placeholders, no string is empty, and
-//! French strings follow French typography.
+//! Checks on `locales/<domain>/{en,fr}.json` that `leptos_i18n` does not
+//! make: each domain holds both languages with the same keys and
+//! placeholders, no string is empty, and French strings follow French
+//! typography.
 
 use std::collections::BTreeMap;
+use std::fs;
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-const FRENCH: &str = include_str!("../../../locales/fr.json");
-const ENGLISH: &str = include_str!("../../../locales/en.json");
+/// Each domain's folder, by name.
+fn domains() -> BTreeMap<String, PathBuf> {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("locales");
+    fs::read_dir(&root)
+        .expect("the locales folder is readable")
+        .map(|entry| entry.expect("a readable entry").path())
+        .filter(|path| path.is_dir())
+        .map(|path| {
+            let name = path
+                .file_name()
+                .and_then(|name| name.to_str())
+                .expect("a domain is named in UTF-8")
+                .to_owned();
+            (name, path)
+        })
+        .collect()
+}
+
+/// Every string of one domain in `locale`, keyed by its path (`home.lede`).
+fn strings(domain: &Path, locale: &str) -> BTreeMap<String, String> {
+    let file = domain.join(format!("{locale}.json"));
+    let text =
+        fs::read_to_string(&file).unwrap_or_else(|error| panic!("{}: {error}", file.display()));
+    flatten(&text)
+}
+
+/// Every string of `locale`, across the domains.
+fn all(locale: &str) -> BTreeMap<String, String> {
+    domains()
+        .values()
+        .flat_map(|domain| strings(domain, locale))
+        .collect()
+}
 
 const NO_BREAK_SPACE: char = '\u{a0}';
 const NARROW_NO_BREAK_SPACE: char = '\u{202f}';
@@ -50,16 +84,20 @@ fn placeholders(text: &str) -> Vec<&str> {
 }
 
 #[test]
-fn both_languages_hold_the_same_keys() {
-    let french: Vec<String> = flatten(FRENCH).into_keys().collect();
-    let english: Vec<String> = flatten(ENGLISH).into_keys().collect();
-    assert_eq!(french, english);
+fn every_domain_holds_both_languages_with_the_same_keys() {
+    let domains = domains();
+    assert!(domains.contains_key("common"), "locales/common is missing");
+    for (name, domain) in &domains {
+        let french: Vec<String> = strings(domain, "fr").into_keys().collect();
+        let english: Vec<String> = strings(domain, "en").into_keys().collect();
+        assert_eq!(french, english, "locales/{name}");
+    }
 }
 
 #[test]
 fn no_string_is_empty() {
-    for file in [FRENCH, ENGLISH] {
-        for (key, text) in flatten(file) {
+    for locale in ["fr", "en"] {
+        for (key, text) in all(locale) {
             assert!(!text.trim().is_empty(), "{key} is empty");
         }
     }
@@ -69,8 +107,8 @@ fn no_string_is_empty() {
 /// first in English.
 #[test]
 fn both_languages_use_the_same_placeholders() {
-    let english = flatten(ENGLISH);
-    for (key, french) in flatten(FRENCH) {
+    let english = all("en");
+    for (key, french) in all("fr") {
         let (mut french, mut english) = (placeholders(&french), placeholders(&english[&key]));
         french.sort_unstable();
         english.sort_unstable();
@@ -80,7 +118,7 @@ fn both_languages_use_the_same_placeholders() {
 
 #[test]
 fn french_strings_follow_french_typography() {
-    for (key, text) in flatten(FRENCH) {
+    for (key, text) in all("fr") {
         let characters: Vec<char> = text.chars().collect();
         for (index, &character) in characters.iter().enumerate() {
             let before = index.checked_sub(1).map(|previous| characters[previous]);
