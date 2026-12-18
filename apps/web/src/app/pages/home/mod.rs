@@ -6,6 +6,7 @@ mod chapters;
 mod character;
 mod circuit;
 mod contact;
+mod early_step;
 mod posts;
 mod project_rail;
 mod project_tile;
@@ -19,6 +20,7 @@ use self::chapters::Chapters;
 use self::character::Character;
 use self::circuit::Circuit;
 use self::contact::ContactCard;
+use self::early_step::EARLY_STEP;
 use self::posts::NotablePosts;
 use self::track::{CHAPTERS, Stops, Track};
 use crate::app::layout::{
@@ -165,6 +167,7 @@ fn JourneyView(first_name: String, quotes: JourneyQuotes) -> impl IntoView {
                 </button>
             </div>
             <Chapters journey quotes refs=chapters />
+            <script inner_html=EARLY_STEP></script>
         </div>
     }
 }
@@ -232,6 +235,9 @@ fn follow_scroll(journey: Journey, stage: NodeRef<Div>, chapters: [NodeRef<Secti
             geometry.set_value(Some((track, stops)));
             render();
         }
+        // The page follows the scroll from now on: the early script stops.
+        // Were this to fail, it would go on setting the same step.
+        let _ = stage.set_attribute("data-live", "");
     });
 
     let scroll = window_event_listener(leptos::ev::scroll, move |_| schedule());

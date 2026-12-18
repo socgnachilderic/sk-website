@@ -6,6 +6,7 @@ use leptos::wasm_bindgen::JsCast;
 use leptos::web_sys::Element;
 use leptos_router::hooks::use_location;
 
+use super::early_dock::EARLY_DOCK;
 use super::{LanguageMenu, ThemeToggle};
 use crate::app::routes::{HomeSection, Page};
 use crate::features::profile::OwnerIdentity;
@@ -55,8 +56,16 @@ impl BarState {
             still: RwSignal::new(false),
             read: RwSignal::new(0.0),
         };
-        let update = move || bar.update(cartouche);
-        Effect::new(move |_| update());
+        let update = move || bar.update(cartouche, true);
+        Effect::new(move |_| {
+            // Once hydrated, the bar takes its place at once: the early
+            // script may already have put it there.
+            bar.update(cartouche, false);
+            if let Some(nav) = document().query_selector(".nav").ok().flatten() {
+                // Were this to fail, the early script would go on agreeing.
+                let _ = nav.set_attribute("data-live", "");
+            }
+        });
         let scroll = window_event_listener(ev::scroll, move |_| update());
         let resize = window_event_listener(ev::resize, move |_| update());
         on_cleanup(move || {
@@ -66,7 +75,8 @@ impl BarState {
         bar
     }
 
-    fn update(self, cartouche: bool) {
+    /// Follows the scroll; `slide` is false to jump to the right edge.
+    fn update(self, cartouche: bool, slide: bool) {
         let (scroll_y, most) = browser::scroll();
         self.read.set(if most > 0.0 {
             scroll_y / most * 100.0
@@ -75,11 +85,16 @@ impl BarState {
         });
         if cartouche && !browser::media_matches(NARROW) {
             let first_screen = browser::viewport_height() * DOCK_AFTER;
-            self.slide_to(if scroll_y < first_screen {
+            let next = if scroll_y < first_screen {
                 Dock::Foot
             } else {
                 Dock::Top
-            });
+            };
+            if slide {
+                self.slide_to(next);
+            } else {
+                self.dock.set(next);
+            }
             self.scrolled.set(scroll_y >= first_screen);
         } else {
             self.dock.set(Dock::Top);
@@ -199,6 +214,7 @@ pub(crate) fn SiteHeader(owner: OwnerIdentity, #[prop(optional)] cartouche: bool
                 </div>
             </div>
         </header>
+        {cartouche.then(|| view! { <script inner_html=EARLY_DOCK></script> })}
         <MenuSheet open=menu_open />
     }
 }

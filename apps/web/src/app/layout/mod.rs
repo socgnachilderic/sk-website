@@ -3,6 +3,7 @@
 
 mod desk;
 mod drafting;
+mod early_dock;
 mod footer;
 mod footer_quote;
 mod header;
