@@ -7,6 +7,7 @@ mod config;
 mod delivery;
 pub(crate) mod highlight;
 mod identity_provider;
+pub mod logging;
 mod seo;
 pub(crate) mod session;
 mod state;
@@ -17,6 +18,7 @@ use axum::routing::get;
 use leptos::prelude::*;
 use leptos_axum::{LeptosRoutes, file_and_error_handler_with_context, generate_route_list};
 use tower_http::compression::CompressionLayer;
+use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer};
 
 use crate::app::{App, shell};
 use caching::CachePolicy;
@@ -26,7 +28,8 @@ pub use identity_provider::{InvalidProvider, identity_provider_from_env};
 pub use state::AppState;
 
 /// The whole site: pages, server functions, static files and the answers for
-/// crawlers, with compression and cache headers.
+/// crawlers, with compression and cache headers; each request is named
+/// (`x-request-id`, sent back too) and logged.
 pub fn router(state: AppState, options: LeptosOptions) -> Router {
     let provide_state = {
         let state = state.clone();
@@ -63,5 +66,8 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
             caching::cache_control,
         ))
         .layer(CompressionLayer::new())
+        .layer(middleware::from_fn(logging::log_request))
+        .layer(PropagateRequestIdLayer::new(logging::REQUEST_ID))
+        .layer(SetRequestIdLayer::new(logging::REQUEST_ID, MakeRequestUuid))
         .with_state(options)
 }

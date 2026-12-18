@@ -3,9 +3,17 @@
 # Settings come from deploy/.env (see .env.example in this folder).
 name: sk-website
 
+# Every container's journal stays bounded on the VPS: 5 files of 10 MB.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   caddy:
     image: caddy:2-alpine
+    logging: *logging
     restart: unless-stopped
     ports:
       - "80:80"
@@ -22,12 +30,16 @@ services:
 
   web:
     image: ${WEB_IMAGE:-ghcr.io/socgnachilderic/sk-website:latest}
+    logging: *logging
     restart: unless-stopped
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@postgres:5432/${POSTGRES_DB:?}
       SITE_URL: https://${SITE_DOMAIN}
       # Caddy forwards the requests and tells the visitor's address.
       BEHIND_PROXY: "true"
+      # One JSON object per line, read with `docker compose logs web`.
+      LOG_FORMAT: json
+      RUST_LOG: ${RUST_LOG:-info}
       # Optional: unset or empty leaves the feature off.
       SMTP_URL: ${SMTP_URL:-}
       MAIL_FROM: ${MAIL_FROM:-}
@@ -44,6 +56,7 @@ services:
 
   migrate:
     image: ${WEB_IMAGE:-ghcr.io/socgnachilderic/sk-website:latest}
+    logging: *logging
     command: ["sk-cli", "migrate"]
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
@@ -53,6 +66,7 @@ services:
 
   postgres:
     image: postgres:14-alpine
+    logging: *logging
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
@@ -68,6 +82,7 @@ services:
 
   backup:
     build: ./backup
+    logging: *logging
     restart: unless-stopped
     environment:
       PGHOST: postgres

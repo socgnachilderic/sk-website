@@ -3,18 +3,15 @@
 use anyhow::Context;
 use leptos::prelude::*;
 use sk_web::server::{
-    AppState, SiteConfig, code_delivery_from_env, identity_provider_from_env, router,
+    AppState, SiteConfig, code_delivery_from_env, identity_provider_from_env, logging, router,
 };
 use sqlx::PgPool;
-use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     // A missing `.env` file is fine: variables may come from the environment.
     dotenvy::dotenv().ok();
-    tracing_subscriber::fmt()
-        .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
-        .init();
+    logging::init();
 
     let configuration = get_configuration(None).context("invalid Leptos configuration")?;
     let leptos_options = configuration.leptos_options;

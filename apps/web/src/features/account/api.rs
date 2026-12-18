@@ -135,10 +135,12 @@ async fn enrolment_access()
         .map(EnrolmentAccess::Link))
 }
 
-/// The answer of a sign-in: the session's cookie when it opened, else why
-/// not.
+/// The answer of a sign-in `by` a way (`password`, `code`, `passkey`,
+/// `recovery code`, `setup`): the session's cookie when it opened, else why
+/// not. Both are logged, without the identifier typed.
 #[cfg(feature = "ssr")]
 fn signed_in(
+    by: &'static str,
     result: Result<identity_application::IssuedSecret, identity_application::IdentityError>,
 ) -> Result<Result<(), AccessFailure>, ServerFnError> {
     use crate::server::session;
@@ -146,9 +148,14 @@ fn signed_in(
     match result {
         Ok(issued) => {
             session::open(&issued)?;
+            tracing::info!(by, "signed in");
             Ok(Ok(()))
         }
-        Err(error) => Ok(Err(error.into())),
+        Err(error) => {
+            let failure = AccessFailure::from(error);
+            tracing::warn!(by, ?failure, "sign-in refused");
+            Ok(Err(failure))
+        }
     }
 }
 
@@ -164,6 +171,7 @@ pub(crate) async fn sign_in_with_password(
     use crate::server::session::{app_state, origin};
 
     signed_in(
+        "password",
         app_state()?
             .credentials
             .handle(SignInWithPassword {
@@ -205,6 +213,7 @@ pub(crate) async fn sign_in_with_one_time_code(
     use crate::server::session::{app_state, origin};
 
     signed_in(
+        "code",
         app_state()?
             .credentials
             .handle(SignInWithCode {
@@ -250,6 +259,7 @@ pub(crate) async fn finish_sign_in(
         return Ok(Err(AccessFailure::PasskeyFailed));
     };
     signed_in(
+        "passkey",
         app_state()?
             .sign_in
             .handle(FinishSignIn {
@@ -272,6 +282,7 @@ pub(crate) async fn sign_in_with_recovery_code(
     use crate::server::session::{app_state, origin};
 
     signed_in(
+        "recovery code",
         app_state()?
             .recovery
             .handle(SignInWithRecoveryCode {
@@ -343,6 +354,7 @@ pub(crate) async fn sign_out() -> Result<(), ServerFnError> {
                 tracing::error!(?error, "cannot end a session");
                 ServerFnError::new("cannot sign out")
             })?;
+        tracing::info!("signed out");
     }
     session::send(&session::clear(session::SESSION, state.site().is_secure()));
     Ok(())
@@ -396,6 +408,7 @@ pub(crate) async fn set_up_owner(
         return Ok(Err(AccessFailure::Invalid(SetupField::City)));
     };
     signed_in(
+        "setup",
         state
             .set_up
             .handle(SetUpOwner {

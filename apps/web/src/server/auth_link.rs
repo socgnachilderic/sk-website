@@ -27,6 +27,7 @@ pub(super) async fn open(
     let header = |name| headers.get(name).and_then(|value| value.to_str().ok());
     let visitor_lang = Locale::negotiate(header(COOKIE), header(ACCEPT_LANGUAGE));
     let refused = |failure: AccessFailure| {
+        tracing::warn!(?failure, "sign-in link refused");
         let reason = failure.link_reason();
         Redirect::to(&format!(
             "{}?link={reason}",
@@ -46,6 +47,7 @@ pub(super) async fn open(
                 .await;
             match checked {
                 Ok(destination) => {
+                    tracing::info!("sign-in link opened");
                     let lang = match destination.language {
                         Language::French => Locale::fr,
                         Language::English => Locale::en,
