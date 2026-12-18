@@ -49,8 +49,9 @@ help:
 	@echo "Data (sk-cli):"
 	@echo "  make migrate             Apply the migrations"
 	@echo "  make seed                Register the accounts of sk-config.yaml"
-	@echo "  make import              Import the quotes and the portfolio of $(CONTENT)/"
+	@echo "  make import              Import the quotes, the résumé and the portfolio of $(CONTENT)/"
 	@echo "  make import-quotes       Import $(CONTENT)/quotes.yaml"
+	@echo "  make import-resume       Import $(CONTENT)/resume.yaml (profile and career catalogue)"
 	@echo "  make import-portfolio    Import $(CONTENT)/portfolio/ (case studies and technologies)"
 	@echo "  make passkey-link        Print a link that registers a passkey on the owner's account"
 	@echo ""
@@ -117,17 +118,20 @@ dev-down: down
 # Data
 #
 
-.PHONY: migrate seed import import-quotes import-portfolio passkey-link
+.PHONY: migrate seed import import-quotes import-resume import-portfolio passkey-link
 migrate: db
 	$(CLI) migrate
 
 seed: db
 	$(CLI) seed --config sk-config.yaml
 
-import: import-quotes import-portfolio
+import: import-quotes import-resume import-portfolio
 
 import-quotes: db
 	$(CLI) import-quotes --file $(CONTENT)/quotes.yaml
+
+import-resume: db
+	$(CLI) import-resume --file $(CONTENT)/resume.yaml
 
 import-portfolio: db
 	$(CLI) import-portfolio --folder $(CONTENT)/portfolio

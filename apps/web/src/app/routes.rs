@@ -33,6 +33,8 @@ pub(crate) enum Page {
     Home,
     /// The list of projects, filtered by `?technology=…&kind=…`.
     Projects,
+    /// The résumé, told from an angle by `?angle=…`.
+    Resume,
     /// `/admin`, the way in: it leads to the account, or to signing in.
     Admin,
     SignIn,
@@ -42,9 +44,10 @@ pub(crate) enum Page {
 }
 
 impl Page {
-    pub(crate) const ALL: [Self; 7] = [
+    pub(crate) const ALL: [Self; 8] = [
         Self::Home,
         Self::Projects,
+        Self::Resume,
         Self::Admin,
         Self::SignIn,
         Self::SetUp,
@@ -58,6 +61,8 @@ impl Page {
             (Self::Home, Locale::en) => "/en",
             (Self::Projects, Locale::fr) => "/fr/projects",
             (Self::Projects, Locale::en) => "/en/projects",
+            (Self::Resume, Locale::fr) => "/fr/resume",
+            (Self::Resume, Locale::en) => "/en/resume",
             (Self::Admin, Locale::fr) => "/fr/admin",
             (Self::Admin, Locale::en) => "/en/admin",
             (Self::SignIn, Locale::fr) => "/fr/admin/auth/sign-in",
@@ -75,7 +80,7 @@ impl Page {
     /// signing in nor what lies behind it.
     #[cfg(any(test, feature = "ssr"))]
     pub(crate) fn is_public(self) -> bool {
-        matches!(self, Self::Home | Self::Projects)
+        matches!(self, Self::Home | Self::Projects | Self::Resume)
     }
 
     /// The page and language an address leads to, if the table knows it.
@@ -142,6 +147,11 @@ pub(crate) fn projects_filtered(
     path
 }
 
+/// The résumé, at the skill that leads to a technology.
+pub(crate) fn resume_skill(lang: Locale, skill: &str) -> String {
+    format!("{}#skill-{skill}", Page::Resume.path(lang))
+}
+
 /// The address of the page on screen in another language: the same page when
 /// the table knows it, otherwise the same address under the other language.
 pub(crate) fn translate_path(path: &str, to: Locale) -> String {
@@ -188,7 +198,7 @@ mod tests {
             .into_iter()
             .filter(|page| page.is_public())
             .collect();
-        assert_eq!(public, [Page::Home, Page::Projects]);
+        assert_eq!(public, [Page::Home, Page::Projects, Page::Resume]);
     }
 
     #[test]

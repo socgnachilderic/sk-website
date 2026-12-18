@@ -5,6 +5,7 @@
 //! sk-cli seed --config sk-config.yaml               # register the users listed in a file
 //! sk-cli import-quotes --file content/quotes.yaml   # import quotes and the home journey
 //! sk-cli import-portfolio --folder content/portfolio # import case studies and technologies
+//! sk-cli import-resume --file content/resume.yaml   # import the profile and the career catalogue
 //! sk-cli import-cities --cities cities5000.txt --regions admin1CodesASCII.txt
 //!                                                   # import GeoNames' cities
 //! sk-cli passkey-link                               # print a link to register the owner's passkey
@@ -13,9 +14,11 @@
 mod import_cities;
 mod import_portfolio;
 mod import_quotes;
+mod import_resume;
 mod passkey_link;
 mod portfolio_files;
 mod quotes_file;
+mod resume_file;
 mod seed;
 mod seed_file;
 
@@ -61,6 +64,14 @@ enum Command {
         #[arg(long)]
         folder: PathBuf,
     },
+    /// Import the owner's profile and career catalogue (experiences,
+    /// education, skills, certifications) from a YAML file. Items with the
+    /// same slug are replaced.
+    ImportResume {
+        /// Path to the YAML file (see `content-example/resume.yaml`).
+        #[arg(long)]
+        file: PathBuf,
+    },
     /// Replace the cities offered by the city field with GeoNames' dumps
     /// (fetched by `apps/cli/geonames/fetch.sh`).
     ImportCities {
@@ -104,6 +115,7 @@ async fn main() -> anyhow::Result<()> {
         Command::Seed { config } => seed::run(pool, &config).await,
         Command::ImportQuotes { file } => import_quotes::run(pool, &file).await,
         Command::ImportPortfolio { folder } => import_portfolio::run(pool, &folder).await,
+        Command::ImportResume { file } => import_resume::run(pool, &file).await,
         Command::ImportCities { cities, regions } => {
             import_cities::run(pool, &cities, &regions).await
         }

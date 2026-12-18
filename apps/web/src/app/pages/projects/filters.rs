@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 
-use super::format;
+use crate::app::pages::format;
 use crate::app::routes::projects_filtered;
 use crate::features::portfolio::FacetView;
 use crate::i18n::{Locale, t_string, td_string, use_i18n};

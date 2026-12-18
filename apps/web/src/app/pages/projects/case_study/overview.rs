@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 
-use super::super::format;
 use super::super::technologies::TechnologyTags;
+use crate::app::pages::format;
 use crate::app::routes::Page;
 use crate::features::portfolio::CaseStudyCard;
 use crate::i18n::{t_string, use_i18n};

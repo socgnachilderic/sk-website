@@ -20,8 +20,9 @@ use identity_infrastructure::postgres::{
 use identity_infrastructure::webauthn::{InvalidRelyingParty, WebauthnCeremony};
 use portfolio_application::queries::PortfolioQueryHandler;
 use portfolio_infrastructure::postgres::PgPortfolioRepository;
+use resume_application::catalogue::{GetProfileHandler, GetResumeHandler};
 use resume_application::{GetAvailabilitiesHandler, StateAvailabilityHandler};
-use resume_infrastructure::postgres::PgAvailabilityRepository;
+use resume_infrastructure::postgres::{PgAvailabilityRepository, PgCatalogueRepository};
 use site_application::queries::GetJourneyQuotesHandler;
 use site_infrastructure::postgres::PgQuoteRepository;
 use sqlx::PgPool;
@@ -57,6 +58,8 @@ pub struct AppState {
     pub(crate) renew_recovery_codes: Arc<RenewRecoveryCodesHandler<Access>>,
     pub(crate) get_availabilities: Arc<GetAvailabilitiesHandler<PgAvailabilityRepository>>,
     pub(crate) state_availability: Arc<StateAvailabilityHandler<PgAvailabilityRepository>>,
+    pub(crate) get_profile: Arc<GetProfileHandler<PgCatalogueRepository>>,
+    pub(crate) get_resume: Arc<GetResumeHandler<PgCatalogueRepository>>,
     pub(crate) search_countries: Arc<SearchCountriesHandler<KeshvarCountries>>,
     pub(crate) search_cities: Arc<SearchCitiesHandler<PgCityRepository>>,
     pub(crate) resolve_place: Arc<ResolvePlaceHandler<KeshvarCountries, PgCityRepository>>,
@@ -81,6 +84,7 @@ impl AppState {
         let quotes = Arc::new(PgQuoteRepository::new(pool.clone()));
         let availabilities = Arc::new(PgAvailabilityRepository::new(pool.clone()));
         let cities = Arc::new(PgCityRepository::new(pool.clone()));
+        let catalogue = Arc::new(PgCatalogueRepository::new(pool.clone()));
         let portfolio = Arc::new(PgPortfolioRepository::new(pool));
         let countries = Arc::new(KeshvarCountries);
         let ceremony = Arc::new(WebauthnCeremony::new(site.origin(), "skc")?);
@@ -120,6 +124,8 @@ impl AppState {
             renew_recovery_codes: Arc::new(RenewRecoveryCodesHandler::new(access)),
             get_availabilities: Arc::new(GetAvailabilitiesHandler::new(availabilities.clone())),
             state_availability: Arc::new(StateAvailabilityHandler::new(availabilities)),
+            get_profile: Arc::new(GetProfileHandler::new(catalogue.clone())),
+            get_resume: Arc::new(GetResumeHandler::new(catalogue)),
             search_countries: Arc::new(SearchCountriesHandler::new(countries.clone())),
             search_cities: Arc::new(SearchCitiesHandler::new(cities.clone())),
             resolve_place: Arc::new(ResolvePlaceHandler::new(countries, cities)),

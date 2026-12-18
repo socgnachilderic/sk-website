@@ -312,7 +312,7 @@ Un « skc » minuscule géométrique monoligne (trait 11 pour 85 unités de haut
 Sur l'accueil en grand écran, la barre est un cartouche d'architecte posé au pied du premier écran : 100px de haut, filet d'encre de 1.5px en tête, fond papier, trois cellules séparées par des filets (nom | liens | outils), 48px de marge par cellule, 40px entre les liens. Une ligne fine en haut d'écran porte le logo et « SKC · planche 01 / 11 » en mono. Passé 40 % du premier écran, le cartouche sort par le bas et revient par le haut en barre docée de 60px (fond papier à 86 % et flou) ; il ne traverse jamais la page. Sous la barre docée, une règle graduée (graduations 8px et 40px) porte un repère vermillon qui suit la lecture. Les autres pages et le mobile gardent une barre classique en haut (72px, 60px au défilement). Mobile : bouton menu, feuille plein écran avec liens en display 1.8rem.
 
 ### Boutons
-Le bouton principal est une pilule vermillon en display 700 16px, 16px × 24px, flèche qui glisse de 3px au survol et léger soulèvement (-2px). La petite variante (11px × 18px, 14.5px, sans ombre) sert dans la barre. Le lien d'action est en display 700 avec la même flèche. Le focus est un anneau de 3px en vermillon d'encre décalé de 3px, partout.
+Le bouton principal est une pilule vermillon en display 700 16px, 16px × 24px, flèche qui glisse de 3px au survol et léger soulèvement (-2px). La petite variante (11px × 18px, 14.5px, sans ombre) sert dans la barre. L'action secondaire (`btn-line`) est la même pilule tracée à l'encre : fond transparent, filet de 1,5px qui fonce au survol ; une seule action pleine par groupe. Le lien d'action est en display 700 avec la même flèche. Le focus est un anneau de 3px en vermillon d'encre décalé de 3px, partout.
 
 ### Liens au trait de crayon
 Les liens textuels (barre, pied de page, liens d'action, `.pencil`) n'ont pas de soulignement : au survol, un double trait de crayon vermillon dessiné à la main se déroule sous le mot (0 à 100 %, 0.45s). Le lien de la page courante garde son trait.
@@ -322,6 +322,9 @@ Un bouton pilule teinté « FR » avec un chevron qui pivote de 180° à l'ouver
 
 ### Boutons icônes
 Ronds, 40px sur papier appuyé (survol filet), 38px sur une teinte d'encre à 6 % dans la barre (11 % au survol). Icônes en trait de 2px. Désactivé : opacité .35.
+
+### CV
+Une feuille blanche posée sur la table (filet, pas d'ombre), 920px au plus : en-tête nom, titre en vermillon d'encre, accroche, puis coordonnées publiques en mono ; sections titrées en mono capitales vermillon sur un filet ; chaque entrée en deux colonnes, période et lieu en mono à gauche, titre, organisation et réalisations (puces carrées vermillon) à droite ; technologies en pastilles mono, soulignées en vermillon quand elles mènent à des projets. Au-dessus, hors feuille, les lectures (mêmes pastilles que les filtres des projets) et le bouton d'impression. À l'impression, la feuille seule sur A4, noir sur blanc, 9,5pt, sans entrée coupée.
 
 ### Disponibilité
 Sous le chapeau du héros, une ligne avec une pastille verte de 9px. Dans la carte de contact, un tableau « Disponibilités » : deux lignes (nouveau poste, mission ou marché), chacune disponible (pastille pleine), à l'écoute (anneau) ou indisponible, avec date de démarrage et périmètre, date de mise à jour, et la note « Même quand je ne suis pas disponible, je lis chaque proposition. ».

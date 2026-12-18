@@ -41,7 +41,7 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 |---|---|---|
 | `identity` | en place | Comptes, profil du propriétaire, droits ; accès : mots de passe, codes reçus, passkeys, codes de secours, liens de connexion, sessions. |
 | `site` | en place | Contenus éditoriaux du site : les citations et le parcours d'une requête qu'elles accompagnent. |
-| `resume` | commencé | Disponibilités du propriétaire (nouveau poste, mission) ; à venir : expériences, formations, compétences et leurs variantes par candidature. |
+| `resume` | en place | Disponibilités du propriétaire (nouveau poste, mission), profil professionnel et catalogue du parcours : expériences, formations, compétences et certifications, racontées sous plusieurs angles ; à venir : présentations composées par candidature dans l'administration. |
 | `geography` | en place | Pays (keshvar : noms en français et en anglais, drapeaux, indicatifs) et villes de GeoNames, cherchés par le début de leur nom. |
 | `portfolio` | en place | Études de cas des projets (faits, chiffres, récit structuré, schémas SVG) et technologies qui les relient. |
 | `blog` | prévu | Articles et commentaires. |
@@ -179,6 +179,22 @@ docs/
   (`?technology=…&kind=…`) ; chaque technologie a sa page. Un brouillon n'est
   visible que du propriétaire ; seules les études publiées entrent dans le plan
   du site. Un projet client ou employeur n'est publié qu'avec son accord.
+- **Un catalogue, plusieurs angles.** Chaque expérience, formation, compétence
+  ou certification est saisie une fois, dans chaque langue du site, et peut se
+  raconter sous plusieurs angles (`leadership`, `management`…) : un angle
+  remplace le résumé et les réalisations de l'entrée, les faits (organisation,
+  période, technologies) restent les mêmes. Le CV public (`/fr/resume`) se lit
+  en version générale ou sous un angle (`?angle=…`) ; les présentations par
+  candidature choisiront leurs entrées et leur angle. Le catalogue vient d'un
+  fichier YAML importé par `sk-cli import-resume`, qui valide tout avant
+  d'écrire ; sa saisie dans l'administration viendra avec elle. Les
+  compétences et les entrées nomment les technologies par le slug du
+  portfolio, sans clé étrangère entre les deux contextes : le web relie une
+  compétence aux projets de sa technologie quand il y en a, et la page d'une
+  technologie à sa compétence dans le CV. Le titre affiché sous le nom vient
+  du profil du CV, dans la langue de la page. Le CV s'imprime ou s'enregistre
+  en PDF sur A4 tel qu'il est : la feuille seule, en noir sur blanc, sans
+  entrée coupée entre deux pages. Le numéro de téléphone n'y figure jamais.
 - **Comptes et droits.** Les utilisateurs sont des comptes ; le propriétaire est
   le compte qui détient le droit `owner` (un seul, garanti par un index unique).
   Les droits sont vérifiés dans les cas d'usage : chacun reçoit un `Actor`
@@ -292,5 +308,5 @@ docs/
 |---|---|---|
 | Domaine | modules `tests` des value objects et entités | `cargo test --workspace` |
 | Cas d'usage | handlers, avec les repositories en mémoire de `testing.rs` | `cargo test --workspace` |
-| Intégration | `packages/bc/*/infrastructure/tests`, sur PostgreSQL | `cargo test -p identity_infrastructure -p site_infrastructure -p resume_infrastructure -p geography_infrastructure -- --ignored` |
+| Intégration | `packages/bc/*/infrastructure/tests`, sur PostgreSQL | `make test-db` |
 | Présentation | langues, textes, table des routes, plan du site, cache, géométrie du parcours | `cargo test -p sk-web --features ssr` |

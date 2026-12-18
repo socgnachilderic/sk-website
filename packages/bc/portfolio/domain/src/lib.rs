@@ -9,9 +9,7 @@
 mod case_study;
 mod document;
 mod error;
-mod period;
 mod repository;
-mod slug;
 mod svg;
 mod technology;
 
@@ -20,8 +18,7 @@ pub use case_study::{
 };
 pub use document::{Block, Document, Inline};
 pub use error::ValidationError;
-pub use period::{Period, YearMonth};
 pub use repository::PortfolioRepository;
-pub use slug::Slug;
+pub use sk_kernel::{Period, Slug, YearMonth};
 pub use svg::Svg;
 pub use technology::Technology;

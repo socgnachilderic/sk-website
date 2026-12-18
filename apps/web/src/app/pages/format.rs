@@ -1,4 +1,4 @@
-//! How the facts of a project read in each language.
+//! How dates and the facts of a project read in each language.
 
 use crate::i18n::{Locale, td_string};
 
@@ -30,7 +30,7 @@ fn year_month(locale: Locale, value: &str) -> String {
 }
 
 /// From the start to the end, or to today while the project goes on.
-pub(super) fn period(locale: Locale, started: &str, ended: Option<&str>) -> String {
+pub(crate) fn period(locale: Locale, started: &str, ended: Option<&str>) -> String {
     let start = year_month(locale, started);
     match ended {
         Some(ended) => {
@@ -42,7 +42,7 @@ pub(super) fn period(locale: Locale, started: &str, ended: Option<&str>) -> Stri
 }
 
 /// The team's size, or « Seul ».
-pub(super) fn team(locale: Locale, size: u16) -> String {
+pub(crate) fn team(locale: Locale, size: u16) -> String {
     if size == 1 {
         td_string!(locale, case_study.solo).to_owned()
     } else {
@@ -51,7 +51,7 @@ pub(super) fn team(locale: Locale, size: u16) -> String {
 }
 
 /// `personal`, `client` or `employer`, in words.
-pub(super) fn kind(locale: Locale, code: &str) -> &'static str {
+pub(crate) fn kind(locale: Locale, code: &str) -> &'static str {
     match code {
         "client" => td_string!(locale, projects.kinds.client),
         "employer" => td_string!(locale, projects.kinds.employer),

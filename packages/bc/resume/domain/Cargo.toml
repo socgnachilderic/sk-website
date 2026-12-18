@@ -1,6 +1,6 @@
 [package]
 name = "resume_domain"
-description = "Resume bounded context: the owner's availability"
+description = "Resume bounded context: the owner's availability, profile and career catalogue"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

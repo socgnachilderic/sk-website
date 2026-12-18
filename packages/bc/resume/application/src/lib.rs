@@ -1,9 +1,11 @@
 //! Resume bounded context — application layer.
 //!
-//! Visitors read the owner's availability; only the owner states it. The
-//! grant is checked here, not only in the interface.
+//! Visitors read the owner's availability, profile and résumé; only the
+//! owner states the availability (the grant is checked here, not only in the
+//! interface), and the catalogue is imported from content files.
 
 mod availability;
+pub mod catalogue;
 #[cfg(test)]
 mod testing;
 
@@ -22,6 +24,18 @@ pub enum ResumeError {
 
     #[error(transparent)]
     AccessDenied(#[from] AccessDenied),
+
+    #[error(transparent)]
+    Validation(#[from] resume_domain::ValidationError),
+
+    #[error("the skill group `{slug}` comes twice")]
+    DuplicateGroup { slug: String },
+
+    #[error("the catalogue item `{slug}` comes twice")]
+    DuplicateItem { slug: String },
+
+    #[error("the skill `{skill}` is in the unknown group `{group}`")]
+    UnknownGroup { skill: String, group: String },
 
     #[error(transparent)]
     Repository(#[from] RepositoryError),

@@ -7,7 +7,10 @@
 
 use std::sync::Mutex;
 
-use resume_domain::{Availability, AvailabilityRepository};
+use resume_domain::{
+    Availability, AvailabilityRepository, CatalogueItem, CatalogueRepository, OwnerProfile,
+    SkillGroup,
+};
 use sk_kernel::RepositoryError;
 
 #[derive(Debug, Default)]
@@ -34,5 +37,185 @@ impl AvailabilityRepository for InMemoryAvailabilityRepository {
         availabilities.retain(|stored| stored.kind != availability.kind);
         availabilities.push(availability.clone());
         Ok(())
+    }
+}
+
+#[derive(Debug, Default)]
+struct Catalogue {
+    profile: Option<OwnerProfile>,
+    groups: Vec<(u16, SkillGroup)>,
+    items: Vec<(u16, CatalogueItem)>,
+}
+
+/// The catalogue, in memory: groups and items kept in their positions.
+#[derive(Debug, Default)]
+pub(crate) struct InMemoryCatalogue {
+    catalogue: Mutex<Catalogue>,
+}
+
+impl InMemoryCatalogue {
+    fn lock(&self) -> std::sync::MutexGuard<'_, Catalogue> {
+        self.catalogue
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+}
+
+impl CatalogueRepository for InMemoryCatalogue {
+    async fn profile(&self) -> Result<Option<OwnerProfile>, RepositoryError> {
+        Ok(self.lock().profile.clone())
+    }
+
+    async fn save_profile(&self, profile: &OwnerProfile) -> Result<(), RepositoryError> {
+        self.lock().profile = Some(profile.clone());
+        Ok(())
+    }
+
+    async fn skill_groups(&self) -> Result<Vec<SkillGroup>, RepositoryError> {
+        let mut groups = self.lock().groups.clone();
+        groups.sort_by_key(|(position, _)| *position);
+        Ok(groups.into_iter().map(|(_, group)| group).collect())
+    }
+
+    async fn save_skill_group(
+        &self,
+        group: &SkillGroup,
+        position: u16,
+    ) -> Result<(), RepositoryError> {
+        let mut catalogue = self.lock();
+        catalogue
+            .groups
+            .retain(|(_, stored)| stored.slug() != group.slug());
+        catalogue.groups.push((position, group.clone()));
+        Ok(())
+    }
+
+    async fn items(&self) -> Result<Vec<CatalogueItem>, RepositoryError> {
+        let mut items = self.lock().items.clone();
+        items.sort_by_key(|(position, _)| *position);
+        Ok(items.into_iter().map(|(_, item)| item).collect())
+    }
+
+    async fn save_item(&self, item: &CatalogueItem, position: u16) -> Result<(), RepositoryError> {
+        let mut catalogue = self.lock();
+        if let Some(group) = &item.facts().group
+            && !catalogue
+                .groups
+                .iter()
+                .any(|(_, stored)| stored.slug() == group)
+        {
+            return Err(RepositoryError::CorruptedRecord(format!(
+                "no group {group}"
+            )));
+        }
+        catalogue
+            .items
+            .retain(|(_, stored)| stored.slug() != item.slug());
+        catalogue.items.push((position, item.clone()));
+        Ok(())
+    }
+}
+
+/// Builders of valid catalogue values for the tests.
+pub(crate) mod build {
+    use std::collections::BTreeMap;
+
+    use resume_domain::{
+        Angle, AngleText, CatalogueItem, ItemFacts, ItemKind, ItemText, OwnerProfile, ProfileText,
+        SkillGroup,
+    };
+    use sk_kernel::{Language, Period, Slug};
+
+    pub(crate) fn slug(value: &str) -> Slug {
+        value.parse().expect("a slug")
+    }
+
+    fn in_every_language<T: Clone>(value: &T) -> BTreeMap<Language, T> {
+        Language::ALL
+            .into_iter()
+            .map(|language| (language, value.clone()))
+            .collect()
+    }
+
+    pub(crate) fn profile(title: &str) -> OwnerProfile {
+        let text = ProfileText::new(title, "Business applications", "Summary.", None, &[])
+            .expect("a text");
+        OwnerProfile::new(in_every_language(&text)).expect("a profile")
+    }
+
+    pub(crate) fn group(value: &str) -> SkillGroup {
+        SkillGroup::new(slug(value), &in_every_language(&value.to_uppercase())).expect("a group")
+    }
+
+    fn period(start: &str, end: Option<&str>) -> Period {
+        Period::new(
+            start.parse().expect("a month"),
+            end.map(|end| end.parse().expect("a month")),
+        )
+        .expect("a period")
+    }
+
+    fn texts(title: &str, highlights: &[&str]) -> BTreeMap<Language, ItemText> {
+        let highlights: Vec<String> = highlights.iter().map(|&line| line.to_owned()).collect();
+        let text = ItemText::new(title, None, Some("Yaoundé"), None, &highlights).expect("a text");
+        in_every_language(&text)
+    }
+
+    /// An experience from `start`, told from the `angles` given, each of
+    /// which replaces the highlights with « <angle> work ».
+    pub(crate) fn experience(value: &str, start: &str, angles: &[&str]) -> CatalogueItem {
+        let angles = angles
+            .iter()
+            .map(|name| {
+                let text = AngleText::new(None, &[format!("{name} work")]).expect("a text");
+                Angle::new(slug(name), in_every_language(&text)).expect("an angle")
+            })
+            .collect();
+        let facts = ItemFacts {
+            organisation: Some(value.to_uppercase()),
+            period: Some(period(start, None)),
+            technologies: vec![slug("rust")],
+            ..ItemFacts::default()
+        };
+        CatalogueItem::new(
+            slug(value),
+            ItemKind::Experience,
+            facts,
+            texts("Engineer", &["general work"]),
+            angles,
+        )
+        .expect("an experience")
+    }
+
+    pub(crate) fn course(value: &str, start: &str) -> CatalogueItem {
+        let facts = ItemFacts {
+            organisation: Some(value.to_uppercase()),
+            period: Some(period(start, Some(start))),
+            ..ItemFacts::default()
+        };
+        CatalogueItem::new(
+            slug(value),
+            ItemKind::Education,
+            facts,
+            texts("Degree", &[]),
+            vec![],
+        )
+        .expect("a course")
+    }
+
+    pub(crate) fn skill(value: &str, group: &str, technology: Option<&str>) -> CatalogueItem {
+        let facts = ItemFacts {
+            group: Some(slug(group)),
+            technologies: technology.map(slug).into_iter().collect(),
+            ..ItemFacts::default()
+        };
+        CatalogueItem::new(
+            slug(value),
+            ItemKind::Skill,
+            facts,
+            texts(value, &[]),
+            vec![],
+        )
+        .expect("a skill")
     }
 }

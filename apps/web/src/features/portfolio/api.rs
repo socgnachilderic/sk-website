@@ -80,14 +80,15 @@ pub(crate) async fn fetch_case_study(
     Ok(case_study.map(CaseStudyView::from))
 }
 
-/// A technology and the projects that use it, or `None` when it does not
-/// exist.
+/// A technology, the projects that use it and the résumé's skill for it,
+/// or `None` when it does not exist.
 #[server]
 pub(crate) async fn fetch_technology(
     language: String,
     slug: String,
 ) -> Result<Option<TechnologyView>, ServerFnError> {
     use portfolio_application::queries::GetTechnology;
+    use resume_application::catalogue::GetResume;
     use sk_kernel::QueryHandler;
 
     use crate::server::session::{actor, app_state};
@@ -95,14 +96,36 @@ pub(crate) async fn fetch_technology(
     let Ok(slug) = slug.parse() else {
         return Ok(None);
     };
-    let technology = app_state()?
+    let state = app_state()?;
+    let language = self::language(&language)?;
+    let Some(technology) = state
         .portfolio
         .handle(GetTechnology {
             actor: actor().await?,
-            language: self::language(&language)?,
+            language,
             slug,
         })
         .await
-        .map_err(|error| failed(&error))?;
-    Ok(technology.map(TechnologyView::from))
+        .map_err(|error| failed(&error))?
+    else {
+        return Ok(None);
+    };
+    // Without the résumé the page still reads, without its link.
+    let resume = state
+        .get_resume
+        .handle(GetResume {
+            language,
+            angle: None,
+        })
+        .await
+        .inspect_err(|error| tracing::error!(?error, "cannot read the résumé"))
+        .unwrap_or_default();
+    let mut view = TechnologyView::from(technology);
+    view.skill = resume
+        .skill_groups
+        .into_iter()
+        .flat_map(|group| group.skills)
+        .find(|skill| skill.technology.as_deref() == Some(view.technology.slug.as_str()))
+        .map(|skill| skill.slug);
+    Ok(Some(view))
 }

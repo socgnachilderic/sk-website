@@ -100,6 +100,8 @@ pub(crate) struct CaseStudiesView {
 pub(crate) struct TechnologyView {
     pub(crate) technology: TechnologyLink,
     pub(crate) case_studies: Vec<CaseStudyCard>,
+    /// The slug of the résumé's skill for this technology, if it has one.
+    pub(crate) skill: Option<String>,
 }
 
 /// An anchor for a heading: its words, lowercase, joined by hyphens.
@@ -264,6 +266,7 @@ mod from_dto {
                     .into_iter()
                     .map(CaseStudyCard::from)
                     .collect(),
+                skill: None,
             }
         }
     }

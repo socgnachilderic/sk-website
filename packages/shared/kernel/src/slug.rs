@@ -1,21 +1,22 @@
 use std::fmt;
 use std::str::FromStr;
 
-use crate::ValidationError;
+use crate::InvalidValue;
 
-/// Names a case study or a technology in addresses, content files and across
-/// imports: `sk-website`, `rust`, `postgresql`.
+/// Names a thing in addresses, content files and across imports:
+/// `sk-website`, `rust`, `postgresql`.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Slug(String);
 
 impl Slug {
+    #[must_use]
     pub fn as_str(&self) -> &str {
         &self.0
     }
 }
 
 impl FromStr for Slug {
-    type Err = ValidationError;
+    type Err = InvalidValue;
 
     fn from_str(value: &str) -> Result<Self, Self::Err> {
         let valid = !value.is_empty()
@@ -29,7 +30,7 @@ impl FromStr for Slug {
         if valid {
             Ok(Self(value.to_owned()))
         } else {
-            Err(ValidationError::InvalidSlug {
+            Err(InvalidValue::Slug {
                 value: value.to_owned(),
             })
         }

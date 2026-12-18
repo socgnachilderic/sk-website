@@ -1,9 +1,9 @@
 use std::fmt;
 use std::str::FromStr;
 
-use crate::ValidationError;
+use crate::InvalidValue;
 
-/// A month of a year: when a project started or ended.
+/// A month of a year: when a project, a job or a course started or ended.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct YearMonth {
     year: u16,
@@ -13,13 +13,13 @@ pub struct YearMonth {
 impl YearMonth {
     /// # Errors
     ///
-    /// [`ValidationError::InvalidMonth`] when `month` is not 1 to 12 or the
+    /// [`InvalidValue::Month`] when `month` is not 1 to 12 or the
     /// year is not plausible.
-    pub fn new(year: u16, month: u8) -> Result<Self, ValidationError> {
+    pub fn new(year: u16, month: u8) -> Result<Self, InvalidValue> {
         if (1..=12).contains(&month) && (1970..=2200).contains(&year) {
             Ok(Self { year, month })
         } else {
-            Err(ValidationError::InvalidMonth {
+            Err(InvalidValue::Month {
                 value: format!("{year}-{month:02}"),
             })
         }
@@ -35,11 +35,11 @@ impl YearMonth {
 }
 
 impl FromStr for YearMonth {
-    type Err = ValidationError;
+    type Err = InvalidValue;
 
     /// Reads `YYYY-MM`.
     fn from_str(value: &str) -> Result<Self, Self::Err> {
-        let invalid = || ValidationError::InvalidMonth {
+        let invalid = || InvalidValue::Month {
             value: value.to_owned(),
         };
         let (year, month) = value.trim().split_once('-').ok_or_else(invalid)?;
@@ -60,7 +60,7 @@ impl fmt::Display for YearMonth {
     }
 }
 
-/// When a project ran: from a month, to a month or still going.
+/// From a month to a month, or still going.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Period {
     start: YearMonth,
@@ -70,12 +70,12 @@ pub struct Period {
 impl Period {
     /// # Errors
     ///
-    /// [`ValidationError::PeriodBackwards`] when `end` comes before `start`.
-    pub fn new(start: YearMonth, end: Option<YearMonth>) -> Result<Self, ValidationError> {
+    /// [`InvalidValue::PeriodBackwards`] when `end` comes before `start`.
+    pub fn new(start: YearMonth, end: Option<YearMonth>) -> Result<Self, InvalidValue> {
         if let Some(end) = end
             && end < start
         {
-            return Err(ValidationError::PeriodBackwards {
+            return Err(InvalidValue::PeriodBackwards {
                 start: start.to_string(),
                 end: end.to_string(),
             });
@@ -87,7 +87,7 @@ impl Period {
         self.start
     }
 
-    /// `None` while the project goes on.
+    /// `None` while it goes on.
     pub fn end(self) -> Option<YearMonth> {
         self.end
     }

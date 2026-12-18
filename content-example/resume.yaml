@@ -1,0 +1,78 @@
+# The owner's profile and career catalogue, imported by
+# `sk-cli import-resume --file content/resume.yaml` (or `make import`).
+#
+# Real content lives in `content/`, which git ignores; this file shows the
+# format. Every text exists in each language of the site. An item is entered
+# once and can be told from several angles (`backend`, `devops`,
+# `leadership`…): a presentation for a position picks the angle, and the
+# public résumé shows the plain text. Items with the same slug are replaced.
+# Never put a phone number here: the résumé is public.
+
+profile:
+  fr:
+    title: Ingénieure logicielle
+    tagline: Applications métier · Architecture · Production
+    summary: Six ans à concevoir et mettre en production des applications métier.
+    location: Lyon, France
+    highlights:
+      - "Paiement : intégration d'un agrégateur dans une place de marché."
+  en:
+    title: Software engineer
+    tagline: Business applications · Architecture · Production
+    summary: Six years designing and shipping business applications.
+    location: Lyon, France
+    highlights:
+      - "Payments: integrating an aggregator into a marketplace."
+
+# Headings of the skills, in order.
+skill_groups:
+  - slug: backend
+    names: { fr: Backend & API, en: Back end & APIs }
+  - slug: languages
+    names: { fr: Langues, en: Languages }
+
+experiences:
+  - slug: example-company
+    organisation: Example SARL
+    started: 2022-03
+    # ended: 2024-06      # left out while it goes on
+    technologies: [rust, postgresql]   # slugs of the portfolio's technologies
+    texts:
+      fr:
+        title: Développeuse backend
+        subtitle: Plateforme de réservation
+        place: Lyon, France
+        highlights:
+          - Conception du moteur de réservation.
+      en:
+        title: Backend developer
+        subtitle: Booking platform
+        place: Lyon, France
+        highlights:
+          - Designed the booking engine.
+    angles:
+      leadership:
+        fr:
+          highlights: [Encadrement de deux développeurs.]
+        en:
+          highlights: [Mentored two developers.]
+
+education:
+  - slug: example-school
+    organisation: École d'exemple
+    started: 2016-09
+    ended: 2021-06
+    link: https://example.com
+    texts:
+      fr: { title: Diplôme d'ingénieur, subtitle: Génie logiciel, place: Lyon }
+      en: { title: Engineering degree, subtitle: Software engineering, place: Lyon }
+
+certifications: []
+
+skills:
+  - { slug: rust, group: backend, name: Rust, technology: rust }
+  - { slug: postgresql, group: backend, name: PostgreSQL, technology: postgresql }
+  - slug: french
+    group: languages
+    names: { fr: Français, en: French }
+    levels: { fr: natif, en: native }

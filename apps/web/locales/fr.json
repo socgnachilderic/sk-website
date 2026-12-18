@@ -1,6 +1,5 @@
 {
   "meta": {
-    "job_title": "Ingénieur logiciel et architecte",
     "home_title": "{{ name }} · Ingénieur logiciel et architecte",
     "description": "Ingénieur logiciel et architecte. Je conçois des systèmes métier avec ceux qui les utilisent, je les code, puis je les fais vivre en production.",
     "share_description": "Des systèmes métier conçus avec leurs utilisateurs, codés et suivis en production.",
@@ -16,7 +15,8 @@
     "contact": "Me contacter",
     "open_menu": "Ouvrir le menu",
     "close_menu": "Fermer le menu",
-    "sheet": "SKC · planche 01 / 08"
+    "sheet": "SKC · planche 01 / 08",
+    "resume": "CV"
   },
   "language": {
     "button_label": "Langue\u00a0: français",
@@ -515,7 +515,8 @@
     "heading": "Projets en {{ technology }}",
     "lede": "Les projets où j'ai employé {{ technology }}.",
     "empty": "Aucun projet publié n'utilise encore cette technologie.",
-    "all": "Voir tous les projets"
+    "all": "Voir tous les projets",
+    "skill": "Voir dans le CV"
   },
   "months": {
     "m01": "janv.",
@@ -530,5 +531,18 @@
     "m10": "oct.",
     "m11": "nov.",
     "m12": "déc."
+  },
+  "resume": {
+    "title": "CV · {{ name }}",
+    "angles": "Lecture",
+    "plain": "Générale",
+    "print": "Imprimer ou enregistrer en PDF",
+    "profile": "Profil",
+    "experiences": "Expériences professionnelles",
+    "skills": "Compétences",
+    "education": "Formation",
+    "certifications": "Certifications",
+    "empty": "Le CV n'est pas encore publié.",
+    "unavailable": "Le CV est momentanément indisponible. Réessayez dans un instant."
   }
 }

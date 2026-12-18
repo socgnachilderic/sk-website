@@ -4,7 +4,7 @@ use leptos_router::hooks::use_params_map;
 use super::card::ProjectCard;
 use crate::app::layout::{PageMeta, SiteFooter, SiteHeader, WithOwner};
 use crate::app::pages::{NotFoundPage, UnavailablePage};
-use crate::app::routes::{Detail, Page};
+use crate::app::routes::{Detail, Page, resume_skill};
 use crate::features::portfolio::{TechnologyView, fetch_technology};
 use crate::features::profile::OwnerIdentity;
 use crate::i18n::{t_string, use_i18n};
@@ -42,7 +42,7 @@ fn TechnologySheet(found: TechnologyView) -> impl IntoView {
     let i18n = use_i18n();
     view! {
         <WithOwner render=move |owner: OwnerIdentity| {
-            let TechnologyView { technology, case_studies } = found.clone();
+            let TechnologyView { technology, case_studies, skill } = found.clone();
             let name = owner.full_name();
             let technology_name = technology.name.clone();
             let title = {
@@ -77,9 +77,16 @@ fn TechnologySheet(found: TechnologyView) -> impl IntoView {
                         }
                             .into_any()
                     }}
-                    <a class="btn btn-line" href=move || Page::Projects.path(i18n.get_locale())>
-                        {move || t_string!(i18n, technology.all)}
-                    </a>
+                    <div class="projects-links">
+                        <a class="btn" href=move || Page::Projects.path(i18n.get_locale())>
+                            {move || t_string!(i18n, technology.all)}
+                        </a>
+                        {skill.map(|skill| view! {
+                            <a class="btn btn-line" href=move || resume_skill(i18n.get_locale(), &skill)>
+                                {move || t_string!(i18n, technology.skill)}
+                            </a>
+                        })}
+                    </div>
                 </main>
                 <SiteFooter owner />
             }

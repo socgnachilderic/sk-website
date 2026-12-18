@@ -6,14 +6,8 @@ pub enum ValidationError {
     #[error("{field} must not be empty")]
     Empty { field: &'static str },
 
-    #[error("`{value}` is not a valid slug: lowercase letters, digits and inner hyphens only")]
-    InvalidSlug { value: String },
-
-    #[error("`{value}` is not a month: expected YYYY-MM")]
-    InvalidMonth { value: String },
-
-    #[error("the period ends ({end}) before it starts ({start})")]
-    PeriodBackwards { start: String, end: String },
+    #[error(transparent)]
+    Value(#[from] sk_kernel::InvalidValue),
 
     #[error("`{value}` is not a kind of project: personal, client or employer")]
     UnknownKind { value: String },

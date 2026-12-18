@@ -8,7 +8,7 @@ use portfolio_domain::{
     Technology, UsedTechnology, ValidationError, YearMonth,
 };
 use serde::{Deserialize, Serialize};
-use sk_kernel::{Language, RepositoryError};
+use sk_kernel::{InvalidValue, Language, RepositoryError};
 use uuid::Uuid;
 
 #[derive(Debug, sqlx::FromRow)]
@@ -22,7 +22,13 @@ impl TryFrom<TechnologyRow> for Technology {
 
     fn try_from(row: TechnologyRow) -> Result<Self, Self::Error> {
         let corrupted = corrupted("technology", &row.slug);
-        Technology::new(row.slug.parse().map_err(&corrupted)?, &row.name).map_err(corrupted)
+        Technology::new(
+            row.slug
+                .parse()
+                .map_err(|error: InvalidValue| corrupted(error.into()))?,
+            &row.name,
+        )
+        .map_err(corrupted)
     }
 }
 
@@ -88,19 +94,16 @@ pub(super) fn first_day(month: YearMonth) -> NaiveDate {
 
 fn month_of(date: NaiveDate, slug: &str) -> Result<YearMonth, RepositoryError> {
     let corrupted = corrupted("case study", slug);
+    let invalid = || {
+        corrupted(ValidationError::from(InvalidValue::Month {
+            value: date.to_string(),
+        }))
+    };
     YearMonth::new(
-        u16::try_from(date.year()).map_err(|_| {
-            corrupted(ValidationError::InvalidMonth {
-                value: date.to_string(),
-            })
-        })?,
-        u8::try_from(date.month()).map_err(|_| {
-            corrupted(ValidationError::InvalidMonth {
-                value: date.to_string(),
-            })
-        })?,
+        u16::try_from(date.year()).map_err(|_| invalid())?,
+        u8::try_from(date.month()).map_err(|_| invalid())?,
     )
-    .map_err(corrupted)
+    .map_err(|error| corrupted(error.into()))
 }
 
 fn corrupted<'a>(what: &'a str, slug: &'a str) -> impl Fn(ValidationError) -> RepositoryError + 'a {
@@ -164,7 +167,10 @@ impl Parts {
             .into_iter()
             .map(|used| {
                 Ok(UsedTechnology {
-                    technology: used.slug.parse::<Slug>().map_err(&corrupted)?,
+                    technology: used
+                        .slug
+                        .parse::<Slug>()
+                        .map_err(|error| corrupted(error.into()))?,
                     main: used.main,
                 })
             })
@@ -176,7 +182,10 @@ impl Parts {
             .into_iter()
             .map(|diagram| {
                 Ok(Diagram::new(
-                    diagram.name.parse().map_err(&corrupted)?,
+                    diagram
+                        .name
+                        .parse()
+                        .map_err(|error: InvalidValue| corrupted(error.into()))?,
                     Svg::parse(&diagram.svg).map_err(&corrupted)?,
                 ))
             })
@@ -185,9 +194,10 @@ impl Parts {
             month_of(row.started, slug)?,
             row.ended.map(|ended| month_of(ended, slug)).transpose()?,
         )
-        .map_err(&corrupted)?;
+        .map_err(|error| corrupted(error.into()))?;
         CaseStudy::new(
-            slug.parse().map_err(&corrupted)?,
+            slug.parse()
+                .map_err(|error: InvalidValue| corrupted(error.into()))?,
             row.kind.parse::<ProjectKind>().map_err(&corrupted)?,
             period,
             u16::try_from(row.team_size).map_err(|_| corrupted(ValidationError::EmptyTeam))?,

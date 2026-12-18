@@ -4,7 +4,6 @@
 mod card;
 mod case_study;
 mod filters;
-mod format;
 mod projects_page;
 mod technologies;
 mod technology_page;

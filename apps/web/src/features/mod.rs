@@ -7,3 +7,4 @@ pub(crate) mod geography;
 pub(crate) mod portfolio;
 pub(crate) mod profile;
 pub(crate) mod quotes;
+pub(crate) mod resume;

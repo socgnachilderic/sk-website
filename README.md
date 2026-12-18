@@ -18,9 +18,9 @@ Le `Makefile` regroupe les commandes courantes ; `make` seul les liste.
 ```bash
 cp .env.example .env
 cp sk-config-example.yaml sk-config.yaml
-cp -r content-example content          # citations et études de cas, à adapter
+cp -r content-example content          # citations, CV et études de cas, à adapter
 make db                                # PostgreSQL local (conteneur sk-dev-db, port 55432)
-make migrate seed import               # schéma, comptes, citations et études de cas
+make migrate seed import               # schéma, comptes, citations, CV et études de cas
 apps/cli/geonames/fetch.sh             # villes GeoNames (environ 12 Mo, une fois)
 DATABASE_URL=postgres://postgres:test@127.0.0.1:55432/sk_setup cargo run -p sk-cli -- import-cities \
   --cities apps/cli/geonames/data/cities5000.txt \
@@ -113,6 +113,8 @@ Mise en place, une seule fois :
    `docker compose run --rm -v ./sk-config.yaml:/app/sk-config.yaml:ro migrate sk-cli seed --config /app/sk-config.yaml`,
    puis importer les citations de l'accueil de la même façon :
    `docker compose run --rm -v ./quotes.yaml:/app/quotes.yaml:ro migrate sk-cli import-quotes --file /app/quotes.yaml`,
+   le CV :
+   `docker compose run --rm -v ./resume.yaml:/app/resume.yaml:ro migrate sk-cli import-resume --file /app/resume.yaml`,
    et les études de cas :
    `docker compose run --rm -v ./portfolio:/app/portfolio:ro migrate sk-cli import-portfolio --folder /app/portfolio`.
 4. Dans GitHub, environnement `production`, ajouter les secrets

@@ -142,6 +142,7 @@ pub(crate) fn SiteHeader(owner: OwnerIdentity, #[prop(optional)] cartouche: bool
     let i18n = use_i18n();
     let section = use_section_link();
     let name = owner.full_name();
+    let title = move || owner.title(i18n.get_locale()).to_owned();
     let home_label = {
         let name = name.clone();
         move || t_string!(i18n, header.home_link, name = &name).to_string()
@@ -181,7 +182,7 @@ pub(crate) fn SiteHeader(owner: OwnerIdentity, #[prop(optional)] cartouche: bool
             <div class="layout-container nav-row">
                 <a class="logo" href=home aria-label=home_label>
                     <Logo />
-                    <span>{name}<small>{move || t_string!(i18n, meta.job_title)}</small></span>
+                    <span>{name}<small>{title}</small></span>
                 </a>
                 <nav aria-label=move || t_string!(i18n, header.navigation)>
                     <ul class="links">
@@ -202,7 +203,7 @@ pub(crate) fn SiteHeader(owner: OwnerIdentity, #[prop(optional)] cartouche: bool
     }
 }
 
-/// The projects, then the home page's sections.
+/// The projects and the résumé, then the home page's sections.
 #[component]
 fn SectionLinks() -> impl IntoView {
     let i18n = use_i18n();
@@ -216,10 +217,17 @@ fn SectionLinks() -> impl IntoView {
             .get()
             .starts_with(Page::Projects.path(i18n.get_locale()))
     };
+    let resume = move || Page::Resume.path(i18n.get_locale());
+    let in_resume = move || location.pathname.get() == resume();
     view! {
         <li>
             <a href=projects aria-current=move || in_projects().then_some("page")>
                 {move || t_string!(i18n, header.work)}
+            </a>
+        </li>
+        <li>
+            <a href=resume aria-current=move || in_resume().then_some("page")>
+                {move || t_string!(i18n, header.resume)}
             </a>
         </li>
         <li>

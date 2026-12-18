@@ -211,7 +211,7 @@
 
   /* Printing the recovery codes: the codes alone, in black on white. */
   @media print {
-    body * {
+    body:has(.codes) * {
       visibility: hidden;
     }
     .codes,

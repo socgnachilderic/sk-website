@@ -1,6 +1,5 @@
 {
   "meta": {
-    "job_title": "Software engineer and architect",
     "home_title": "{{ name }} · Software engineer and architect",
     "description": "Software engineer and architect. I design business systems with the people who use them, build them, then keep them running in production.",
     "share_description": "Business systems designed with their users, built and run in production.",
@@ -16,7 +15,8 @@
     "contact": "Contact me",
     "open_menu": "Open the menu",
     "close_menu": "Close the menu",
-    "sheet": "SKC · sheet 01 / 08"
+    "sheet": "SKC · sheet 01 / 08",
+    "resume": "Résumé"
   },
   "language": {
     "button_label": "Language: English",
@@ -515,7 +515,8 @@
     "heading": "Projects using {{ technology }}",
     "lede": "The projects where I used {{ technology }}.",
     "empty": "No published project uses this technology yet.",
-    "all": "See all the projects"
+    "all": "See all the projects",
+    "skill": "See it in the résumé"
   },
   "months": {
     "m01": "Jan",
@@ -530,5 +531,18 @@
     "m10": "Oct",
     "m11": "Nov",
     "m12": "Dec"
+  },
+  "resume": {
+    "title": "Résumé · {{ name }}",
+    "angles": "Reading",
+    "plain": "General",
+    "print": "Print or save as PDF",
+    "profile": "Profile",
+    "experiences": "Experience",
+    "skills": "Skills",
+    "education": "Education",
+    "certifications": "Certifications",
+    "empty": "The résumé is not published yet.",
+    "unavailable": "The résumé is unavailable for a moment. Try again shortly."
   }
 }

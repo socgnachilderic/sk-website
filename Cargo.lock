@@ -4492,7 +4492,9 @@ dependencies = [
  "resume_domain",
  "sk_kernel",
  "sqlx",
+ "thiserror 2.0.21",
  "tokio",
+ "uuid",
 ]
 
 [[package]]
@@ -5193,6 +5195,9 @@ dependencies = [
  "portfolio_application",
  "portfolio_domain",
  "portfolio_infrastructure",
+ "resume_application",
+ "resume_domain",
+ "resume_infrastructure",
  "serde",
  "serde_norway",
  "site_application",

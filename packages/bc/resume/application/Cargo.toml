@@ -1,6 +1,6 @@
 [package]
 name = "resume_application"
-description = "Resume use cases: read and state the owner's availability"
+description = "Resume use cases: the owner's availability, profile and résumé"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

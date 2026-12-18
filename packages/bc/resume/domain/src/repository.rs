@@ -2,7 +2,7 @@ use std::future::Future;
 
 use sk_kernel::RepositoryError;
 
-use crate::Availability;
+use crate::{Availability, CatalogueItem, OwnerProfile, SkillGroup};
 
 /// Persistence port for the owner's [`Availability`].
 pub trait AvailabilityRepository: Send + Sync {
@@ -13,5 +13,40 @@ pub trait AvailabilityRepository: Send + Sync {
     fn save(
         &self,
         availability: &Availability,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+}
+
+/// Persistence port for the owner's profile and catalogue.
+pub trait CatalogueRepository: Send + Sync {
+    /// The profile, once imported.
+    fn profile(&self)
+    -> impl Future<Output = Result<Option<OwnerProfile>, RepositoryError>> + Send;
+
+    /// Replaces the profile.
+    fn save_profile(
+        &self,
+        profile: &OwnerProfile,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// The skill groups, in their order.
+    fn skill_groups(&self)
+    -> impl Future<Output = Result<Vec<SkillGroup>, RepositoryError>> + Send;
+
+    /// Creates or replaces a group, by slug, at `position` among the groups.
+    fn save_skill_group(
+        &self,
+        group: &SkillGroup,
+        position: u16,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// Every item, in the order given when saved.
+    fn items(&self) -> impl Future<Output = Result<Vec<CatalogueItem>, RepositoryError>> + Send;
+
+    /// Creates or replaces an item, by slug, at `position` among the items.
+    /// Its group must exist.
+    fn save_item(
+        &self,
+        item: &CatalogueItem,
+        position: u16,
     ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
 }

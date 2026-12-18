@@ -28,6 +28,21 @@
     transform: translateX(3px);
   }
 
+  /* A secondary action: drawn in ink, not filled. */
+  .btn-line {
+    background: transparent;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1.5px var(--line);
+  }
+  .btn-line:hover {
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  .btn:disabled {
+    opacity: .5;
+    transform: none;
+    cursor: default;
+  }
+
   .btn-sm {
     padding: 11px 18px;
     font-size: 14.5px;

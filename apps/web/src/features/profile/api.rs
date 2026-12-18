@@ -7,10 +7,12 @@ use leptos::prelude::*;
 
 use super::OwnerIdentity;
 
-/// Reads the owner's public identity; `None` until the owner is registered.
+/// Reads the owner's public identity, with the job titles of the résumé;
+/// `None` until the owner is registered.
 #[server]
 pub(crate) async fn fetch_owner_identity() -> Result<Option<OwnerIdentity>, ServerFnError> {
     use identity_application::queries::GetOwnerProfile;
+    use resume_application::catalogue::GetProfile;
     use sk_kernel::QueryHandler;
 
     use crate::server::AppState;
@@ -27,5 +29,15 @@ pub(crate) async fn fetch_owner_identity() -> Result<Option<OwnerIdentity>, Serv
             ServerFnError::new("cannot read the owner profile")
         })?;
 
-    Ok(owner.map(OwnerIdentity::from))
+    let Some(owner) = owner else {
+        return Ok(None);
+    };
+    // Without the résumé's titles the account's still names the owner.
+    let profile = state
+        .get_profile
+        .handle(GetProfile)
+        .await
+        .inspect_err(|error| tracing::error!(?error, "cannot read the résumé profile"))
+        .unwrap_or_default();
+    Ok(Some(OwnerIdentity::new(owner, profile)))
 }
