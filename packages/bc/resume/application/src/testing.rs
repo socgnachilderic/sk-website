@@ -9,9 +9,11 @@ use std::sync::Mutex;
 
 use resume_domain::{
     Availability, AvailabilityRepository, CatalogueItem, CatalogueRepository, OwnerProfile,
-    SkillGroup,
+    Presentation, PresentationId, PresentationRepository, SkillGroup,
 };
-use sk_kernel::RepositoryError;
+use sk_kernel::{Language, RepositoryError};
+
+use crate::presentation::{ProjectCard, ProjectDirectory};
 
 #[derive(Debug, Default)]
 pub(crate) struct InMemoryAvailabilityRepository {
@@ -113,6 +115,62 @@ impl CatalogueRepository for InMemoryCatalogue {
             .retain(|(_, stored)| stored.slug() != item.slug());
         catalogue.items.push((position, item.clone()));
         Ok(())
+    }
+}
+
+/// The presentations, in memory, the latest saved first.
+#[derive(Debug, Default)]
+pub(crate) struct InMemoryPresentations {
+    presentations: Mutex<Vec<Presentation>>,
+}
+
+impl InMemoryPresentations {
+    fn lock(&self) -> std::sync::MutexGuard<'_, Vec<Presentation>> {
+        self.presentations
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+}
+
+impl PresentationRepository for InMemoryPresentations {
+    async fn all(&self) -> Result<Vec<Presentation>, RepositoryError> {
+        Ok(self.lock().clone())
+    }
+
+    async fn find(&self, id: PresentationId) -> Result<Option<Presentation>, RepositoryError> {
+        Ok(self.lock().iter().find(|stored| stored.id() == id).cloned())
+    }
+
+    async fn save(&self, presentation: &Presentation) -> Result<(), RepositoryError> {
+        let mut presentations = self.lock();
+        presentations.retain(|stored| stored.id() != presentation.id());
+        presentations.insert(0, presentation.clone());
+        Ok(())
+    }
+
+    async fn delete(&self, id: PresentationId) -> Result<(), RepositoryError> {
+        self.lock().retain(|stored| stored.id() != id);
+        Ok(())
+    }
+}
+
+/// Published projects named by their slugs, whatever the language.
+#[derive(Debug, Default)]
+pub(crate) struct FixedProjects(pub(crate) Vec<&'static str>);
+
+impl ProjectDirectory for FixedProjects {
+    async fn published(&self, _language: Language) -> Result<Vec<ProjectCard>, RepositoryError> {
+        Ok(self
+            .0
+            .iter()
+            .map(|&slug| ProjectCard {
+                slug: slug.to_owned(),
+                title: slug.to_uppercase(),
+                tagline: format!("About {slug}"),
+                started: "2024-01".to_owned(),
+                technologies: vec!["rust".to_owned()],
+            })
+            .collect())
     }
 }
 

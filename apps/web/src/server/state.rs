@@ -21,8 +21,11 @@ use identity_infrastructure::webauthn::{InvalidRelyingParty, WebauthnCeremony};
 use portfolio_application::queries::PortfolioQueryHandler;
 use portfolio_infrastructure::postgres::PgPortfolioRepository;
 use resume_application::catalogue::{GetProfileHandler, GetResumeHandler};
+use resume_application::presentation::{PresentationCommandHandler, PresentationQueryHandler};
 use resume_application::{GetAvailabilitiesHandler, StateAvailabilityHandler};
-use resume_infrastructure::postgres::{PgAvailabilityRepository, PgCatalogueRepository};
+use resume_infrastructure::postgres::{
+    PgAvailabilityRepository, PgCatalogueRepository, PgPresentationRepository,
+};
 use site_application::queries::{
     GetFooterQuoteHandler, GetJourneyQuotesHandler, GetNotablePostsHandler,
     GetReadingNotebookHandler,
@@ -33,12 +36,15 @@ use site_infrastructure::postgres::{
 use sqlx::PgPool;
 
 use super::SiteConfig;
+use super::projects::PortfolioProjects;
 
 type Accounts = PgAccountRepository;
 type Access = PgAccessRepository;
 type Provider = ConfiguredProvider;
 type Credentials = CredentialsHandler<Accounts, Access, CodeDelivery, Provider>;
 type Throttle = PgThrottleRepository;
+type Presentations = PgPresentationRepository;
+type Catalogue = PgCatalogueRepository;
 
 /// Dependency container, cloned into every request: the use case handlers,
 /// built once at start-up, and the site settings.
@@ -72,6 +78,10 @@ pub struct AppState {
     pub(crate) search_cities: Arc<SearchCitiesHandler<PgCityRepository>>,
     pub(crate) resolve_place: Arc<ResolvePlaceHandler<KeshvarCountries, PgCityRepository>>,
     pub(crate) portfolio: Arc<PortfolioQueryHandler<PgPortfolioRepository>>,
+    pub(crate) presentations:
+        Arc<PresentationQueryHandler<Presentations, Catalogue, PortfolioProjects>>,
+    pub(crate) compose_presentation:
+        Arc<PresentationCommandHandler<Presentations, Catalogue, PortfolioProjects>>,
     site: SiteConfig,
 }
 
@@ -95,7 +105,11 @@ impl AppState {
         let availabilities = Arc::new(PgAvailabilityRepository::new(pool.clone()));
         let cities = Arc::new(PgCityRepository::new(pool.clone()));
         let catalogue = Arc::new(PgCatalogueRepository::new(pool.clone()));
-        let portfolio = Arc::new(PgPortfolioRepository::new(pool));
+        let presentations = Arc::new(PgPresentationRepository::new(pool.clone()));
+        let portfolio = Arc::new(PortfolioQueryHandler::new(Arc::new(
+            PgPortfolioRepository::new(pool),
+        )));
+        let projects = Arc::new(PortfolioProjects::new(portfolio.clone()));
         let countries = Arc::new(KeshvarCountries);
         let ceremony = Arc::new(WebauthnCeremony::new(site.origin(), "skc")?);
         let provider = Arc::new(provider);
@@ -138,11 +152,21 @@ impl AppState {
             get_availabilities: Arc::new(GetAvailabilitiesHandler::new(availabilities.clone())),
             state_availability: Arc::new(StateAvailabilityHandler::new(availabilities)),
             get_profile: Arc::new(GetProfileHandler::new(catalogue.clone())),
-            get_resume: Arc::new(GetResumeHandler::new(catalogue)),
+            get_resume: Arc::new(GetResumeHandler::new(catalogue.clone())),
+            presentations: Arc::new(PresentationQueryHandler::new(
+                presentations.clone(),
+                catalogue.clone(),
+                projects.clone(),
+            )),
+            compose_presentation: Arc::new(PresentationCommandHandler::new(
+                presentations,
+                catalogue,
+                projects,
+            )),
             search_countries: Arc::new(SearchCountriesHandler::new(countries.clone())),
             search_cities: Arc::new(SearchCitiesHandler::new(cities.clone())),
             resolve_place: Arc::new(ResolvePlaceHandler::new(countries, cities)),
-            portfolio: Arc::new(PortfolioQueryHandler::new(portfolio)),
+            portfolio,
             site,
         })
     }

@@ -1,0 +1,98 @@
+//! Integration tests against a real PostgreSQL server. They need
+//! `DATABASE_URL`, so they are ignored by default: `make test-db`.
+
+use resume_domain::{
+    Presentation, PresentationId, PresentationRepository, Selection, Subject, Telling,
+};
+use resume_infrastructure::postgres::PgPresentationRepository;
+use sk_kernel::{Language, Slug};
+use sqlx::PgPool;
+
+fn slug(value: &str) -> Slug {
+    value.parse().expect("a slug")
+}
+
+fn presentation(title: &str, selections: Vec<Selection>) -> Presentation {
+    Presentation::new(
+        PresentationId::generate(),
+        Language::English,
+        title,
+        Some("Five years of payments."),
+        selections,
+    )
+    .expect("a presentation")
+}
+
+fn chosen(subject: Subject, telling: Telling) -> Selection {
+    Selection::new(subject, telling).expect("a selection")
+}
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn reads_back_a_presentation_in_its_order(pool: PgPool) {
+    let repository = PgPresentationRepository::new(pool);
+    let saved = presentation(
+        "Backend at Acme",
+        vec![
+            chosen(
+                Subject::Project(slug("maduka")),
+                Telling::OwnText("Payments.".to_owned()),
+            ),
+            chosen(
+                Subject::Item(slug("itech")),
+                Telling::Angle(slug("backend")),
+            ),
+            chosen(Subject::Item(slug("rust")), Telling::AsCatalogued),
+        ],
+    );
+
+    repository.save(&saved).await.expect("saved");
+
+    let found = repository
+        .find(saved.id())
+        .await
+        .expect("read")
+        .expect("found");
+    assert_eq!(found, saved);
+}
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn saving_again_replaces_the_selections(pool: PgPool) {
+    let repository = PgPresentationRepository::new(pool);
+    let first = presentation(
+        "Backend at Acme",
+        vec![
+            chosen(Subject::Item(slug("itech")), Telling::AsCatalogued),
+            chosen(Subject::Item(slug("rust")), Telling::AsCatalogued),
+        ],
+    );
+    repository.save(&first).await.expect("saved");
+
+    let reordered = Presentation::new(
+        first.id(),
+        Language::French,
+        "Backend chez Acme",
+        None,
+        vec![chosen(Subject::Item(slug("rust")), Telling::AsCatalogued)],
+    )
+    .expect("a presentation");
+    repository.save(&reordered).await.expect("saved again");
+
+    assert_eq!(repository.all().await.expect("read"), [reordered]);
+}
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn deletes_a_presentation(pool: PgPool) {
+    let repository = PgPresentationRepository::new(pool);
+    let saved = presentation(
+        "Backend at Acme",
+        vec![chosen(Subject::Item(slug("itech")), Telling::AsCatalogued)],
+    );
+    repository.save(&saved).await.expect("saved");
+
+    repository.delete(saved.id()).await.expect("deleted");
+
+    assert!(repository.find(saved.id()).await.expect("read").is_none());
+}

@@ -421,7 +421,8 @@
     "password_hint": "At least 12 characters. A sentence is easier to remember than a jumble of symbols.",
     "password_button": "Save the password",
     "password_saved": "Password saved.",
-    "sign_out": "Sign out"
+    "sign_out": "Sign out",
+    "presentations_link": "My presentations"
   },
   "admin": {
     "availability_title": "Availability · {{ name }}",
@@ -691,6 +692,54 @@
     "rights": {
       "heading": "Your rights",
       "body": "For any question, or to see, correct or erase your data:"
+    }
+  },
+  "presentations": {
+    "title": "Presentations · {{ name }}",
+    "sheet": "SKC · sheet 00 / presentations",
+    "heading": "My presentations",
+    "body": "A presentation picks from the catalogue and the projects what a recruiter will see, in order and in the words of the position aimed at.",
+    "new_heading": "New presentation",
+    "title_label": "Title",
+    "title_placeholder": "Backend at Acme",
+    "language_label": "The recruiter's language",
+    "language_fr": "French",
+    "language_en": "English",
+    "create": "Create",
+    "empty": "No presentation yet.",
+    "count": "{{ count }} item(s)",
+    "edit": "Edit",
+    "duplicate": "Duplicate",
+    "copy_title": "{{ title }} (copy)",
+    "delete": "Delete",
+    "confirm_delete": "Confirm deletion",
+    "failed": "That did not work. Try again.",
+    "back": "All presentations",
+    "hook_label": "Hook",
+    "hook_hint": "A few sentences written for this position, at the top of the presentation.",
+    "chosen_heading": "In the presentation",
+    "chosen_empty": "Nothing yet: add items from the list.",
+    "choices_heading": "Catalogue and projects",
+    "add": "Add",
+    "added": "Added",
+    "move_up": "Move “{{ title }}” up",
+    "move_down": "Move “{{ title }}” down",
+    "remove": "Remove “{{ title }}”",
+    "telling_label": "Told",
+    "as_catalogued": "As catalogued",
+    "angle": "{{ name }} angle",
+    "own_text": "Own text",
+    "own_text_label": "Text written for this position",
+    "missing": "No longer in the catalogue",
+    "save": "Save",
+    "saved": "Saved.",
+    "not_found": "This presentation does not exist, or no longer does.",
+    "kind": {
+      "experience": "Experience",
+      "education": "Education",
+      "skill": "Skills",
+      "certification": "Certifications",
+      "project": "Projects"
     }
   }
 }

@@ -7,6 +7,7 @@ pub(crate) mod geography;
 pub(crate) mod legal;
 pub(crate) mod portfolio;
 pub(crate) mod posts;
+pub(crate) mod presentations;
 pub(crate) mod profile;
 pub(crate) mod quotes;
 pub(crate) mod reading;

@@ -15,6 +15,9 @@ pub(crate) fn Desk(
     title: fn(Locale, &str) -> String,
     /// The label of the title block.
     sheet: fn(Locale) -> &'static str,
+    /// A wide sheet, for an editor, instead of a narrow column.
+    #[prop(optional)]
+    wide: bool,
     children: ChildrenFn,
 ) -> impl IntoView {
     let i18n = use_i18n();
@@ -31,7 +34,7 @@ pub(crate) fn Desk(
                 t_string!(i18n, header.home_link, name = &name).to_string()
             });
             view! {
-                <DeskFrame title home_label sheet>
+                <DeskFrame title home_label sheet wide>
                     {children.with_value(|children| children())}
                 </DeskFrame>
             }
@@ -47,6 +50,7 @@ pub(crate) fn DeskFrame(
     /// What the logo, a link home, says to a screen reader.
     home_label: Signal<String>,
     sheet: fn(Locale) -> &'static str,
+    #[prop(optional)] wide: bool,
     children: Children,
 ) -> impl IntoView {
     let i18n = use_i18n();
@@ -67,7 +71,7 @@ pub(crate) fn DeskFrame(
                 <ThemeToggle />
             </div>
         </header>
-        <main class="desk layout-container" id="content" tabindex="-1">
+        <main class="desk layout-container" class:desk-wide=wide id="content" tabindex="-1">
             {children()}
         </main>
     }

@@ -421,7 +421,8 @@
     "password_hint": "12 caractères au moins. Une phrase se retient mieux qu'un mélange de symboles.",
     "password_button": "Enregistrer le mot de passe",
     "password_saved": "Mot de passe enregistré.",
-    "sign_out": "Se déconnecter"
+    "sign_out": "Se déconnecter",
+    "presentations_link": "Mes présentations"
   },
   "admin": {
     "availability_title": "Disponibilités · {{ name }}",
@@ -691,6 +692,54 @@
     "rights": {
       "heading": "Vos droits",
       "body": "Pour toute question, ou pour accéder à vos données, les corriger ou les faire effacer\u00a0:"
+    }
+  },
+  "presentations": {
+    "title": "Présentations · {{ name }}",
+    "sheet": "SKC · planche 00 / présentations",
+    "heading": "Mes présentations",
+    "body": "Une présentation choisit dans le catalogue et les projets ce qu'un recruteur verra, dans l'ordre et avec les mots du poste visé.",
+    "new_heading": "Nouvelle présentation",
+    "title_label": "Titre",
+    "title_placeholder": "Backend chez Acme",
+    "language_label": "Langue du recruteur",
+    "language_fr": "Français",
+    "language_en": "Anglais",
+    "create": "Créer",
+    "empty": "Aucune présentation pour l'instant.",
+    "count": "{{ count }} élément(s)",
+    "edit": "Modifier",
+    "duplicate": "Dupliquer",
+    "copy_title": "{{ title }} (copie)",
+    "delete": "Supprimer",
+    "confirm_delete": "Confirmer la suppression",
+    "failed": "L'opération a échoué. Réessayez.",
+    "back": "Toutes les présentations",
+    "hook_label": "Accroche",
+    "hook_hint": "Quelques phrases écrites pour ce poste, en tête de la présentation.",
+    "chosen_heading": "Dans la présentation",
+    "chosen_empty": "Rien pour l'instant\u00a0: ajoutez des éléments depuis la liste.",
+    "choices_heading": "Catalogue et projets",
+    "add": "Ajouter",
+    "added": "Ajouté",
+    "move_up": "Monter «\u202f{{ title }}\u202f»",
+    "move_down": "Descendre «\u202f{{ title }}\u202f»",
+    "remove": "Retirer «\u202f{{ title }}\u202f»",
+    "telling_label": "Récit",
+    "as_catalogued": "Comme au catalogue",
+    "angle": "Angle {{ name }}",
+    "own_text": "Texte propre",
+    "own_text_label": "Texte écrit pour ce poste",
+    "missing": "Absent du catalogue",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "not_found": "Cette présentation n'existe pas, ou plus.",
+    "kind": {
+      "experience": "Expériences",
+      "education": "Formations",
+      "skill": "Compétences",
+      "certification": "Certifications",
+      "project": "Projets"
     }
   }
 }

@@ -182,9 +182,14 @@ fn AccountDesk(
             {is_owner
                 .then(|| {
                     view! {
-                        <a class="btn" href=move || Page::AdminAvailability.path(i18n.get_locale())>
-                            {move || t_string!(i18n, account.admin_link)}
-                        </a>
+                        <div class="admin-links">
+                            <a class="btn" href=move || Page::AdminAvailability.path(i18n.get_locale())>
+                                {move || t_string!(i18n, account.admin_link)}
+                            </a>
+                            <a class="btn btn-ghost" href=move || Page::AdminPresentations.path(i18n.get_locale())>
+                                {move || t_string!(i18n, account.presentations_link)}
+                            </a>
+                        </div>
                     }
                 })}
         </section>

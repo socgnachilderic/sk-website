@@ -1,0 +1,263 @@
+/* The owner's presentations: the list, and the editor of one, wider than
+   the other private pages, with the catalogue to choose from beside it. */
+
+@layer components {
+  .admin-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .desk.desk-wide {
+    max-width: 1120px;
+  }
+
+  /* Fields of a presentation: a label above each one. */
+  .fields {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+  }
+  .fields label:not(:first-child) {
+    margin-top: 8px;
+  }
+  .panel select,
+  .panel textarea {
+    width: min(100%, 22rem);
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+  }
+  .panel textarea {
+    width: 100%;
+    resize: vertical;
+  }
+  .composer-heading input:not([type="radio"]) {
+    width: 100%;
+  }
+
+  /* The list. */
+  .presentations,
+  .presentations-empty {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .presentations-empty {
+    color: var(--ink-2);
+  }
+  .presentations {
+    display: grid;
+    gap: 10px;
+  }
+  .presentation-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 16px;
+    align-items: center;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  .presentation-title {
+    font: 700 1.15rem/1.25 var(--font-display);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .presentation-title:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .presentation-facts {
+    grid-column: 1;
+    font: 500 11px/1.4 var(--font-mono);
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .presentation-actions {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    display: flex;
+    gap: 16px;
+  }
+  .presentation-row .failure {
+    grid-column: 1 / -1;
+  }
+  .link-button.danger {
+    color: var(--accent-ink);
+  }
+
+  /* The editor: the presentation, then the catalogue beside it. */
+  .composer {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .composer {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .composer-main {
+    justify-items: stretch;
+  }
+  .composer-main > .back {
+    justify-self: start;
+  }
+  .composer-main .composer-title {
+    font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+    overflow-wrap: anywhere;
+  }
+  .composer-main h2 {
+    margin-top: 12px;
+  }
+  .composer-main .hint.hidden {
+    display: none;
+  }
+  .composer-save {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin: 0 calc(-1 * clamp(20px, 4vw, 32px)) calc(-1 * clamp(20px, 4vw, 32px));
+    padding: 16px clamp(20px, 4vw, 32px);
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 18px 18px;
+    background: var(--surface);
+  }
+
+  .selections {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: selection;
+  }
+  .selection-card {
+    counter-increment: selection;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+  }
+  .selection-card.missing {
+    border-style: dashed;
+    border-color: var(--accent-ink);
+  }
+  .selection-head {
+    display: grid;
+    gap: 2px;
+  }
+  .selection-kind::before {
+    content: counter(selection, decimal-leading-zero) " · ";
+  }
+  .selection-kind,
+  .panel .selection-telling,
+  .panel .selection-text {
+    font: 500 10.5px/1.4 var(--font-mono);
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .selection-detail {
+    font-size: .92rem;
+    color: var(--ink-2);
+  }
+  .selection-tools {
+    display: flex;
+    gap: 4px;
+  }
+  .icon-button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font: 500 15px/1 var(--font-mono);
+    cursor: pointer;
+  }
+  .icon-button:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
+  .icon-button:disabled {
+    opacity: .35;
+    cursor: default;
+  }
+  .selection-telling,
+  .selection-text {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 6px;
+  }
+  .selection-telling select,
+  .selection-text textarea {
+    font: 400 1rem/1.5 var(--font-sans);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  /* The catalogue to choose from. */
+  .choice-panel {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    justify-items: stretch;
+  }
+  .choice-group {
+    display: grid;
+    gap: 6px;
+  }
+  .choice-group h3 {
+    font: 500 10.5px/1.4 var(--font-mono);
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .choice-group ul {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .choice-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .choice-row span {
+    display: grid;
+    min-width: 0;
+  }
+  .choice-row small {
+    font-size: .85rem;
+    color: var(--ink-2);
+  }
+  .choice-row.chosen {
+    opacity: .45;
+  }
+  @media (max-width: 900px) {
+    .choice-panel {
+      position: static;
+      max-height: none;
+    }
+  }
+}

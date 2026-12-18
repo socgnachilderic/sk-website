@@ -2,7 +2,7 @@ use std::future::Future;
 
 use sk_kernel::RepositoryError;
 
-use crate::{Availability, CatalogueItem, OwnerProfile, SkillGroup};
+use crate::{Availability, CatalogueItem, OwnerProfile, Presentation, PresentationId, SkillGroup};
 
 /// Persistence port for the owner's [`Availability`].
 pub trait AvailabilityRepository: Send + Sync {
@@ -48,5 +48,28 @@ pub trait CatalogueRepository: Send + Sync {
         &self,
         item: &CatalogueItem,
         position: u16,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+}
+
+/// Persistence port for the presentations the owner prepares.
+pub trait PresentationRepository: Send + Sync {
+    /// Every presentation, the latest changed first.
+    fn all(&self) -> impl Future<Output = Result<Vec<Presentation>, RepositoryError>> + Send;
+
+    fn find(
+        &self,
+        id: PresentationId,
+    ) -> impl Future<Output = Result<Option<Presentation>, RepositoryError>> + Send;
+
+    /// Creates or replaces a presentation, its selections in their order.
+    fn save(
+        &self,
+        presentation: &Presentation,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// Removes a presentation; what was sent from it stays.
+    fn delete(
+        &self,
+        id: PresentationId,
     ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
 }

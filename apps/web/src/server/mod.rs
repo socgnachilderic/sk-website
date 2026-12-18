@@ -8,6 +8,7 @@ mod delivery;
 pub(crate) mod highlight;
 mod identity_provider;
 pub mod logging;
+mod projects;
 mod seo;
 pub(crate) mod session;
 mod state;

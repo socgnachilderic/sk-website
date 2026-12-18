@@ -36,19 +36,11 @@ pub(crate) async fn fetch_admin_availabilities(
     language: String,
 ) -> Result<Vec<AvailabilityView>, ServerFnError> {
     use resume_application::GetAvailabilities;
-    use sk_kernel::{Grant, QueryHandler};
+    use sk_kernel::QueryHandler;
 
-    use crate::app::routes::Page;
-    use crate::i18n::Locale;
-    use crate::server::session::{self, app_state};
+    use crate::server::session::{app_state, owner_or_sign_in};
 
-    if !session::actor().await?.holds(Grant::Owner) {
-        // A page being rendered is redirected (302) instead.
-        session::forbid();
-        let lang = Locale::from_code(&language).unwrap_or(Locale::FALLBACK);
-        leptos_axum::redirect(Page::SignIn.path(lang));
-        return Err(ServerFnError::new("the owner's session is required"));
-    }
+    owner_or_sign_in(&language).await?;
     let stated = app_state()?
         .get_availabilities
         .handle(GetAvailabilities)

@@ -42,6 +42,15 @@ pub enum ValidationError {
 
     #[error("`{href}` is not a web address: http or https expected")]
     InvalidLink { href: String },
+
+    #[error("`{value}` is neither a catalogue item nor a project")]
+    UnknownSubject { value: String },
+
+    #[error("the project `{slug}` has no angles: only catalogue items do")]
+    AngleOfProject { slug: String },
+
+    #[error("`{slug}` is chosen twice")]
+    DuplicateSubject { slug: String },
 }
 
 /// Trims `value` and rejects it when nothing is left.

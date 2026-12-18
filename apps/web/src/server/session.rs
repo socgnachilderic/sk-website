@@ -8,7 +8,7 @@ use chrono::{DateTime, Utc};
 use identity_application::Secret;
 use identity_application::queries::Authenticate;
 use leptos::prelude::*;
-use sk_kernel::{Actor, QueryHandler};
+use sk_kernel::{Actor, Grant, QueryHandler};
 
 use super::AppState;
 
@@ -123,6 +123,27 @@ pub(crate) fn forbid() {
     if let Some(response) = use_context::<leptos_axum::ResponseOptions>() {
         response.set_status(axum::http::StatusCode::FORBIDDEN);
     }
+}
+
+/// The owner sending the current request, for a private page being read.
+/// Anyone else is refused (`403`), and a page being rendered is sent to the
+/// sign-in page in `language` instead (`302`).
+///
+/// # Errors
+///
+/// When the caller is not the owner, or the session cannot be read.
+pub(crate) async fn owner_or_sign_in(language: &str) -> Result<Actor, ServerFnError> {
+    use crate::app::routes::Page;
+    use crate::i18n::Locale;
+
+    let actor = actor().await?;
+    if actor.holds(Grant::Owner) {
+        return Ok(actor);
+    }
+    forbid();
+    let lang = Locale::from_code(language).unwrap_or(Locale::FALLBACK);
+    leptos_axum::redirect(Page::SignIn.path(lang));
+    Err(ServerFnError::new("the owner's session is required"))
 }
 
 /// Who sends the current request.

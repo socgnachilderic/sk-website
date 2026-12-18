@@ -49,10 +49,12 @@ pub(crate) enum Page {
     SetUp,
     Account,
     AdminAvailability,
+    /// The presentations the owner prepares for applications.
+    AdminPresentations,
 }
 
 impl Page {
-    pub(crate) const ALL: [Self; 12] = [
+    pub(crate) const ALL: [Self; 13] = [
         Self::Home,
         Self::Projects,
         Self::Resume,
@@ -65,6 +67,7 @@ impl Page {
         Self::SetUp,
         Self::Account,
         Self::AdminAvailability,
+        Self::AdminPresentations,
     ];
 
     pub(crate) fn path(self, lang: Locale) -> &'static str {
@@ -93,6 +96,8 @@ impl Page {
             (Self::Account, Locale::en) => "/en/admin/account",
             (Self::AdminAvailability, Locale::fr) => "/fr/admin/availability",
             (Self::AdminAvailability, Locale::en) => "/en/admin/availability",
+            (Self::AdminPresentations, Locale::fr) => "/fr/admin/presentations",
+            (Self::AdminPresentations, Locale::en) => "/en/admin/presentations",
         }
     }
 
@@ -125,16 +130,18 @@ impl Page {
     }
 }
 
-/// A page about one thing named by its slug: a case study, a technology.
+/// A page about one thing named by its slug or its identifier: a case
+/// study, a technology, a presentation being prepared.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Detail {
     CaseStudy,
     Technology,
+    AdminPresentation,
 }
 
 impl Detail {
     #[cfg(test)]
-    pub(crate) const ALL: [Self; 2] = [Self::CaseStudy, Self::Technology];
+    pub(crate) const ALL: [Self; 3] = [Self::CaseStudy, Self::Technology, Self::AdminPresentation];
 
     /// The address with the slug as a parameter, as the router declares it.
     #[cfg(test)]
@@ -144,6 +151,8 @@ impl Detail {
             (Self::CaseStudy, Locale::en) => "/en/projects/{slug}",
             (Self::Technology, Locale::fr) => "/fr/technologies/{slug}",
             (Self::Technology, Locale::en) => "/en/technologies/{slug}",
+            (Self::AdminPresentation, Locale::fr) => "/fr/admin/presentations/{slug}",
+            (Self::AdminPresentation, Locale::en) => "/en/admin/presentations/{slug}",
         }
     }
 
@@ -151,6 +160,7 @@ impl Detail {
         let section = match self {
             Self::CaseStudy => "projects",
             Self::Technology => "technologies",
+            Self::AdminPresentation => "admin/presentations",
         };
         format!("/{}/{section}/{slug}", lang.code())
     }

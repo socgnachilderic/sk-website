@@ -1,0 +1,201 @@
+#![allow(
+    clippy::unused_async_trait_impl,
+    reason = "`#[server]` generates a browser-side stub with nothing to await"
+)]
+
+//! The owner's presentations. Every use case checks the owner's grant
+//! itself; a refusal answers `403 Forbidden`.
+
+use leptos::prelude::*;
+
+use super::{EditorView, PresentationView, SelectionView};
+
+/// Maps a refused or failed use case to the answer the browser gets.
+#[cfg(feature = "ssr")]
+fn failure(error: resume_application::ResumeError, doing: &'static str) -> ServerFnError {
+    use resume_application::ResumeError;
+
+    use crate::server::session;
+
+    match error {
+        ResumeError::AccessDenied(_) => {
+            session::forbid();
+            ServerFnError::new("only the owner prepares presentations")
+        }
+        ResumeError::Repository(error) => {
+            tracing::error!(?error, "cannot {doing}");
+            ServerFnError::new(format!("cannot {doing}"))
+        }
+        refused => {
+            if let Some(response) = use_context::<leptos_axum::ResponseOptions>() {
+                response.set_status(axum::http::StatusCode::UNPROCESSABLE_ENTITY);
+            }
+            ServerFnError::new(refused.to_string())
+        }
+    }
+}
+
+#[cfg(feature = "ssr")]
+fn language_of(code: &str) -> Result<sk_kernel::Language, ServerFnError> {
+    code.parse()
+        .map_err(|error: sk_kernel::UnknownLanguage| ServerFnError::new(error.to_string()))
+}
+
+/// Every presentation, the latest changed first. Anyone but the owner is
+/// sent to the sign-in page in `language`.
+#[server]
+pub(crate) async fn fetch_presentations(
+    language: String,
+) -> Result<Vec<PresentationView>, ServerFnError> {
+    use resume_application::presentation::ListPresentations;
+    use sk_kernel::QueryHandler;
+
+    use crate::server::session::{app_state, owner_or_sign_in};
+
+    let actor = owner_or_sign_in(&language).await?;
+    let presentations = app_state()?
+        .presentations
+        .handle(ListPresentations { actor })
+        .await
+        .map_err(|error| failure(error, "list the presentations"))?;
+    Ok(presentations
+        .into_iter()
+        .map(PresentationView::from)
+        .collect())
+}
+
+/// A presentation and what it can be made of, in its own language; `None`
+/// when none has this identifier.
+#[server]
+pub(crate) async fn fetch_presentation_editor(
+    language: String,
+    id: String,
+) -> Result<Option<EditorView>, ServerFnError> {
+    use resume_application::presentation::{GetComposer, GetPresentation};
+    use sk_kernel::QueryHandler;
+
+    use super::ChoiceView;
+    use crate::server::session::{app_state, owner_or_sign_in};
+
+    let actor = owner_or_sign_in(&language).await?;
+    let state = app_state()?;
+    let Some(presentation) = state
+        .presentations
+        .handle(GetPresentation {
+            actor: actor.clone(),
+            id,
+        })
+        .await
+        .map_err(|error| failure(error, "read the presentation"))?
+    else {
+        return Ok(None);
+    };
+    let composer = state
+        .presentations
+        .handle(GetComposer {
+            actor,
+            language: presentation.language,
+        })
+        .await
+        .map_err(|error| failure(error, "read the catalogue"))?;
+    Ok(Some(EditorView {
+        presentation: PresentationView::from(presentation),
+        choices: composer.choices.into_iter().map(ChoiceView::from).collect(),
+    }))
+}
+
+/// Starts an empty presentation; answers its identifier.
+#[server]
+pub(crate) async fn create_presentation(
+    title: String,
+    language: String,
+) -> Result<String, ServerFnError> {
+    use resume_application::presentation::SavePresentation;
+    use sk_kernel::CommandHandler;
+
+    use crate::server::session::{actor, app_state};
+
+    let created = app_state()?
+        .compose_presentation
+        .handle(SavePresentation {
+            actor: actor().await?,
+            id: None,
+            language: language_of(&language)?,
+            title,
+            hook: None,
+            selections: Vec::new(),
+        })
+        .await
+        .map_err(|error| failure(error, "create the presentation"))?;
+    Ok(created.id)
+}
+
+/// Replaces a presentation with what the editor holds.
+#[server]
+pub(crate) async fn save_presentation(
+    id: String,
+    language: String,
+    title: String,
+    hook: Option<String>,
+    selections: Vec<SelectionView>,
+) -> Result<PresentationView, ServerFnError> {
+    use resume_application::presentation::SavePresentation;
+    use sk_kernel::CommandHandler;
+
+    use crate::server::session::{actor, app_state};
+
+    let saved = app_state()?
+        .compose_presentation
+        .handle(SavePresentation {
+            actor: actor().await?,
+            id: Some(id),
+            language: language_of(&language)?,
+            title,
+            hook,
+            selections: selections.into_iter().map(Into::into).collect(),
+        })
+        .await
+        .map_err(|error| failure(error, "save the presentation"))?;
+    Ok(PresentationView::from(saved))
+}
+
+/// Copies a presentation under a new title; answers the copy's identifier.
+#[server]
+pub(crate) async fn duplicate_presentation(
+    id: String,
+    title: String,
+) -> Result<String, ServerFnError> {
+    use resume_application::presentation::DuplicatePresentation;
+    use sk_kernel::CommandHandler;
+
+    use crate::server::session::{actor, app_state};
+
+    let copy = app_state()?
+        .compose_presentation
+        .handle(DuplicatePresentation {
+            actor: actor().await?,
+            id,
+            title,
+        })
+        .await
+        .map_err(|error| failure(error, "copy the presentation"))?;
+    Ok(copy.id)
+}
+
+/// Removes a presentation.
+#[server]
+pub(crate) async fn delete_presentation(id: String) -> Result<(), ServerFnError> {
+    use resume_application::presentation::DeletePresentation;
+    use sk_kernel::CommandHandler;
+
+    use crate::server::session::{actor, app_state};
+
+    app_state()?
+        .compose_presentation
+        .handle(DeletePresentation {
+            actor: actor().await?,
+            id,
+        })
+        .await
+        .map_err(|error| failure(error, "delete the presentation"))
+}
