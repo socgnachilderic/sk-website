@@ -218,7 +218,7 @@
   },
   "greeting": {
     "console_title": "Reading the code? So am I.",
-    "console_body": "The whole site is written in Rust, and the repository is open: {{ source }}\nTip: press D to see the page's construction layer.\nA question, an idea, a job? Let's talk: {{ contact }}",
+    "console_body": "The whole site is written in Rust, and its code can be read here: {{ source }}\nTip: press D to see the page's construction layer.\nA question, an idea, a job? Let's talk: {{ contact }}",
     "tab_ready": "200 OK · {{ name }}",
     "tab_waiting": "● Request pending · skc",
     "tab_back": "200 OK · welcome back"
@@ -226,7 +226,7 @@
   "footer": {
     "summary": "Software engineer and architect. Business systems designed with their users, built and run in production.",
     "colophon": "Drawn on paper, forged in Rust, with a craftsman's care.",
-    "source_link": "The source code is open",
+    "source_link": "The source code can be read",
     "follow": "Follow me",
     "back_to_top": "Back to top",
     "copyright": "© 2026 {{ name }}",

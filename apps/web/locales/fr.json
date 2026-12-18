@@ -218,7 +218,7 @@
   },
   "greeting": {
     "console_title": "Vous lisez le code\u202f? Moi aussi.",
-    "console_body": "Tout le site est en Rust, et le dépôt est ouvert\u00a0: {{ source }}\nAstuce\u00a0: appuyez sur D pour voir le calque de construction de la page.\nUne question, une idée, un poste\u202f? Parlons-en\u00a0: {{ contact }}",
+    "console_body": "Tout le site est en Rust, et son code se lit ici\u00a0: {{ source }}\nAstuce\u00a0: appuyez sur D pour voir le calque de construction de la page.\nUne question, une idée, un poste\u202f? Parlons-en\u00a0: {{ contact }}",
     "tab_ready": "200 OK · {{ name }}",
     "tab_waiting": "● Requête en attente · skc",
     "tab_back": "200 OK · de retour"
@@ -226,7 +226,7 @@
   "footer": {
     "summary": "Ingénieur logiciel et architecte. Des systèmes métier conçus avec leurs utilisateurs, codés et suivis en production.",
     "colophon": "Dessiné sur papier, forgé en Rust, avec un soin d'artisan.",
-    "source_link": "Le code source est ouvert",
+    "source_link": "Le code source est consultable",
     "follow": "Me suivre",
     "back_to_top": "Retour en haut",
     "copyright": "© 2026 {{ name }}",

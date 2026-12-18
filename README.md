@@ -3,6 +3,11 @@
 Site personnel de SOCGNA Childéric, entièrement en Rust : Leptos, Axum,
 PostgreSQL. L'architecture est décrite dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+> **Tous droits réservés.** Ce dépôt est public pour être lu, notamment par
+> les recruteurs. Il n'est pas libre : le copier, l'exécuter, le déployer,
+> le modifier ou en réutiliser une partie (code, design, textes, dessins,
+> personnage 3D) demande mon accord écrit. Voir [LICENSE](LICENSE).
+
 ## Prérequis
 
 - Rust stable avec la cible WebAssembly (installée par `rust-toolchain.toml`)

@@ -1,0 +1,34 @@
+Copyright (c) 2026 SOCGNA KOUYEM Childéric. All rights reserved.
+
+This repository is published so that its work can be read and assessed,
+for instance by recruiters. Reading it is the only permission granted.
+
+Without the author's prior written permission, no one may, in whole or in
+part, whatever the purpose:
+
+  - copy, download for reuse, redistribute or publish it, under this name
+    or any other;
+  - run, deploy or host it, or build any product, service or website from
+    it;
+  - modify it, translate it or create derivative works from it, including
+    by training or tuning a machine-learning model on it;
+  - reuse its code, its designs and stylesheets, its drawings and
+    illustrations, its texts and case studies, or the 3D character: its
+    model, textures, renders, posters, animations and build files.
+
+The hosting platform's own terms may let its users view and fork this
+repository on that platform; a fork grants no right beyond them.
+
+Third-party components keep their own licences, and only for what they
+cover:
+
+  - the libraries named in Cargo.toml and Cargo.lock, and the tools fetched
+    by apps/web/character/fetch.sh, under the licences they ship with;
+  - the fonts in apps/web/public/fonts, under the SIL Open Font License 1.1;
+  - the head of the 3D character, derived from "Base Mesh – 01" by Ncubate
+    Studios (https://sketchfab.com/3d-models/base-mesh-01-7fd03337ae85486192094b506722375c),
+    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); the
+    author's changes to it, and the rest of the character, are covered by
+    the reservation above.
+
+To ask for a permission: socgnachilderic@proton.me
