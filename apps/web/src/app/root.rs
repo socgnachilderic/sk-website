@@ -1,13 +1,16 @@
 use leptos::prelude::*;
 use leptos_meta::{HashedStylesheet, MetaTags, provide_meta_context};
 use leptos_router::components::{Route, Router, Routes};
-use leptos_router::{SsrMode, path};
+use leptos_router::{Lazy, SsrMode, path};
 
 use super::layout::{DraftingAids, RouteProgress};
+use super::lazy_pages::{
+    AccountRoute, AvailabilityRoute, PresentationEditorRoute, PresentationRoute,
+    PresentationsRoute, SetUpRoute, SignInRoute,
+};
 use super::pages::{
-    AccountPage, AdminAvailabilityPage, AdminEntrance, CaseStudyPage, HomePage, LegalPage,
-    MethodPage, NotFoundPage, PresentationEditorPage, PresentationPage, PresentationsPage,
-    PrivacyPage, ProjectsPage, ReadingPage, ResumePage, SetUpPage, SignInPage, TechnologyPage,
+    AdminEntrance, CaseStudyPage, HomePage, LegalPage, MethodPage, NotFoundPage, PrivacyPage,
+    ProjectsPage, ReadingPage, ResumePage, TechnologyPage,
 };
 use crate::features::profile::provide_owner;
 use crate::shared::i18n::LanguageScope;
@@ -110,58 +113,58 @@ pub fn App() -> impl IntoView {
                         />
                         <Route
                             path=path!("/fr/presentation/:slug")
-                            view=PresentationPage
+                            view={Lazy::<PresentationRoute>::new()}
                             ssr=SsrMode::Async
                         />
                         <Route
                             path=path!("/en/presentation/:slug")
-                            view=PresentationPage
+                            view={Lazy::<PresentationRoute>::new()}
                             ssr=SsrMode::Async
                         />
                         <Route path=path!("/fr/admin") view=AdminEntrance />
                         <Route path=path!("/en/admin") view=AdminEntrance />
                         <Route
                             path=path!("/fr/admin/auth/sign-in")
-                            view=SignInPage
+                            view={Lazy::<SignInRoute>::new()}
                             ssr=SsrMode::Async
                         />
                         <Route
                             path=path!("/en/admin/auth/sign-in")
-                            view=SignInPage
+                            view={Lazy::<SignInRoute>::new()}
                             ssr=SsrMode::Async
                         />
-                        <Route path=path!("/fr/admin/auth/setup") view=SetUpPage ssr=SsrMode::Async />
-                        <Route path=path!("/en/admin/auth/setup") view=SetUpPage ssr=SsrMode::Async />
-                        <Route path=path!("/fr/admin/account") view=AccountPage ssr=SsrMode::Async />
-                        <Route path=path!("/en/admin/account") view=AccountPage ssr=SsrMode::Async />
+                        <Route path=path!("/fr/admin/auth/setup") view={Lazy::<SetUpRoute>::new()} ssr=SsrMode::Async />
+                        <Route path=path!("/en/admin/auth/setup") view={Lazy::<SetUpRoute>::new()} ssr=SsrMode::Async />
+                        <Route path=path!("/fr/admin/account") view={Lazy::<AccountRoute>::new()} ssr=SsrMode::Async />
+                        <Route path=path!("/en/admin/account") view={Lazy::<AccountRoute>::new()} ssr=SsrMode::Async />
                         <Route
                             path=path!("/fr/admin/availability")
-                            view=AdminAvailabilityPage
+                            view={Lazy::<AvailabilityRoute>::new()}
                             ssr=SsrMode::Async
                         />
                         <Route
                             path=path!("/en/admin/availability")
-                            view=AdminAvailabilityPage
+                            view={Lazy::<AvailabilityRoute>::new()}
                             ssr=SsrMode::Async
                         />
                         <Route
                             path=path!("/fr/admin/presentations")
-                            view=PresentationsPage
+                            view={Lazy::<PresentationsRoute>::new()}
                             ssr=SsrMode::Async
                         />
                         <Route
                             path=path!("/en/admin/presentations")
-                            view=PresentationsPage
+                            view={Lazy::<PresentationsRoute>::new()}
                             ssr=SsrMode::Async
                         />
                         <Route
                             path=path!("/fr/admin/presentations/:slug")
-                            view=PresentationEditorPage
+                            view={Lazy::<PresentationEditorRoute>::new()}
                             ssr=SsrMode::Async
                         />
                         <Route
                             path=path!("/en/admin/presentations/:slug")
-                            view=PresentationEditorPage
+                            view={Lazy::<PresentationEditorRoute>::new()}
                             ssr=SsrMode::Async
                         />
                     </Routes>

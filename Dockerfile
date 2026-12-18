@@ -6,7 +6,7 @@ RUN cargo install --locked cargo-leptos@0.3.7
 WORKDIR /src
 COPY . .
 # The toolchain and the wasm32 target come from rust-toolchain.toml.
-RUN cargo leptos build --release --precompress \
+RUN cargo leptos build --release --precompress --split \
     && cargo build --release --locked -p sk-cli
 
 # Run: a slim image holding the two binaries and the site's static files.

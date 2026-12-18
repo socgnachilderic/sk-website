@@ -206,7 +206,7 @@ build:
 	CARGO_BUILD_JOBS=$(JOBS) $(CARGO) leptos build
 
 release:
-	CARGO_BUILD_JOBS=$(JOBS) $(CARGO) leptos build --release --precompress
+	CARGO_BUILD_JOBS=$(JOBS) $(CARGO) leptos build --release --precompress --split
 
 clean:
 	$(CARGO) clean

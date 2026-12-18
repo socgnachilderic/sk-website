@@ -28,5 +28,7 @@ mod shared;
 #[wasm_bindgen::prelude::wasm_bindgen]
 pub fn hydrate() {
     console_error_panic_hook::set_once();
-    leptos::mount::hydrate_body(app::App);
+    // `hydrate_lazy`: a page opened directly may be a lazy route, whose code
+    // loads before it hydrates.
+    leptos::mount::hydrate_lazy(app::App);
 }
