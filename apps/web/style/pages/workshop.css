@@ -18,13 +18,13 @@
   :root[data-side="rail"] .workshop {
     --sidebar: 76px;
   }
-  .work {
+  :where(.workshop) .work {
     min-width: 0;
   }
 
   /* ---------- The nomenclature ---------- */
 
-  .side {
+  :where(.workshop) .side {
     position: sticky;
     top: 0;
     z-index: 35;
@@ -34,7 +34,7 @@
     background: var(--schema-bg);
     color: var(--schema-line);
   }
-  .side-head {
+  :where(.workshop) .side-head {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -42,7 +42,7 @@
     padding: 0 14px 0 20px;
     border-bottom: 1px solid var(--schema-rule);
   }
-  .side-logo {
+  :where(.workshop) .side-logo {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -50,19 +50,19 @@
     color: inherit;
     text-decoration: none;
   }
-  .side-logo .logo-mark {
+  :where(.workshop) .side-logo .logo-mark {
     flex: none;
     width: 38px;
     height: 23px;
     overflow: visible;
   }
-  .side-logo .wordmark b {
+  :where(.workshop) .side-logo .wordmark b {
     display: block;
     font: 700 16px/1 var(--font-display);
     letter-spacing: -.01em;
     white-space: nowrap;
   }
-  .side-logo .wordmark small {
+  :where(.workshop) .side-logo .wordmark small {
     display: block;
     margin-top: 5px;
     font: 500 11px/1 var(--font-mono);
@@ -71,7 +71,7 @@
     white-space: nowrap;
     color: var(--schema-ink-2);
   }
-  .side-fold {
+  :where(.workshop) .side-fold {
     display: grid;
     place-items: center;
     width: 32px;
@@ -83,34 +83,34 @@
     color: var(--schema-ink-2);
     transition: background-color .2s, color .2s;
   }
-  .side-fold:hover {
+  :where(.workshop) .side-fold:hover {
     background: var(--tint);
     color: var(--schema-line);
   }
-  .side-fold svg {
+  :where(.workshop) .side-fold svg {
     width: 17px;
     height: 17px;
     transition: transform .32s var(--ease);
   }
 
-  .side-nav {
+  :where(.workshop) .side-nav {
     flex: 1;
     padding: 14px 12px 18px;
     overflow: hidden auto;
     scrollbar-width: thin;
     scrollbar-color: var(--schema-rule) transparent;
   }
-  .side-list {
+  :where(.workshop) .side-list {
     display: grid;
     gap: 2px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .side-group {
+  :where(.workshop) .side-group {
     margin-top: 16px;
   }
-  .side-label {
+  :where(.workshop) .side-label {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -123,13 +123,13 @@
     white-space: nowrap;
     color: var(--schema-ink-2);
   }
-  .side-label::after {
+  :where(.workshop) .side-label::after {
     content: "";
     flex: 1;
     border-top: 1px dashed var(--schema-rule);
   }
 
-  .nav-item {
+  :where(.workshop) .nav-item {
     position: relative;
     display: flex;
     align-items: center;
@@ -143,27 +143,27 @@
     text-decoration: none;
     transition: background-color .2s var(--ease), color .2s var(--ease);
   }
-  .nav-icon {
+  :where(.workshop) .nav-icon {
     display: grid;
     color: var(--schema-ink-2);
     transition: color .2s;
   }
-  .nav-icon svg {
+  :where(.workshop) .nav-icon svg {
     width: 18px;
     height: 18px;
   }
-  a.nav-item:hover,
-  .nav-item[aria-current="page"] {
+  :where(.workshop) a.nav-item:hover,
+  :where(.workshop) .nav-item[aria-current="page"] {
     background: var(--tint);
     color: var(--schema-line);
   }
-  a.nav-item:hover .nav-icon,
-  .nav-item[aria-current="page"] .nav-icon {
+  :where(.workshop) a.nav-item:hover .nav-icon,
+  :where(.workshop) .nav-item[aria-current="page"] .nav-icon {
     color: var(--schema-line);
   }
   /* The vermilion bead marks where you are, as it marks the current language
      on the site. */
-  .nav-item .bead {
+  :where(.workshop) .nav-item .bead {
     position: absolute;
     left: -8px;
     top: 50%;
@@ -175,22 +175,22 @@
     transform: scale(0);
     transition: transform .35s var(--ease);
   }
-  .nav-item[aria-current="page"] .bead {
+  :where(.workshop) .nav-item[aria-current="page"] .bead {
     transform: scale(1);
   }
-  .nav-label {
+  :where(.workshop) .nav-label {
     flex: 1;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .nav-item.soon {
+  :where(.workshop) .nav-item.soon {
     color: color-mix(in oklab, var(--schema-line) 40%, var(--schema-bg));
     cursor: default;
   }
-  .nav-item.soon .nav-icon {
+  :where(.workshop) .nav-item.soon .nav-icon {
     color: inherit;
   }
-  .nav-soon {
+  :where(.workshop) .nav-soon {
     font: 500 10.5px/1 var(--font-mono);
     letter-spacing: .04em;
     text-transform: uppercase;
@@ -198,12 +198,12 @@
 
   /* ---------- The owner, at the foot ---------- */
 
-  .me {
+  :where(.workshop) .me {
     position: relative;
     padding: 12px;
     border-top: 1px solid var(--schema-rule);
   }
-  .me-btn {
+  :where(.workshop) .me-btn {
     display: flex;
     align-items: center;
     gap: 11px;
@@ -216,11 +216,11 @@
     text-align: left;
     transition: background-color .2s;
   }
-  .me-btn:hover,
-  .me[data-open="true"] .me-btn {
+  :where(.workshop) .me-btn:hover,
+  :where(.workshop) .me[data-open="true"] .me-btn {
     background: var(--tint);
   }
-  .avatar {
+  :where(.workshop) .avatar {
     position: relative;
     display: grid;
     flex: none;
@@ -233,18 +233,18 @@
     font: 700 12.5px/1 var(--font-display);
     letter-spacing: .02em;
   }
-  .me-text {
+  :where(.workshop) .me-text {
     flex: 1;
     min-width: 0;
   }
-  .me-text b {
+  :where(.workshop) .me-text b {
     display: block;
     overflow: hidden;
     font: 600 13px/1.25 var(--font-sans);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
-  .me-text small {
+  :where(.workshop) .me-text small {
     display: block;
     margin-top: 2px;
     font: 500 11px/1.4 var(--font-mono);
@@ -252,15 +252,15 @@
     text-transform: uppercase;
     color: var(--schema-ink-2);
   }
-  .me-chev {
+  :where(.workshop) .me-chev {
     display: grid;
     color: var(--schema-ink-2);
   }
-  .me-chev svg {
+  :where(.workshop) .me-chev svg {
     width: 16px;
     height: 16px;
   }
-  .me-menu {
+  :where(.workshop) .me-menu {
     position: absolute;
     left: 12px;
     bottom: calc(100% + 4px);
@@ -279,14 +279,14 @@
     transform: translateY(6px) scale(.97);
     transition: opacity .18s var(--ease), transform .25s var(--ease), visibility 0s .25s;
   }
-  .me[data-open="true"] .me-menu {
+  :where(.workshop) .me[data-open="true"] .me-menu {
     opacity: 1;
     visibility: visible;
     transform: none;
     transition: opacity .18s var(--ease), transform .25s var(--ease);
   }
-  .me-menu a,
-  .me-menu button {
+  :where(.workshop) .me-menu a,
+  :where(.workshop) .me-menu button {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -299,33 +299,33 @@
     text-align: left;
     text-decoration: none;
   }
-  .me-menu svg {
+  :where(.workshop) .me-menu svg {
     width: 16px;
     height: 16px;
     color: var(--ink-2);
   }
-  .me-menu a:hover,
-  .me-menu button:hover {
+  :where(.workshop) .me-menu a:hover,
+  :where(.workshop) .me-menu button:hover {
     background: var(--tint);
   }
-  .me-label {
+  :where(.workshop) .me-label {
     margin: 6px 12px 4px;
     font: 500 10.5px/1 var(--font-mono);
     letter-spacing: .06em;
     text-transform: uppercase;
     color: var(--ink-2);
   }
-  .me-menu a[aria-current="page"] {
+  :where(.workshop) .me-menu a[aria-current="page"] {
     background: var(--tint);
   }
-  .me-menu a[aria-current="page"] svg {
+  :where(.workshop) .me-menu a[aria-current="page"] svg {
     color: var(--accent);
   }
   /* On a settings page, the card carries the current section's bead. */
-  .me-btn {
+  :where(.workshop) .me-btn {
     position: relative;
   }
-  .me-btn .bead {
+  :where(.workshop) .me-btn .bead {
     position: absolute;
     left: -8px;
     top: 50%;
@@ -337,20 +337,20 @@
     transform: scale(0);
     transition: transform .35s var(--ease);
   }
-  .me.here .me-btn .bead {
+  :where(.workshop) .me.here .me-btn .bead {
     transform: scale(1);
   }
-  .me.here .me-btn {
-    background: var(--tint);
+  :where(.workshop) .me.here .me-btn {
+    background: var(--schema-tint);
   }
-  .me-menu hr {
+  :where(.workshop) .me-menu hr {
     width: 100%;
     margin: 4px 0;
     border: 0;
     border-top: 1px solid var(--line);
   }
-  .me-menu .danger,
-  .me-menu .danger svg {
+  :where(.workshop) .me-menu .danger,
+  :where(.workshop) .me-menu .danger svg {
     color: var(--accent-ink);
   }
 
@@ -360,36 +360,36 @@
     :root[data-side="rail"] .workshop :is(.side-logo, .side-label, .nav-label, .nav-soon, .me-text, .me-chev) {
       display: none;
     }
-    :root[data-side="rail"] .side-head {
+    :root[data-side="rail"] :where(.workshop) .side-head {
       justify-content: center;
       padding: 0;
     }
-    :root[data-side="rail"] .side-fold {
+    :root[data-side="rail"] :where(.workshop) .side-fold {
       margin: 0;
     }
-    :root[data-side="rail"] .side-fold svg {
+    :root[data-side="rail"] :where(.workshop) .side-fold svg {
       transform: rotate(180deg);
     }
-    :root[data-side="rail"] .side-nav {
+    :root[data-side="rail"] :where(.workshop) .side-nav {
       padding-inline: 14px;
       overflow: visible;
     }
-    :root[data-side="rail"] .side-group {
+    :root[data-side="rail"] :where(.workshop) .side-group {
       margin-top: 10px;
       padding-top: 10px;
       border-top: 1px dashed var(--schema-rule);
     }
-    :root[data-side="rail"] .nav-item {
+    :root[data-side="rail"] :where(.workshop) .nav-item {
       justify-content: center;
       height: 42px;
       padding: 0;
     }
-    :root[data-side="rail"] .me-btn {
+    :root[data-side="rail"] :where(.workshop) .me-btn {
       position: relative;
       justify-content: center;
       padding: 6px 0;
     }
-    :root[data-side="rail"] :is(.nav-item, .me-btn)[data-tip]:hover::after {
+    :root[data-side="rail"] :where(.workshop) :is(.nav-item, .me-btn)[data-tip]:hover::after {
       content: attr(data-tip);
       position: absolute;
       left: calc(100% + 16px);
@@ -409,7 +409,7 @@
 
   /* ---------- The cartouche ---------- */
 
-  .cartouche {
+  :where(.workshop) .cartouche {
     position: sticky;
     top: 0;
     z-index: 20;
@@ -419,28 +419,28 @@
     background: color-mix(in oklab, var(--bg) 86%, transparent);
     backdrop-filter: saturate(1.2) blur(12px);
   }
-  .cartouche > .cell {
+  :where(.workshop) .cartouche > .cell {
     display: flex;
     align-items: center;
     gap: 10px;
     padding: 0 20px;
   }
-  .cartouche > .cell + .cell {
+  :where(.workshop) .cartouche > .cell + .cell {
     border-left: 1px solid var(--line);
   }
-  .cartouche .where {
+  :where(.workshop) .cartouche .where {
     flex: 1;
     min-width: 0;
     padding-left: clamp(20px, 3vw, 40px);
   }
-  .cartouche .where > nav {
+  :where(.workshop) .cartouche .where > nav {
     min-width: 0;
   }
-  .drawer-btn {
+  :where(.workshop) .drawer-btn {
     display: none;
     flex: none;
   }
-  .crumbs {
+  :where(.workshop) .crumbs {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -454,33 +454,33 @@
     white-space: nowrap;
     color: var(--ink-2);
   }
-  .crumbs li {
+  :where(.workshop) .crumbs li {
     display: flex;
     flex: none;
     align-items: center;
     gap: 10px;
   }
-  .crumbs li:last-child {
+  :where(.workshop) .crumbs li:last-child {
     flex: 0 1 auto;
     min-width: 0;
   }
-  .crumbs li + li::before {
+  :where(.workshop) .crumbs li + li::before {
     content: "/";
     color: var(--line);
   }
-  .crumbs a {
+  :where(.workshop) .crumbs a {
     text-decoration: none;
     transition: color .2s;
   }
-  .crumbs a:hover {
+  :where(.workshop) .crumbs a:hover {
     color: var(--ink);
   }
-  .crumbs [aria-current] {
+  :where(.workshop) .crumbs [aria-current] {
     overflow: hidden;
     color: var(--ink);
     text-overflow: ellipsis;
   }
-  .to-site {
+  :where(.workshop) .to-site {
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -488,24 +488,24 @@
     font: 700 14px/1 var(--font-display);
     white-space: nowrap;
   }
-  .to-site svg {
+  :where(.workshop) .to-site svg {
     width: 15px;
     height: 15px;
     transition: transform .3s var(--ease);
   }
-  .to-site:hover svg {
+  :where(.workshop) .to-site:hover svg {
     transform: translate(2px, -2px);
   }
-  .cartouche .cell-tools .icon-btn {
+  :where(.workshop) .cartouche .cell-tools .icon-btn {
     width: 38px;
     height: 38px;
     background: var(--tint);
   }
-  .cartouche .cell-tools .icon-btn:hover {
+  :where(.workshop) .cartouche .cell-tools .icon-btn:hover {
     background: var(--tint-strong);
   }
   /* A graduated ruler: a millimetre every 8px, a mark every 40px. */
-  .ruler {
+  :where(.workshop) .ruler {
     position: absolute;
     left: 0;
     right: 0;
@@ -514,11 +514,11 @@
     pointer-events: none;
     background:
       linear-gradient(var(--line), var(--line)) bottom / 100% 1px no-repeat,
-      repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 8px) bottom / 100% 4px no-repeat,
+      :where(.workshop) repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 8px) bottom / 100% 4px no-repeat,
       repeating-linear-gradient(90deg, var(--ink-2) 0 1px, transparent 1px 40px) bottom / 100% 7px no-repeat;
   }
   /* Its cursor follows the reading of the page. */
-  .ruler i {
+  :where(.workshop) .ruler i {
     position: absolute;
     bottom: 0;
     left: 0;
@@ -528,7 +528,7 @@
     border-radius: 1px;
     background: var(--accent);
   }
-  .ruler i::after {
+  :where(.workshop) .ruler i::after {
     content: "";
     position: absolute;
     left: -2.5px;
@@ -539,7 +539,7 @@
     background: var(--accent);
   }
   @supports (animation-timeline: scroll()) {
-    .ruler i {
+    :where(.workshop) .ruler i {
       animation: ruler-read linear both;
       animation-timeline: scroll(root);
     }
@@ -569,7 +569,7 @@
     margin-bottom: 8px;
   }
 
-  .scrim {
+  :where(.workshop) .scrim {
     display: none;
   }
 
@@ -581,7 +581,7 @@
       --topbar: 56px;
       grid-template-columns: minmax(0, 1fr);
     }
-    .side {
+    :where(.workshop) .side {
       position: fixed;
       left: 0;
       top: 0;
@@ -592,16 +592,16 @@
       visibility: hidden;
       transition: transform .45s var(--ease), visibility 0s .45s;
     }
-    .nav-open .side {
+    :where(.workshop.nav-open) .side {
       transform: none;
       visibility: visible;
       box-shadow: 30px 0 60px -30px rgba(0, 0, 0, .5);
       transition: transform .45s var(--ease);
     }
-    .side-fold {
+    :where(.workshop) .side-fold {
       display: none;
     }
-    .scrim {
+    :where(.workshop) .scrim {
       position: fixed;
       inset: 0;
       z-index: 40;
@@ -611,26 +611,26 @@
       pointer-events: none;
       transition: opacity .3s var(--ease);
     }
-    .nav-open .scrim {
+    :where(.workshop.nav-open) .scrim {
       opacity: 1;
       pointer-events: auto;
     }
-    .drawer-btn {
+    :where(.workshop) .drawer-btn {
       display: grid;
     }
-    .cartouche > .cell {
+    :where(.workshop) .cartouche > .cell {
       padding: 0 10px;
     }
-    .cartouche .where {
+    :where(.workshop) .cartouche .where {
       padding-left: 8px;
     }
-    .cartouche > .cell:has(.to-site) {
+    :where(.workshop) .cartouche > .cell:has(.to-site) {
       display: none;
     }
-    .crumbs li:not(:last-child) {
+    :where(.workshop) .crumbs li:not(:last-child) {
       display: none;
     }
-    .crumbs li + li::before {
+    :where(.workshop) .crumbs li + li::before {
       content: none;
     }
     .workshop-main {
@@ -640,13 +640,13 @@
 
   @media (prefers-reduced-motion: reduce) {
     .workshop,
-    .side,
-    .nav-item .bead,
-    .me-menu,
-    .scrim {
+    :where(.workshop) .side,
+    :where(.workshop) .nav-item .bead,
+    :where(.workshop) .me-menu,
+    :where(.workshop) .scrim {
       transition: none;
     }
-    .ruler i {
+    :where(.workshop) .ruler i {
       animation: none;
     }
   }
