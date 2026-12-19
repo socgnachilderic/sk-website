@@ -397,11 +397,11 @@ Livrée en quatre étapes, chacune démontrable et commitée seule.
 
 ### Critères d'acceptation
 
-- [ ] Chaque page d'administration du propriétaire s'affiche dans le cadre, et la section courante y est marquée.
-- [ ] Le repli de la barre est retenu d'une visite à l'autre ; sur un écran de téléphone, la barre s'ouvre en tiroir et aucune page ne défile horizontalement.
-- [ ] Un recruteur ne voit jamais le cadre du propriétaire.
-- [ ] Chaque élément « À faire » mène à l'action correspondante.
-- [ ] Tout est utilisable au clavier, et rien ne bouge avec la réduction des animations.
+- [x] Chaque page d'administration du propriétaire s'affiche dans le cadre, et la section courante y est marquée.
+- [x] Le repli de la barre est retenu d'une visite à l'autre ; sur un écran de téléphone, la barre s'ouvre en tiroir et aucune page ne défile horizontalement.
+- [x] Un recruteur ne voit jamais le cadre du propriétaire.
+- [x] Chaque élément « À faire » mène à l'action correspondante.
+- [x] Tout est utilisable au clavier, et rien ne bouge avec la réduction des animations.
 
 ## Bloquée par
 
@@ -453,10 +453,10 @@ visuelle du site.
 
 ### Critères d'acceptation
 
-- [ ] Le PDF reprend le contenu figé, même après une modification du catalogue.
-- [ ] Il est fidèle à la page : mêmes sections, même ordre, mêmes textes.
-- [ ] Son texte est sélectionnable et ses liens fonctionnent.
-- [ ] Le téléchargement apparaît dans l'historique de l'invitation.
+- [x] Le PDF reprend le contenu figé, même après une modification du catalogue.
+- [x] Il est fidèle à la page : mêmes sections, même ordre, mêmes textes.
+- [x] Son texte est sélectionnable et ses liens fonctionnent.
+- [x] Le téléchargement apparaît dans l'historique de l'invitation.
 
 ## Bloquée par
 
@@ -479,10 +479,10 @@ client). L'audience « une organisation » devient utilisable avec la phase 18.
 
 ### Critères d'acceptation
 
-- [ ] Pour qui n'y a pas accès, un contenu restreint n'apparaît nulle part : ni liste, ni plan du site, ni référencement, ni réponse de server function.
-- [ ] Une adresse vers un contenu inaccessible renvoie la même page 404 qu'un contenu inexistant.
-- [ ] Les coordonnées n'apparaissent qu'aux recruteurs et aux clients connectés.
-- [ ] Un recruteur invité voit les sections qui lui sont réservées, et seulement celles-là.
+- [x] Pour qui n'y a pas accès, un contenu restreint n'apparaît nulle part : ni liste, ni plan du site, ni référencement, ni réponse de server function.
+- [x] Une adresse vers un contenu inaccessible renvoie la même page 404 qu'un contenu inexistant.
+- [x] Les coordonnées n'apparaissent qu'aux recruteurs et aux clients connectés (le téléphone ; l'adresse e-mail et LinkedIn restent publics, avec l'accord du propriétaire et pour les mentions légales).
+- [x] Un recruteur invité voit les sections qui lui sont réservées, et seulement celles-là (`{.restricted}` sur un titre de niveau 2 ; des publics plus fins, par invitation ou par organisation, viendront avec la phase 18).
 
 ## Bloquée par
 

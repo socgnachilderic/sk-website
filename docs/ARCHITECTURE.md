@@ -178,9 +178,20 @@ docs/
   par le thème via quelques classes. Le code est colorié côté serveur par
   syntect, en classes que le thème colore. La liste se filtre par technologie et
   par type de projet (personnel, client, employeur) dans l'adresse
-  (`?technology=…&kind=…`) ; chaque technologie a sa page. Un brouillon n'est
-  visible que du propriétaire ; seules les études publiées entrent dans le plan
-  du site. Un projet client ou employeur n'est publié qu'avec son accord.
+  (`?technology=…&kind=…`) ; chaque technologie a sa page. Un projet client ou
+  employeur n'est publié qu'avec son accord.
+- **Ce que chacun voit, filtré au serveur.** Une étude de cas est publique,
+  restreinte (les recruteurs connectés et le propriétaire) ou privée (le
+  propriétaire seul : un brouillon) ; un titre de niveau 2 marqué
+  `{.restricted}` ou `{.private}` dans le Markdown retire de même toute sa
+  section. La règle (`sk_kernel::Visibility::admits`) s'applique dans les cas
+  d'usage : ce qui n'est pas destiné au lecteur ne quitte jamais le serveur,
+  ni dans une liste, ni dans le plan du site (qui ne contient que le public),
+  ni dans un aperçu de partage, ni dans une réponse de server function, et
+  une adresse vers un contenu inaccessible répond la même 404 qu'un contenu
+  inexistant. Le numéro de téléphone du propriétaire ne va qu'aux recruteurs
+  connectés (CV, présentation, PDF) ; l'adresse e-mail et LinkedIn restent
+  publics, avec son accord.
 - **Carnet de lecture et publications.** Un livre du carnet garde un passage :
   une citation de la bibliothèque (`sk-cli import-reading`, après les
   citations). Le pied de chaque page en tire une au hasard, côté serveur, à
@@ -208,7 +219,16 @@ docs/
   technologie à sa compétence dans le CV. Le titre affiché sous le nom vient
   du profil du CV, dans la langue de la page. Le CV s'imprime ou s'enregistre
   en PDF sur A4 tel qu'il est : la feuille seule, en noir sur blanc, sans
-  entrée coupée entre deux pages. Le numéro de téléphone n'y figure jamais.
+  entrée coupée entre deux pages. Le numéro de téléphone n'y figure que pour
+  un recruteur connecté.
+- **Une présentation en PDF.** Le recruteur, ou le propriétaire, télécharge
+  la présentation figée en PDF (`/presentation/{id}/pdf`), selon la même règle
+  que sa lecture. Typst la compose côté serveur (`packages/shared/pdf`) à
+  partir d'un modèle (`apps/web/pdf/presentation.typ`) et des polices du site
+  converties en TTF statiques (`apps/web/pdf/fonts.sh`) ; le contenu lui
+  arrive en JSON, jamais comme du balisage, et le modèle ne peut lire aucun
+  autre fichier. Chaque téléchargement d'un recruteur est noté et paraît dans
+  l'historique de son invitation.
 - **Comptes et droits.** Les utilisateurs sont des comptes ; le propriétaire est
   le compte qui détient le droit `owner` (un seul, garanti par un index unique).
   Les droits sont vérifiés dans les cas d'usage : chacun reçoit un `Actor`
