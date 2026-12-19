@@ -2,6 +2,7 @@
 //! the components that display them.
 
 pub(crate) mod account;
+pub(crate) mod audience;
 pub(crate) mod availability;
 pub(crate) mod dashboard;
 pub(crate) mod geography;

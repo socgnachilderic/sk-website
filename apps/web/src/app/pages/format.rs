@@ -21,6 +21,15 @@ fn month(locale: Locale, number: &str) -> &'static str {
     }
 }
 
+/// A number with one decimal, as each language writes it: « 1,5 », "1.5".
+pub(crate) fn decimal(locale: Locale, value: f64) -> String {
+    let written = format!("{value:.1}");
+    match locale {
+        Locale::fr => written.replace('.', ","),
+        Locale::en => written,
+    }
+}
+
 /// `2026-11` as « nov. 2026 » or "Nov 2026".
 pub(crate) fn year_month(locale: Locale, value: &str) -> String {
     match value.split_once('-') {
@@ -62,6 +71,12 @@ pub(crate) fn kind(locale: Locale, code: &str) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_decimal_reads_in_each_language() {
+        assert_eq!(decimal(Locale::fr, 1.24), "1,2");
+        assert_eq!(decimal(Locale::en, 0.06), "0.1");
+    }
 
     #[test]
     fn a_period_reads_in_each_language() {

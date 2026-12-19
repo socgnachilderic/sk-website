@@ -9,5 +9,5 @@ mod model;
 
 pub(crate) use api::fetch_dashboard;
 pub(crate) use model::{
-    CircuitView, DashboardView, EntryView, Event, ReaderMark, SiteView, TodoView,
+    CircuitView, DashboardView, EntryView, Event, ReadView, ReaderMark, SiteView, TodoView,
 };

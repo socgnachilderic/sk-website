@@ -27,6 +27,9 @@ pub(crate) fn PrivacyPage() -> impl IntoView {
                     <Clause heading=|locale| td_string!(locale, privacy.browser.heading)>
                         <p>{move || t_string!(i18n, privacy.browser.body)}</p>
                     </Clause>
+                    <Clause heading=|locale| td_string!(locale, privacy.audience.heading)>
+                        <p>{move || t_string!(i18n, privacy.audience.body)}</p>
+                    </Clause>
                     <Clause heading=|locale| td_string!(locale, privacy.accounts.heading)>
                         <p>{move || t_string!(i18n, privacy.accounts.body)}</p>
                     </Clause>

@@ -51,6 +51,8 @@ web-sys = { workspace = true, optional = true, features = [
 
 # Server only
 anyhow = { workspace = true, optional = true }
+audience_application = { workspace = true, optional = true }
+audience_infrastructure = { workspace = true, optional = true }
 axum = { workspace = true, optional = true }
 dotenvy = { workspace = true, optional = true }
 chrono = { workspace = true, optional = true }
@@ -101,6 +103,8 @@ ssr = [
     "leptos_router/ssr",
     "leptos-use/ssr",
     "dep:anyhow",
+    "dep:audience_application",
+    "dep:audience_infrastructure",
     "dep:axum",
     "dep:dotenvy",
     "dep:chrono",

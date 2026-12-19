@@ -59,7 +59,7 @@
     "fallback_title": "Présentation · {{ name }}",
     "sent_on": "Envoyée le {{ date }}",
     "parts_heading": "Choisi pour ce poste",
-    "tracking_note": "Vos visites de cette page sont enregistrées (le moment de chacune), pour que {{ name }} sache quand vous relancer. Rien d'autre n'est collecté.",
+    "tracking_note": "Vos visites de cette page sont enregistrées (le moment de chacune, le temps passé sur chaque partie et les projets ouverts, en totaux), pour que {{ name }} sache quoi approfondir et quand vous relancer. Rien d'autre n'est collecté.",
     "sign_in_heading": "Cette présentation vous attend",
     "sign_in_body": "Connectez-vous pour la lire\u00a0: demandez un lien de connexion à l'adresse qui a reçu l'invitation. Aucun mot de passe n'est nécessaire.",
     "sign_in_link": "Recevoir un lien de connexion",
@@ -114,6 +114,11 @@
     "resend": "Renvoyer le lien",
     "preview": "Voir la version envoyée",
     "done": "C'est fait.",
-    "views": "Lue {{ count }}\u00a0fois, la dernière le {{ date }}"
+    "views": "Lue {{ count }} fois, la dernière le {{ date }} à {{ time }}",
+    "reading_title": "Temps de lecture par partie",
+    "reading_none": "Aucun temps de lecture mesuré pour l'instant.",
+    "reading_total": "{{ time }} au total",
+    "opened_count": "projet ouvert {{ count }} fois",
+    "recent": "Consultée cette semaine"
   }
 }

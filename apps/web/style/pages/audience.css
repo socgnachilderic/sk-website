@@ -1,0 +1,149 @@
+/* The dashboard's audience: the period, its figures and its charts, then
+   what each recruiter read. One series in ink; vermilion only where a
+   recruiter read. Everything is scoped: the home page owns generic names. */
+@layer components {
+  .workshop-main .range-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin: 40px 0 18px; }
+  .workshop-main .range-row .spacer { flex: 1; }
+  .range-row .range-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .range-row .range-chip { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--bg-2); color: var(--ink-2); font: 600 13px/1 var(--font-body); white-space: nowrap; cursor: pointer; transition: background-color .25s var(--ease), color .2s; }
+  .range-row .range-chip:hover { color: var(--ink); background: var(--tint-strong); }
+  .range-row .range-chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .range-row .range-chip:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+  .range-row .range-note, .range-row .privacy { font: 500 11px/1.3 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
+  .range-row .privacy { display: inline-flex; align-items: center; gap: 7px; }
+  .range-row .privacy svg { width: 14px; height: 14px; }
+
+  /* Figures: four cells of one sheet, each with its line and its change. */
+  .workshop-main .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: 0 0 24px; padding: 0; background: var(--surface); border-radius: 18px; outline: 1px solid var(--line); outline-offset: -1px; }
+  .kpis .kpi { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label label" "value spark" "delta delta"; align-items: end; gap: 6px 14px; padding: 18px 22px 20px; min-width: 0; }
+  .kpis .kpi + .kpi { border-left: 1px solid var(--line); }
+  .kpis .k-label { grid-area: label; font: 500 11px/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+  .kpis .k-value { grid-area: value; font: 700 34px/1 var(--font-display); letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .kpis .k-delta { grid-area: delta; display: flex; align-items: center; gap: 6px; min-width: 0; font: 500 11px/1.3 var(--font-mono); letter-spacing: .03em; color: var(--ink-2); white-space: nowrap; }
+  .kpis .k-delta .vs { overflow: hidden; text-overflow: ellipsis; }
+  .kpis .k-delta b { display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px 3px 5px; border-radius: 999px; font-weight: 600; }
+  .kpis .k-delta b svg { width: 11px; height: 11px; }
+  .kpis .k-delta.up b { color: var(--ok); background: color-mix(in oklab, var(--ok) 12%, transparent); }
+  .kpis .k-delta.down b { color: var(--accent-ink); background: color-mix(in oklab, var(--accent) 10%, transparent); }
+  .kpis .k-delta.flat b { color: var(--ink-2); background: var(--bg-2); }
+  .kpis .spark { grid-area: spark; width: 92px; height: 36px; overflow: visible; }
+  .kpis .spark polyline { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .kpis .spark.accent polyline { stroke: var(--accent); }
+
+  /* The audience's board: the line and the hours, then sources and pages. */
+  .board.audience { align-items: stretch; }
+  .board.audience > .traffic-card { grid-column: span 8; }
+  .board.audience > .hours-card { grid-column: span 4; }
+  .board .traffic-card .chart, .board .hours-card .chart { margin-top: auto; }
+  .board.audience > .bar-card { grid-column: span 6; }
+  .board > .reads-card { grid-column: 1 / -1; }
+
+  .board .chart-card .card-head { align-items: flex-start; flex-wrap: wrap; row-gap: 10px; }
+  .board .ch-title { flex: 1 1 220px; min-width: 0; }
+  .board .ch-title h2 { font-size: 17px; }
+  .board .takeaway { margin: 3px 0 0; color: var(--ink-2); font-size: 13.5px; }
+  .board .view-toggle { display: inline-flex; flex: none; padding: 3px; border-radius: 999px; background: var(--bg-2); }
+  .board .view-toggle button { height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: none; font: 600 12.5px/1 var(--font-body); color: var(--ink-2); white-space: nowrap; cursor: pointer; transition: background-color .25s var(--ease), color .2s, box-shadow .25s; }
+  .board .view-toggle button:hover { color: var(--ink); }
+  .board .view-toggle button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px var(--tint-strong), 0 0 0 1px var(--line); }
+
+  /* Charts: recessive scale, a 2px line, its average dashed. */
+  .board .chart { position: relative; padding: 14px 18px 4px; outline: 0; }
+  .board .chart:focus-visible { box-shadow: inset 0 0 0 3px var(--accent-ink); border-radius: 12px; }
+  .board .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .board .chart text { font: 500 11px var(--font-mono); fill: var(--ink-2); letter-spacing: .03em; }
+  .board .chart .grid { stroke: var(--line); stroke-width: 1; }
+  .board .chart .wash { fill: color-mix(in oklab, var(--ink) 6%, transparent); }
+  .board .chart .mean { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .board .chart .line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .board .chart .read { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+  .board .chart .cross { stroke: var(--ink-2); stroke-width: 1; }
+  .board .chart .dot { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+  .board .chart .hit { fill: transparent; }
+  .board .chart.hours rect { fill: var(--ink); }
+  .board .chart.hours rect.none { fill: var(--line); }
+
+  .board .chart-tip { position: absolute; inset: 6px 18px auto; pointer-events: none; }
+  .board .chart-tip .tip-body { position: absolute; top: 0; min-width: 170px; max-width: 260px; padding: 10px 12px; border-radius: 12px; background: var(--ink); color: var(--bg); box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .45); transform: translateX(-50%); opacity: 0; transition: opacity .15s; }
+  .board .chart-tip.on .tip-body { opacity: 1; }
+  .board .chart-tip p { margin: 0; }
+  .board .chart-tip .t-date { font: 500 11px/1.2 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; opacity: .7; }
+  .board .chart-tip .t-val { margin-top: 5px; font: 700 20px/1.1 var(--font-display); letter-spacing: -.02em; }
+  .board .chart-tip .t-val small { margin-left: 5px; font: 600 12.5px var(--font-body); letter-spacing: 0; opacity: .7; }
+  .board .chart-tip .t-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; font: 600 12.5px/1.35 var(--font-body); }
+  .board .chart-tip .t-row i { flex: none; width: 12px; height: 0; border-top: 1.5px dashed var(--bg); opacity: .7; }
+  .board .chart-tip .t-row i.read { width: 8px; height: 8px; border: 0; border-radius: 50%; background: var(--accent); opacity: 1; }
+
+  .board .chart-table { max-height: 320px; overflow: auto; margin: 0 18px 8px; }
+  .board .chart-table table { width: 100%; border-collapse: collapse; }
+  .board .chart-table th, .board .chart-table td { padding: 9px 16px; border-bottom: 1px solid var(--line); text-align: left; font-size: 13.5px; }
+  .board .chart-table thead th { position: sticky; top: 0; background: var(--surface); font: 500 11px var(--font-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
+  .board .chart-table .num { font: 500 12px var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; }
+  .board .chart-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: auto; padding: 12px 22px 16px; color: var(--ink-2); font: 500 11px/1 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; }
+  .board .chart-foot .key { display: inline-flex; align-items: center; gap: 8px; }
+  .board .chart-foot .key i { flex: none; }
+  .board .chart-foot .k-line { width: 16px; height: 2px; border-radius: 1px; background: var(--ink); }
+  .board .chart-foot .k-mean { width: 16px; border-top: 1.5px dashed var(--ink-2); }
+  .board .chart-foot .k-read { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  .board .chart-foot .ramp i { width: 64px; height: 8px; border-radius: 2px; background: linear-gradient(90deg, color-mix(in oklab, var(--ink) 10%, var(--surface)), var(--ink)); }
+
+  /* Bars: one ink, the longest at full width, values at their end. */
+  .board .bars { list-style: none; margin: 0; padding: 10px 22px 18px; display: grid; gap: 2px; }
+  .board .bars li { display: grid; grid-template-columns: minmax(96px, 38%) minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px; margin: 0 -8px; border-radius: 10px; }
+  .board .bars li:hover { background: color-mix(in oklab, var(--bg) 70%, transparent); }
+  .board .bars .b-label { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .board .bars .b-label small { display: block; font: 500 11px/1.4 var(--font-mono); color: var(--ink-2); letter-spacing: .02em; }
+  .board .bars .b-track { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .board .bars .b-bar { flex: none; width: calc(var(--w) * (100% - 52px)); min-width: 2px; height: 12px; border-radius: 0 4px 4px 0; background: var(--ink); }
+  .board .bars .b-val { font: 500 11.5px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* What they read: one row per invitation, one block per part. */
+  .board .reads { display: grid; gap: 4px; padding: 10px 14px 6px; }
+  .board .read-row { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) 132px; align-items: center; gap: 16px; padding: 10px 8px; border-radius: 12px; }
+  .board .read-row:hover { background: color-mix(in oklab, var(--bg) 70%, transparent); }
+  .board .read-row p { margin: 0; }
+  .board .read-row .who b { display: block; font: 700 14px/1.3 var(--font-display); }
+  .board .read-row .who span { display: block; margin-top: 2px; font: 500 11px/1.4 var(--font-mono); color: var(--ink-2); letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .board .read-row .total { text-align: right; font: 500 11px/1.4 var(--font-mono); letter-spacing: .03em; color: var(--ink-2); }
+  .board .read-row .total b { display: block; color: var(--ink); font: 700 15px/1.2 var(--font-display); letter-spacing: -.01em; }
+  .board .read-row .strip { display: flex; gap: 2px; list-style: none; margin: 0; padding: 0; }
+  .board .read-row .strip li { position: relative; flex: 1; min-width: 6px; height: 26px; border-radius: 4px; background: color-mix(in oklab, var(--ink) calc(8% + var(--level) * 92%), var(--surface)); }
+  .board .read-row .strip li:not(.read) { background: var(--bg-2); }
+  .board .read-row .strip li.longest { background: var(--accent); }
+  .board .read-row .strip li.opened::after { content: ""; position: absolute; right: 3px; bottom: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--surface); }
+  .board .read-row .strip .tip { display: none; position: absolute; bottom: calc(100% + 6px); left: 50%; z-index: 2; padding: 6px 9px; border-radius: 8px; background: var(--ink); color: var(--bg); font: 600 12px/1.3 var(--font-body); white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+  .board .read-row .strip li:hover .tip { display: block; }
+  .board .read-row .strip li:first-child .tip { left: 0; transform: none; }
+  .board .read-row .strip li:last-child .tip { left: auto; right: 0; transform: none; }
+  .board .read-row.unopened .strip li { background: none; outline: 1px dashed var(--line); outline-offset: -1px; }
+  .board .read-row.revoked { opacity: .55; }
+  .board .read-row.revoked .who b { text-decoration: line-through; text-decoration-color: var(--ink-2); }
+
+  /* The workshop's sidebar takes its share up to 1439px: the board's
+     columns are narrow long before the window is. */
+  @media (max-width: 1439px) {
+    .workshop-main .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpis .kpi:nth-child(3) { border-left: 0; }
+    .kpis .kpi:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .board.audience > .traffic-card { grid-column: 1 / -1; }
+    .board.audience > .hours-card { grid-column: 1 / -1; }
+    .board .hours-card .chart svg { max-height: 180px; }
+  }
+  @media (max-width: 1180px) {
+    .board.audience > .bar-card { grid-column: 1 / -1; }
+  }
+  @media (max-width: 760px) {
+    .kpis .kpi { padding: 16px; }
+    .kpis .k-value { font-size: 28px; }
+    .kpis .k-delta .vs { display: none; }
+    .kpis .spark { width: 64px; height: 28px; }
+    .range-row .privacy { width: 100%; }
+    .board .chart { padding: 10px 8px 2px; }
+    .board .chart-card .card-head { flex-wrap: wrap; }
+    .board .read-row { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; }
+    .board .read-row .strip { grid-column: 1 / -1; grid-row: 2; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .range-row .range-chip, .board .view-toggle button, .board .chart-tip .tip-body { transition: none; }
+  }
+}

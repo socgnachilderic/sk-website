@@ -49,9 +49,10 @@ impl Moment {
         if hydrated { self.local() } else { self.utc() }
     }
 
-    /// The browser's offset from UTC at this moment, in minutes east.
+    /// The browser's offset from UTC at this moment, in minutes east; 0 on
+    /// the server.
     #[cfg(feature = "hydrate")]
-    fn offset_minutes(self) -> i64 {
+    pub(crate) fn offset_minutes(self) -> i64 {
         #[allow(
             clippy::cast_precision_loss,
             reason = "milliseconds since 1970 stay far below 2^53"
@@ -67,7 +68,7 @@ impl Moment {
 
     #[cfg(not(feature = "hydrate"))]
     #[allow(clippy::unused_self, reason = "the browser's version reads the moment")]
-    fn offset_minutes(self) -> i64 {
+    pub(crate) fn offset_minutes(self) -> i64 {
         0
     }
 

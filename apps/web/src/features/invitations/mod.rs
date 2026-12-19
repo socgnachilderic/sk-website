@@ -6,6 +6,7 @@
 mod api;
 mod entry;
 mod model;
+mod reading;
 mod sent;
 
 pub(crate) use api::{
@@ -13,8 +14,9 @@ pub(crate) use api::{
 };
 pub(crate) use entry::{fetch_my_invitations, pending_entry, send_sign_in_link, use_entry};
 pub(crate) use model::{
-    EntryView, InvitationView, MyInvitationView, SentPart, SentPresentationView, SentView,
+    EntryView, InvitationView, MyInvitationView, SentPart, SentPresentationView, SentView, SpotRead,
 };
+pub(crate) use reading::duration;
 pub(crate) use sent::fetch_sent_presentation;
 #[cfg(feature = "hydrate")]
 pub(crate) use sent::{RecordReading, record_reading};

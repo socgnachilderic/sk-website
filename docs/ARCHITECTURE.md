@@ -44,6 +44,7 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 | `resume` | en place | Disponibilités du propriétaire (nouveau poste, mission), profil professionnel et catalogue du parcours : expériences, formations, compétences et certifications, racontées sous plusieurs angles ; à venir : présentations composées par candidature dans l'administration. |
 | `geography` | en place | Pays (keshvar : noms en français et en anglais, drapeaux, indicatifs) et villes de GeoNames, cherchés par le début de leur nom. |
 | `portfolio` | en place | Études de cas des projets (faits, chiffres, récit structuré, schémas SVG) et technologies qui les relient. |
+| `audience` | en place | Fréquentation du site public comptée sans suivre personne : un total par jour, heure (UTC), page sans sa langue et famille de provenance ; ni cookie, ni adresse IP, ni ligne par visiteur. Le navigateur range ces heures dans son propre fuseau. |
 | `blog` | prévu | Articles et commentaires. |
 | `workshop` | prévu | Concepts, diagrammes, extraits de code, ateliers. |
 

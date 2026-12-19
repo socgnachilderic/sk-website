@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::features::invitations::SpotRead;
 use crate::shared::i18n::{Date, Moment};
 
 /// The owner's dashboard, drawn from their presentations, the invitations
@@ -14,6 +15,47 @@ pub(crate) struct DashboardView {
     /// What happened lately, the latest first.
     pub(crate) journal: Vec<EntryView>,
     pub(crate) site: SiteView,
+    /// Every visit of a recruiter, the latest first.
+    pub(crate) visits: Vec<Moment>,
+    /// What each invited recruiter read, the latest reader first.
+    pub(crate) reads: Vec<ReadView>,
+}
+
+/// What a recruiter read of the presentation sent to them.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct ReadView {
+    pub(crate) invitation: String,
+    pub(crate) recruiter: String,
+    pub(crate) company: Option<String>,
+    pub(crate) title: String,
+    /// Their access still works.
+    pub(crate) live: bool,
+    pub(crate) visits: usize,
+    pub(crate) last: Option<Moment>,
+    /// Every part of what was sent, in reading order.
+    pub(crate) spots: Vec<SpotRead>,
+}
+
+impl ReadView {
+    pub(crate) fn seconds(&self) -> u32 {
+        self.spots.iter().map(|spot| spot.seconds).sum()
+    }
+
+    /// The part they stayed on longest, if they stayed anywhere.
+    pub(crate) fn lingered(&self) -> Option<&SpotRead> {
+        self.spots
+            .iter()
+            .filter(|spot| spot.seconds > 0)
+            .max_by_key(|spot| spot.seconds)
+    }
+
+    /// The parts read, out of all of them.
+    pub(crate) fn coverage(&self) -> (usize, usize) {
+        (
+            self.spots.iter().filter(|spot| spot.seconds > 0).count(),
+            self.spots.len(),
+        )
+    }
 }
 
 /// The path of the applications: composed, sent, opened, read again.

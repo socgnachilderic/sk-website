@@ -304,6 +304,38 @@ dependencies = [
 ]
 
 [[package]]
+name = "audience_application"
+version = "0.1.0"
+dependencies = [
+ "audience_domain",
+ "chrono",
+ "sk_kernel",
+ "thiserror 2.0.21",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
+name = "audience_domain"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "sk_kernel",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "audience_infrastructure"
+version = "0.1.0"
+dependencies = [
+ "audience_domain",
+ "chrono",
+ "sk_kernel",
+ "sqlx",
+ "tokio",
+]
+
+[[package]]
 name = "autocfg"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5219,6 +5251,8 @@ name = "sk-web"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "audience_application",
+ "audience_infrastructure",
  "axum",
  "chrono",
  "console_error_panic_hook",

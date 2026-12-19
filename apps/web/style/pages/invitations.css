@@ -182,4 +182,87 @@
       display: none;
     }
   }
+
+  /* Read lately: the row is edged in ink and says so. */
+  .invitation.recent {
+    border-color: var(--ink);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .invitation-recent {
+    display: inline-block;
+    margin-left: 8px;
+    white-space: nowrap;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--accent) 10%, transparent);
+    color: var(--accent-ink);
+    font: 600 10.5px/1.4 var(--font-mono);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    vertical-align: 2px;
+  }
+
+  /* What the recruiter read, part by part. */
+  .invitation-reading,
+  .invitation-reading-none {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .invitation-reading-none {
+    font: 500 11px/1.5 var(--font-mono);
+    color: var(--ink-2);
+  }
+  .invitation-reading summary {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .invitation-reading summary span {
+    font: 500 11px/1.5 var(--font-mono);
+    color: var(--ink-2);
+  }
+  .invitation-reading ol {
+    display: grid;
+    gap: 6px;
+    margin: 10px 0 2px;
+    padding: 0;
+    list-style: none;
+  }
+  .invitation-reading li {
+    display: grid;
+    grid-template-columns: minmax(120px, 34%) minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+    font-size: 13.5px;
+  }
+  .invitation-reading .part {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .invitation-reading .bar {
+    width: calc(var(--w) * 100%);
+    min-width: 2px;
+    height: 8px;
+    border-radius: 0 3px 3px 0;
+    background: var(--ink);
+  }
+  .invitation-reading li.longest .bar {
+    background: var(--accent);
+  }
+  .invitation-reading li.unread .part,
+  .invitation-reading li.unread .time {
+    color: var(--ink-2);
+  }
+  .invitation-reading .time {
+    font: 500 11.5px/1.3 var(--font-mono);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .invitation-reading .time small {
+    display: block;
+    color: var(--ink-2);
+  }
 }

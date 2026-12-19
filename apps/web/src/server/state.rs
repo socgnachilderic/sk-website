@@ -1,5 +1,7 @@
 use std::sync::Arc;
 
+use audience_application::{CountPageViewHandler, GetTrafficHandler};
+use audience_infrastructure::postgres::PgTrafficRepository;
 use geography_application::queries::{
     ResolvePlaceHandler, SearchCitiesHandler, SearchCountriesHandler,
 };
@@ -93,6 +95,8 @@ pub struct AppState {
         Arc<FreezePresentationHandler<Presentations, Catalogue, PortfolioProjects, Snapshots>>,
     pub(crate) read_sent_presentation: Arc<ReadSentPresentationHandler<Snapshots, InvitedReaders>>,
     pub(crate) record_reading: Arc<RecordReadingHandler<Snapshots, InvitedReaders>>,
+    pub(crate) count_page_view: Arc<CountPageViewHandler<PgTrafficRepository>>,
+    pub(crate) get_traffic: Arc<GetTrafficHandler<PgTrafficRepository>>,
     pub(crate) invitations: Arc<InvitationQueryHandler<Accounts, Access, Invitations>>,
     pub(crate) invite: Arc<InvitationCommandHandler<Accounts, Access, Invitations, LinkDelivery>>,
     site: SiteConfig,
@@ -126,6 +130,7 @@ impl AppState {
         let presentations = Arc::new(PgPresentationRepository::new(pool.clone()));
         let snapshots = Arc::new(PgSnapshotRepository::new(pool.clone()));
         let invitations = Arc::new(PgInvitationRepository::new(pool.clone()));
+        let traffic = Arc::new(PgTrafficRepository::new(pool.clone()));
         let invitation_queries = Arc::new(InvitationQueryHandler::new(
             accounts.clone(),
             access.clone(),
@@ -200,6 +205,8 @@ impl AppState {
                 readers.clone(),
             )),
             record_reading: Arc::new(RecordReadingHandler::new(snapshots, readers)),
+            count_page_view: Arc::new(CountPageViewHandler::new(traffic.clone())),
+            get_traffic: Arc::new(GetTrafficHandler::new(traffic)),
             invite: Arc::new(InvitationCommandHandler::new(
                 accounts.clone(),
                 access.clone(),

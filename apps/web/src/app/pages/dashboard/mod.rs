@@ -2,16 +2,20 @@
 //! where the applications stand, what to do next, what happened lately and
 //! what the public site shows.
 
+mod audience;
 mod circuit;
 mod journal;
+mod reads;
 mod site_card;
 mod todo;
 mod todo_action;
 
 use leptos::prelude::*;
 
+use self::audience::Audience;
 use self::circuit::Circuit;
 use self::journal::Journal;
+use self::reads::Reads;
 use self::site_card::SiteCard;
 use self::todo::Todo;
 use crate::app::layout::{Section, Workshop};
@@ -68,6 +72,10 @@ fn Board(board: DashboardView) -> impl IntoView {
             <Circuit circuit=board.circuit />
             <Todo todo=board.todo />
             <Journal journal=board.journal now=board.now />
+        </div>
+        <Audience visits=board.visits now=board.now />
+        <div class="board">
+            <Reads reads=board.reads />
             <SiteCard site=board.site />
         </div>
     }

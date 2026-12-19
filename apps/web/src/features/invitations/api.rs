@@ -56,11 +56,13 @@ pub(crate) async fn fetch_invitations(
     use resume_application::sent::ListSent;
     use sk_kernel::QueryHandler;
 
+    use super::SpotRead;
     use crate::server::session::{app_state, owner_or_sign_in};
-    use crate::shared::i18n::Date;
+    use crate::shared::i18n::{Date, Moment};
 
     let actor = owner_or_sign_in(&language).await?;
     let state = app_state()?;
+    let now = chrono::Utc::now();
     let sent = state
         .read_sent_presentation
         .handle(ListSent {
@@ -91,20 +93,27 @@ pub(crate) async fn fetch_invitations(
         .map_err(|error| failure(error, "list the invitations"))?;
     Ok(invitations
         .into_iter()
-        .map(|invitation| InvitationView {
-            views: views_of(invitation.resource, invitation.account).count(),
-            last_view: views_of(invitation.resource, invitation.account)
-                .max()
-                .map(Date::from),
-            id: invitation.id,
-            sent: invitation.resource.to_string(),
-            recruiter: invitation.recruiter,
-            email: invitation.email,
-            company: invitation.company,
-            invited: Date::from(invitation.created_at),
-            expires: Date::from(invitation.expires_at),
-            opened: invitation.opened_at.map(Date::from),
-            state: invitation.state.to_owned(),
+        .map(|invitation| {
+            let last = views_of(invitation.resource, invitation.account).max();
+            InvitationView {
+                views: views_of(invitation.resource, invitation.account).count(),
+                last_view: last.map(Moment::from),
+                recent: last.is_some_and(|last| now - last < chrono::TimeDelta::days(7)),
+                reading: sent
+                    .iter()
+                    .find(|sent| sent.id == invitation.resource)
+                    .map(|sent| SpotRead::of(sent, invitation.account))
+                    .unwrap_or_default(),
+                id: invitation.id,
+                sent: invitation.resource.to_string(),
+                recruiter: invitation.recruiter,
+                email: invitation.email,
+                company: invitation.company,
+                invited: Date::from(invitation.created_at),
+                expires: Date::from(invitation.expires_at),
+                opened: invitation.opened_at.map(Date::from),
+                state: invitation.state.to_owned(),
+            }
         })
         .collect())
 }

@@ -59,7 +59,7 @@
     "fallback_title": "Presentation · {{ name }}",
     "sent_on": "Sent on {{ date }}",
     "parts_heading": "Chosen for this position",
-    "tracking_note": "Your visits to this page are recorded (when each one happened), so that {{ name }} knows when to follow up. Nothing else is collected.",
+    "tracking_note": "Your visits to this page are recorded (when each one happened, the time spent on each part and the projects opened, as totals), so that {{ name }} knows what to go deeper into and when to follow up. Nothing else is collected.",
     "sign_in_heading": "This presentation is waiting for you",
     "sign_in_body": "Sign in to read it: ask for a sign-in link at the address that received the invitation. No password is needed.",
     "sign_in_link": "Get a sign-in link",
@@ -114,6 +114,11 @@
     "resend": "Send the link again",
     "preview": "See the version sent",
     "done": "Done.",
-    "views": "Read {{ count }} time(s), last on {{ date }}"
+    "views": "Read {{ count }} time(s), last on {{ date }} at {{ time }}",
+    "reading_title": "Reading time per part",
+    "reading_none": "No reading time measured yet.",
+    "reading_total": "{{ time }} in all",
+    "opened_count": "project opened {{ count }} time(s)",
+    "recent": "Read this week"
   }
 }

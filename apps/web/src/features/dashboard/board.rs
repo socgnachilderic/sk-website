@@ -9,7 +9,10 @@ use identity_application::invitations::InvitationDto;
 use resume_application::presentation::PresentationDto;
 use resume_application::sent::SentSummaryDto;
 
-use super::model::{CircuitView, DashboardView, EntryView, Event, ReaderMark, SiteView, TodoView};
+use super::model::{
+    CircuitView, DashboardView, EntryView, Event, ReadView, ReaderMark, SiteView, TodoView,
+};
+use crate::features::invitations::SpotRead;
 use crate::shared::i18n::{Date, Moment};
 
 /// A visit this recent makes a return worth telling.
@@ -59,7 +62,43 @@ pub(crate) fn draw(ledger: &Ledger, now: DateTime<Utc>) -> DashboardView {
         todo: todo(ledger, &followed, now),
         journal: journal(ledger, &followed),
         site: ledger.site.clone(),
+        visits: visits(&followed),
+        reads: reads(ledger, &followed),
     }
+}
+
+fn visits(followed: &[Followed<'_>]) -> Vec<Moment> {
+    let mut visits: Vec<Moment> = followed
+        .iter()
+        .flat_map(|followed| followed.visits.iter().copied().map(Moment::from))
+        .collect();
+    visits.sort_unstable_by(|a, b| b.cmp(a));
+    visits
+}
+
+fn reads(ledger: &Ledger, followed: &[Followed<'_>]) -> Vec<ReadView> {
+    let mut reads: Vec<ReadView> = followed
+        .iter()
+        .filter_map(|followed| {
+            let (_, sent) = ledger
+                .sent
+                .iter()
+                .find(|(_, sent)| sent.id == followed.invitation.resource)?;
+            let spots = SpotRead::of(sent, followed.invitation.account);
+            Some(ReadView {
+                invitation: followed.invitation.id.clone(),
+                recruiter: followed.invitation.recruiter.clone(),
+                company: followed.invitation.company.clone(),
+                title: followed.title.to_owned(),
+                live: followed.live(),
+                visits: followed.visits.len(),
+                last: followed.last_visit().map(Moment::from),
+                spots,
+            })
+        })
+        .collect();
+    reads.sort_by_key(|read| Reverse(read.last));
+    reads
 }
 
 fn follow(ledger: &Ledger) -> Vec<Followed<'_>> {
@@ -441,6 +480,52 @@ mod tests {
             .map(|entry| matches!(entry.event, Event::Frozen { .. }))
             .collect();
         assert_eq!(tail, [false, false, true]);
+    }
+
+    #[test]
+    fn each_reader_s_time_is_told_part_by_part() {
+        use resume_application::sent::{ReadingDto, SpotDto};
+
+        let mut ledger = ledger();
+        let ada = ledger.invitations[0].account;
+        let (_, sent) = &mut ledger.sent[0];
+        sent.spots = vec![
+            SpotDto {
+                spot: "hook".to_owned(),
+                kind: "hook",
+                title: String::new(),
+            },
+            SpotDto {
+                spot: "section-0".to_owned(),
+                kind: "project",
+                title: "Maduka".to_owned(),
+            },
+        ];
+        let reading = |account, spot: &str, seconds, opens| ReadingDto {
+            account,
+            spot: spot.to_owned(),
+            seconds,
+            opens,
+            last_at: at(18, 9),
+        };
+        sent.readings = vec![
+            reading(ada, "hook", 12, 0),
+            reading(ada, "section-0", 95, 1),
+            reading(Uuid::new_v4(), "section-0", 400, 0),
+        ];
+
+        let board = draw(&ledger, at(18, 12));
+
+        assert_eq!(board.visits.len(), 2);
+        assert!(board.visits[0] > board.visits[1], "the latest first");
+        let read = &board.reads[0];
+        assert_eq!(read.recruiter, "Ada Martin");
+        assert_eq!(read.seconds(), 107);
+        assert_eq!(read.coverage(), (2, 2));
+        let lingered = read.lingered().expect("a part read");
+        assert_eq!((lingered.title.as_str(), lingered.opens), ("Maduka", 1));
+        let jonas = &board.reads[1];
+        assert_eq!((jonas.seconds(), jonas.last), (0, None));
     }
 
     #[test]

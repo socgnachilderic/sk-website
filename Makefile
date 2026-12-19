@@ -31,7 +31,7 @@ DEV_ENV := CARGO_BUILD_JOBS=$(JOBS) DATABASE_URL=$(DATABASE_URL) LEPTOS_HASH_FIL
 OFFLINE_IDP := IDP_ISSUER=http://127.0.0.1:9
 
 INTEGRATION := -p identity_infrastructure -p site_infrastructure -p resume_infrastructure \
-	-p geography_infrastructure -p portfolio_infrastructure
+	-p geography_infrastructure -p portfolio_infrastructure -p audience_infrastructure
 
 .DEFAULT_GOAL := help
 

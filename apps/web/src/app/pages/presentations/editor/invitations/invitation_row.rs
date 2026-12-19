@@ -3,6 +3,7 @@ use leptos::task::spawn_local;
 
 use super::extend_form::ExtendForm;
 use super::invitation_history::InvitationHistory;
+use super::invitation_reading::InvitationReading;
 use crate::app::routes::Detail;
 use crate::features::invitations::{InvitationView, resend_invitation, revoke_invitation};
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
@@ -41,6 +42,8 @@ pub(super) fn InvitationRow(invitation: InvitationView, reload: Callback<()>) ->
         opened,
         views,
         last_view,
+        recent,
+        reading,
         state,
     } = invitation;
     let who = match &company {
@@ -71,13 +74,17 @@ pub(super) fn InvitationRow(invitation: InvitationView, reload: Callback<()>) ->
     let state_class = format!("invitation-state is-{state}");
 
     view! {
-        <li class="invitation">
+        <li class="invitation" class:recent=recent>
             <div class="invitation-who">
-                <strong>{who}</strong>
+                <strong>
+                    {who}
+                    {recent.then(|| view! { <b class="invitation-recent">{move || t_string!(i18n, invitations.recent)}</b> })}
+                </strong>
                 <span>{email}</span>
             </div>
             <span class=state_class>{move || state_label(i18n.get_locale(), &state)}</span>
             <InvitationHistory invited expires opened views last_view />
+            <InvitationReading reading />
             <div class="invitation-actions">
                 <a class="btn btn-line" href=move || Detail::Presentation.path(i18n.get_locale(), &sent)>
                     {move || t_string!(i18n, invitations.preview)}

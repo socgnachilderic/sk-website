@@ -10,6 +10,7 @@ use super::lazy_pages::{
     SetUpRoute, SignInRoute, TechnologyRoute,
 };
 use super::pages::{CaseStudyPage, HomePage, NotFoundPage, ProjectsPage, ResumePage};
+use crate::features::audience::TrafficCounter;
 use crate::features::profile::provide_owner;
 use crate::shared::i18n::LanguageScope;
 
@@ -75,6 +76,7 @@ pub fn App() -> impl IntoView {
         <Router set_is_routing=set_loading>
             <LanguageScope>
                 <RouteProgress loading />
+                <TrafficCounter />
                 <DraftingAids>
                     <Routes fallback=NotFoundPage>
                         <Route path=path!("/fr") view=HomePage ssr=SsrMode::Async />

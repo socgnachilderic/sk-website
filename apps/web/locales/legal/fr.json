@@ -29,10 +29,14 @@
     "title": "Confidentialité · {{ name }}",
     "kicker": "Le site",
     "heading": "Confidentialité",
-    "lede": "Ce site ne suit pas ses visiteurs. Il n'a ni mesure d'audience, ni publicité, ni script, police ou cookie venu d'un tiers.",
+    "lede": "Ce site ne suit pas ses visiteurs. Il compte ses pages lues sans identifier personne, et n'a ni publicité, ni script, police ou cookie venu d'un tiers.",
     "browser": {
       "heading": "Dans votre navigateur",
       "body": "Le site retient votre thème dans le stockage local et, si vous changez de langue, votre choix dans un cookie «\u202flang\u202f» d'un an, pour rouvrir le site dans cette langue. Il note aussi, le temps de la session, que l'introduction de l'accueil a été jouée. Aucun de ces choix ne vous identifie."
+    },
+    "audience": {
+      "heading": "Mesure d'audience",
+      "body": "Quand une page publique s'ouvre, le serveur ajoute un à un compteur du jour\u00a0: la page (sans la langue), l'heure, et la famille de provenance (moteur de recherche, réseau social, lien direct, autre site, ou une autre page du site). L'adresse de provenance n'est jamais gardée, seul son nom de domaine sert un instant à choisir la famille. Il n'y a ni cookie, ni adresse IP, ni identifiant, ni empreinte, ni ligne par visiteur\u00a0: personne ne peut être reconnu d'une page à l'autre. Les robots, les pages privées et mes propres visites ne sont pas comptés."
     },
     "accounts": {
       "heading": "Comptes",
@@ -56,7 +60,7 @@
     },
     "invitations": {
       "heading": "Invitations des recruteurs",
-      "body": "Un recruteur invité reçoit par e-mail un lien qui ouvre la présentation préparée pour lui\u00a0: son compte garde son nom, son adresse e-mail et sa langue, l'invitation le nom de son entreprise. Chaque visite de la présentation est enregistrée (le moment seulement), pour savoir quand le relancer\u202f; l'e-mail d'invitation le dit. L'accès dure soixante jours par défaut et peut être retiré à tout moment. Le lien ouvert attend votre clic dans un cookie «\u202fsk_entry\u202f» d'une heure."
+      "body": "Un recruteur invité reçoit par e-mail un lien qui ouvre la présentation préparée pour lui\u00a0: son compte garde son nom, son adresse e-mail et sa langue, l'invitation le nom de son entreprise. Chaque visite de la présentation est enregistrée (le moment seulement), ainsi que le temps passé sur chacune de ses parties et les projets ouverts depuis elle, en totaux par partie, pour savoir quoi approfondir et quand le relancer\u202f; l'e-mail d'invitation et la présentation le disent. L'accès dure soixante jours par défaut et peut être retiré à tout moment. Le lien ouvert attend votre clic dans un cookie «\u202fsk_entry\u202f» d'une heure."
     }
   }
 }

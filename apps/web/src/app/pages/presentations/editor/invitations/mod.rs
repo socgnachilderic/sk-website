@@ -4,6 +4,7 @@
 mod access_end;
 mod extend_form;
 mod invitation_history;
+mod invitation_reading;
 mod invitation_row;
 mod invite_form;
 mod text_field;

@@ -428,12 +428,12 @@ lecture).
 
 ### Critères d'acceptation
 
-- [ ] Chaque invitation montre les pages consultées, les projets ouverts, le téléchargement du PDF et la date de dernière visite.
-- [ ] Les visites du propriétaire lui-même ne sont pas comptées.
-- [ ] Les visiteurs anonymes ne sont comptés qu'en agrégats par jour : aucun cookie, aucune adresse IP, aucun identifiant ni empreinte, aucune ligne par visiteur ; la provenance n'est gardée que par famille (recherche, réseau, lien direct, autre site), jamais l'adresse complète.
-- [ ] Les robots, les pages privées et les visites du propriétaire ne sont pas comptés.
-- [ ] La page de confidentialité décrit ces compteurs, dans les deux langues.
-- [ ] Le tableau de bord met en avant les invitations consultées récemment.
+- [x] Chaque invitation montre les pages consultées, les projets ouverts et la date de dernière visite (le téléchargement du PDF arrive avec la phase 9).
+- [x] Les visites du propriétaire lui-même ne sont pas comptées.
+- [x] Les visiteurs anonymes ne sont comptés qu'en agrégats par jour : aucun cookie, aucune adresse IP, aucun identifiant ni empreinte, aucune ligne par visiteur ; la provenance n'est gardée que par famille (recherche, réseau, lien direct, autre site), jamais l'adresse complète.
+- [x] Les robots, les pages privées et les visites du propriétaire ne sont pas comptés.
+- [x] La page de confidentialité décrit ces compteurs, dans les deux langues.
+- [x] Le tableau de bord met en avant les invitations consultées récemment.
 
 ## Bloquée par
 

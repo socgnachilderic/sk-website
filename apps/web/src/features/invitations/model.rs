@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::shared::i18n::Date;
+use crate::shared::i18n::{Date, Moment};
 
 /// An invitation as the owner follows it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -16,9 +16,53 @@ pub(crate) struct InvitationView {
     pub(crate) opened: Option<Date>,
     /// How many times the recruiter read it.
     pub(crate) views: usize,
-    pub(crate) last_view: Option<Date>,
+    pub(crate) last_view: Option<Moment>,
+    /// They came back within the last week.
+    pub(crate) recent: bool,
+    /// The time they spent on each part, in reading order.
+    pub(crate) reading: Vec<SpotRead>,
     /// `sent`, `opened`, `expired` or `revoked`.
     pub(crate) state: String,
+}
+
+/// The time a recruiter spent on a part of a presentation.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct SpotRead {
+    /// `hook`, `profile`, `item` or `project`.
+    pub(crate) kind: String,
+    /// Empty for the hook.
+    pub(crate) title: String,
+    pub(crate) seconds: u32,
+    /// Times the project was opened from it.
+    pub(crate) opens: u32,
+}
+
+impl SpotRead {
+    /// What `account` read of `sent`, part by part, in reading order.
+    #[cfg(feature = "ssr")]
+    pub(crate) fn of(
+        sent: &resume_application::sent::SentSummaryDto,
+        account: uuid::Uuid,
+    ) -> Vec<Self> {
+        sent.spots
+            .iter()
+            .map(|spot| {
+                let (seconds, opens) = sent
+                    .readings
+                    .iter()
+                    .filter(|reading| reading.account == account && reading.spot == spot.spot)
+                    .fold((0, 0), |(seconds, opens), reading| {
+                        (seconds + reading.seconds, opens + reading.opens)
+                    });
+                Self {
+                    kind: spot.kind.to_owned(),
+                    title: spot.title.clone(),
+                    seconds,
+                    opens,
+                }
+            })
+            .collect()
+    }
 }
 
 impl InvitationView {

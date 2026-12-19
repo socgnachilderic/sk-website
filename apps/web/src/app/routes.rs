@@ -208,6 +208,30 @@ pub(crate) fn reading_book(lang: Locale, anchor: &str) -> String {
 
 /// The address of the page on screen in another language: the same page when
 /// the table knows it, otherwise the same address under the other language.
+/// The page a public address shows, without its language, as the traffic
+/// counts it: `/` for the home page, `/projects/sk-website` for a case
+/// study. `None` for a private page or an address the site does not serve.
+#[cfg(any(test, feature = "ssr"))]
+pub(crate) fn counted_page(path: &str) -> Option<String> {
+    let lang = Locale::from_path(path)?;
+    let rest = path[1 + lang.code().len()..].trim_end_matches('/');
+    if let Some((page, _)) = Page::locate(path) {
+        return page.is_public().then(|| {
+            if rest.is_empty() {
+                "/".to_owned()
+            } else {
+                rest.to_owned()
+            }
+        });
+    }
+    let (section, slug) = rest.strip_prefix('/')?.split_once('/')?;
+    let slug_like = !slug.is_empty()
+        && slug
+            .bytes()
+            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-');
+    (matches!(section, "projects" | "technologies") && slug_like).then(|| rest.to_owned())
+}
+
 pub(crate) fn translate_path(path: &str, to: Locale) -> String {
     if let Some((page, _)) = Page::locate(path) {
         return page.path(to).to_owned();
@@ -301,6 +325,31 @@ mod tests {
         assert_eq!(Page::locate("/fr/"), Some((Page::Home, Locale::fr)));
         assert_eq!(Page::locate("/"), None);
         assert_eq!(Page::locate("/de"), None);
+    }
+
+    #[test]
+    fn the_traffic_counts_public_pages_without_their_language() {
+        assert_eq!(counted_page("/fr").as_deref(), Some("/"));
+        assert_eq!(counted_page("/en/projects/").as_deref(), Some("/projects"));
+        assert_eq!(
+            counted_page("/fr/projects/sk-website").as_deref(),
+            Some("/projects/sk-website")
+        );
+        assert_eq!(
+            counted_page("/en/technologies/rust").as_deref(),
+            Some("/technologies/rust")
+        );
+        for private in [
+            "/fr/admin",
+            "/fr/admin/presentations/abc",
+            "/en/presentation/abc",
+            "/fr/projects/a/b",
+            "/fr/projects/Bad",
+            "/nowhere",
+            "/de/projects",
+        ] {
+            assert_eq!(counted_page(private), None, "{private}");
+        }
     }
 
     #[test]

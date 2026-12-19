@@ -24,6 +24,9 @@ members = [
     "packages/bc/portfolio/domain",
     "packages/bc/portfolio/application",
     "packages/bc/portfolio/infrastructure",
+    "packages/bc/audience/domain",
+    "packages/bc/audience/application",
+    "packages/bc/audience/infrastructure",
 
     # Applications (presentation layer)
     "apps/web",
@@ -56,6 +59,9 @@ geography_infrastructure = { path = "packages/bc/geography/infrastructure" }
 portfolio_domain = { path = "packages/bc/portfolio/domain" }
 portfolio_application = { path = "packages/bc/portfolio/application" }
 portfolio_infrastructure = { path = "packages/bc/portfolio/infrastructure" }
+audience_domain = { path = "packages/bc/audience/domain" }
+audience_application = { path = "packages/bc/audience/application" }
+audience_infrastructure = { path = "packages/bc/audience/infrastructure" }
 
 # Domain & application
 argon2 = "0.6.0"
