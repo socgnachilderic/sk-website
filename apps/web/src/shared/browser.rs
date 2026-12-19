@@ -197,6 +197,36 @@ mod imp {
         )]
         list.set_scroll_top((scrolled + shift).round() as i32);
     }
+
+    /// Clicks the first element matching `selector`, as the owner would.
+    pub(crate) fn click(selector: &str) {
+        if let Some(element) = find(selector) {
+            element.click();
+        }
+    }
+
+    /// Puts the cursor in the first element matching `selector`; whether
+    /// there was one.
+    pub(crate) fn focus(selector: &str) -> bool {
+        find(selector).is_some_and(|element| element.focus().is_ok())
+    }
+
+    fn find(selector: &str) -> Option<web_sys::HtmlElement> {
+        document()
+            .query_selector(selector)
+            .ok()
+            .flatten()
+            .and_then(|element| element.dyn_into().ok())
+    }
+
+    /// Whether the keyboard is typing into a field, where a shortcut key is
+    /// a letter like any other.
+    pub(crate) fn typing() -> bool {
+        document().active_element().is_some_and(|element| {
+            matches!(element.tag_name().as_str(), "INPUT" | "TEXTAREA" | "SELECT")
+                || element.has_attribute("contenteditable")
+        })
+    }
 }
 
 #[cfg(not(feature = "hydrate"))]
@@ -264,5 +294,15 @@ mod imp {
 
     pub(crate) fn viewport_height() -> f64 {
         0.0
+    }
+
+    pub(crate) fn click(_selector: &str) {}
+
+    pub(crate) fn focus(_selector: &str) -> bool {
+        false
+    }
+
+    pub(crate) fn typing() -> bool {
+        false
     }
 }

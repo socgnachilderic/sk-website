@@ -78,7 +78,7 @@ pub fn App() -> impl IntoView {
                 <RouteProgress loading />
                 <TrafficCounter />
                 <DraftingAids>
-                    <Routes fallback=NotFoundPage>
+                    <Routes fallback=NotFoundPage transition=true>
                         <Route path=path!("/fr") view=HomePage ssr=SsrMode::Async />
                         <Route path=path!("/en") view=HomePage ssr=SsrMode::Async />
                         <Route path=path!("/fr/projects") view=ProjectsPage ssr=SsrMode::Async />

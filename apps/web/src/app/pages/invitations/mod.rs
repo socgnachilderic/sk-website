@@ -43,6 +43,12 @@ pub(crate) fn InvitationsPage() -> impl IntoView {
     );
     let reload = Callback::new(move |()| invitations.refetch());
     let inviting = RwSignal::new(false);
+    // `?invite=1`, from the command palette, opens the panel.
+    Effect::new(move |_| {
+        if query.read().get("invite").is_some() {
+            inviting.set(true);
+        }
+    });
     let state = TableState::new();
     let choices = Signal::derive(move || {
         presentations

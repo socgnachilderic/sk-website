@@ -1,0 +1,215 @@
+/* The workshop's command palette, opened by Ctrl K or the title block's
+   button, and the motion between its screens. */
+
+@layer components {
+  :where(.workshop) .palette-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 8px 0 12px;
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--ink-2);
+    font-size: 13px;
+    white-space: nowrap;
+    transition: background .2s, color .2s;
+  }
+  :where(.workshop) .palette-open:hover {
+    background: var(--tint-strong);
+    color: var(--ink);
+  }
+  :where(.workshop) .palette-open svg {
+    width: 15px;
+    height: 15px;
+  }
+  :where(.workshop) :is(.palette-open, .palette) kbd {
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: var(--surface);
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+    font: 500 10px/1 var(--font-mono);
+    color: var(--ink-2);
+  }
+
+  :where(.workshop) .palette-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgb(13 13 12 / .32);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s var(--ease);
+  }
+  :where(.workshop) .palette-scrim.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  :where(.workshop) .palette {
+    position: fixed;
+    top: min(16vh, 140px);
+    left: 50%;
+    z-index: 51;
+    display: flex;
+    flex-direction: column;
+    width: min(560px, calc(100vw - 24px));
+    max-height: min(520px, 70vh);
+    border-radius: 18px;
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+    background: var(--surface);
+    box-shadow: 0 30px 60px -24px var(--shadow-color);
+    visibility: hidden;
+    opacity: 0;
+    transform: translate(-50%, -8px) scale(.98);
+    transition: opacity .18s var(--ease), transform .25s var(--ease), visibility 0s .25s;
+  }
+  :where(.workshop) .palette.open {
+    visibility: visible;
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition: opacity .18s var(--ease), transform .25s var(--ease), visibility 0s;
+  }
+  :where(.workshop) .palette-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  :where(.workshop) .palette-field > svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--ink-2);
+  }
+  :where(.workshop) .palette-field input {
+    flex: 1;
+    min-width: 0;
+    height: 56px;
+    border: 0;
+    background: transparent;
+    font-size: 16px;
+    color: var(--ink);
+    outline: none;
+  }
+  :where(.workshop) .palette-list {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 8px;
+    overflow: auto;
+    list-style: none;
+  }
+  :where(.workshop) .palette-list [role="option"] {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  :where(.workshop) .palette-list [role="option"] svg {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    color: var(--ink-2);
+  }
+  :where(.workshop) .palette-list [aria-selected="true"] {
+    background: var(--tint);
+  }
+  :where(.workshop) .palette-list [aria-selected="true"] svg {
+    color: var(--accent);
+  }
+  :where(.workshop) .palette-label {
+    flex: 1;
+    min-width: 0;
+  }
+  :where(.workshop) .palette-list small {
+    font: 500 10px/1 var(--font-mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  :where(.workshop) .palette-none {
+    padding: 22px 12px;
+    font-size: 14px;
+    text-align: center;
+    color: var(--ink-2);
+  }
+  :where(.workshop) .palette-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  :where(.workshop) .palette-keys span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  :where(.workshop) .palette-keys kbd:last-of-type {
+    margin-right: 2px;
+  }
+
+  /* On a narrow screen the button keeps its icon only. */
+  @media (max-width: 1023px) {
+    :where(.workshop) .palette-open {
+      width: 38px;
+      justify-content: center;
+      padding: 0;
+    }
+    :where(.workshop) .palette-open :is(span, kbd) {
+      display: none;
+    }
+    :where(.workshop) .palette-keys {
+      display: none;
+    }
+  }
+
+  /* Between the workshop's screens only the page itself moves: the router
+     wraps each navigation in a view transition, the frame stays put and the
+     public site, which names nothing, simply swaps. The page is named only
+     while the router marks `<html>`: a name makes it a stacking context,
+     which would keep its side panels under the title block. */
+  :root[class*="router-outlet-"] .workshop-main {
+    view-transition-name: workshop-main;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  ::view-transition-old(workshop-main) {
+    animation: workshop-leave .16s var(--ease) both;
+  }
+  ::view-transition-new(workshop-main) {
+    animation: workshop-enter .32s var(--ease) both;
+  }
+  @keyframes workshop-leave {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes workshop-enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+    :where(.workshop) :is(.palette, .palette-scrim) {
+      transition: none;
+    }
+  }
+}

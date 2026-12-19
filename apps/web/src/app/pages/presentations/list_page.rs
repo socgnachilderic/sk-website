@@ -1,5 +1,6 @@
 use leptos::prelude::*;
 use leptos_icons::Icon;
+use leptos_router::hooks::use_query_map;
 
 use super::list_state::ListState;
 use super::new_form::NewPresentationForm;
@@ -21,6 +22,13 @@ pub(crate) fn PresentationsPage() -> impl IntoView {
     let changed = Callback::new(move |()| lines.refetch());
     let creating = RwSignal::new(false);
     let state = ListState::new();
+    // `?new=1`, from the command palette, opens the form.
+    let query = use_query_map();
+    Effect::new(move |_| {
+        if query.read().get("new").is_some() {
+            creating.set(true);
+        }
+    });
 
     view! {
         <Workshop

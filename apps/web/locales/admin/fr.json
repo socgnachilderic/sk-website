@@ -179,6 +179,23 @@
     "saved": "Enregistré.",
     "failed": "L'enregistrement a échoué. Réessayez.",
     "undo": "Annuler",
-    "close": "Fermer"
+    "close": "Fermer",
+    "palette": {
+      "open": "Aller à…",
+      "title": "Palette de commandes",
+      "placeholder": "Une page, une action…",
+      "none": "Aucune commande ne correspond.",
+      "go": "Aller à",
+      "action": "Action",
+      "preference": "Préférence",
+      "new_presentation": "Nouvelle présentation",
+      "invite": "Inviter un recruteur",
+      "theme": "Thème clair ou sombre",
+      "language": "Passer à l'anglais",
+      "fold": "Replier ou ouvrir la barre latérale",
+      "move_keys": "choisir",
+      "run_key": "lancer",
+      "filter_key": "filtrer la page"
+    }
   }
 }

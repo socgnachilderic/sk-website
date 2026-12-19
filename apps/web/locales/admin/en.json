@@ -179,6 +179,23 @@
     "saved": "Saved.",
     "failed": "Saving failed. Try again.",
     "undo": "Undo",
-    "close": "Close"
+    "close": "Close",
+    "palette": {
+      "open": "Go to…",
+      "title": "Command palette",
+      "placeholder": "A page, an action…",
+      "none": "No command matches.",
+      "go": "Go to",
+      "action": "Action",
+      "preference": "Preference",
+      "new_presentation": "New presentation",
+      "invite": "Invite a recruiter",
+      "theme": "Light or dark theme",
+      "language": "Switch to French",
+      "fold": "Fold or open the sidebar",
+      "move_keys": "choose",
+      "run_key": "run",
+      "filter_key": "filter the page"
+    }
   }
 }

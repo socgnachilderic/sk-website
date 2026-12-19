@@ -16,6 +16,8 @@ pub(crate) fn Cartouche(
     leaf: Option<Signal<String>>,
     /// The sidebar opened as a drawer, on a phone.
     drawer: RwSignal<bool>,
+    /// The command palette.
+    palette: RwSignal<bool>,
 ) -> impl IntoView {
     let i18n = use_i18n();
     let section_crumb = move || {
@@ -60,6 +62,19 @@ pub(crate) fn Cartouche(
                         {leaf.map(|leaf| view! { <li aria-current="page"><span>{leaf}</span></li> })}
                     </ol>
                 </nav>
+            </div>
+            <div class="cell cell-palette">
+                <button
+                    class="palette-open"
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-expanded=move || palette.get().to_string()
+                    on:click=move |_| palette.set(true)
+                >
+                    <Icon icon=icondata_lu::LuSearch />
+                    <span>{move || t_string!(i18n, admin.palette.open)}</span>
+                    <kbd aria-hidden="true">"Ctrl K"</kbd>
+                </button>
             </div>
             <div class="cell">
                 <a class="to-site pencil" href=move || Page::Home.path(i18n.get_locale())>

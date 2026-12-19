@@ -365,4 +365,22 @@
     display: block;
     color: var(--ink-2);
   }
+
+  /* The reading unfolds on its real height where the browser can say it. */
+  .invitation-reading {
+    interpolate-size: allow-keywords;
+  }
+  .invitation-reading::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size .3s var(--ease), content-visibility .3s allow-discrete;
+  }
+  .invitation-reading[open]::details-content {
+    block-size: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .invitation-reading::details-content {
+      transition: none;
+    }
+  }
 }

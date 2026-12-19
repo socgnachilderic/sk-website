@@ -7,6 +7,7 @@ mod account_card;
 mod cartouche;
 mod fold;
 mod nomenclature;
+mod palette;
 mod section;
 
 use leptos::ev;
@@ -22,6 +23,7 @@ use crate::shared::browser;
 use crate::shared::components::{ToastShelf, Toaster};
 use cartouche::Cartouche;
 use nomenclature::Nomenclature;
+use palette::Palette;
 pub(crate) use section::Section;
 
 /// A page of the administration, framed by the workshop once the visitor is
@@ -118,6 +120,7 @@ fn Bench(
     let name = owner.full_name();
     let title = Signal::derive(move || title(i18n.get_locale(), &name));
     let drawer = RwSignal::new(false);
+    let palette = RwSignal::new(false);
     // A page reached from the drawer closes it, and so does Escape.
     let location = use_location();
     Effect::new(move |_| {
@@ -138,7 +141,7 @@ fn Bench(
         <div class="workshop" class:nav-open=move || drawer.get()>
             <Nomenclature current=section owner />
             <div class="work">
-                <Cartouche current=section leaf drawer />
+                <Cartouche current=section leaf drawer palette />
                 <main class="workshop-main" id="content" tabindex="-1">
                     <div class="desk" class:desk-wide=wide>
                         {children()}
@@ -146,6 +149,7 @@ fn Bench(
                 </main>
             </div>
             <div class="scrim" aria-hidden="true" on:click=move |_| drawer.set(false)></div>
+            <Palette open=palette />
             <ToastShelf
                 undo_label=Signal::derive(move || t_string!(i18n, admin.undo).to_owned())
                 close_label=Signal::derive(move || t_string!(i18n, admin.close).to_owned())
