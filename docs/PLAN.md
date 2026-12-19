@@ -420,11 +420,19 @@ ouverts, et téléchargement du PDF une fois la phase 9 livrée. Le tableau de
 bord du propriétaire liste ses invitations, de la plus récemment consultée à
 la plus ancienne, avec l'historique de chacune.
 
+La fréquentation du site public est mesurée sans suivre personne : des
+compteurs agrégés par jour (pages vues, page lue, provenance par grande
+famille, tranche horaire), incrémentés côté serveur. Ils nourrissent les
+graphes du tableau de bord (fréquentation, provenances, pages, heures de
+lecture).
+
 ### Critères d'acceptation
 
 - [ ] Chaque invitation montre les pages consultées, les projets ouverts, le téléchargement du PDF et la date de dernière visite.
 - [ ] Les visites du propriétaire lui-même ne sont pas comptées.
-- [ ] Rien n'est enregistré sur les visiteurs anonymes, hormis les journaux techniques.
+- [ ] Les visiteurs anonymes ne sont comptés qu'en agrégats par jour : aucun cookie, aucune adresse IP, aucun identifiant ni empreinte, aucune ligne par visiteur ; la provenance n'est gardée que par famille (recherche, réseau, lien direct, autre site), jamais l'adresse complète.
+- [ ] Les robots, les pages privées et les visites du propriétaire ne sont pas comptés.
+- [ ] La page de confidentialité décrit ces compteurs, dans les deux langues.
 - [ ] Le tableau de bord met en avant les invitations consultées récemment.
 
 ## Bloquée par
