@@ -1,0 +1,352 @@
+/* The parts every workshop page is built from, as drawn in the mockup
+   (docs/admin-preview.html): a heading straight on the paper, cards with
+   their heading over a rule, fields with a mono label, schedules (tables)
+   ruled like a drawing's. The recruiter's account, on its plain sheet, uses
+   the same cards. */
+
+@layer components {
+  /* ---------- The page's heading ---------- */
+
+  .page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 24px;
+    margin-bottom: 28px;
+  }
+  .page-head > div:first-child {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+  .page-head h1 {
+    font-size: clamp(1.75rem, 2.3vw, 2.2rem);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .page-head p {
+    max-width: 64ch;
+    margin-top: 10px;
+    color: var(--ink-2);
+  }
+  .page-head .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .page-head .actions p {
+    margin: 0;
+  }
+
+  /* The workshop's buttons: shorter than the site's. */
+  .workshop-main .btn,
+  .card .btn {
+    height: 42px;
+    padding: 0 20px;
+    gap: 9px;
+    border: 0;
+    font-size: 14.5px;
+    justify-content: center;
+  }
+  .workshop-main .btn svg,
+  .card .btn svg {
+    width: 17px;
+    height: 17px;
+  }
+  .btn-line {
+    background: transparent;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1.5px var(--line);
+  }
+  .btn-line:hover {
+    transform: none;
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  .ghost {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink-2);
+    transition: background-color .2s, color .2s;
+  }
+  .ghost:hover:not(:disabled) {
+    background: var(--tint);
+    color: var(--ink);
+  }
+  .ghost:disabled {
+    opacity: .4;
+  }
+  .ghost svg {
+    width: 17px;
+    height: 17px;
+  }
+  .more-link {
+    font: 700 14px/1 var(--font-display);
+    color: var(--ink);
+  }
+
+  /* ---------- Cards ---------- */
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+  .desk .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card {
+    min-width: 0;
+    margin: 0;
+    border-radius: 18px;
+    background: var(--surface);
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 60px;
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .card-head h2 {
+    flex: 1;
+    min-width: 0;
+    font-size: 17px;
+    line-height: 1.25;
+  }
+  .card-note {
+    font: 500 11px/1.4 var(--font-mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ink-2);
+  }
+  .card-body {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+    padding: 20px 22px 22px;
+  }
+  .card-body > * {
+    max-width: 100%;
+  }
+  .card-body > p {
+    max-width: 60ch;
+    color: var(--ink-2);
+  }
+  .empty-card {
+    padding: 28px 22px;
+    color: var(--ink-2);
+  }
+
+  /* ---------- Fields ---------- */
+
+  .card form {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    width: 100%;
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 14px 18px;
+    width: 100%;
+  }
+  .field {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    width: 100%;
+  }
+  .card label:not(.choice, .lang-pick) {
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  /* `:where` keeps this base at a class's weight, below the widths given
+     by a field or a page. */
+  .card :where(input:not([type="radio"], [type="checkbox"]), select, textarea),
+  .control {
+    width: min(100%, 26rem);
+    height: 46px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    font: 500 15px/1.4 var(--font-sans);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: box-shadow .2s;
+  }
+  .field :is(input, select, textarea) {
+    width: 100%;
+  }
+  .card textarea,
+  textarea.control {
+    width: 100%;
+    height: auto;
+    min-height: 92px;
+    padding: 12px 14px;
+    line-height: 1.55;
+    resize: vertical;
+  }
+  .card :is(input, select, textarea):focus,
+  .control:focus {
+    outline: 0;
+    box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 4px var(--tint);
+  }
+  .card input::placeholder {
+    color: color-mix(in oklab, var(--ink-2) 70%, transparent);
+  }
+  .card small,
+  .card .hint {
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  /* ---------- Schedules ---------- */
+
+  .table-wrap {
+    overflow: auto hidden;
+  }
+  .schedule {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .schedule th {
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--line);
+    font: 500 11px/1.3 var(--font-mono);
+    letter-spacing: .06em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ink-2);
+  }
+  .schedule td {
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+  .schedule tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .schedule tbody tr {
+    transition: background-color .15s;
+  }
+  .schedule tbody tr:hover {
+    background: color-mix(in oklab, var(--bg) 70%, transparent);
+  }
+  .schedule :is(td, th):first-child {
+    padding-left: 22px;
+  }
+  .schedule :is(td, th):last-child {
+    padding-right: 14px;
+  }
+  .schedule .num {
+    text-align: right;
+  }
+  .schedule .end {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .t-title {
+    font: 700 15px/1.3 var(--font-display);
+    letter-spacing: -.01em;
+    color: var(--ink);
+  }
+  .t-sub {
+    display: block;
+    max-width: 46ch;
+    margin-top: 4px;
+    overflow: hidden;
+    font-size: 13px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--ink-2);
+  }
+  .t-mono {
+    font: 500 11px/1.4 var(--font-mono);
+    letter-spacing: .02em;
+    white-space: nowrap;
+    color: var(--ink-2);
+  }
+  .schedule .failure {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+  }
+  .table-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 22px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .row-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .ghost.danger:hover:not(:disabled),
+  .ghost.danger.confirming {
+    background: color-mix(in oklab, var(--accent) 10%, transparent);
+    color: var(--accent-ink);
+  }
+  .ghost.danger.confirming {
+    width: auto;
+    gap: 8px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font: 600 13px/1 var(--font-sans);
+  }
+  .confirm-label:empty {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    .page-head {
+      margin-bottom: 22px;
+    }
+    .page-head .actions {
+      width: 100%;
+    }
+    .page-head .actions .btn {
+      flex: 1;
+    }
+    .schedule .hide-sm,
+    .table-foot .hide-sm {
+      display: none;
+    }
+    .card-head,
+    .card-body {
+      padding-inline: 16px;
+    }
+    .schedule :is(td, th):first-child {
+      padding-left: 16px;
+    }
+  }
+}

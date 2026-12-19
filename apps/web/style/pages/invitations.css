@@ -4,9 +4,6 @@
 
 @layer components {
   /* The editor's panel. */
-  .desk-wide .invitations {
-    margin-top: 18px;
-  }
   .invite-form {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));

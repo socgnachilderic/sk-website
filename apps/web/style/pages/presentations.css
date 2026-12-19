@@ -1,131 +1,79 @@
-/* The owner's presentations: the list, and the editor of one, wider than
-   the other private pages, with the catalogue to choose from beside it. */
+/* The editor of a presentation, as drawn in the mockup: the title written
+   straight in the page's heading; a workbench with the catalogue to choose
+   from in a sticky column, and the composition beside it. The list of
+   presentations is a schedule (components/sheets.css). */
 
 @layer components {
-  .desk.desk-wide {
-    max-width: 1120px;
-  }
-
-  /* Fields of a presentation: a label above each one. */
-  .fields {
-    display: grid;
-    gap: 8px;
+  /* The title, edited in place, and the language under it. */
+  .composer-head .title-edit {
     width: 100%;
-  }
-  .fields label:not(:first-child) {
-    margin-top: 8px;
-  }
-  .panel select,
-  .panel textarea {
-    width: min(100%, 22rem);
-    padding: 12px 14px;
-    border: 1px solid var(--line);
+    margin: 0 0 0 -8px;
+    padding: 2px 8px;
+    border: 0;
     border-radius: 10px;
-    background: var(--bg);
+    background: none;
     color: var(--ink);
-    font: inherit;
+    font: 700 clamp(1.75rem, 2.3vw, 2.2rem)/1.15 var(--font-display);
+    letter-spacing: -.02em;
+    transition: background-color .2s, box-shadow .2s;
   }
-  .panel textarea {
-    width: 100%;
-    resize: vertical;
+  .composer-head .title-edit:hover {
+    background: var(--tint);
   }
-  .composer-heading input:not([type="radio"]) {
-    width: 100%;
-  }
-
-  /* The list. */
-  .presentations,
-  .presentations-empty {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .presentations-empty {
-    color: var(--ink-2);
-  }
-  .presentations {
-    display: grid;
-    gap: 10px;
-  }
-  .presentation-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 16px;
-    align-items: center;
-    padding: 16px 18px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
+  .composer-head .title-edit:focus {
+    outline: 0;
     background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
   }
-  .presentation-title {
-    font: 700 1.15rem/1.25 var(--font-display);
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .presentation-title:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .presentation-facts {
-    grid-column: 1;
-    font: 500 11px/1.4 var(--font-mono);
-    letter-spacing: .03em;
-    text-transform: uppercase;
-    color: var(--ink-2);
-  }
-  .presentation-actions {
-    grid-row: 1 / span 2;
-    grid-column: 2;
-    display: flex;
-    gap: 16px;
-  }
-  .presentation-row .failure {
-    grid-column: 1 / -1;
-  }
-  .link-button.danger {
-    color: var(--accent-ink);
-  }
-
-  /* The editor: the presentation, then the catalogue beside it. */
-  .composer {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: 20px;
-    align-items: start;
-  }
-  @media (max-width: 900px) {
-    .composer {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-  .composer-main {
-    justify-items: stretch;
-  }
-  .composer-main > .back {
-    justify-self: start;
-  }
-  .composer-main .composer-title {
-    font-size: clamp(1.7rem, 3.4vw, 2.3rem);
-    overflow-wrap: anywhere;
-  }
-  .composer-main h2 {
-    margin-top: 12px;
-  }
-  .composer-main .hint.hidden {
-    display: none;
-  }
-  .composer-save {
-    position: sticky;
-    bottom: 0;
+  .composer-head .meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
-    margin: 0 calc(-1 * clamp(20px, 4vw, 32px)) calc(-1 * clamp(20px, 4vw, 32px));
-    padding: 16px clamp(20px, 4vw, 32px);
-    border-top: 1px solid var(--line);
-    border-radius: 0 0 18px 18px;
-    background: var(--surface);
+    gap: 6px 18px;
+    margin-top: 10px;
+  }
+  .lang-pick select {
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--bg-2);
+    color: var(--ink);
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+  .composer-head .done,
+  .composer-head .failure {
+    font-size: 13px;
+  }
+
+  /* The workbench: the catalogue, then the composition. */
+  .workbench {
+    display: grid;
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .compose,
+  .compose-form {
+    display: grid;
+    gap: 20px;
+    min-width: 0;
+  }
+  .compose .hint.hidden {
+    display: none;
+  }
+  .compose .card-body {
+    justify-items: stretch;
+  }
+  @media (max-width: 1100px) {
+    .workbench {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .compose {
+      order: -1;
+    }
   }
 
   .selections {
@@ -158,8 +106,8 @@
     content: counter(selection, decimal-leading-zero) " · ";
   }
   .selection-kind,
-  .panel .selection-telling,
-  .panel .selection-text {
+  .selection-telling,
+  .selection-text {
     font: 500 10.5px/1.4 var(--font-mono);
     letter-spacing: .03em;
     text-transform: uppercase;
@@ -205,50 +153,102 @@
     text-transform: none;
   }
 
-  /* The catalogue to choose from. */
+  /* The catalogue to choose from: a sticky column whose list scrolls. */
   .choice-panel {
     position: sticky;
-    top: 16px;
-    max-height: calc(100vh - 32px);
+    top: calc(var(--topbar, 60px) + 20px);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - var(--topbar, 60px) - 40px);
+    overflow: hidden;
+  }
+  .choice-panel .card-head {
+    background: var(--bg-alt);
+    border-radius: 18px 18px 0 0;
+  }
+  .choice-panel .scroll {
+    display: grid;
+    gap: 18px;
+    padding: 16px 18px 20px;
     overflow-y: auto;
-    justify-items: stretch;
+    scrollbar-width: thin;
   }
   .choice-group {
     display: grid;
-    gap: 6px;
+    gap: 4px;
   }
   .choice-group h3 {
-    font: 500 10.5px/1.4 var(--font-mono);
-    letter-spacing: .03em;
+    margin: 0 0 4px;
+    padding: 0 10px;
+    font: 500 11px/1.4 var(--font-mono);
+    letter-spacing: .06em;
     text-transform: uppercase;
     color: var(--ink-2);
   }
   .choice-group ul {
     display: grid;
+    gap: 2px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
   .choice-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 8px 0;
-    border-bottom: 1px dashed var(--line);
-  }
-  .choice-row span {
     display: grid;
+    grid-template-columns: minmax(0, 1fr) 32px;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 6px 9px 10px;
+    border-radius: 10px;
+    transition: background-color .2s;
+  }
+  .choice-row:hover {
+    background: var(--bg);
+  }
+  .choice-row > span {
     min-width: 0;
   }
+  .choice-row b {
+    display: block;
+    font: 600 13.5px/1.3 var(--font-sans);
+  }
   .choice-row small {
-    font-size: .85rem;
+    display: block;
+    margin-top: 3px;
+    font: 500 12.5px/1.4 var(--font-sans);
     color: var(--ink-2);
   }
-  .choice-row.chosen {
-    opacity: .45;
+  .choice-row .add {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: box-shadow .2s, transform .3s var(--ease);
   }
-  @media (max-width: 900px) {
+  .choice-row .add:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+    transform: rotate(90deg);
+  }
+  .choice-row .add svg {
+    width: 15px;
+    height: 15px;
+  }
+  .choice-row.chosen .add {
+    background: color-mix(in oklab, var(--ok) 12%, transparent);
+    color: var(--ok);
+    box-shadow: none;
+    cursor: default;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .choice-row .add {
+      transition: none;
+    }
+  }
+  @media (max-width: 1100px) {
     .choice-panel {
       position: static;
       max-height: none;

@@ -6,6 +6,7 @@ use crate::app::layout::{Section, Workshop};
 use crate::app::routes::Page;
 use crate::features::profile::OwnerIdentity;
 use crate::i18n::{t_string, td_string, use_i18n};
+use crate::shared::components::PageHead;
 
 /// Greets the owner and leads to what they come to do.
 #[component]
@@ -29,20 +30,18 @@ fn Greeting() -> impl IntoView {
         .map(|owner| owner.first_name)
         .unwrap_or_default();
 
+    let title = Signal::derive(move || {
+        format!("{} {first_name}", t_string!(i18n, admin.dashboard.greeting))
+    });
+
     view! {
-        <header class="page-head">
-            <div>
-                <h1>{move || t_string!(i18n, admin.dashboard.greeting)} " " {first_name}</h1>
-                <p>{move || t_string!(i18n, admin.dashboard.intro)}</p>
-            </div>
-            <div class="actions">
-                <a class="btn btn-sm btn-ghost" href=move || Page::AdminAvailability.path(i18n.get_locale())>
-                    {move || t_string!(i18n, admin.dashboard.declare_availability)}
-                </a>
-                <a class="btn btn-sm" href=move || Page::AdminPresentations.path(i18n.get_locale())>
-                    {move || t_string!(i18n, admin.dashboard.new_presentation)}
-                </a>
-            </div>
-        </header>
+        <PageHead title lead=|locale| td_string!(locale, admin.dashboard.intro)>
+            <a class="btn btn-line" href=move || Page::AdminAvailability.path(i18n.get_locale())>
+                {move || t_string!(i18n, admin.dashboard.declare_availability)}
+            </a>
+            <a class="btn" href=move || Page::AdminPresentations.path(i18n.get_locale())>
+                {move || t_string!(i18n, admin.dashboard.new_presentation)}
+            </a>
+        </PageHead>
     }
 }

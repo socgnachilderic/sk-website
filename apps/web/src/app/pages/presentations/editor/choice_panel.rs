@@ -1,4 +1,5 @@
 use leptos::prelude::*;
+use leptos_icons::Icon;
 
 use super::Draft;
 use crate::app::pages::presentations::kind_label;
@@ -36,8 +37,11 @@ pub(super) fn ChoicePanel() -> impl IntoView {
     });
 
     view! {
-        <aside class="panel choice-panel">
-            <h2>{move || t_string!(i18n, presentations.choices_heading)}</h2>
+        <aside class="card choice-panel" aria-labelledby="choices-heading">
+            <header class="card-head">
+                <h2 id="choices-heading">{move || t_string!(i18n, presentations.choices_heading)}</h2>
+            </header>
+            <div class="scroll">
             {groups
                 .into_iter()
                 .map(|(kind, choices)| {
@@ -54,6 +58,7 @@ pub(super) fn ChoicePanel() -> impl IntoView {
                     }
                 })
                 .collect_view()}
+            </div>
         </aside>
     }
 }
@@ -78,17 +83,27 @@ fn ChoiceRow(choice: ChoiceView) -> impl IntoView {
             </span>
             <button
                 type="button"
-                class="link-button"
+                class="add"
                 disabled=chosen
-                on:click=move |_| draft.add(&choice)
-            >
-                {move || {
+                title=move || {
                     if chosen.get() {
                         t_string!(i18n, presentations.added)
                     } else {
                         t_string!(i18n, presentations.add)
                     }
-                }}
+                }
+                on:click=move |_| draft.add(&choice)
+            >
+                <Icon icon=Signal::derive(move || if chosen.get() { icondata_lu::LuCheck } else { icondata_lu::LuPlus }) />
+                <span class="sr-only">
+                    {move || {
+                        if chosen.get() {
+                            t_string!(i18n, presentations.added)
+                        } else {
+                            t_string!(i18n, presentations.add)
+                        }
+                    }}
+                </span>
             </button>
         </li>
     }

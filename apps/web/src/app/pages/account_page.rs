@@ -11,6 +11,7 @@ use crate::features::account::{
 };
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::browser;
+use crate::shared::components::{Card, PageHead};
 use crate::shared::hydration::use_hydrated;
 
 type AccountResource = Resource<Result<AccountView, ServerFnError>>;
@@ -180,17 +181,15 @@ fn AccountDesk(
     };
 
     view! {
-        <section class="panel">
-            <h1>{move || t_string!(i18n, account.heading)}</h1>
-        </section>
+        <PageHead title=Signal::derive(move || t_string!(i18n, account.heading).to_owned()) />
+        <div class="cards">
         // Recruiters come back by link or passkey, never by password.
         {if is_owner {
             view! { <PasswordForm has_password /> }.into_any()
         } else {
             view! { <MyPresentations /> }.into_any()
         }}
-        <section class="panel">
-            <h2>{move || t_string!(i18n, account.passkeys_heading)}</h2>
+        <Card heading=|locale| td_string!(locale, account.passkeys_heading)>
             <ul class="passkeys">
                 {passkeys
                     .into_iter()
@@ -221,30 +220,36 @@ fn AccountDesk(
                 }
             />
             <p class="done" role="status">{move || added.get().then(|| t_string!(i18n, account.passkey_added))}</p>
-        </section>
+        </Card>
         {is_owner
             .then(|| {
                 view! {
-                    <section class="panel">
-                        <h2>{move || t_string!(i18n, account.codes_heading)}</h2>
+                    <Card heading=|locale| td_string!(locale, account.codes_heading)>
                         <p>
                             {move || {
                                 t_string!(i18n, account.codes_left, count = &unused_codes.to_string()).to_string()
                             }}
                         </p>
                         <p class="hint">{move || t_string!(i18n, account.codes_warning)}</p>
-                        <button class="btn btn-ghost" type="button" on:click=renew>
+                        <button class="btn btn-line" type="button" on:click=renew>
                             {move || t_string!(i18n, account.renew_codes)}
                         </button>
                         <p class="failure" role="alert">
                             {move || failure.get().map(|failure| failure.message(i18n.get_locale()))}
                         </p>
-                    </section>
+                    </Card>
                 }
             })}
-        <button class="sign-out" type="button" on:click=leave>
-            {move || t_string!(i18n, account.sign_out)}
-        </button>
+        </div>
+        // The owner signs out from the workshop's account menu.
+        {(!is_owner)
+            .then(|| {
+                view! {
+                    <button class="sign-out" type="button" on:click=leave>
+                        {move || t_string!(i18n, account.sign_out)}
+                    </button>
+                }
+            })}
     }
 }
 
@@ -279,8 +284,7 @@ fn PasswordForm(has_password: bool) -> impl IntoView {
     };
 
     view! {
-        <section class="panel">
-            <h2>{move || t_string!(i18n, account.password_heading)}</h2>
+        <Card heading=|locale| td_string!(locale, account.password_heading)>
             <p>
                 {move || {
                     if has_password.get() { t_string!(i18n, account.password_set) } else { t_string!(i18n, account.password_none) }
@@ -313,7 +317,7 @@ fn PasswordForm(has_password: bool) -> impl IntoView {
                     _ => None,
                 }}
             </p>
-        </section>
+        </Card>
     }
 }
 
@@ -324,8 +328,11 @@ fn RecoveryCodes(codes: RwSignal<Option<Vec<String>>>) -> impl IntoView {
 
     view! {
         <Show when=move || codes.with(Option::is_some)>
-            <section class="panel codes" aria-live="polite">
-                <h2>{move || t_string!(i18n, account.new_codes_heading)}</h2>
+            <section class="card codes" aria-live="polite">
+                <header class="card-head">
+                    <h2>{move || t_string!(i18n, account.new_codes_heading)}</h2>
+                </header>
+                <div class="card-body">
                 <p>{move || t_string!(i18n, account.new_codes_body)}</p>
                 <ol>
                     {move || {
@@ -340,6 +347,7 @@ fn RecoveryCodes(codes: RwSignal<Option<Vec<String>>>) -> impl IntoView {
                 <button class="btn" type="button" on:click=move |_| browser::print()>
                     {move || t_string!(i18n, account.print)}
                 </button>
+                </div>
             </section>
         </Show>
     }

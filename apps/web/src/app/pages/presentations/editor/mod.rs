@@ -16,13 +16,14 @@ use leptos_router::hooks::use_params_map;
 
 use self::choice_panel::ChoicePanel;
 use self::draft::Draft;
-use self::heading_fields::HeadingFields;
+use self::heading_fields::{HookField, TitleFields};
 use self::invitations::InvitationsPanel;
 use self::selection_card::SelectionCard;
 use crate::app::layout::{Section, Workshop};
 use crate::app::routes::Page;
 use crate::features::presentations::{EditorView, fetch_presentation_editor, save_presentation};
 use crate::i18n::{t_string, td_string, use_i18n};
+use crate::shared::components::PageHead;
 use crate::shared::hydration::use_hydrated;
 
 #[component]
@@ -39,25 +40,28 @@ pub(crate) fn PresentationEditorPage() -> impl IntoView {
         |(lang, id)| fetch_presentation_editor(lang.code().to_owned(), id),
     );
     let reload = Callback::new(move |()| editor.refetch());
+    // The breadcrumb ends on the presentation's title, once read.
+    let leaf = RwSignal::new(String::new());
 
     view! {
         <Workshop
             section=Section::Presentations
             title=|locale, name| td_string!(locale, presentations.title, name = name).to_string()
+            leaf=leaf
             wide=true
         >
             <Transition>
                 {move || Suspend::new(async move {
                     let view = match editor.await.ok()? {
-                        Some(editor) => view! { <Editor editor reload /> }.into_any(),
+                        Some(editor) => view! { <Editor editor reload leaf /> }.into_any(),
                         None => {
                             view! {
-                                <section class="panel">
-                                    <h1>{move || t_string!(i18n, presentations.not_found)}</h1>
-                                    <a class="back" href=move || Page::AdminPresentations.path(i18n.get_locale())>
-                                        {move || t_string!(i18n, presentations.back)}
-                                    </a>
-                                </section>
+                                <PageHead title=Signal::derive(move || {
+                                    t_string!(i18n, presentations.not_found).to_owned()
+                                }) />
+                                <a class="more-link" href=move || Page::AdminPresentations.path(i18n.get_locale())>
+                                    {move || t_string!(i18n, presentations.back)}
+                                </a>
                             }
                                 .into_any()
                         }
@@ -76,10 +80,13 @@ fn Editor(
     /// Reads the presentation again, after its language changed: the
     /// choices are named in it.
     reload: Callback<()>,
+    /// The end of the breadcrumb.
+    leaf: RwSignal<String>,
 ) -> impl IntoView {
     let i18n = use_i18n();
     let draft = Draft::new(editor);
     provide_context(draft);
+    Effect::new(move |_| leaf.set(draft.title.get()));
     let hydrated = use_hydrated();
     let pending = RwSignal::new(false);
     let outcome = RwSignal::new(None::<bool>);
@@ -109,40 +116,50 @@ fn Editor(
     };
 
     view! {
-        <div class="composer">
-            <form class="panel composer-main" on:submit=save>
-                <a class="back" href=move || Page::AdminPresentations.path(i18n.get_locale())>
-                    {move || t_string!(i18n, presentations.back)}
-                </a>
-                <h1 class="composer-title">{move || draft.title.get()}</h1>
-                <HeadingFields />
-                <h2>{move || t_string!(i18n, presentations.chosen_heading)}</h2>
-                <ol class="selections">
-                    <For
-                        each=move || draft.selections.get()
-                        key=Draft::key
-                        let(selection)
-                    >
-                        <SelectionCard selection />
-                    </For>
-                </ol>
-                <p class="hint" class:hidden=move || !draft.selections.with(Vec::is_empty)>
-                    {move || t_string!(i18n, presentations.chosen_empty)}
+        <header class="page-head composer-head">
+            <div>
+                <TitleFields />
+            </div>
+            <div class="actions">
+                <p class="done" role="status">
+                    {move || (outcome.get() == Some(true)).then(|| t_string!(i18n, presentations.saved))}
                 </p>
-                <div class="composer-save">
-                    <button class="btn" type="submit" disabled=move || pending.get() || !hydrated.get()>
-                        {move || t_string!(i18n, presentations.save)}
-                    </button>
-                    <p class="done" role="status">
-                        {move || (outcome.get() == Some(true)).then(|| t_string!(i18n, presentations.saved))}
-                    </p>
-                    <p class="failure" role="alert">
-                        {move || (outcome.get() == Some(false)).then(|| t_string!(i18n, presentations.failed))}
-                    </p>
-                </div>
-            </form>
+                <p class="failure" role="alert">
+                    {move || (outcome.get() == Some(false)).then(|| t_string!(i18n, presentations.failed))}
+                </p>
+                <button class="btn" type="submit" form="composer" disabled=move || pending.get() || !hydrated.get()>
+                    {move || t_string!(i18n, presentations.save)}
+                </button>
+            </div>
+        </header>
+        <div class="workbench">
             <ChoicePanel />
+            <div class="compose">
+                <form class="compose-form" id="composer" on:submit=save>
+                    <HookField />
+                    <section class="card" aria-labelledby="chosen-heading">
+                        <header class="card-head">
+                            <h2 id="chosen-heading">{move || t_string!(i18n, presentations.chosen_heading)}</h2>
+                            <span class="card-note">{move || draft.selections.with(Vec::len)}</span>
+                        </header>
+                        <div class="card-body">
+                            <ol class="selections">
+                                <For
+                                    each=move || draft.selections.get()
+                                    key=Draft::key
+                                    let(selection)
+                                >
+                                    <SelectionCard selection />
+                                </For>
+                            </ol>
+                            <p class="hint" class:hidden=move || !draft.selections.with(Vec::is_empty)>
+                                {move || t_string!(i18n, presentations.chosen_empty)}
+                            </p>
+                        </div>
+                    </section>
+                </form>
+                <InvitationsPanel presentation=draft.id.get_value() />
+            </div>
         </div>
-        <InvitationsPanel presentation=draft.id.get_value() />
     }
 }

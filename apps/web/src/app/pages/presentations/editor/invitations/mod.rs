@@ -30,8 +30,11 @@ pub(super) fn InvitationsPanel(
     let reload = Callback::new(move |()| invitations.refetch());
 
     view! {
-        <section class="panel invitations" aria-labelledby="invitations-heading">
-            <h2 id="invitations-heading">{move || t_string!(i18n, invitations.heading)}</h2>
+        <section class="card invitations" aria-labelledby="invitations-heading">
+            <header class="card-head">
+                <h2 id="invitations-heading">{move || t_string!(i18n, invitations.heading)}</h2>
+            </header>
+            <div class="card-body">
             <p class="hint">{move || t_string!(i18n, invitations.body)}</p>
             <InviteForm presentation=id.get_value() reload />
             <Transition>
@@ -54,6 +57,7 @@ pub(super) fn InvitationsPanel(
                         .into_any()
                 })}
             </Transition>
+            </div>
         </section>
     }
 }

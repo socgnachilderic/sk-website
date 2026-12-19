@@ -6,6 +6,7 @@ use crate::features::availability::{
     AvailabilityView, Status, fetch_admin_availabilities, state_availability,
 };
 use crate::i18n::{t_string, td_string, use_i18n};
+use crate::shared::components::PageHead;
 use crate::shared::hydration::use_hydrated;
 
 /// The owner states their availability for a new position and for a mission.
@@ -23,23 +24,27 @@ pub(crate) fn AdminAvailabilityPage() -> impl IntoView {
             section=Section::Availability
             title=|locale, name| td_string!(locale, admin.availability_title, name = name).to_string()
         >
-            <section class="panel">
-                <h1>{move || t_string!(i18n, admin.availability_heading)}</h1>
-                <p>{move || t_string!(i18n, admin.availability_body)}</p>
-            </section>
-            <Suspense>
+            <PageHead
+                title=Signal::derive(move || t_string!(i18n, admin.availability_heading).to_owned())
+                lead=|locale| td_string!(locale, admin.availability_body)
+            />
+            <Transition>
                 {move || Suspend::new(async move {
                     availabilities
                         .await
                         .map(|availabilities| {
-                            availabilities
-                                .into_iter()
-                                .map(|availability| view! { <AvailabilityForm availability /> })
-                                .collect_view()
+                            view! {
+                                <div class="cards">
+                                    {availabilities
+                                        .into_iter()
+                                        .map(|availability| view! { <AvailabilityForm availability /> })
+                                        .collect_view()}
+                                </div>
+                            }
                         })
                         .ok()
                 })}
-            </Suspense>
+            </Transition>
         </Workshop>
     }
 }
@@ -77,9 +82,19 @@ fn AvailabilityForm(availability: AvailabilityView) -> impl IntoView {
     };
 
     view! {
-        <form class="panel availability-form" on:submit=save>
+        <form class="card availability-form" on:submit=save>
+            <header class="card-head">
+                <h2 aria-hidden="true">{move || kind.label(i18n.get_locale())}</h2>
+                <span class="card-note">
+                    {move || match updated.get() {
+                        Some(day) => t_string!(i18n, availability.updated, date = &day.written(i18n.get_locale())).to_string(),
+                        None => t_string!(i18n, admin.never_stated).to_owned(),
+                    }}
+                </span>
+            </header>
+            <div class="card-body">
             <fieldset>
-                <legend>{move || kind.label(i18n.get_locale())}</legend>
+                <legend class="sr-only">{move || kind.label(i18n.get_locale())}</legend>
                 {Status::ALL
                     .into_iter()
                     .map(|status| {
@@ -105,12 +120,6 @@ fn AvailabilityForm(availability: AvailabilityView) -> impl IntoView {
                     })
                     .collect_view()}
             </fieldset>
-            <p class="hint">
-                {move || match updated.get() {
-                    Some(day) => t_string!(i18n, availability.updated, date = &day.written(i18n.get_locale())).to_string(),
-                    None => t_string!(i18n, admin.never_stated).to_owned(),
-                }}
-            </p>
             <button class="btn" type="submit" disabled=move || pending.get() || !hydrated.get() || chosen.get().is_none()>
                 {move || t_string!(i18n, admin.save)}
             </button>
@@ -126,6 +135,7 @@ fn AvailabilityForm(availability: AvailabilityView) -> impl IntoView {
                     _ => None,
                 }}
             </p>
+            </div>
         </form>
     }
 }

@@ -7,6 +7,7 @@ mod editor;
 mod list_page;
 mod new_form;
 mod presentation_row;
+mod row_actions;
 
 pub(crate) use editor::PresentationEditorPage;
 pub(crate) use list_page::PresentationsPage;

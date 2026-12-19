@@ -1,9 +1,8 @@
 {
   "presentations": {
     "title": "Présentations · {{ name }}",
-    "sheet": "SKC · planche 00 / présentations",
-    "heading": "Mes présentations",
-    "body": "Une présentation choisit dans le catalogue et les projets ce qu'un recruteur verra, dans l'ordre et avec les mots du poste visé.",
+    "heading": "Présentations",
+    "body": "Une présentation par candidature\u00a0: les éléments du CV et les projets choisis pour le poste, racontés pour lui. L'envoyer la fige telle quelle pour le recruteur.",
     "new_heading": "Nouvelle présentation",
     "title_label": "Titre",
     "title_placeholder": "Backend chez Acme",
@@ -12,8 +11,6 @@
     "language_en": "Anglais",
     "create": "Créer",
     "empty": "Aucune présentation pour l'instant.",
-    "count": "{{ count }} élément(s)",
-    "edit": "Modifier",
     "duplicate": "Dupliquer",
     "copy_title": "{{ title }} (copie)",
     "delete": "Supprimer",
@@ -45,7 +42,17 @@
       "skill": "Compétences",
       "certification": "Certifications",
       "project": "Projets"
-    }
+    },
+    "col_title": "Titre",
+    "col_language": "Langue",
+    "col_items": "Éléments",
+    "col_actions": "Actions",
+    "no_hook": "Pas encore d'accroche",
+    "tip": "Pour une candidature proche, dupliquez une présentation plutôt que de repartir de zéro.",
+    "total": "{{ count }} présentation(s)",
+    "duplicate_named": "Dupliquer «\u202f{{ title }}\u202f»",
+    "delete_named": "Supprimer «\u202f{{ title }}\u202f»",
+    "cancel": "Annuler"
   },
   "presentation": {
     "title": "{{ title }} · {{ name }}",

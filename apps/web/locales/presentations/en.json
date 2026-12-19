@@ -1,9 +1,8 @@
 {
   "presentations": {
     "title": "Presentations · {{ name }}",
-    "sheet": "SKC · sheet 00 / presentations",
-    "heading": "My presentations",
-    "body": "A presentation picks from the catalogue and the projects what a recruiter will see, in order and in the words of the position aimed at.",
+    "heading": "Presentations",
+    "body": "One presentation per application: the résumé items and projects chosen for the position, told for it. Sending it freezes it as it is for the recruiter.",
     "new_heading": "New presentation",
     "title_label": "Title",
     "title_placeholder": "Backend at Acme",
@@ -12,8 +11,6 @@
     "language_en": "English",
     "create": "Create",
     "empty": "No presentation yet.",
-    "count": "{{ count }} item(s)",
-    "edit": "Edit",
     "duplicate": "Duplicate",
     "copy_title": "{{ title }} (copy)",
     "delete": "Delete",
@@ -45,7 +42,17 @@
       "skill": "Skills",
       "certification": "Certifications",
       "project": "Projects"
-    }
+    },
+    "col_title": "Title",
+    "col_language": "Language",
+    "col_items": "Items",
+    "col_actions": "Actions",
+    "no_hook": "No hook yet",
+    "tip": "For a similar application, duplicate a presentation rather than starting over.",
+    "total": "{{ count }} presentation(s)",
+    "duplicate_named": "Duplicate “{{ title }}”",
+    "delete_named": "Delete “{{ title }}”",
+    "cancel": "Cancel"
   },
   "presentation": {
     "title": "{{ title }} · {{ name }}",

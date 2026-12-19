@@ -79,19 +79,19 @@ pub(super) fn InvitationRow(invitation: InvitationView, reload: Callback<()>) ->
             <span class=state_class>{move || state_label(i18n.get_locale(), &state)}</span>
             <InvitationHistory invited expires opened views last_view />
             <div class="invitation-actions">
-                <a class="btn btn-ghost" href=move || Detail::Presentation.path(i18n.get_locale(), &sent)>
+                <a class="btn btn-line" href=move || Detail::Presentation.path(i18n.get_locale(), &sent)>
                     {move || t_string!(i18n, invitations.preview)}
                 </a>
                 {live.then(|| view! {
-                    <button class="btn btn-ghost" type="button" disabled=busy on:click=move |_| act(Action::Resend)>
+                    <button class="btn btn-line" type="button" disabled=busy on:click=move |_| act(Action::Resend)>
                         {move || t_string!(i18n, invitations.resend)}
                     </button>
-                    <button class="btn btn-ghost danger" type="button" disabled=busy on:click=move |_| act(Action::Revoke)>
+                    <button class="btn btn-line danger" type="button" disabled=busy on:click=move |_| act(Action::Revoke)>
                         {move || t_string!(i18n, invitations.revoke)}
                     </button>
                 })}
                 <button
-                    class="btn btn-ghost"
+                    class="btn btn-line"
                     type="button"
                     aria-expanded=move || extending.get().to_string()
                     on:click=move |_| extending.update(|open| *open = !*open)

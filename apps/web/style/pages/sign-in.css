@@ -69,12 +69,12 @@
     color: var(--ink-2);
   }
 
-  .field {
+  .access .field {
     position: relative;
     display: block;
     width: 100%;
   }
-  .field input:not([type="radio"]) {
+  .access .field input:not([type="radio"]) {
     padding-left: 44px;
   }
   .field-icon,
@@ -96,7 +96,7 @@
     width: 18px;
     height: 18px;
   }
-  .field:focus-within .field-icon {
+  .access .field:focus-within .field-icon {
     color: var(--ink);
   }
   .field-toggle {
@@ -111,7 +111,7 @@
     background: var(--tint);
     color: var(--ink);
   }
-  .field:has(.field-toggle) input {
+  .access .field:has(.field-toggle) input {
     padding-right: 48px;
   }
 
