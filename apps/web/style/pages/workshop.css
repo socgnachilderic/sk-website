@@ -514,7 +514,7 @@
     pointer-events: none;
     background:
       linear-gradient(var(--line), var(--line)) bottom / 100% 1px no-repeat,
-      :where(.workshop) repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 8px) bottom / 100% 4px no-repeat,
+      repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 8px) bottom / 100% 4px no-repeat,
       repeating-linear-gradient(90deg, var(--ink-2) 0 1px, transparent 1px 40px) bottom / 100% 7px no-repeat;
   }
   /* Its cursor follows the reading of the page. */

@@ -1,12 +1,12 @@
 use leptos::prelude::*;
 use leptos_icons::Icon;
 
-use super::todo::{quoted, short};
+use super::todo::quoted;
 use crate::app::routes::Page;
 use crate::features::dashboard::{EntryView, Event};
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::hydration::use_hydrated;
-use crate::shared::i18n::{Date, Moment};
+use crate::shared::i18n::Moment;
 
 /// What happened lately, the latest first: visits, invitations, freezes.
 #[component]
@@ -45,7 +45,7 @@ pub(super) fn Journal(journal: Vec<EntryView>, now: Moment) -> impl IntoView {
                                             <b>
                                                 {move || {
                                                     let shown = hydrated.get();
-                                                    day(entry.at.shown(shown).day, now.shown(shown).day, i18n.get_locale())
+                                                    entry.at.shown(shown).day.relative(now.shown(shown).day, i18n.get_locale())
                                                 }}
                                             </b>
                                             {move || entry.at.shown(hydrated.get()).time()}
@@ -63,15 +63,6 @@ pub(super) fn Journal(journal: Vec<EntryView>, now: Moment) -> impl IntoView {
                     .into_any()
             }}
         </section>
-    }
-}
-
-/// « Auj. », « Hier », else the day briefly, on the reader's calendar.
-fn day(day: Date, today: Date, locale: Locale) -> String {
-    match today.epoch_days() - day.epoch_days() {
-        0 => td_string!(locale, admin.dashboard.journal.today).to_owned(),
-        1 => td_string!(locale, admin.dashboard.journal.yesterday).to_owned(),
-        _ => short(day),
     }
 }
 

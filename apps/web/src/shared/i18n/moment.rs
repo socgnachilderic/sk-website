@@ -26,6 +26,25 @@ const MINUTE: i64 = 60_000;
 const DAY: i64 = 24 * 60 * MINUTE;
 
 impl Moment {
+    /// The present moment, by the browser's clock or the server's.
+    #[cfg(feature = "hydrate")]
+    pub(crate) fn now() -> Self {
+        #[allow(
+            clippy::cast_possible_truncation,
+            reason = "milliseconds since 1970 fit an i64 for ages"
+        )]
+        Self(js_sys::Date::now() as i64)
+    }
+
+    /// The present moment, by the browser's clock or the server's.
+    #[cfg(not(feature = "hydrate"))]
+    pub(crate) fn now() -> Self {
+        let since = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap_or_default();
+        Self(i64::try_from(since.as_millis()).unwrap_or(i64::MAX))
+    }
+
     /// The moment in UTC.
     pub(crate) fn utc(self) -> Clock {
         self.shifted(0)

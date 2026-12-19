@@ -26,7 +26,8 @@ use portfolio_infrastructure::postgres::PgPortfolioRepository;
 use resume_application::catalogue::{GetProfileHandler, GetResumeHandler};
 use resume_application::presentation::{PresentationCommandHandler, PresentationQueryHandler};
 use resume_application::sent::{
-    FreezePresentationHandler, ReadSentPresentationHandler, RecordReadingHandler,
+    FreezePresentationHandler, PreviewPresentationHandler, ReadSentPresentationHandler,
+    RecordReadingHandler,
 };
 use resume_application::{GetAvailabilitiesHandler, StateAvailabilityHandler};
 use resume_infrastructure::postgres::{
@@ -93,6 +94,7 @@ pub struct AppState {
         Arc<PresentationCommandHandler<Presentations, Catalogue, PortfolioProjects>>,
     pub(crate) freeze_presentation:
         Arc<FreezePresentationHandler<Presentations, Catalogue, PortfolioProjects, Snapshots>>,
+    pub(crate) preview_presentation: Arc<PreviewPresentationHandler<Catalogue, PortfolioProjects>>,
     pub(crate) read_sent_presentation: Arc<ReadSentPresentationHandler<Snapshots, InvitedReaders>>,
     pub(crate) record_reading: Arc<RecordReadingHandler<Snapshots, InvitedReaders>>,
     pub(crate) count_page_view: Arc<CountPageViewHandler<PgTrafficRepository>>,
@@ -191,6 +193,10 @@ impl AppState {
             )),
             compose_presentation: Arc::new(PresentationCommandHandler::new(
                 presentations.clone(),
+                catalogue.clone(),
+                projects.clone(),
+            )),
+            preview_presentation: Arc::new(PreviewPresentationHandler::new(
                 catalogue.clone(),
                 projects.clone(),
             )),

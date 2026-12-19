@@ -8,15 +8,18 @@ pub(crate) struct InvitationView {
     pub(crate) id: String,
     /// The presentation as it was sent: the address the recruiter opens.
     pub(crate) sent: String,
+    /// The presentation it was sent from, while it exists.
+    pub(crate) presentation: Option<String>,
+    /// The presentation's title when it was sent.
+    pub(crate) label: String,
     pub(crate) recruiter: String,
     pub(crate) email: String,
     pub(crate) company: Option<String>,
     pub(crate) invited: Date,
     pub(crate) expires: Date,
     pub(crate) opened: Option<Date>,
-    /// How many times the recruiter read it.
-    pub(crate) views: usize,
-    pub(crate) last_view: Option<Moment>,
+    /// Each time the recruiter read it, the earliest first.
+    pub(crate) visits: Vec<Moment>,
     /// They came back within the last week.
     pub(crate) recent: bool,
     /// The time they spent on each part, in reading order.
@@ -69,6 +72,20 @@ impl InvitationView {
     /// Whether the recruiter may read it now.
     pub(crate) fn is_live(&self) -> bool {
         matches!(self.state.as_str(), "sent" | "opened")
+    }
+
+    /// Whether `query` names the recruiter, their company or their address.
+    pub(crate) fn matches(&self, query: &str) -> bool {
+        let query = query.trim().to_lowercase();
+        query.is_empty()
+            || [
+                Some(self.recruiter.as_str()),
+                self.company.as_deref(),
+                Some(self.email.as_str()),
+            ]
+            .into_iter()
+            .flatten()
+            .any(|text| text.to_lowercase().contains(&query))
     }
 }
 
@@ -143,20 +160,38 @@ pub(crate) enum SentView {
 #[cfg(feature = "ssr")]
 mod convert {
     use resume_application::sent::SentPresentationDto;
-    use resume_domain::SentSection;
+    use resume_domain::{SentSection, SnapshotContent};
 
     use super::{SentPart, SentPresentationView};
     use crate::shared::i18n::Date;
 
     impl From<SentPresentationDto> for SentPresentationView {
         fn from(dto: SentPresentationDto) -> Self {
-            let content = dto.content;
+            Self::of(
+                dto.id,
+                dto.title,
+                dto.language.code().to_owned(),
+                Date::from(dto.sent_at),
+                dto.content,
+            )
+        }
+    }
+
+    impl SentPresentationView {
+        /// `content` as the recruiter reads it.
+        pub(crate) fn of(
+            id: String,
+            title: String,
+            language: String,
+            sent: Date,
+            content: SnapshotContent,
+        ) -> Self {
             let profile = content.profile;
             Self {
-                id: dto.id,
-                title: dto.title,
-                language: dto.language.code().to_owned(),
-                sent: Date::from(dto.sent_at),
+                id,
+                title,
+                language,
+                sent,
                 hook: content.hook,
                 profile_title: profile.as_ref().map(|profile| profile.title.clone()),
                 profile_tagline: profile.as_ref().map(|profile| profile.tagline.clone()),

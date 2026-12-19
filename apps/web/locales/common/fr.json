@@ -101,7 +101,9 @@
       "confirm": "Valider",
       "previous": "Précédent",
       "next": "Suivant"
-    }
+    },
+    "today": "Aujourd'hui",
+    "yesterday": "Hier"
   },
   "months": {
     "m01": "janv.",

@@ -32,8 +32,12 @@ pub(crate) fn PageMeta(
         Signal::derive(move || t_string!(i18n, meta.share_description).to_owned())
     });
 
+    // The head is written once the page is done: a frame that was redrawn
+    // meanwhile has dropped its title, which then reads as nothing.
+    let text = move || title.try_get().unwrap_or_default();
+
     view! {
-        <Title text=title />
+        <Title text />
         <Meta name="description" content=description />
         {match (page, detail) {
             (Some(page), _) => {

@@ -1,24 +1,26 @@
 use leptos::prelude::*;
 use leptos_icons::Icon;
 
+use super::list_state::ListState;
 use super::new_form::NewPresentationForm;
-use super::presentation_row::PresentationRow;
+use super::presentation_table::PresentationTable;
 use crate::app::layout::{Section, Workshop};
-use crate::features::presentations::fetch_presentations;
+use crate::features::presentations::fetch_presentation_lines;
 use crate::i18n::{t_string, td_string, use_i18n};
-use crate::shared::components::PageHead;
+use crate::shared::components::{EmptyState, PageHead};
 
-/// Every presentation, the latest changed first, in a schedule; the page's
+/// Every presentation in a table the owner filters and sorts; the page's
 /// action opens the form that starts a new one.
 #[component]
 pub(crate) fn PresentationsPage() -> impl IntoView {
     let i18n = use_i18n();
-    let list = Resource::new(
+    let lines = Resource::new(
         move || i18n.get_locale(),
-        |lang| fetch_presentations(lang.code().to_owned()),
+        |lang| fetch_presentation_lines(lang.code().to_owned()),
     );
-    let changed = Callback::new(move |()| list.refetch());
+    let changed = Callback::new(move |()| lines.refetch());
     let creating = RwSignal::new(false);
+    let state = ListState::new();
 
     view! {
         <Workshop
@@ -45,43 +47,21 @@ pub(crate) fn PresentationsPage() -> impl IntoView {
             </Show>
             <Transition>
                 {move || Suspend::new(async move {
-                    let presentations = list.await.ok()?;
-                    let total = presentations.len();
-                    let view = if presentations.is_empty() {
+                    let lines = lines.await.ok()?;
+                    let view = if lines.is_empty() {
                         view! {
-                            <p class="card empty-card">{move || t_string!(i18n, presentations.empty)}</p>
+                            <EmptyState
+                                title=Signal::derive(move || t_string!(i18n, presentations.empty_title).to_owned())
+                                body=Signal::derive(move || t_string!(i18n, presentations.empty).to_owned())
+                            >
+                                <button class="btn btn-line" type="button" on:click=move |_| creating.set(true)>
+                                    {move || t_string!(i18n, presentations.new_heading)}
+                                </button>
+                            </EmptyState>
                         }
                             .into_any()
                     } else {
-                        view! {
-                            <section class="card">
-                                <div class="table-wrap">
-                                    <table class="schedule">
-                                        <thead>
-                                            <tr>
-                                                <th scope="col">{move || t_string!(i18n, presentations.col_title)}</th>
-                                                <th scope="col" class="hide-sm">{move || t_string!(i18n, presentations.col_language)}</th>
-                                                <th scope="col" class="num hide-sm">{move || t_string!(i18n, presentations.col_items)}</th>
-                                                <th scope="col">
-                                                    <span class="sr-only">{move || t_string!(i18n, presentations.col_actions)}</span>
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {presentations
-                                                .into_iter()
-                                                .map(|presentation| view! { <PresentationRow presentation changed /> })
-                                                .collect_view()}
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <footer class="table-foot">
-                                    <span>{move || t_string!(i18n, presentations.total, count = total).to_string()}</span>
-                                    <span class="hide-sm">{move || t_string!(i18n, presentations.tip)}</span>
-                                </footer>
-                            </section>
-                        }
-                            .into_any()
+                        view! { <PresentationTable lines state changed /> }.into_any()
                     };
                     Some(view)
                 })}

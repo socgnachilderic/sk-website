@@ -311,20 +311,9 @@
     align-items: center;
     gap: 2px;
   }
-  :where(.desk) .ghost.danger:hover:not(:disabled),
-  :where(.desk) .ghost.danger.confirming {
+  :where(.desk) .ghost.danger:hover:not(:disabled) {
     background: color-mix(in oklab, var(--accent) 10%, transparent);
     color: var(--accent-ink);
-  }
-  :where(.desk) .ghost.danger.confirming {
-    width: auto;
-    gap: 8px;
-    padding: 0 12px;
-    border-radius: 999px;
-    font: 600 13px/1 var(--font-sans);
-  }
-  :where(.desk) .confirm-label:empty {
-    display: none;
   }
 
   @media (max-width: 760px) {

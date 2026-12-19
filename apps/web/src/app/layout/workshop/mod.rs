@@ -19,6 +19,7 @@ use crate::features::account::{DeskAccess, fetch_desk_access};
 use crate::features::profile::OwnerIdentity;
 use crate::i18n::{Locale, t_string, use_i18n};
 use crate::shared::browser;
+use crate::shared::components::{ToastShelf, Toaster};
 use cartouche::Cartouche;
 use nomenclature::Nomenclature;
 pub(crate) use section::Section;
@@ -130,6 +131,7 @@ fn Bench(
     });
     on_cleanup(move || escape.remove());
     provide_context(owner.clone());
+    Toaster::provide();
 
     view! {
         <PageMeta title page=None />
@@ -144,6 +146,10 @@ fn Bench(
                 </main>
             </div>
             <div class="scrim" aria-hidden="true" on:click=move |_| drawer.set(false)></div>
+            <ToastShelf
+                undo_label=Signal::derive(move || t_string!(i18n, admin.undo).to_owned())
+                close_label=Signal::derive(move || t_string!(i18n, admin.close).to_owned())
+            />
         </div>
     }
 }

@@ -6,13 +6,29 @@ use crate::app::layout::{PUBLIC_EMAIL, mail_to};
 use crate::features::invitations::SentPresentationView;
 use crate::i18n::{t_string, use_i18n};
 
-/// The presentation as it was sent: the hook, the profile, then the chosen
-/// parts in their order. It prints like the résumé.
+/// The presentation as it was sent, measured as the recruiter reads it,
+/// with the note that says so.
 #[component]
 pub(super) fn SentSheet(presentation: SentPresentationView, name: String) -> impl IntoView {
     let i18n = use_i18n();
+    let id = presentation.id.clone();
+    let note_name = name.clone();
+    provide_context(ReadSnapshot(id.clone()));
+    view! {
+        <SentPaper presentation name />
+        <ReadingTracker snapshot=id />
+        <p class="sent-note">{move || t_string!(i18n, presentation.tracking_note, name = &note_name).to_string()}</p>
+    }
+}
+
+/// The presentation as the recruiter reads it: the hook, the profile, then
+/// the chosen parts in their order. It prints like the résumé; the editor
+/// shows it as its preview.
+#[component]
+pub(crate) fn SentPaper(presentation: SentPresentationView, name: String) -> impl IntoView {
+    let i18n = use_i18n();
     let SentPresentationView {
-        id,
+        id: _,
         title,
         language,
         sent,
@@ -22,8 +38,6 @@ pub(super) fn SentSheet(presentation: SentPresentationView, name: String) -> imp
         profile_summary,
         parts,
     } = presentation;
-    let note_name = name.clone();
-    provide_context(ReadSnapshot(id.clone()));
     view! {
         <article class="resume-sheet sent-sheet" lang=language>
             <header class="resume-head">
@@ -56,7 +70,5 @@ pub(super) fn SentSheet(presentation: SentPresentationView, name: String) -> imp
                 </ol>
             </section>
         </article>
-        <ReadingTracker snapshot=id />
-        <p class="sent-note">{move || t_string!(i18n, presentation.tracking_note, name = &note_name).to_string()}</p>
     }
 }

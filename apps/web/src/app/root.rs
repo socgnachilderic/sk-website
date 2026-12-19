@@ -5,7 +5,7 @@ use leptos_router::{Lazy, SsrMode, path};
 
 use super::layout::{DraftingAids, RouteProgress};
 use super::lazy_pages::{
-    AccountRoute, AvailabilityRoute, DashboardRoute, LegalRoute, MethodRoute,
+    AccountRoute, AvailabilityRoute, DashboardRoute, InvitationsRoute, LegalRoute, MethodRoute,
     PresentationEditorRoute, PresentationRoute, PresentationsRoute, PrivacyRoute, ReadingRoute,
     SetUpRoute, SignInRoute, TechnologyRoute,
 };
@@ -157,6 +157,16 @@ pub fn App() -> impl IntoView {
                         <Route
                             path=path!("/en/admin/presentations")
                             view={Lazy::<PresentationsRoute>::new()}
+                            ssr=SsrMode::Async
+                        />
+                        <Route
+                            path=path!("/fr/admin/invitations")
+                            view={Lazy::<InvitationsRoute>::new()}
+                            ssr=SsrMode::Async
+                        />
+                        <Route
+                            path=path!("/en/admin/invitations")
+                            view={Lazy::<InvitationsRoute>::new()}
                             ssr=SsrMode::Async
                         />
                         <Route

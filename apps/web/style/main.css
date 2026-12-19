@@ -17,6 +17,8 @@
 @import "./components/combobox.css";
 @import "./components/date-picker.css";
 @import "./components/search-menu.css";
+@import "./components/tables.css";
+@import "./components/side-panel.css";
 @import "./pages/desk.css";
 @import "./pages/workshop.css";
 @import "./pages/dashboard.css";

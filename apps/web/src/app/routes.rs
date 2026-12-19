@@ -51,10 +51,11 @@ pub(crate) enum Page {
     AdminAvailability,
     /// The presentations the owner prepares for applications.
     AdminPresentations,
+    AdminInvitations,
 }
 
 impl Page {
-    pub(crate) const ALL: [Self; 13] = [
+    pub(crate) const ALL: [Self; 14] = [
         Self::Home,
         Self::Projects,
         Self::Resume,
@@ -68,6 +69,7 @@ impl Page {
         Self::Account,
         Self::AdminAvailability,
         Self::AdminPresentations,
+        Self::AdminInvitations,
     ];
 
     pub(crate) fn path(self, lang: Locale) -> &'static str {
@@ -98,6 +100,8 @@ impl Page {
             (Self::AdminAvailability, Locale::en) => "/en/admin/availability",
             (Self::AdminPresentations, Locale::fr) => "/fr/admin/presentations",
             (Self::AdminPresentations, Locale::en) => "/en/admin/presentations",
+            (Self::AdminInvitations, Locale::fr) => "/fr/admin/invitations",
+            (Self::AdminInvitations, Locale::en) => "/en/admin/invitations",
         }
     }
 

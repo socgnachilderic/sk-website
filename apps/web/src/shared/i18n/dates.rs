@@ -24,6 +24,20 @@ impl Date {
         )
         .to_string()
     }
+
+    /// « 16.12 », as tables write a day of the year.
+    pub(crate) fn short(self) -> String {
+        format!("{:02}.{:02}", self.day, self.month)
+    }
+
+    /// « Aujourd'hui », « Hier », or the day written short.
+    pub(crate) fn relative(self, today: Self, locale: Locale) -> String {
+        match today.epoch_days() - self.epoch_days() {
+            0 => td_string!(locale, dates.today).to_owned(),
+            1 => td_string!(locale, dates.yesterday).to_owned(),
+            _ => self.short(),
+        }
+    }
 }
 
 impl Date {

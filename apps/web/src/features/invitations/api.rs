@@ -46,76 +46,29 @@ fn end_of(day: &str) -> Result<chrono::DateTime<chrono::Utc>, ServerFnError> {
         .ok_or_else(|| ServerFnError::new("a day is expected: YYYY-MM-DD"))
 }
 
-/// The invitations to what was sent from a presentation, the latest first.
+/// Every invitation, the latest first, or only those to what was sent
+/// from `presentation`.
 #[server]
 pub(crate) async fn fetch_invitations(
     language: String,
-    presentation: String,
+    presentation: Option<String>,
 ) -> Result<Vec<InvitationView>, ServerFnError> {
-    use identity_application::invitations::ListInvitations;
-    use resume_application::sent::ListSent;
-    use sk_kernel::QueryHandler;
-
-    use super::SpotRead;
-    use crate::server::session::{app_state, owner_or_sign_in};
-    use crate::shared::i18n::{Date, Moment};
+    use crate::server::applications::applications;
+    use crate::server::session::owner_or_sign_in;
 
     let actor = owner_or_sign_in(&language).await?;
-    let state = app_state()?;
-    let now = chrono::Utc::now();
-    let sent = state
-        .read_sent_presentation
-        .handle(ListSent {
-            actor: actor.clone(),
-            presentation,
-        })
-        .await
-        .map_err(|error| {
-            tracing::error!(?error, "cannot list what was sent");
-            ServerFnError::new("cannot list what was sent")
-        })?;
-    let resources = sent.iter().map(|sent| sent.id).collect();
-    // Who read each version sent, and when: the latest first.
-    let views_of = |resource: uuid::Uuid, account: uuid::Uuid| {
-        sent.iter()
-            .filter(move |sent| sent.id == resource)
-            .flat_map(|sent| &sent.views)
-            .filter(move |view| view.account == account)
-            .map(|view| view.viewed_at)
-    };
-    let invitations = state
-        .invitations
-        .handle(ListInvitations {
-            actor,
-            resources: Some(resources),
-        })
-        .await
-        .map_err(|error| failure(error, "list the invitations"))?;
-    Ok(invitations
-        .into_iter()
-        .map(|invitation| {
-            let last = views_of(invitation.resource, invitation.account).max();
-            InvitationView {
-                views: views_of(invitation.resource, invitation.account).count(),
-                last_view: last.map(Moment::from),
-                recent: last.is_some_and(|last| now - last < chrono::TimeDelta::days(7)),
-                reading: sent
-                    .iter()
-                    .find(|sent| sent.id == invitation.resource)
-                    .map(|sent| SpotRead::of(sent, invitation.account))
-                    .unwrap_or_default(),
-                id: invitation.id,
-                sent: invitation.resource.to_string(),
-                recruiter: invitation.recruiter,
-                email: invitation.email,
-                company: invitation.company,
-                invited: Date::from(invitation.created_at),
-                expires: Date::from(invitation.expires_at),
-                opened: invitation.opened_at.map(Date::from),
-                state: invitation.state.to_owned(),
-            }
-        })
-        .collect())
+    let (_, sent, invitations) = applications(actor).await.map_err(|error| {
+        tracing::error!(?error, "cannot list the invitations");
+        ServerFnError::new("cannot list the invitations")
+    })?;
+    let lines = InvitationView::lines(&sent, invitations, chrono::Utc::now());
+    Ok(match presentation {
+        Some(presentation) => lines
+            .into_iter()
+            .filter(|line| line.presentation.as_ref() == Some(&presentation))
+            .collect(),
+        None => lines,
+    })
 }
 
 /// Freezes the presentation as it stands and invites a recruiter to read

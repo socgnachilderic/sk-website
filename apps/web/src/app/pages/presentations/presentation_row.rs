@@ -2,19 +2,29 @@ use leptos::prelude::*;
 
 use super::row_actions::RowActions;
 use crate::app::routes::Detail;
-use crate::features::presentations::PresentationView;
+use crate::features::presentations::{PresentationLine, PresentationView};
 use crate::i18n::{t_string, use_i18n};
+use crate::shared::hydration::use_hydrated;
+use crate::shared::i18n::Moment;
 
-/// One presentation in the schedule: its title and hook, its language and
-/// size, and what can be done with it.
+/// One presentation in the table: its title and hook, its language and
+/// size, what came of its invitations, and what can be done with it.
 #[component]
 pub(super) fn PresentationRow(
-    presentation: PresentationView,
+    line: PresentationLine,
+    /// Presentations whose removal waits for its notification to end.
+    hidden: RwSignal<Vec<String>>,
     /// Called once the list has changed.
     changed: Callback<()>,
 ) -> impl IntoView {
     let i18n = use_i18n();
-    let failed = RwSignal::new(false);
+    let PresentationLine {
+        presentation,
+        invitations,
+        opened,
+        live,
+        last_read,
+    } = line;
     let PresentationView {
         id,
         language,
@@ -40,9 +50,6 @@ pub(super) fn PresentationRow(
             <td class="lead">
                 <a class="t-title pencil" href=edit>{title.clone()}</a>
                 {hook}
-                <span class="failure" role="alert">
-                    {move || failed.get().then(|| t_string!(i18n, presentations.failed))}
-                </span>
             </td>
             <td class="hide-sm">
                 <span class="t-mono">{language.to_uppercase()}</span>
@@ -50,9 +57,59 @@ pub(super) fn PresentationRow(
             <td class="num hide-sm">
                 <span class="t-mono">{count}</span>
             </td>
+            <td class="nw">
+                <InvitationsCell invitations opened live />
+            </td>
+            <td class="hide-sm">
+                <LastRead last_read />
+            </td>
             <td class="end">
-                <RowActions id title changed failed />
+                <RowActions id title hidden changed />
             </td>
         </tr>
     }
+}
+
+/// A bead per invitation, inked once opened, and how many still last.
+#[component]
+fn InvitationsCell(invitations: usize, opened: usize, live: usize) -> impl IntoView {
+    let i18n = use_i18n();
+    if invitations == 0 {
+        return view! {
+            <span class="pill draft">{move || t_string!(i18n, presentations.never_sent)}</span>
+        }
+        .into_any();
+    }
+    view! {
+        <span class="beads" aria-hidden="true">
+            {(0..invitations.min(6))
+                .map(|index| view! { <i class:ring={index >= opened}></i> })
+                .collect_view()}
+        </span>
+        <span class="t-mono">
+            {move || t_string!(i18n, presentations.invitations_cell, count = invitations, live = live).to_string()}
+        </span>
+    }
+    .into_any()
+}
+
+/// When the presentation was last read, and by whom.
+#[component]
+fn LastRead(last_read: Option<(Moment, String)>) -> impl IntoView {
+    let i18n = use_i18n();
+    let hydrated = use_hydrated();
+    let Some((at, reader)) = last_read else {
+        return view! { <span class="t-mono">"—"</span> }.into_any();
+    };
+    let now = Moment::now();
+    view! {
+        <time class="t-mono strong" datetime=at.iso()>
+            {move || {
+                let clock = at.shown(hydrated.get());
+                let today = now.shown(hydrated.get()).day;
+                format!("{} {} · {reader}", clock.day.relative(today, i18n.get_locale()), clock.time())
+            }}
+        </time>
+    }
+    .into_any()
 }

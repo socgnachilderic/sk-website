@@ -109,10 +109,10 @@ impl Section {
         match self {
             Self::Dashboard => Some(Page::Admin),
             Self::Presentations => Some(Page::AdminPresentations),
+            Self::Invitations => Some(Page::AdminInvitations),
             Self::Availability => Some(Page::AdminAvailability),
             Self::Security => Some(Page::Account),
-            Self::Invitations
-            | Self::Recruiters
+            Self::Recruiters
             | Self::Catalogue
             | Self::Profile
             | Self::CaseStudies

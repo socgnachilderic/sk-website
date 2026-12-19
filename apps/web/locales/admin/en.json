@@ -88,8 +88,6 @@
       "journal": {
         "title": "Journal",
         "see_all": "Presentations",
-        "today": "Today",
-        "yesterday": "Yest.",
         "empty": "Nothing yet: the journal starts with the first invitation.",
         "read": "{{ name }} opened {{ title }}.",
         "invited": "Invitation sent to {{ name }}.",
@@ -179,6 +177,8 @@
     "never_stated": "never stated",
     "save": "Save",
     "saved": "Saved.",
-    "failed": "Saving failed. Try again."
+    "failed": "Saving failed. Try again.",
+    "undo": "Undo",
+    "close": "Close"
   }
 }

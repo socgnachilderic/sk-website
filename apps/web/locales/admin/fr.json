@@ -88,8 +88,6 @@
       "journal": {
         "title": "Journal",
         "see_all": "Présentations",
-        "today": "Auj.",
-        "yesterday": "Hier",
         "empty": "Rien encore\u00a0: le journal commence avec la première invitation.",
         "read": "{{ name }} a ouvert {{ title }}.",
         "invited": "Invitation envoyée à {{ name }}.",
@@ -179,6 +177,8 @@
     "never_stated": "jamais renseignée",
     "save": "Enregistrer",
     "saved": "Enregistré.",
-    "failed": "L'enregistrement a échoué. Réessayez."
+    "failed": "L'enregistrement a échoué. Réessayez.",
+    "undo": "Annuler",
+    "close": "Fermer"
   }
 }

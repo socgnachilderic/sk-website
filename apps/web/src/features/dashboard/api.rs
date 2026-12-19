@@ -23,13 +23,16 @@ fn failed(error: impl std::fmt::Debug, reading: &'static str) -> ServerFnError {
 #[server]
 pub(crate) async fn fetch_dashboard(language: String) -> Result<DashboardView, ServerFnError> {
     use super::board::{Ledger, draw};
+    use crate::server::applications::applications;
     use crate::server::session::owner_or_sign_in;
 
     let actor = owner_or_sign_in(&language).await?;
     let language: sk_kernel::Language = language
         .parse()
         .map_err(|error: sk_kernel::UnknownLanguage| ServerFnError::new(error.to_string()))?;
-    let (presentations, sent, invitations) = applications(actor.clone()).await?;
+    let (presentations, sent, invitations) = applications(actor.clone())
+        .await
+        .map_err(|error| failed(error, "the applications"))?;
     let ledger = Ledger {
         presentations,
         sent,
@@ -37,59 +40,6 @@ pub(crate) async fn fetch_dashboard(language: String) -> Result<DashboardView, S
         site: site(actor, language).await?,
     };
     Ok(draw(&ledger, chrono::Utc::now()))
-}
-
-/// The presentations, what was sent from each, and every invitation.
-#[cfg(feature = "ssr")]
-async fn applications(
-    actor: sk_kernel::Actor,
-) -> Result<
-    (
-        Vec<resume_application::presentation::PresentationDto>,
-        Vec<(String, resume_application::sent::SentSummaryDto)>,
-        Vec<identity_application::invitations::InvitationDto>,
-    ),
-    ServerFnError,
-> {
-    use identity_application::invitations::ListInvitations;
-    use resume_application::presentation::ListPresentations;
-    use resume_application::sent::ListSent;
-    use sk_kernel::QueryHandler;
-
-    use crate::server::session::app_state;
-
-    let state = app_state()?;
-    let presentations = state
-        .presentations
-        .handle(ListPresentations {
-            actor: actor.clone(),
-        })
-        .await
-        .map_err(|error| failed(error, "the presentations"))?;
-    let mut sent = Vec::new();
-    for presentation in &presentations {
-        let from = state
-            .read_sent_presentation
-            .handle(ListSent {
-                actor: actor.clone(),
-                presentation: presentation.id.clone(),
-            })
-            .await
-            .map_err(|error| failed(error, "what was sent"))?;
-        sent.extend(
-            from.into_iter()
-                .map(|summary| (presentation.id.clone(), summary)),
-        );
-    }
-    let invitations = state
-        .invitations
-        .handle(ListInvitations {
-            actor,
-            resources: None,
-        })
-        .await
-        .map_err(|error| failed(error, "the invitations"))?;
-    Ok((presentations, sent, invitations))
 }
 
 /// What the public site shows now.

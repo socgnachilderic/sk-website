@@ -8,7 +8,8 @@
 
 use leptos::prelude::*;
 
-use super::{EditorView, PresentationView, SelectionView};
+use super::{EditorView, PresentationLine, PresentationView, SelectionView};
+use crate::features::invitations::SentPresentationView;
 
 /// Maps a refused or failed use case to the answer the browser gets.
 #[cfg(feature = "ssr")]
@@ -62,6 +63,58 @@ pub(crate) async fn fetch_presentations(
         .into_iter()
         .map(PresentationView::from)
         .collect())
+}
+
+/// Every presentation, the latest changed first, with what came of its
+/// invitations: the list's lines.
+#[server]
+pub(crate) async fn fetch_presentation_lines(
+    language: String,
+) -> Result<Vec<PresentationLine>, ServerFnError> {
+    use crate::server::applications::applications;
+    use crate::server::session::owner_or_sign_in;
+
+    let actor = owner_or_sign_in(&language).await?;
+    let (presentations, sent, invitations) = applications(actor).await.map_err(|error| {
+        tracing::error!(?error, "cannot list the presentations");
+        ServerFnError::new("cannot list the presentations")
+    })?;
+    Ok(PresentationLine::lines(presentations, &sent, &invitations))
+}
+
+/// What a recruiter would read of the presentation being composed, as the
+/// catalogue stands now: the editor's preview. Nothing is saved.
+// JSON keeps an empty list of selections, which a form body drops.
+#[server(input = leptos::server_fn::codec::Json)]
+pub(crate) async fn preview_presentation(
+    language: String,
+    title: String,
+    hook: Option<String>,
+    selections: Vec<SelectionView>,
+) -> Result<SentPresentationView, ServerFnError> {
+    use resume_application::sent::PreviewPresentation;
+    use sk_kernel::QueryHandler;
+
+    use crate::server::session::{actor, app_state};
+    use crate::shared::i18n::Date;
+
+    let content = app_state()?
+        .preview_presentation
+        .handle(PreviewPresentation {
+            actor: actor().await?,
+            language: language_of(&language)?,
+            hook,
+            selections: selections.into_iter().map(Into::into).collect(),
+        })
+        .await
+        .map_err(|error| failure(error, "preview the presentation"))?;
+    Ok(SentPresentationView::of(
+        String::new(),
+        title,
+        language,
+        Date::from(chrono::Utc::now()),
+        content,
+    ))
 }
 
 /// A presentation and what it can be made of, in its own language; `None`
@@ -131,7 +184,8 @@ pub(crate) async fn create_presentation(
 }
 
 /// Replaces a presentation with what the editor holds.
-#[server]
+// JSON keeps an empty list of selections, which a form body drops.
+#[server(input = leptos::server_fn::codec::Json)]
 pub(crate) async fn save_presentation(
     id: String,
     language: String,

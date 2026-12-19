@@ -12,3 +12,4 @@ mod sent_sheet;
 
 pub(crate) use entry_panel::EntryPanel;
 pub(crate) use presentation_page::PresentationPage;
+pub(crate) use sent_sheet::SentPaper;

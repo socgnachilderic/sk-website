@@ -101,7 +101,9 @@
       "confirm": "Confirm",
       "previous": "Previous",
       "next": "Next"
-    }
+    },
+    "today": "Today",
+    "yesterday": "Yesterday"
   },
   "months": {
     "m01": "Jan",

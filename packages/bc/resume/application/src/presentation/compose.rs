@@ -121,7 +121,7 @@ fn parse_id(id: &str) -> Result<PresentationId, ResumeError> {
 }
 
 /// Checks a selection against what exists.
-fn selection_of(
+pub(crate) fn selection_of(
     input: &SelectionDto,
     items: &[CatalogueItem],
     projects: &[ProjectCard],

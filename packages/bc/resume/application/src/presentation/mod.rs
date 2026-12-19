@@ -7,6 +7,7 @@ mod dto;
 mod ports;
 mod read;
 
+pub(crate) use compose::selection_of;
 pub use compose::{DeletePresentation, DuplicatePresentation, SavePresentation};
 pub use dto::{ChoiceDto, ComposerDto, PresentationDto, SelectionDto};
 pub use ports::{ProjectCard, ProjectDirectory};

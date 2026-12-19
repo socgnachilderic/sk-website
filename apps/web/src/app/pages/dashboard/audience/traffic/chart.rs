@@ -3,7 +3,6 @@ use leptos::prelude::*;
 
 use super::scale::{BASE, DATES, HEIGHT, LANE, WIDTH, dated, left, right, step, top, x, y};
 use super::tip::TrafficTip;
-use crate::app::pages::dashboard::todo::short;
 use crate::features::audience::Series;
 use crate::i18n::{t_string, use_i18n};
 
@@ -124,7 +123,7 @@ fn Marks(series: Memo<Series>, scale: Memo<u32>, picked: RwSignal<Option<usize>>
             dated(count)
                 .into_iter()
                 .filter_map(|index| days.get(index).map(|day| (index, day.day)))
-                .map(|(index, day)| view! { <text x=x(index, count) y=DATES text-anchor="middle">{short(day)}</text> })
+                .map(|(index, day)| view! { <text x=x(index, count) y=DATES text-anchor="middle">{day.short()}</text> })
                 .collect_view()
         }}
         {move || {

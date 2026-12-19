@@ -5,6 +5,8 @@
 
 mod api;
 mod entry;
+#[cfg(feature = "ssr")]
+mod lines;
 mod model;
 mod reading;
 mod sent;

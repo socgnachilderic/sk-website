@@ -1,30 +1,34 @@
 //! The editor of one presentation: its title, language and hook, the
-//! subjects chosen in their order with the way each is told, and the
-//! catalogue and projects to choose from. Its state is shared by context.
+//! subjects chosen in their order with the way each is told, the catalogue
+//! and projects to choose from, and beside them what the recruiter will
+//! read. It saves by itself; its state is shared by context.
 
+mod autosave;
 mod choice_panel;
 mod draft;
 mod heading_fields;
-mod invitations;
+mod preview_pane;
 mod selection_card;
 mod selection_tools;
 mod telling_field;
 
 use leptos::prelude::*;
-use leptos::task::spawn_local;
+use leptos_icons::Icon;
 use leptos_router::hooks::use_params_map;
 
+use self::autosave::autosave;
 use self::choice_panel::ChoicePanel;
 use self::draft::Draft;
 use self::heading_fields::{HookField, TitleFields};
-use self::invitations::InvitationsPanel;
+use self::preview_pane::PreviewPane;
 use self::selection_card::SelectionCard;
 use crate::app::layout::{Section, Workshop};
-use crate::app::routes::Page;
-use crate::features::presentations::{EditorView, fetch_presentation_editor, save_presentation};
+use crate::app::pages::invitations::InviteDrawer;
+use crate::app::routes::{Detail, Page};
+use crate::features::invitations::fetch_invitations;
+use crate::features::presentations::{EditorView, fetch_presentation_editor};
 use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::components::PageHead;
-use crate::shared::hydration::use_hydrated;
 
 #[component]
 pub(crate) fn PresentationEditorPage() -> impl IntoView {
@@ -87,60 +91,67 @@ fn Editor(
     let draft = Draft::new(editor);
     provide_context(draft);
     Effect::new(move |_| leaf.set(draft.title.get()));
-    let hydrated = use_hydrated();
-    let pending = RwSignal::new(false);
-    let outcome = RwSignal::new(None::<bool>);
-
-    let save = move |event: leptos::ev::SubmitEvent| {
-        event.prevent_default();
-        pending.set(true);
-        outcome.set(None);
-        let saved_language = draft.saved_language.get_value();
-        spawn_local(async move {
-            let language = draft.language.get_untracked();
-            let hook = draft.hook.get_untracked();
-            let result = save_presentation(
-                draft.id.get_value(),
-                language.clone(),
-                draft.title.get_untracked(),
-                (!hook.trim().is_empty()).then_some(hook),
-                draft.selections.get_untracked(),
-            )
-            .await;
-            pending.set(false);
-            outcome.set(Some(result.is_ok()));
-            if result.is_ok() && language != saved_language {
-                reload.run(());
-            }
-        });
+    let (saving, saves) = autosave(draft, reload);
+    let inviting = RwSignal::new(false);
+    let previewing = RwSignal::new(false);
+    let id = draft.id.get_value();
+    // Counted in the browser only: the tab shows the same before and after
+    // hydration.
+    let invitations = LocalResource::new(move || {
+        fetch_invitations(
+            i18n.get_locale().code().to_owned(),
+            Some(draft.id.get_value()),
+        )
+    });
+    let count = move || {
+        invitations
+            .get()
+            .and_then(Result::ok)
+            .map(|found| found.len())
+    };
+    let invited = Callback::new(move |()| invitations.refetch());
+    let to_invitations = move || {
+        format!(
+            "{}?presentation={}",
+            Page::AdminInvitations.path(i18n.get_locale()),
+            draft.id.get_value()
+        )
     };
 
     view! {
         <header class="page-head composer-head">
             <div>
-                <TitleFields />
+                <TitleFields saving />
             </div>
             <div class="actions">
-                <p class="done" role="status">
-                    {move || (outcome.get() == Some(true)).then(|| t_string!(i18n, presentations.saved))}
-                </p>
-                <p class="failure" role="alert">
-                    {move || (outcome.get() == Some(false)).then(|| t_string!(i18n, presentations.failed))}
-                </p>
-                <button class="btn" type="submit" form="composer" disabled=move || pending.get() || !hydrated.get()>
-                    {move || t_string!(i18n, presentations.save)}
+                <button class="btn" type="button" aria-controls="invite" on:click=move |_| inviting.set(true)>
+                    <Icon icon=icondata_lu::LuSend />
+                    {move || t_string!(i18n, invitations.invite_heading)}
                 </button>
             </div>
         </header>
-        <div class="workbench">
+        <nav class="tabs" aria-label=move || t_string!(i18n, presentations.tabs)>
+            <a href=move || Detail::AdminPresentation.path(i18n.get_locale(), &id) aria-current="page">
+                {move || t_string!(i18n, presentations.composition)}
+            </a>
+            <a href=to_invitations>
+                {move || t_string!(i18n, invitations.heading)}
+                <small class:hidden=move || count().is_none()>{count}</small>
+            </a>
+        </nav>
+        <div class="workbench" class:previewing=move || previewing.get()>
             <ChoicePanel />
             <div class="compose">
-                <form class="compose-form" id="composer" on:submit=save>
+                <form class="compose-form" id="composer" on:submit=|event| event.prevent_default()>
                     <HookField />
                     <section class="card" aria-labelledby="chosen-heading">
                         <header class="card-head">
                             <h2 id="chosen-heading">{move || t_string!(i18n, presentations.chosen_heading)}</h2>
                             <span class="card-note">{move || draft.selections.with(Vec::len)}</span>
+                            <button class="btn btn-sm btn-line preview-switch" type="button" on:click=move |_| previewing.set(true)>
+                                <Icon icon=icondata_lu::LuEye />
+                                {move || t_string!(i18n, presentations.preview)}
+                            </button>
                         </header>
                         <div class="card-body">
                             <ol class="selections">
@@ -156,10 +167,19 @@ fn Editor(
                                 {move || t_string!(i18n, presentations.chosen_empty)}
                             </p>
                         </div>
+                        <footer class="compose-foot">
+                            <span>{move || t_string!(i18n, presentations.autosave_note)}</span>
+                        </footer>
                     </section>
                 </form>
-                <InvitationsPanel presentation=draft.id.get_value() />
             </div>
+            <PreviewPane saves previewing />
         </div>
+        <InviteDrawer
+            open=inviting
+            presentations=Signal::derive(move || vec![(draft.id.get_value(), draft.title.get())])
+            chosen=Signal::derive(move || Some(draft.id.get_value()))
+            reload=invited
+        />
     }
 }

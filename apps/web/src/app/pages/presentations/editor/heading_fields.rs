@@ -1,13 +1,16 @@
 use leptos::prelude::*;
 
 use super::Draft;
+use super::autosave::Saving;
 use crate::app::pages::presentations::language_name;
-use crate::i18n::{t_string, use_i18n};
+use crate::i18n::{t_string, td_string, use_i18n};
+use crate::shared::hydration::use_hydrated;
 
-/// The title, written straight in the page's heading, and the recruiter's
-/// language under it. Both belong to the composer form.
+/// The title, written straight in the page's heading, and under it the
+/// recruiter's language and where saving stands. Both fields belong to
+/// the composer form.
 #[component]
-pub(super) fn TitleFields() -> impl IntoView {
+pub(super) fn TitleFields(saving: RwSignal<Saving>) -> impl IntoView {
     let i18n = use_i18n();
     let draft = Draft::use_draft();
 
@@ -21,6 +24,7 @@ pub(super) fn TitleFields() -> impl IntoView {
             maxlength="120"
             spellcheck="false"
             autocomplete="off"
+            value=draft.title.get_untracked()
             prop:value=draft.title
             on:input=move |event| draft.title.set(event_target_value(&event))
         />
@@ -45,7 +49,35 @@ pub(super) fn TitleFields() -> impl IntoView {
                         .collect_view()}
                 </select>
             </label>
+            <SaveStatus saving />
         </div>
+    }
+}
+
+/// Where saving stands: waiting, saved at a time, or failed.
+#[component]
+fn SaveStatus(saving: RwSignal<Saving>) -> impl IntoView {
+    let i18n = use_i18n();
+    let hydrated = use_hydrated();
+    view! {
+        <span
+            class="saved"
+            class:busy=move || saving.get() == Saving::Pending
+            class:failed=move || saving.get() == Saving::Failed
+            role="status"
+        >
+            <i aria-hidden="true"></i>
+            <span>
+                {move || match saving.get() {
+                    Saving::Idle => t_string!(i18n, presentations.autosave_idle).to_owned(),
+                    Saving::Pending => t_string!(i18n, presentations.saving).to_owned(),
+                    Saving::Saved(at) => {
+                        td_string!(i18n.get_locale(), presentations.saved_at, time = at.shown(hydrated.get()).time()).to_string()
+                    }
+                    Saving::Failed => t_string!(i18n, presentations.failed).to_owned(),
+                }}
+            </span>
+        </span>
     }
 }
 

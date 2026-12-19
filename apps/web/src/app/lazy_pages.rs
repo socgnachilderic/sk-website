@@ -12,7 +12,7 @@ use leptos::prelude::*;
 use leptos_router::{LazyRoute, lazy_route};
 
 use super::pages::{
-    AccountPage, AdminAvailabilityPage, DashboardPage, LegalPage, MethodPage,
+    AccountPage, AdminAvailabilityPage, DashboardPage, InvitationsPage, LegalPage, MethodPage,
     PresentationEditorPage, PresentationPage, PresentationsPage, PrivacyPage, ReadingPage,
     SetUpPage, SignInPage, TechnologyPage,
 };
@@ -60,6 +60,10 @@ lazy_page!(
 lazy_page!(
     /// `/{lang}/admin/presentations`.
     PresentationsRoute => PresentationsPage
+);
+lazy_page!(
+    /// `/{lang}/admin/invitations`.
+    InvitationsRoute => InvitationsPage
 );
 lazy_page!(
     /// `/{lang}/admin/presentations/{id}`.

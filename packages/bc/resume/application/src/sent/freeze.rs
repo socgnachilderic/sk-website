@@ -3,14 +3,14 @@ use std::sync::Arc;
 use chrono::Utc;
 use resume_domain::{
     CatalogueItem, CatalogueRepository, PresentationId, PresentationRepository,
-    PresentationSnapshot, SentItem, SentProfile, SentProject, SentSection, SnapshotContent,
-    SnapshotId, SnapshotRepository, Subject, Telling,
+    PresentationSnapshot, Selection, SentItem, SentProfile, SentProject, SentSection,
+    SnapshotContent, SnapshotId, SnapshotRepository, Subject, Telling,
 };
-use sk_kernel::{Actor, CommandHandler, Grant, Language};
+use sk_kernel::{Actor, CommandHandler, Grant, Language, QueryHandler};
 
 use crate::ResumeError;
 use crate::catalogue::EntryDto;
-use crate::presentation::{ProjectCard, ProjectDirectory};
+use crate::presentation::{ProjectCard, ProjectDirectory, SelectionDto, selection_of};
 
 /// Freezes a presentation as it stands, to send it: what the recruiter
 /// reads never changes afterwards.
@@ -74,56 +74,21 @@ where
             .await?
             .ok_or(ResumeError::PresentationNotFound)?;
         let language = presentation.language();
-        let items = self.catalogue.items().await?;
-        let projects = self.projects.published(language).await?;
-        let profile = self.catalogue.profile().await?.map(|profile| {
-            let text = profile.text(language);
-            SentProfile {
-                title: text.title().to_owned(),
-                tagline: text.tagline().to_owned(),
-                summary: text.summary().to_owned(),
-            }
-        });
-        let sections = presentation
-            .selections()
-            .iter()
-            .map(|selection| {
-                let own_text = match selection.telling() {
-                    Telling::OwnText(text) => Some(text.as_str()),
-                    _ => None,
-                };
-                match selection.subject() {
-                    Subject::Item(slug) => {
-                        let angle = match selection.telling() {
-                            Telling::Angle(angle) => Some(angle),
-                            _ => None,
-                        };
-                        items.iter().find(|item| item.slug() == slug).map(|item| {
-                            SentSection::Item(sent_item(item, language, angle, own_text))
-                        })
-                    }
-                    Subject::Project(slug) => projects
-                        .iter()
-                        .find(|project| project.slug == slug.as_str())
-                        .map(|project| SentSection::Project(sent_project(project, own_text))),
-                }
-                .ok_or_else(|| ResumeError::UnknownSubject {
-                    slug: selection.subject().slug().to_string(),
-                })
-            })
-            .collect::<Result<Vec<_>, _>>()?;
+        let content = content(
+            &*self.catalogue,
+            &*self.projects,
+            language,
+            presentation.hook(),
+            presentation.selections(),
+        )
+        .await?;
         let snapshot = PresentationSnapshot {
             id: SnapshotId::generate(),
             presentation: Some(id),
             language,
             title: presentation.title().to_owned(),
             sent_at: Utc::now(),
-            content: SnapshotContent {
-                version: SnapshotContent::VERSION,
-                hook: presentation.hook().map(str::to_owned),
-                profile,
-                sections,
-            },
+            content,
         };
         self.snapshots.add(&snapshot).await?;
         Ok(SentDto {
@@ -131,6 +96,119 @@ where
             title: snapshot.title,
             language,
         })
+    }
+}
+
+/// What a recruiter would read of `selections`, told in `language`, as
+/// the catalogue and the projects stand now.
+async fn content<C: CatalogueRepository, D: ProjectDirectory>(
+    catalogue: &C,
+    directory: &D,
+    language: Language,
+    hook: Option<&str>,
+    selections: &[Selection],
+) -> Result<SnapshotContent, ResumeError> {
+    let items = catalogue.items().await?;
+    let projects = directory.published(language).await?;
+    let profile = catalogue.profile().await?.map(|profile| {
+        let text = profile.text(language);
+        SentProfile {
+            title: text.title().to_owned(),
+            tagline: text.tagline().to_owned(),
+            summary: text.summary().to_owned(),
+        }
+    });
+    let sections = selections
+        .iter()
+        .map(|selection| {
+            let own_text = match selection.telling() {
+                Telling::OwnText(text) => Some(text.as_str()),
+                _ => None,
+            };
+            match selection.subject() {
+                Subject::Item(slug) => {
+                    let angle = match selection.telling() {
+                        Telling::Angle(angle) => Some(angle),
+                        _ => None,
+                    };
+                    items
+                        .iter()
+                        .find(|item| item.slug() == slug)
+                        .map(|item| SentSection::Item(sent_item(item, language, angle, own_text)))
+                }
+                Subject::Project(slug) => projects
+                    .iter()
+                    .find(|project| project.slug == slug.as_str())
+                    .map(|project| SentSection::Project(sent_project(project, own_text))),
+            }
+            .ok_or_else(|| ResumeError::UnknownSubject {
+                slug: selection.subject().slug().to_string(),
+            })
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(SnapshotContent {
+        version: SnapshotContent::VERSION,
+        hook: hook.map(str::to_owned),
+        profile,
+        sections,
+    })
+}
+
+/// What a recruiter would read of a presentation being composed, before
+/// it is saved: the editor's preview. Nothing is stored.
+#[derive(Debug, Clone)]
+pub struct PreviewPresentation {
+    pub actor: Actor,
+    pub language: Language,
+    pub hook: Option<String>,
+    pub selections: Vec<SelectionDto>,
+}
+
+#[derive(Debug)]
+pub struct PreviewPresentationHandler<C, D> {
+    catalogue: Arc<C>,
+    projects: Arc<D>,
+}
+
+impl<C, D> PreviewPresentationHandler<C, D> {
+    pub fn new(catalogue: Arc<C>, projects: Arc<D>) -> Self {
+        Self {
+            catalogue,
+            projects,
+        }
+    }
+}
+
+impl<C, D> QueryHandler<PreviewPresentation> for PreviewPresentationHandler<C, D>
+where
+    C: CatalogueRepository,
+    D: ProjectDirectory,
+{
+    type Output = SnapshotContent;
+    type Error = ResumeError;
+
+    async fn handle(&self, query: PreviewPresentation) -> Result<SnapshotContent, ResumeError> {
+        query.actor.require(Grant::Owner)?;
+        let items = self.catalogue.items().await?;
+        let projects = self.projects.published(query.language).await?;
+        let selections = query
+            .selections
+            .iter()
+            .map(|selection| selection_of(selection, &items, &projects))
+            .collect::<Result<Vec<_>, _>>()?;
+        let hook = query
+            .hook
+            .as_deref()
+            .map(str::trim)
+            .filter(|hook| !hook.is_empty());
+        content(
+            &*self.catalogue,
+            &*self.projects,
+            query.language,
+            hook,
+            &selections,
+        )
+        .await
     }
 }
 

@@ -1,6 +1,7 @@
 //! Server-only wiring: the dependency container, the site settings and the
 //! Axum router around the Leptos application.
 
+pub(crate) mod applications;
 mod auth_link;
 mod caching;
 mod config;

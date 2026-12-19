@@ -5,8 +5,10 @@
 
 mod editor;
 mod list_page;
+mod list_state;
 mod new_form;
 mod presentation_row;
+mod presentation_table;
 mod row_actions;
 
 pub(crate) use editor::PresentationEditorPage;

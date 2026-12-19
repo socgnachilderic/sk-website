@@ -13,6 +13,8 @@ pub(super) struct Draft {
     pub(super) hook: RwSignal<String>,
     /// In the order the recruiter reads them.
     pub(super) selections: RwSignal<Vec<SelectionView>>,
+    /// Counts the changes made without drawing the list again.
+    pub(super) edits: RwSignal<u32>,
     pub(super) choices: StoredValue<Vec<ChoiceView>>,
 }
 
@@ -26,6 +28,7 @@ impl Draft {
             title: RwSignal::new(presentation.title),
             hook: RwSignal::new(presentation.hook.unwrap_or_default()),
             selections: RwSignal::new(presentation.selections),
+            edits: RwSignal::new(0),
             choices: StoredValue::new(editor.choices),
         }
     }
@@ -108,5 +111,6 @@ impl Draft {
                 selection.telling = telling;
             }
         });
+        self.edits.update(|edits| *edits += 1);
     }
 }

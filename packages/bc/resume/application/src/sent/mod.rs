@@ -6,7 +6,10 @@ mod ports;
 mod read;
 mod reading;
 
-pub use freeze::{FreezePresentation, FreezePresentationHandler, SentDto};
+pub use freeze::{
+    FreezePresentation, FreezePresentationHandler, PreviewPresentation, PreviewPresentationHandler,
+    SentDto,
+};
 pub use ports::{ReaderAccess, ReaderAccessCheck};
 pub use read::{
     ListSent, ReadSentPresentation, ReadSentPresentationHandler, Reading, ReadingDto,
@@ -132,6 +135,55 @@ mod tests {
             .await;
 
         assert!(matches!(refused, Err(crate::ResumeError::AccessDenied(_))));
+    }
+
+    #[tokio::test]
+    async fn a_draft_is_previewed_as_it_would_be_sent_without_being_stored() {
+        let world = world().await;
+        let selection =
+            |subject: &str, slug: &str, own_text: Option<&str>| crate::presentation::SelectionDto {
+                subject: subject.to_owned(),
+                slug: slug.to_owned(),
+                angle: None,
+                own_text: own_text.map(str::to_owned),
+            };
+
+        let preview = PreviewPresentationHandler::new(
+            world.catalogue.clone(),
+            Arc::new(FixedProjects(vec!["maduka"])),
+        );
+        let content = preview
+            .handle(PreviewPresentation {
+                actor: owner(),
+                language: Language::English,
+                hook: Some("  ".to_owned()),
+                selections: vec![
+                    selection("project", "maduka", Some("For you.")),
+                    selection("item", "itech", None),
+                ],
+            })
+            .await
+            .expect("previewed");
+
+        assert_eq!(content.hook, None, "a blank hook is no hook");
+        let SentSection::Project(project) = &content.sections[0] else {
+            panic!("the project comes first, as in the draft");
+        };
+        assert_eq!(project.tagline, "For you.");
+        assert!(matches!(content.sections[1], SentSection::Item(_)));
+        assert_eq!(world.snapshots.view_count(), 0);
+        assert!(
+            preview
+                .handle(PreviewPresentation {
+                    actor: recruiter(uuid::Uuid::new_v4()),
+                    language: Language::English,
+                    hook: None,
+                    selections: Vec::new(),
+                })
+                .await
+                .is_err(),
+            "only the owner previews"
+        );
     }
 
     #[tokio::test]

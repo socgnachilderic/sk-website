@@ -5,7 +5,6 @@ use super::todo_action::{Followup, TodoAction};
 use crate::app::routes::{Detail, Page};
 use crate::features::dashboard::TodoView;
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
-use crate::shared::i18n::Date;
 
 /// What deserves the owner's attention, the most pressing first, each with
 /// the action that settles it.
@@ -122,14 +121,14 @@ fn when_of(item: &TodoView, locale: Locale) -> String {
     let (company, since) = match item {
         TodoView::Reread { company, last, .. } => (
             company.as_deref(),
-            td_string!(locale, admin.dashboard.todo.last_visit, date = short(*last)).to_string(),
+            td_string!(locale, admin.dashboard.todo.last_visit, date = last.short()).to_string(),
         ),
         TodoView::Expiring { company, .. } => (company.as_deref(), String::new()),
         TodoView::Unopened {
             company, invited, ..
         } => (
             company.as_deref(),
-            td_string!(locale, admin.dashboard.todo.invited, date = short(*invited)).to_string(),
+            td_string!(locale, admin.dashboard.todo.invited, date = invited.short()).to_string(),
         ),
         TodoView::NeverSent { .. } => (
             None,
@@ -145,11 +144,6 @@ fn when_of(item: &TodoView, locale: Locale) -> String {
         .filter(|part| !part.is_empty())
         .collect::<Vec<_>>()
         .join(" · ")
-}
-
-/// « 16.12 »: a day of the current season, briefly.
-pub(super) fn short(day: Date) -> String {
-    format!("{:02}.{:02}", day.day, day.month)
 }
 
 fn action(item: TodoView) -> AnyView {
