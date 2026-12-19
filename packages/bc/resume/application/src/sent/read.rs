@@ -1,7 +1,10 @@
 use std::sync::Arc;
 
 use chrono::{DateTime, Utc};
-use resume_domain::{PresentationId, SnapshotContent, SnapshotId, SnapshotRepository, ViewEvent};
+use resume_domain::{
+    PresentationId, ReadingSpot, SentSection, SnapshotContent, SnapshotId, SnapshotRepository,
+    ViewEvent,
+};
 use sk_kernel::{Actor, Grant, Language, QueryHandler};
 
 use super::{ReaderAccess, ReaderAccessCheck};
@@ -117,7 +120,19 @@ where
         let mut sent = Vec::new();
         for snapshot in self.snapshots.of_presentation(id).await? {
             let views = self.snapshots.views(snapshot.id).await?;
+            let readings = self.snapshots.readings(snapshot.id).await?;
             sent.push(SentSummaryDto {
+                spots: SpotDto::of(&snapshot.content),
+                readings: readings
+                    .into_iter()
+                    .map(|reading| ReadingDto {
+                        account: reading.account,
+                        spot: reading.spot.to_string(),
+                        seconds: reading.seconds,
+                        opens: reading.opens,
+                        last_at: reading.last_at,
+                    })
+                    .collect(),
                 id: snapshot.id.as_uuid(),
                 title: snapshot.title,
                 sent_at: snapshot.sent_at,
@@ -142,6 +157,56 @@ pub struct SentSummaryDto {
     pub sent_at: DateTime<Utc>,
     /// The latest first.
     pub views: Vec<ViewDto>,
+    /// Where a reader can stay, in reading order.
+    pub spots: Vec<SpotDto>,
+    /// What each reader did at each spot.
+    pub readings: Vec<ReadingDto>,
+}
+
+/// A spot of what was sent, named for the owner.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpotDto {
+    /// `hook`, `profile` or `section-N`.
+    pub spot: String,
+    /// `hook`, `profile`, `item` or `project`.
+    pub kind: &'static str,
+    /// The part's title; empty for the hook.
+    pub title: String,
+}
+
+impl SpotDto {
+    fn of(content: &SnapshotContent) -> Vec<Self> {
+        ReadingSpot::of(content)
+            .into_iter()
+            .filter_map(|spot| {
+                let (kind, title) = match spot {
+                    ReadingSpot::Hook => ("hook", String::new()),
+                    ReadingSpot::Profile => ("profile", content.profile.as_ref()?.title.clone()),
+                    ReadingSpot::Section(index) => {
+                        match content.sections.get(usize::from(index))? {
+                            SentSection::Item(item) => ("item", item.title.clone()),
+                            SentSection::Project(project) => ("project", project.title.clone()),
+                        }
+                    }
+                };
+                Some(Self {
+                    spot: spot.to_string(),
+                    kind,
+                    title,
+                })
+            })
+            .collect()
+    }
+}
+
+/// What one reader did at one spot, in all.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReadingDto {
+    pub account: uuid::Uuid,
+    pub spot: String,
+    pub seconds: u32,
+    pub opens: u32,
+    pub last_at: DateTime<Utc>,
 }
 
 /// One visit of a sent presentation.

@@ -11,6 +11,7 @@ mod catalogue;
 mod error;
 mod presentation;
 mod profile;
+mod reading;
 mod repository;
 mod skill_group;
 mod snapshot;
@@ -20,6 +21,7 @@ pub use catalogue::{Angle, AngleText, CatalogueItem, ItemFacts, ItemKind, ItemTe
 pub use error::ValidationError;
 pub use presentation::{Presentation, PresentationId, Selection, Subject, Telling};
 pub use profile::{OwnerProfile, ProfileText};
+pub use reading::{MOST_SECONDS_PER_REPORT, ReadingEvent, ReadingSpot, SpotReading, UnknownSpot};
 pub use repository::{
     AvailabilityRepository, CatalogueRepository, PresentationRepository, SnapshotRepository,
 };

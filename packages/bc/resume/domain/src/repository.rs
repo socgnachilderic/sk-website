@@ -4,7 +4,7 @@ use sk_kernel::RepositoryError;
 
 use crate::{
     Availability, CatalogueItem, OwnerProfile, Presentation, PresentationId, PresentationSnapshot,
-    SkillGroup, SnapshotId, ViewEvent,
+    ReadingEvent, SkillGroup, SnapshotId, SpotReading, ViewEvent,
 };
 
 /// Persistence port for the owner's [`Availability`].
@@ -106,4 +106,16 @@ pub trait SnapshotRepository: Send + Sync {
         &self,
         snapshot: SnapshotId,
     ) -> impl Future<Output = Result<Vec<ViewEvent>, RepositoryError>> + Send;
+
+    /// Adds some reading to the reader's totals for the spot.
+    fn record_reading(
+        &self,
+        reading: ReadingEvent,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// What each reader did at each spot of `snapshot`.
+    fn readings(
+        &self,
+        snapshot: SnapshotId,
+    ) -> impl Future<Output = Result<Vec<SpotReading>, RepositoryError>> + Send;
 }

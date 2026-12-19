@@ -72,6 +72,8 @@ pub(crate) enum SentPart {
 /// A presentation as it was sent, ready to read.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct SentPresentationView {
+    /// The snapshot's identifier, which the reading reports name.
+    pub(crate) id: String,
     pub(crate) title: String,
     /// `fr` or `en`.
     pub(crate) language: String,
@@ -107,6 +109,7 @@ mod convert {
             let content = dto.content;
             let profile = content.profile;
             Self {
+                id: dto.id,
                 title: dto.title,
                 language: dto.language.code().to_owned(),
                 sent: Date::from(dto.sent_at),

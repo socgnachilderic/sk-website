@@ -156,3 +156,57 @@ async fn a_snapshot_outlives_its_presentation(pool: PgPool) {
     assert_eq!(kept.content, snapshot.content);
     assert_eq!(snapshots.views(snapshot.id).await.expect("read"), [view]);
 }
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn readings_are_totalled_per_reader_and_spot(pool: PgPool) {
+    use resume_domain::{
+        PresentationSnapshot, ReadingEvent, ReadingSpot, SnapshotContent, SnapshotId,
+        SnapshotRepository,
+    };
+    use resume_infrastructure::postgres::PgSnapshotRepository;
+
+    let snapshots = PgSnapshotRepository::new(pool);
+    let snapshot = PresentationSnapshot {
+        id: SnapshotId::generate(),
+        presentation: None,
+        language: Language::English,
+        title: "Backend at Acme".to_owned(),
+        sent_at: chrono::DateTime::from_timestamp(1_800_000_000, 0).expect("a date"),
+        content: SnapshotContent {
+            version: SnapshotContent::VERSION,
+            hook: Some("Hello".to_owned()),
+            profile: None,
+            sections: vec![],
+        },
+    };
+    snapshots.add(&snapshot).await.expect("added");
+    let reader = uuid::Uuid::new_v4();
+    let at = |seconds: i64| {
+        chrono::DateTime::from_timestamp(1_800_000_000 + seconds, 0).expect("a date")
+    };
+    for (seconds, moment) in [(12, at(60)), (30, at(10))] {
+        let stay = ReadingEvent::stay(snapshot.id, reader, ReadingSpot::Hook, seconds, moment);
+        snapshots.record_reading(stay).await.expect("recorded");
+    }
+    snapshots
+        .record_reading(ReadingEvent::opening(
+            snapshot.id,
+            reader,
+            ReadingSpot::Section(0),
+            at(90),
+        ))
+        .await
+        .expect("recorded");
+
+    let mut readings = snapshots.readings(snapshot.id).await.expect("read");
+    readings.sort_by_key(|reading| reading.spot);
+
+    assert_eq!(readings.len(), 2);
+    assert_eq!(
+        (readings[0].spot, readings[0].seconds, readings[0].opens),
+        (ReadingSpot::Hook, 42, 0)
+    );
+    assert_eq!(readings[0].last_at, at(60), "the latest moment is kept");
+    assert_eq!((readings[1].seconds, readings[1].opens), (0, 1));
+}

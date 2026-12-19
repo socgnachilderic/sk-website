@@ -5,12 +5,15 @@ use super::todo::{quoted, short};
 use crate::app::routes::Page;
 use crate::features::dashboard::{EntryView, Event};
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
-use crate::shared::i18n::Date;
+use crate::shared::hydration::use_hydrated;
+use crate::shared::i18n::{Date, Moment};
 
 /// What happened lately, the latest first: visits, invitations, freezes.
 #[component]
-pub(super) fn Journal(journal: Vec<EntryView>, today: Date) -> impl IntoView {
+pub(super) fn Journal(journal: Vec<EntryView>, now: Moment) -> impl IntoView {
     let i18n = use_i18n();
+    // The reader's clock, once the browser knows their time zone.
+    let hydrated = use_hydrated();
 
     view! {
         <section class="card journal-card" aria-labelledby="journal-title">
@@ -38,8 +41,14 @@ pub(super) fn Journal(journal: Vec<EntryView>, today: Date) -> impl IntoView {
                                 let event = entry.event;
                                 view! {
                                     <li>
-                                        <time datetime=entry.day.iso()>
-                                            <b>{move || day(entry.day, today, i18n.get_locale())}</b>
+                                        <time datetime=entry.at.iso()>
+                                            <b>
+                                                {move || {
+                                                    let shown = hydrated.get();
+                                                    day(entry.at.shown(shown).day, now.shown(shown).day, i18n.get_locale())
+                                                }}
+                                            </b>
+                                            {move || entry.at.shown(hydrated.get()).time()}
                                         </time>
                                         <p>
                                             <span class=dot></span>
@@ -57,7 +66,7 @@ pub(super) fn Journal(journal: Vec<EntryView>, today: Date) -> impl IntoView {
     }
 }
 
-/// « Auj. », « Hier », else the day briefly.
+/// « Auj. », « Hier », else the day briefly, on the reader's calendar.
 fn day(day: Date, today: Date, locale: Locale) -> String {
     match today.epoch_days() - day.epoch_days() {
         0 => td_string!(locale, admin.dashboard.journal.today).to_owned(),

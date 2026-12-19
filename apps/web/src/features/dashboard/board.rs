@@ -10,7 +10,7 @@ use resume_application::presentation::PresentationDto;
 use resume_application::sent::SentSummaryDto;
 
 use super::model::{CircuitView, DashboardView, EntryView, Event, ReaderMark, SiteView, TodoView};
-use crate::shared::i18n::Date;
+use crate::shared::i18n::{Date, Moment};
 
 /// A visit this recent makes a return worth telling.
 const RECENT: Duration = Duration::days(7);
@@ -54,7 +54,7 @@ impl Followed<'_> {
 pub(crate) fn draw(ledger: &Ledger, now: DateTime<Utc>) -> DashboardView {
     let followed = follow(ledger);
     DashboardView {
-        today: Date::from(now),
+        now: Moment::from(now),
         circuit: circuit(ledger, &followed),
         todo: todo(ledger, &followed, now),
         journal: journal(ledger, &followed),
@@ -233,7 +233,7 @@ fn journal(ledger: &Ledger, followed: &[Followed<'_>]) -> Vec<EntryView> {
         .into_iter()
         .take(JOURNAL)
         .map(|(moment, event)| EntryView {
-            day: Date::from(moment),
+            at: Moment::from(moment),
             event,
         })
         .collect()
@@ -305,6 +305,8 @@ mod tests {
             title: title.to_owned(),
             sent_at: at(10, 9),
             views,
+            spots: Vec::new(),
+            readings: Vec::new(),
         }
     }
 
@@ -425,7 +427,7 @@ mod tests {
     fn the_journal_tells_the_latest_first_and_marks_the_last_visit() {
         let board = draw(&ledger(), at(18, 12));
         let first = &board.journal[0];
-        assert_eq!(first.day.day, 18);
+        assert_eq!(first.at.utc().day.day, 18);
         assert!(
             matches!(&first.event, Event::Read { latest: true, recruiter, .. } if recruiter == "Ada Martin")
         );

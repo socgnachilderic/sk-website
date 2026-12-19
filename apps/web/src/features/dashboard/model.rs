@@ -1,13 +1,13 @@
 use serde::{Deserialize, Serialize};
 
-use crate::shared::i18n::Date;
+use crate::shared::i18n::{Date, Moment};
 
 /// The owner's dashboard, drawn from their presentations, the invitations
 /// and the recruiters' visits.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct DashboardView {
-    /// The day it was drawn, in UTC.
-    pub(crate) today: Date,
+    /// When it was drawn.
+    pub(crate) now: Moment,
     pub(crate) circuit: CircuitView,
     /// What deserves the owner's attention, the most pressing first.
     pub(crate) todo: Vec<TodoView>,
@@ -84,7 +84,7 @@ pub(crate) enum TodoView {
 /// One line of the journal.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct EntryView {
-    pub(crate) day: Date,
+    pub(crate) at: Moment,
     pub(crate) event: Event,
 }
 

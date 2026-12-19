@@ -1,5 +1,6 @@
 use leptos::prelude::*;
 
+use super::reading_tracker::{ReadSnapshot, ReadingTracker};
 use super::sent_part::SentPartItem;
 use crate::app::layout::{PUBLIC_EMAIL, mail_to};
 use crate::features::invitations::SentPresentationView;
@@ -11,6 +12,7 @@ use crate::i18n::{t_string, use_i18n};
 pub(super) fn SentSheet(presentation: SentPresentationView, name: String) -> impl IntoView {
     let i18n = use_i18n();
     let SentPresentationView {
+        id,
         title,
         language,
         sent,
@@ -21,6 +23,7 @@ pub(super) fn SentSheet(presentation: SentPresentationView, name: String) -> imp
         parts,
     } = presentation;
     let note_name = name.clone();
+    provide_context(ReadSnapshot(id.clone()));
     view! {
         <article class="resume-sheet sent-sheet" lang=language>
             <header class="resume-head">
@@ -35,9 +38,9 @@ pub(super) fn SentSheet(presentation: SentPresentationView, name: String) -> imp
                     <li>{move || t_string!(i18n, presentation.sent_on, date = &sent.written(i18n.get_locale())).to_string()}</li>
                 </ul>
             </header>
-            {hook.map(|hook| view! { <p class="sent-hook">{hook}</p> })}
+            {hook.map(|hook| view! { <p class="sent-hook" data-spot="hook">{hook}</p> })}
             {profile_summary.map(|summary| view! {
-                <section class="resume-section resume-profile" aria-labelledby="sent-profile">
+                <section class="resume-section resume-profile" aria-labelledby="sent-profile" data-spot="profile">
                     <h2 id="sent-profile">{move || t_string!(i18n, resume.profile)}</h2>
                     <p>{summary}</p>
                 </section>
@@ -45,10 +48,15 @@ pub(super) fn SentSheet(presentation: SentPresentationView, name: String) -> imp
             <section class="resume-section" aria-labelledby="sent-parts">
                 <h2 id="sent-parts">{move || t_string!(i18n, presentation.parts_heading)}</h2>
                 <ol class="resume-entries sent-parts">
-                    {parts.into_iter().map(|part| view! { <SentPartItem part /> }).collect_view()}
+                    {parts
+                        .into_iter()
+                        .enumerate()
+                        .map(|(index, part)| view! { <SentPartItem part spot=format!("section-{index}") /> })
+                        .collect_view()}
                 </ol>
             </section>
         </article>
+        <ReadingTracker snapshot=id />
         <p class="sent-note">{move || t_string!(i18n, presentation.tracking_note, name = &note_name).to_string()}</p>
     }
 }

@@ -9,8 +9,8 @@ use std::sync::Mutex;
 
 use resume_domain::{
     Availability, AvailabilityRepository, CatalogueItem, CatalogueRepository, OwnerProfile,
-    Presentation, PresentationId, PresentationRepository, PresentationSnapshot, SkillGroup,
-    SnapshotId, SnapshotRepository, ViewEvent,
+    Presentation, PresentationId, PresentationRepository, PresentationSnapshot, ReadingEvent,
+    SkillGroup, SnapshotId, SnapshotRepository, SpotReading, ViewEvent,
 };
 use sk_kernel::{Language, RepositoryError};
 
@@ -181,6 +181,7 @@ impl ProjectDirectory for FixedProjects {
 pub(crate) struct InMemorySnapshots {
     snapshots: Mutex<Vec<PresentationSnapshot>>,
     pub(crate) views: Mutex<Vec<ViewEvent>>,
+    pub(crate) readings: Mutex<Vec<ReadingEvent>>,
 }
 
 impl InMemorySnapshots {
@@ -232,6 +233,44 @@ impl SnapshotRepository for InMemorySnapshots {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .push(view);
         Ok(())
+    }
+
+    async fn record_reading(&self, reading: ReadingEvent) -> Result<(), RepositoryError> {
+        self.readings
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .push(reading);
+        Ok(())
+    }
+
+    async fn readings(&self, snapshot: SnapshotId) -> Result<Vec<SpotReading>, RepositoryError> {
+        let mut totals: Vec<SpotReading> = Vec::new();
+        for event in self
+            .readings
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .iter()
+            .filter(|event| event.snapshot == snapshot)
+        {
+            match totals
+                .iter_mut()
+                .find(|total| total.account == event.account && total.spot == event.spot)
+            {
+                Some(total) => {
+                    total.seconds += event.seconds;
+                    total.opens += u32::from(event.opened);
+                    total.last_at = total.last_at.max(event.at);
+                }
+                None => totals.push(SpotReading {
+                    account: event.account,
+                    spot: event.spot,
+                    seconds: event.seconds,
+                    opens: u32::from(event.opened),
+                    last_at: event.at,
+                }),
+            }
+        }
+        Ok(totals)
     }
 
     async fn views(&self, snapshot: SnapshotId) -> Result<Vec<ViewEvent>, RepositoryError> {

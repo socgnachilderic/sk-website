@@ -16,3 +16,5 @@ pub(crate) use model::{
     EntryView, InvitationView, MyInvitationView, SentPart, SentPresentationView, SentView,
 };
 pub(crate) use sent::fetch_sent_presentation;
+#[cfg(feature = "hydrate")]
+pub(crate) use sent::{RecordReading, record_reading};

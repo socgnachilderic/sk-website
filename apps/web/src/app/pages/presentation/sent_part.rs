@@ -1,5 +1,6 @@
 use leptos::prelude::*;
 
+use super::reading_tracker::{ReadSnapshot, report_opening};
 use crate::app::pages::format;
 use crate::app::routes::Detail;
 use crate::features::invitations::SentPart;
@@ -18,7 +19,7 @@ fn kind_label(locale: Locale, kind: &str) -> &'static str {
 /// One part of a sent presentation: an item told for the position, or a
 /// project leading to its case study.
 #[component]
-pub(super) fn SentPartItem(part: SentPart) -> impl IntoView {
+pub(super) fn SentPartItem(part: SentPart, spot: String) -> impl IntoView {
     let i18n = use_i18n();
     match part {
         SentPart::Item {
@@ -36,7 +37,7 @@ pub(super) fn SentPartItem(part: SentPart) -> impl IntoView {
                 move || format::period(i18n.get_locale(), &started, ended.as_deref())
             });
             view! {
-                <li class="resume-entry">
+                <li class="resume-entry" data-spot=spot>
                     <div class="resume-entry-when">
                         <span class="sent-kind">{move || kind_label(i18n.get_locale(), &kind)}</span>
                         {period.map(|period| view! { <span>{period}</span> })}
@@ -65,15 +66,22 @@ pub(super) fn SentPartItem(part: SentPart) -> impl IntoView {
             technologies,
         } => {
             let since = move || format::period(i18n.get_locale(), &started, None);
+            let opened = spot.clone();
+            let snapshot = use_context::<ReadSnapshot>();
             view! {
-                <li class="resume-entry">
+                <li class="resume-entry" data-spot=spot>
                     <div class="resume-entry-when">
                         <span class="sent-kind">{move || kind_label(i18n.get_locale(), "project")}</span>
                         <span>{since}</span>
                     </div>
                     <div class="resume-entry-what">
                         <h3>
-                            <a href=move || Detail::CaseStudy.path(i18n.get_locale(), &slug)>{title}</a>
+                            <a
+                                href=move || Detail::CaseStudy.path(i18n.get_locale(), &slug)
+                                on:click=move |_| report_opening(snapshot.as_ref(), &opened)
+                            >
+                                {title}
+                            </a>
                         </h3>
                         <p>{tagline}</p>
                         {(!technologies.is_empty()).then(|| view! {

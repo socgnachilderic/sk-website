@@ -4,13 +4,15 @@
 mod freeze;
 mod ports;
 mod read;
+mod reading;
 
 pub use freeze::{FreezePresentation, FreezePresentationHandler, SentDto};
 pub use ports::{ReaderAccess, ReaderAccessCheck};
 pub use read::{
-    ListSent, ReadSentPresentation, ReadSentPresentationHandler, Reading, SentPresentationDto,
-    SentSummaryDto, ViewDto,
+    ListSent, ReadSentPresentation, ReadSentPresentationHandler, Reading, ReadingDto,
+    SentPresentationDto, SentSummaryDto, SpotDto, ViewDto,
 };
+pub use reading::{RecordReading, RecordReadingHandler, Recorded};
 
 #[cfg(test)]
 mod tests {
@@ -246,6 +248,128 @@ mod tests {
                 .await
                 .is_err(),
             "only the owner follows the visits"
+        );
+    }
+
+    fn recorder(
+        world: &World,
+        account: uuid::Uuid,
+        access: ReaderAccess,
+    ) -> RecordReadingHandler<InMemorySnapshots, FixedAccess> {
+        RecordReadingHandler::new(
+            world.snapshots.clone(),
+            Arc::new(FixedAccess { account, access }),
+        )
+    }
+
+    fn stays(pairs: &[(&str, u32)]) -> Vec<(String, u32)> {
+        pairs
+            .iter()
+            .map(|(spot, seconds)| ((*spot).to_owned(), *seconds))
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn an_invited_reader_s_time_is_totalled_per_spot() {
+        let world = world().await;
+        let sent = sent(&world).await;
+        let invited = uuid::Uuid::new_v4();
+        let handler = recorder(&world, invited, ReaderAccess::Granted);
+        for report in [
+            stays(&[("hook", 5), ("section-0", 12)]),
+            stays(&[("section-0", 600), ("section-9", 4), ("footer", 3)]),
+        ] {
+            handler
+                .handle(RecordReading {
+                    actor: recruiter(invited),
+                    snapshot: sent.id.clone(),
+                    stays: report,
+                    opened: Some("section-1".to_owned()),
+                })
+                .await
+                .expect("recorded");
+        }
+
+        let listed = reader(&world, invited, ReaderAccess::Granted)
+            .handle(ListSent {
+                actor: owner(),
+                presentation: world.presentation.to_string(),
+            })
+            .await
+            .expect("listed");
+
+        let spots: Vec<(&str, &str)> = listed[0]
+            .spots
+            .iter()
+            .map(|spot| (spot.spot.as_str(), spot.kind))
+            .collect();
+        assert_eq!(
+            spots,
+            [
+                ("hook", "hook"),
+                ("section-0", "item"),
+                ("section-1", "project")
+            ]
+        );
+        let total = |spot: &str| {
+            listed[0]
+                .readings
+                .iter()
+                .find(|reading| reading.spot == spot)
+                .map(|reading| (reading.seconds, reading.opens))
+        };
+        assert_eq!(total("hook"), Some((5, 0)));
+        // A report holds a minute at most; spots it does not have are left out.
+        assert_eq!(total("section-0"), Some((72, 0)));
+        assert_eq!(total("section-1"), Some((0, 2)));
+        assert_eq!(listed[0].readings.len(), 3);
+    }
+
+    #[tokio::test]
+    async fn the_owner_and_a_reader_whose_access_is_over_are_not_counted() {
+        let world = world().await;
+        let sent = sent(&world).await;
+        let invited = uuid::Uuid::new_v4();
+        let report = |actor: Actor, access: ReaderAccess| {
+            let handler = recorder(&world, invited, access);
+            let snapshot = sent.id.clone();
+            async move {
+                handler
+                    .handle(RecordReading {
+                        actor,
+                        snapshot,
+                        stays: stays(&[("hook", 10)]),
+                        opened: None,
+                    })
+                    .await
+                    .expect("answered")
+            }
+        };
+
+        assert_eq!(
+            report(owner(), ReaderAccess::Granted).await,
+            Recorded::Ignored
+        );
+        assert_eq!(
+            report(Actor::Visitor, ReaderAccess::Granted).await,
+            Recorded::Ignored
+        );
+        assert_eq!(
+            report(recruiter(invited), ReaderAccess::Expired).await,
+            Recorded::Ignored
+        );
+        assert_eq!(
+            report(recruiter(invited), ReaderAccess::Granted).await,
+            Recorded::Kept
+        );
+        assert_eq!(
+            world
+                .snapshots
+                .readings
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .len(),
+            1
         );
     }
 }

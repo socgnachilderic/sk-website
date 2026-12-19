@@ -23,7 +23,9 @@ use portfolio_application::queries::PortfolioQueryHandler;
 use portfolio_infrastructure::postgres::PgPortfolioRepository;
 use resume_application::catalogue::{GetProfileHandler, GetResumeHandler};
 use resume_application::presentation::{PresentationCommandHandler, PresentationQueryHandler};
-use resume_application::sent::{FreezePresentationHandler, ReadSentPresentationHandler};
+use resume_application::sent::{
+    FreezePresentationHandler, ReadSentPresentationHandler, RecordReadingHandler,
+};
 use resume_application::{GetAvailabilitiesHandler, StateAvailabilityHandler};
 use resume_infrastructure::postgres::{
     PgAvailabilityRepository, PgCatalogueRepository, PgPresentationRepository, PgSnapshotRepository,
@@ -90,6 +92,7 @@ pub struct AppState {
     pub(crate) freeze_presentation:
         Arc<FreezePresentationHandler<Presentations, Catalogue, PortfolioProjects, Snapshots>>,
     pub(crate) read_sent_presentation: Arc<ReadSentPresentationHandler<Snapshots, InvitedReaders>>,
+    pub(crate) record_reading: Arc<RecordReadingHandler<Snapshots, InvitedReaders>>,
     pub(crate) invitations: Arc<InvitationQueryHandler<Accounts, Access, Invitations>>,
     pub(crate) invite: Arc<InvitationCommandHandler<Accounts, Access, Invitations, LinkDelivery>>,
     site: SiteConfig,
@@ -100,6 +103,10 @@ impl AppState {
     ///
     /// [`InvalidRelyingParty`] when the site's origin cannot identify it to
     /// passkeys (an IP address).
+    #[allow(
+        clippy::too_many_lines,
+        reason = "the composition root wires every use case in one place"
+    )]
     pub fn new(
         pool: PgPool,
         site: SiteConfig,
@@ -128,6 +135,7 @@ impl AppState {
             PgPortfolioRepository::new(pool),
         )));
         let projects = Arc::new(PortfolioProjects::new(portfolio.clone()));
+        let readers = Arc::new(InvitedReaders::new(invitation_queries.clone()));
         let countries = Arc::new(KeshvarCountries);
         let ceremony = Arc::new(WebauthnCeremony::new(site.origin(), "skc")?);
         let provider = Arc::new(provider);
@@ -188,9 +196,10 @@ impl AppState {
                 snapshots.clone(),
             )),
             read_sent_presentation: Arc::new(ReadSentPresentationHandler::new(
-                snapshots,
-                Arc::new(InvitedReaders::new(invitation_queries.clone())),
+                snapshots.clone(),
+                readers.clone(),
             )),
+            record_reading: Arc::new(RecordReadingHandler::new(snapshots, readers)),
             invite: Arc::new(InvitationCommandHandler::new(
                 accounts.clone(),
                 access.clone(),

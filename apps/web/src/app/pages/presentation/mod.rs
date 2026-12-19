@@ -6,6 +6,7 @@
 mod access_notice;
 mod entry_panel;
 mod presentation_page;
+mod reading_tracker;
 mod sent_part;
 mod sent_sheet;
 

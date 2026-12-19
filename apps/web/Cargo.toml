@@ -40,9 +40,13 @@ web-sys = { workspace = true, optional = true, features = [
     "IntersectionObserverEntry",
     "IntersectionObserverInit",
     "MediaQueryList",
+    "Navigator",
+    "NodeList",
     "Storage",
     "SvgGeometryElement",
     "SvgPoint",
+    "UrlSearchParams",
+    "VisibilityState",
 ] }
 
 # Server only

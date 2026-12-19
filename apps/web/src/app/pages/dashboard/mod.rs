@@ -20,6 +20,7 @@ use crate::features::dashboard::{DashboardView, TodoView, fetch_dashboard};
 use crate::features::profile::OwnerIdentity;
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::components::PageHead;
+use crate::shared::hydration::use_hydrated;
 
 #[component]
 pub(crate) fn DashboardPage() -> impl IntoView {
@@ -66,7 +67,7 @@ fn Board(board: DashboardView) -> impl IntoView {
         <div class="board">
             <Circuit circuit=board.circuit />
             <Todo todo=board.todo />
-            <Journal journal=board.journal today=board.today />
+            <Journal journal=board.journal now=board.now />
             <SiteCard site=board.site />
         </div>
     }
@@ -83,10 +84,12 @@ fn Greeting(news: Option<DashboardView>) -> impl IntoView {
     let title = Signal::derive(move || {
         format!("{} {first_name}", t_string!(i18n, admin.dashboard.greeting))
     });
+    let hydrated = use_hydrated();
     let told = Signal::derive(move || {
         let locale = i18n.get_locale();
+        let shown = hydrated.get();
         news.as_ref()
-            .map_or_else(String::new, |board| lead(board, locale))
+            .map_or_else(String::new, |board| lead(board, locale, shown))
     });
 
     view! {
@@ -103,7 +106,7 @@ fn Greeting(news: Option<DashboardView>) -> impl IntoView {
 
 /// « 19 décembre 2026. Ada Martin a relu « Backend chez Acme ». »: the day,
 /// then the most telling news.
-fn lead(board: &DashboardView, locale: Locale) -> String {
+fn lead(board: &DashboardView, locale: Locale, hydrated: bool) -> String {
     let news = board
         .todo
         .iter()
@@ -139,5 +142,5 @@ fn lead(board: &DashboardView, locale: Locale) -> String {
                 td_string!(locale, admin.dashboard.lead_calm).to_owned()
             }
         });
-    format!("{}. {news}", board.today.written(locale))
+    format!("{}. {news}", board.now.shown(hydrated).day.written(locale))
 }

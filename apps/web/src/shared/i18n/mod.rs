@@ -8,8 +8,10 @@ mod dates;
 mod locale;
 #[cfg(test)]
 mod locales;
+mod moment;
 #[cfg(any(feature = "ssr", test))]
 mod negotiation;
 
 pub(crate) use context::LanguageScope;
 pub(crate) use dates::{Date, days_in_month, month_name, weekday_name};
+pub(crate) use moment::Moment;
