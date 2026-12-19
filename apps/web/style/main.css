@@ -19,6 +19,7 @@
 @import "./components/search-menu.css";
 @import "./pages/desk.css";
 @import "./pages/workshop.css";
+@import "./pages/dashboard.css";
 @import "./pages/presentations.css";
 @import "./pages/invitations.css";
 @import "./pages/sign-in.css";

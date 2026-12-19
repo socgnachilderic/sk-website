@@ -22,12 +22,22 @@ pub(crate) enum Group {
 }
 
 impl Group {
+    #[cfg(test)]
     pub(crate) const ALL: [Self; 5] = [
         Self::Applications,
         Self::Path,
         Self::Portfolio,
         Self::Contents,
         Self::Settings,
+    ];
+
+    /// The groups the sidebar lists. The settings belong to the owner, so
+    /// they open from the account menu at its foot.
+    pub(crate) const SIDEBAR: [Self; 4] = [
+        Self::Applications,
+        Self::Path,
+        Self::Portfolio,
+        Self::Contents,
     ];
 
     pub(crate) fn label(self, locale: Locale) -> &'static str {
@@ -164,6 +174,15 @@ mod tests {
             let expected = usize::from(section != Section::Dashboard);
             assert_eq!(groups, expected, "{section:?}");
         }
+    }
+
+    #[test]
+    fn the_settings_open_from_the_account_menu_only() {
+        assert!(!Group::SIDEBAR.contains(&Group::Settings));
+        let others = Group::ALL
+            .into_iter()
+            .filter(|group| *group != Group::Settings);
+        assert!(others.eq(Group::SIDEBAR));
     }
 
     #[test]

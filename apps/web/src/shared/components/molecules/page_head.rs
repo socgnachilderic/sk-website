@@ -10,6 +10,9 @@ pub(crate) fn PageHead(
     /// What the page is for.
     #[prop(optional)]
     lead: Option<fn(Locale) -> &'static str>,
+    /// What the page says now, drawn from its data, in place of `lead`.
+    #[prop(optional, into)]
+    told: Option<Signal<String>>,
     /// The page's actions.
     #[prop(optional)]
     children: Option<Children>,
@@ -21,6 +24,7 @@ pub(crate) fn PageHead(
             <div>
                 <h1>{title}</h1>
                 {lead.map(|lead| view! { <p>{move || lead(i18n.get_locale())}</p> })}
+                {told.map(|told| view! { <p>{told}</p> })}
             </div>
             {children.map(|actions| view! { <div class="actions">{actions()}</div> })}
         </header>

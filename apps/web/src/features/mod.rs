@@ -3,6 +3,7 @@
 
 pub(crate) mod account;
 pub(crate) mod availability;
+pub(crate) mod dashboard;
 pub(crate) mod geography;
 pub(crate) mod invitations;
 pub(crate) mod legal;

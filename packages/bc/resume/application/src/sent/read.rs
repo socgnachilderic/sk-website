@@ -120,6 +120,7 @@ where
             sent.push(SentSummaryDto {
                 id: snapshot.id.as_uuid(),
                 title: snapshot.title,
+                sent_at: snapshot.sent_at,
                 views: views
                     .into_iter()
                     .map(|view| ViewDto {
@@ -138,6 +139,7 @@ where
 pub struct SentSummaryDto {
     pub id: uuid::Uuid,
     pub title: String,
+    pub sent_at: DateTime<Utc>,
     /// The latest first.
     pub views: Vec<ViewDto>,
 }

@@ -11,7 +11,8 @@ use crate::shared::components::Logo;
 
 /// The sidebar, drawn like a drawing's nomenclature: chalk on an ink
 /// cartouche, the sections grouped under mono headings, the current one
-/// marked by the vermilion bead. The owner's account closes it.
+/// marked by the vermilion bead. The owner's account closes it, and opens
+/// the settings.
 #[component]
 pub(crate) fn Nomenclature(current: Section, owner: OwnerIdentity) -> impl IntoView {
     let i18n = use_i18n();
@@ -32,7 +33,7 @@ pub(crate) fn Nomenclature(current: Section, owner: OwnerIdentity) -> impl IntoV
                 <ul class="side-list">
                     <NavItem section=Section::Dashboard current />
                 </ul>
-                {Group::ALL
+                {Group::SIDEBAR
                     .into_iter()
                     .map(|group| {
                         view! {
@@ -49,7 +50,7 @@ pub(crate) fn Nomenclature(current: Section, owner: OwnerIdentity) -> impl IntoV
                     })
                     .collect_view()}
             </nav>
-            <AccountCard owner />
+            <AccountCard owner current />
         </aside>
     }
 }

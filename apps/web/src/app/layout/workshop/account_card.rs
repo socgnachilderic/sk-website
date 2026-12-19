@@ -5,6 +5,7 @@ use leptos::task::spawn_local;
 use leptos_icons::Icon;
 use leptos_use::on_click_outside;
 
+use super::section::{Group, Section};
 use crate::app::routes::Page;
 use crate::features::account::sign_out;
 use crate::features::profile::OwnerIdentity;
@@ -12,9 +13,11 @@ use crate::i18n::{t_string, use_i18n};
 use crate::shared::browser;
 
 /// The owner at the foot of the sidebar: their initials, name and role,
-/// opening a menu toward their account, the site, and signing out.
+/// opening a menu toward the settings (availability, account and security),
+/// the site, and signing out. On a settings page, the card carries the
+/// vermilion bead the sidebar gives the current section.
 #[component]
-pub(crate) fn AccountCard(owner: OwnerIdentity) -> impl IntoView {
+pub(crate) fn AccountCard(owner: OwnerIdentity, current: Section) -> impl IntoView {
     let i18n = use_i18n();
     let open = RwSignal::new(false);
     let container = NodeRef::<Div>::new();
@@ -44,7 +47,12 @@ pub(crate) fn AccountCard(owner: OwnerIdentity) -> impl IntoView {
     };
 
     view! {
-        <div class="me" data-open=move || open.get().to_string() node_ref=container>
+        <div
+            class="me"
+            class:here=current.group() == Some(Group::Settings)
+            data-open=move || open.get().to_string()
+            node_ref=container
+        >
             <button
                 class="me-btn"
                 type="button"
@@ -55,6 +63,7 @@ pub(crate) fn AccountCard(owner: OwnerIdentity) -> impl IntoView {
                 node_ref=button
                 on:click=move |_| open.update(|open| *open = !*open)
             >
+                <span class="bead" aria-hidden="true"></span>
                 <span class="avatar" aria-hidden="true">{initials}</span>
                 <span class="me-text">
                     <b>{name.clone()}</b>
@@ -65,10 +74,24 @@ pub(crate) fn AccountCard(owner: OwnerIdentity) -> impl IntoView {
                 </span>
             </button>
             <div class="me-menu" id="me-menu">
-                <a href=move || Page::Account.path(i18n.get_locale()) on:click=move |_| open.set(false)>
-                    <Icon icon=icondata_lu::LuShieldCheck />
-                    {move || t_string!(i18n, admin.sections.security)}
-                </a>
+                <p class="me-label">{move || Group::Settings.label(i18n.get_locale())}</p>
+                {Group::Settings
+                    .sections()
+                    .filter_map(|section| section.page().map(|page| (section, page)))
+                    .map(|(section, page)| {
+                        view! {
+                            <a
+                                href=move || page.path(i18n.get_locale())
+                                aria-current=(section == current).then_some("page")
+                                on:click=move |_| open.set(false)
+                            >
+                                <Icon icon=section.icon() />
+                                {move || section.label(i18n.get_locale())}
+                            </a>
+                        }
+                    })
+                    .collect_view()}
+                <hr />
                 <a href=move || Page::Home.path(i18n.get_locale())>
                     <Icon icon=icondata_lu::LuArrowUpRight />
                     {move || t_string!(i18n, admin.to_site)}

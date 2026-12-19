@@ -84,7 +84,7 @@
     transition: background-color .2s, color .2s;
   }
   .side-fold:hover {
-    background: var(--schema-tint);
+    background: var(--tint);
     color: var(--schema-line);
   }
   .side-fold svg {
@@ -154,7 +154,7 @@
   }
   a.nav-item:hover,
   .nav-item[aria-current="page"] {
-    background: var(--schema-tint);
+    background: var(--tint);
     color: var(--schema-line);
   }
   a.nav-item:hover .nav-icon,
@@ -218,7 +218,7 @@
   }
   .me-btn:hover,
   .me[data-open="true"] .me-btn {
-    background: var(--schema-tint);
+    background: var(--tint);
   }
   .avatar {
     position: relative;
@@ -306,6 +306,41 @@
   }
   .me-menu a:hover,
   .me-menu button:hover {
+    background: var(--tint);
+  }
+  .me-label {
+    margin: 6px 12px 4px;
+    font: 500 10.5px/1 var(--font-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .me-menu a[aria-current="page"] {
+    background: var(--tint);
+  }
+  .me-menu a[aria-current="page"] svg {
+    color: var(--accent);
+  }
+  /* On a settings page, the card carries the current section's bead. */
+  .me-btn {
+    position: relative;
+  }
+  .me-btn .bead {
+    position: absolute;
+    left: -8px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: scale(0);
+    transition: transform .35s var(--ease);
+  }
+  .me.here .me-btn .bead {
+    transform: scale(1);
+  }
+  .me.here .me-btn {
     background: var(--tint);
   }
   .me-menu hr {
