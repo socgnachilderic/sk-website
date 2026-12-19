@@ -144,6 +144,14 @@ dbg_macro = "deny"
 todo = "deny"
 print_stdout = "warn"
 
+# One debug level for every command (dev server, clippy, tests: `test`
+# inherits `dev`), so they share their build artifacts. Debuginfo made a
+# single rustc of `sk-web` exceed 6 GB, and even line tables do not let
+# its library and its tests build side by side within 8 GB: panics still
+# name their file and line, which is what a backtrace needs here.
+[profile.dev]
+debug = false
+
 # Size-optimised profile for the WebAssembly bundle (used by cargo-leptos).
 [profile.wasm-release]
 inherits = "release"
