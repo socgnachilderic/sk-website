@@ -45,10 +45,25 @@ fn written(stays: &[(String, u32)]) -> String {
         .join(",")
 }
 
+/// Whether a spot spanning `top` to `bottom` (from the top of a window
+/// `height` high) is in sight: enough of it, or of the window, shows.
+#[cfg(any(feature = "hydrate", test))]
+fn in_sight(top: f64, bottom: f64, height: f64) -> bool {
+    /// The share of a spot, or of the window it fills, that must show.
+    const IN_SIGHT: f64 = 0.35;
+    let shown = bottom.min(height) - top.max(0.0);
+    let could = (bottom - top).min(height);
+    could > 0.0 && shown >= IN_SIGHT * could
+}
+
+/// The browser side. It holds no `wasm_bindgen` closure of its own: a
+/// closure's signature first met in a page split off the main bundle
+/// breaks `wasm-bindgen` once the WASM is split, so the spots are looked
+/// at on each second's tick and the page's hiding comes through Leptos.
 #[cfg(feature = "hydrate")]
 mod browser {
     use std::cell::RefCell;
-    use std::collections::{BTreeMap, BTreeSet};
+    use std::collections::BTreeMap;
     use std::rc::Rc;
     use std::time::Duration;
 
@@ -56,27 +71,19 @@ mod browser {
     use leptos::server_fn::ServerFn;
     use leptos::task::spawn_local;
     use wasm_bindgen::JsCast;
-    use wasm_bindgen::closure::Closure;
-    use web_sys::{
-        IntersectionObserver, IntersectionObserverEntry, IntersectionObserverInit, VisibilityState,
-    };
+    use web_sys::VisibilityState;
 
-    use super::written;
+    use super::{in_sight, written};
     use crate::features::invitations::record_reading;
 
     /// Seconds between two reports while the page stays open.
     const EVERY: u32 = 15;
-    /// The share of a spot that must be on screen for it to count.
-    const IN_SIGHT: f64 = 0.35;
 
-    /// What a page being measured holds, released when it goes. The
-    /// browser objects stay on this thread, where the page runs.
+    /// What a page being measured holds, released when it goes: the
+    /// browser's objects stay on this thread, where the page runs.
     struct Measuring {
-        observer: IntersectionObserver,
-        _on_sight: Closure<dyn FnMut(js_sys::Array)>,
-        on_hide: Closure<dyn FnMut()>,
-        document: web_sys::Document,
         tally: Rc<RefCell<Tally>>,
+        on_hide: WindowListenerHandle,
     }
 
     thread_local! {
@@ -85,7 +92,6 @@ mod browser {
 
     #[derive(Default)]
     struct Tally {
-        in_sight: BTreeSet<String>,
         seconds: BTreeMap<String, u32>,
         ticks: u32,
     }
@@ -96,41 +102,31 @@ mod browser {
         }
     }
 
+    /// The spots on screen now.
+    fn spots_in_sight(document: &web_sys::Document) -> Vec<String> {
+        let height = window()
+            .inner_height()
+            .ok()
+            .and_then(|height| height.as_f64())
+            .unwrap_or(0.0);
+        let Ok(spots) = document.query_selector_all("[data-spot]") else {
+            return Vec::new();
+        };
+        (0..spots.length())
+            .filter_map(|index| spots.item(index)?.dyn_into::<web_sys::Element>().ok())
+            .filter(|spot| {
+                let frame = spot.get_bounding_client_rect();
+                in_sight(frame.top(), frame.bottom(), height)
+            })
+            .filter_map(|spot| spot.get_attribute("data-spot"))
+            .collect()
+    }
+
     pub(super) fn track(snapshot: String) {
         let Some(document) = window().document() else {
             return;
         };
         let tally = Rc::new(RefCell::new(Tally::default()));
-
-        let seen = Rc::clone(&tally);
-        let on_sight = Closure::<dyn FnMut(js_sys::Array)>::new(move |entries: js_sys::Array| {
-            let mut tally = seen.borrow_mut();
-            for entry in entries.iter() {
-                let entry: IntersectionObserverEntry = entry.unchecked_into();
-                let Some(spot) = entry.target().get_attribute("data-spot") else {
-                    continue;
-                };
-                if entry.is_intersecting() {
-                    tally.in_sight.insert(spot);
-                } else {
-                    tally.in_sight.remove(&spot);
-                }
-            }
-        });
-        let options = IntersectionObserverInit::new();
-        options.set_threshold(&wasm_bindgen::JsValue::from_f64(IN_SIGHT));
-        let Ok(observer) =
-            IntersectionObserver::new_with_options(on_sight.as_ref().unchecked_ref(), &options)
-        else {
-            return;
-        };
-        if let Ok(spots) = document.query_selector_all("[data-spot]") {
-            for index in 0..spots.length() {
-                if let Some(spot) = spots.item(index).and_then(|node| node.dyn_into().ok()) {
-                    observer.observe(&spot);
-                }
-            }
-        }
 
         let counted = Rc::clone(&tally);
         let every_second = {
@@ -141,7 +137,7 @@ mod browser {
                     return;
                 }
                 let mut tally = counted.borrow_mut();
-                for spot in tally.in_sight.clone() {
+                for spot in spots_in_sight(&document) {
                     *tally.seconds.entry(spot).or_default() += 1;
                 }
                 tally.ticks += 1;
@@ -152,28 +148,18 @@ mod browser {
         };
         let interval = set_interval_with_handle(every_second, Duration::from_secs(1)).ok();
 
+        // `visibilitychange` bubbles from the document up to the window.
         let hidden = Rc::clone(&tally);
         let on_hide = {
             let snapshot = snapshot.clone();
-            let document = document.clone();
-            Closure::<dyn FnMut()>::new(move || {
+            window_event_listener(leptos::ev::visibilitychange, move |_| {
                 if document.visibility_state() == VisibilityState::Hidden {
                     beacon(&snapshot, &written(&hidden.borrow_mut().take()), None);
                 }
             })
         };
-        let _ = document
-            .add_event_listener_with_callback("visibilitychange", on_hide.as_ref().unchecked_ref());
 
-        MEASURING.with_borrow_mut(|measuring| {
-            *measuring = Some(Measuring {
-                observer,
-                _on_sight: on_sight,
-                on_hide,
-                document,
-                tally,
-            });
-        });
+        MEASURING.with_borrow_mut(|measuring| *measuring = Some(Measuring { tally, on_hide }));
         // Leaving the page within the site: what is left goes now.
         on_cleanup(move || {
             if let Some(interval) = interval {
@@ -182,11 +168,7 @@ mod browser {
             let Some(measuring) = MEASURING.with_borrow_mut(Option::take) else {
                 return;
             };
-            measuring.observer.disconnect();
-            let _ = measuring.document.remove_event_listener_with_callback(
-                "visibilitychange",
-                measuring.on_hide.as_ref().unchecked_ref(),
-            );
+            measuring.on_hide.remove();
             send(&snapshot, &measuring.tally.borrow_mut().take());
         });
     }
@@ -227,7 +209,19 @@ mod browser {
 
 #[cfg(test)]
 mod tests {
-    use super::written;
+    use super::{in_sight, written};
+
+    #[test]
+    fn a_spot_counts_when_enough_of_it_shows() {
+        assert!(in_sight(100.0, 400.0, 800.0), "wholly on screen");
+        assert!(in_sight(-150.0, 150.0, 800.0), "half of it");
+        assert!(!in_sight(-250.0, 50.0, 800.0), "a sixth of it");
+        assert!(!in_sight(900.0, 1_200.0, 800.0), "below the window");
+        assert!(
+            in_sight(-1_000.0, 2_000.0, 800.0),
+            "taller than the window, filling it"
+        );
+    }
 
     #[test]
     fn totals_are_written_as_the_server_reads_them() {
