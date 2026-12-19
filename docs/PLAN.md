@@ -506,9 +506,9 @@ phase 14.
 
 ### Critères d'acceptation
 
-- [ ] La page Méthode est accessible depuis la navigation, dans les deux langues.
-- [ ] La citation du pied de page change d'une visite à l'autre et renvoie à son livre dans le carnet.
-- [ ] Les publications sociales s'affichent sans script tiers ni pistage.
+- [x] La page Méthode est accessible depuis la navigation, dans les deux langues.
+- [x] La citation du pied de page change d'une visite à l'autre et renvoie à son livre dans le carnet.
+- [x] Les publications sociales s'affichent sans script tiers ni pistage.
 
 ## Bloquée par
 
