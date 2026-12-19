@@ -91,10 +91,10 @@ help:
 
 .PHONY: dev dev-offline down dev-down up db db-stop psql mail mail-stop
 dev: db mail migrate
-	$(DEV_ENV) $(CARGO) leptos watch
+	$(DEV_ENV) $(CARGO) leptos watch --split
 
 dev-offline: db mail migrate
-	$(DEV_ENV) $(OFFLINE_IDP) $(CARGO) leptos watch
+	$(DEV_ENV) $(OFFLINE_IDP) $(CARGO) leptos watch --split
 
 down:
 	-@pkill -f "[c]argo-leptos" || true

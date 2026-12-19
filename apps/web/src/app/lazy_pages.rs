@@ -3,9 +3,10 @@
 //! presentation, and the public pages read less often (method, reading
 //! notebook, legal notice, privacy, technology). The home page, the résumé
 //! and the projects stay in the main bundle, so their first visit never
-//! waits for a chunk. Built with `cargo leptos … --split`, each
-//! becomes its own WebAssembly chunk; without it, they stay in the main
-//! bundle and behave the same.
+//! waits for a chunk. Each becomes its own WebAssembly chunk: every build of
+//! the browser side needs `cargo leptos … --split`, in development too, since
+//! without it the bundle keeps the chunks' placeholder imports and never
+//! starts.
 
 use leptos::prelude::*;
 use leptos_router::{LazyRoute, lazy_route};
