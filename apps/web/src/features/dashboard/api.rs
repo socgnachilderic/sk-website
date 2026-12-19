@@ -90,7 +90,7 @@ async fn site(
         case_studies: projects
             .case_studies
             .iter()
-            .filter(|project| project.published)
+            .filter(|project| project.visibility.is_public())
             .count(),
         catalogue: resume.experiences.len()
             + resume.education.len()

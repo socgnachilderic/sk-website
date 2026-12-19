@@ -20,7 +20,7 @@ pub(super) fn Overview(card: CaseStudyCard) -> impl IntoView {
         started,
         ended,
         team_size,
-        published,
+        visibility,
         figures,
         technologies,
         visual,
@@ -39,8 +39,11 @@ pub(super) fn Overview(card: CaseStudyCard) -> impl IntoView {
                 <span class="layer">{move || format::kind(i18n.get_locale(), &kind)}</span>
                 <h1>{title}</h1>
                 <p class="tagline">{tagline}</p>
-                {(!published)
-                    .then(|| view! { <p class="draft-note">{move || t_string!(i18n, case_study.draft_note)}</p> })}
+                {match visibility.as_str() {
+                    "private" => Some(view! { <p class="draft-note">{move || t_string!(i18n, case_study.draft_note)}</p> }.into_any()),
+                    "restricted" => Some(view! { <p class="draft-note">{move || t_string!(i18n, case_study.restricted_note)}</p> }.into_any()),
+                    _ => None,
+                }}
                 <dl class="case-facts">
                     <div>
                         <dt>{move || t_string!(i18n, case_study.role)}</dt>

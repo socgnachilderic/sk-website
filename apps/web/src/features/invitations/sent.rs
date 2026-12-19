@@ -40,12 +40,15 @@ pub(crate) async fn fetch_sent_presentation(id: String) -> Result<SentView, Serv
     use resume_application::sent::{ReadSentPresentation, Reading};
     use sk_kernel::QueryHandler;
 
+    use super::SentPresentationView;
     use crate::server::session::{actor, app_state};
 
-    let reading = app_state()?
+    let state = app_state()?;
+    let reader = actor().await?;
+    let reading = state
         .read_sent_presentation
         .handle(ReadSentPresentation {
-            actor: actor().await?,
+            actor: reader.clone(),
             id,
         })
         .await
@@ -54,7 +57,11 @@ pub(crate) async fn fetch_sent_presentation(id: String) -> Result<SentView, Serv
             ServerFnError::new("cannot read the presentation")
         })?;
     Ok(match reading {
-        Reading::Readable(presentation) => SentView::Readable(Box::new((*presentation).into())),
+        Reading::Readable(presentation) => {
+            let mut view = SentPresentationView::from(*presentation);
+            view.phone = crate::server::owner::phone(&state, &reader).await;
+            SentView::Readable(Box::new(view))
+        }
         Reading::SignInRequired => SentView::SignInRequired(pending().await?),
         Reading::Expired => SentView::Expired,
         Reading::Revoked => SentView::Revoked,

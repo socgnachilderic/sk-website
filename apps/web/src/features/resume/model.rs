@@ -60,6 +60,8 @@ pub(crate) struct ResumeView {
     pub(crate) skill_groups: Vec<SkillGroupView>,
     pub(crate) angles: Vec<String>,
     pub(crate) angle: Option<String>,
+    /// The owner's phone, for signed-in recruiters only.
+    pub(crate) phone: Option<String>,
 }
 
 impl ResumeView {
@@ -182,6 +184,7 @@ mod from_dto {
                 skill_groups,
                 angle: angle.filter(|angle| resume.angles.contains(angle)),
                 angles: resume.angles,
+                phone: None,
             }
         }
     }

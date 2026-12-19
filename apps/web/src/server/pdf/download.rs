@@ -55,6 +55,7 @@ pub(crate) async fn download(
         std::sync::Arc::new(TypstPresentation {
             name: name.clone(),
             email: PUBLIC_EMAIL,
+            phone: owner::phone(&state, &actor).await,
             origin: state.site().origin().to_owned(),
         }),
     );

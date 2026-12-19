@@ -4,6 +4,7 @@
 
 use serde::Serialize;
 
+use crate::app::layout::tel_to;
 use crate::app::pages::format;
 use crate::app::routes::Detail;
 use crate::features::invitations::{SentPart, SentPresentationView};
@@ -17,6 +18,8 @@ pub(super) struct Sheet {
     title: Option<String>,
     tagline: Option<String>,
     email: &'static str,
+    /// The owner's phone: a PDF is only ever made for its reader.
+    phone: Option<Phone>,
     sent: String,
     hook: Option<String>,
     profile_heading: &'static str,
@@ -25,6 +28,12 @@ pub(super) struct Sheet {
     parts: Vec<Part>,
     site: String,
     site_label: String,
+}
+
+#[derive(Debug, Serialize)]
+struct Phone {
+    text: String,
+    href: String,
 }
 
 #[derive(Debug, Serialize)]
@@ -56,6 +65,10 @@ impl Sheet {
             name: name.to_owned(),
             title: presentation.profile_title,
             tagline: presentation.profile_tagline,
+            phone: presentation.phone.as_deref().map(|text| Phone {
+                href: tel_to(text),
+                text: text.to_owned(),
+            }),
             email,
             sent: td_string!(
                 locale,

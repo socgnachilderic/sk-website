@@ -12,7 +12,7 @@ use portfolio_domain::{
     Block, CaseStudy, CaseStudyTranslation, Document, Figure, Period, PortfolioRepository,
     ProjectKind, Slug, Svg, Technology, UsedTechnology,
 };
-use sk_kernel::{Actor, Grant, Language, RepositoryError};
+use sk_kernel::{Actor, Grant, Language, RepositoryError, Visibility};
 
 /// A poisoned lock only means another test thread panicked.
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -72,15 +72,23 @@ pub(crate) fn technology(value: &str) -> Technology {
 }
 
 /// A personal project that started in 2025, using `technologies` as its main
-/// ones.
-pub(crate) fn case_study(value: &str, technologies: &[&str], published: bool) -> CaseStudy {
+/// ones. Its texts hold a public section, then one kept for recruiters.
+pub(crate) fn case_study(value: &str, technologies: &[&str], visibility: Visibility) -> CaseStudy {
     let translations = Language::ALL
         .into_iter()
         .map(|language| {
-            let body = Document::new(vec![Block::Heading {
-                level: 2,
-                text: "Context".to_owned(),
-            }])
+            let body = Document::new(vec![
+                Block::Heading {
+                    level: 2,
+                    text: "Context".to_owned(),
+                    visibility: Visibility::Public,
+                },
+                Block::Heading {
+                    level: 2,
+                    text: "The client's code".to_owned(),
+                    visibility: Visibility::Restricted,
+                },
+            ])
             .expect("a document");
             let text = CaseStudyTranslation::new(
                 value,
@@ -99,7 +107,7 @@ pub(crate) fn case_study(value: &str, technologies: &[&str], published: bool) ->
         ProjectKind::Personal,
         Period::new("2025-01".parse().expect("a month"), None).expect("a period"),
         1,
-        published,
+        visibility,
         Svg::parse("<svg></svg>").expect("a drawing"),
         technologies
             .iter()
@@ -115,9 +123,9 @@ pub(crate) fn case_study(value: &str, technologies: &[&str], published: bool) ->
 }
 
 /// A portfolio holding these case studies and every technology they use.
-pub(crate) async fn with(case_studies: &[(&str, &[&str], bool)]) -> Arc<InMemoryPortfolio> {
+pub(crate) async fn with(case_studies: &[(&str, &[&str], Visibility)]) -> Arc<InMemoryPortfolio> {
     let portfolio = Arc::new(InMemoryPortfolio::default());
-    for (value, technologies, published) in case_studies {
+    for (value, technologies, visibility) in case_studies {
         for name in *technologies {
             portfolio
                 .save_technology(&technology(name))
@@ -125,11 +133,18 @@ pub(crate) async fn with(case_studies: &[(&str, &[&str], bool)]) -> Arc<InMemory
                 .expect("saved");
         }
         portfolio
-            .save_case_study(&case_study(value, technologies, *published))
+            .save_case_study(&case_study(value, technologies, *visibility))
             .await
             .expect("saved");
     }
     portfolio
+}
+
+pub(crate) fn recruiter() -> Actor {
+    Actor::Account {
+        id: uuid::Uuid::nil(),
+        grants: vec![Grant::Recruiter],
+    }
 }
 
 pub(crate) fn owner() -> Actor {

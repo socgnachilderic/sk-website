@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use portfolio_domain::{CaseStudy, Document, Technology};
 use serde::{Deserialize, Serialize};
-use sk_kernel::Language;
+use sk_kernel::{Actor, Language, Visibility};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TechnologyDto {
@@ -39,7 +39,8 @@ pub struct CaseStudySummary {
     /// `YYYY-MM`, or `None` while it goes on.
     pub ended: Option<String>,
     pub team_size: u16,
-    pub published: bool,
+    /// Who may read it; the owner sees the others marked.
+    pub visibility: Visibility,
     pub figures: Vec<FigureDto>,
     pub main_technologies: Vec<TechnologyDto>,
     /// The visual, an SVG drawing put as is in the page.
@@ -116,7 +117,7 @@ pub(crate) fn summary(
         started: period.start().to_string(),
         ended: period.end().map(|end| end.to_string()),
         team_size: case_study.team_size(),
-        published: case_study.is_published(),
+        visibility: case_study.visibility(),
         figures: text
             .figures()
             .iter()
@@ -140,8 +141,11 @@ pub(crate) fn whole(
     case_study: &CaseStudy,
     language: Language,
     technologies: &[Technology],
+    actor: &Actor,
 ) -> CaseStudyDto {
-    let body = case_study.translation(language).body().clone();
+    // The sections kept from the reader, and the drawings they show, never
+    // leave the server.
+    let body = case_study.translation(language).body().seen_by(actor);
     let diagrams = body
         .diagrams()
         .filter_map(|name| case_study.diagram(name))

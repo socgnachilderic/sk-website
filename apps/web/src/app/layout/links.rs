@@ -11,6 +11,16 @@ pub(crate) fn mail_to() -> String {
     format!("mailto:{PUBLIC_EMAIL}")
 }
 
+/// The `tel:` address of a phone number as it is written. The owner's
+/// number is never public: only recruiters receive it (`server::owner`).
+pub(crate) fn tel_to(phone: &str) -> String {
+    let digits: String = phone
+        .chars()
+        .filter(|c| c.is_ascii_digit() || *c == '+')
+        .collect();
+    format!("tel:{digits}")
+}
+
 /// The licence of the repository: all rights reserved.
 pub(crate) const SOURCE_LICENCE: &str =
     "https://github.com/socgnachilderic/sk-website/blob/main/LICENSE";

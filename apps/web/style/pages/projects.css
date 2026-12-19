@@ -217,6 +217,19 @@
     border: 1px dashed currentColor;
     border-radius: 999px;
   }
+  /* Who a section of the story is kept for, beside its title. */
+  .case-story .section-kept {
+    display: inline-block;
+    margin-left: 12px;
+    padding: 3px 8px;
+    border: 1px dashed currentColor;
+    border-radius: 999px;
+    font: 500 11px/1.4 var(--font-mono);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    vertical-align: middle;
+    color: var(--ink-2);
+  }
 
   /* Figures: a value over what it measures. */
   .key-figures {

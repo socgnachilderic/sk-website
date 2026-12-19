@@ -3,6 +3,7 @@
 //! edit the same documents.
 
 use serde::{Deserialize, Serialize};
+use sk_kernel::{Actor, Visibility};
 
 use crate::ValidationError;
 
@@ -57,10 +58,13 @@ impl Inline {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Block {
-    /// A section title: level 2, or 3 inside a section.
+    /// A section title: level 2, or 3 inside a section. A level 2 heading
+    /// may keep its whole section, up to the next one, from some readers.
     Heading {
         level: u8,
         text: String,
+        #[serde(default, skip_serializing_if = "is_public")]
+        visibility: Visibility,
     },
     Paragraph {
         children: Vec<Inline>,
@@ -91,6 +95,11 @@ impl Block {
             Self::Heading { level, .. } if !(2..=3).contains(level) => {
                 Err(ValidationError::HeadingLevel { level: *level })
             }
+            Self::Heading {
+                level: 3,
+                visibility,
+                ..
+            } if !visibility.is_public() => Err(ValidationError::SubsectionVisibility),
             Self::Paragraph { children } | Self::Quote { children } => {
                 children.iter().try_for_each(Inline::check)
             }
@@ -148,6 +157,33 @@ impl Document {
         &self.blocks
     }
 
+    /// The document as `actor` may read it: the sections kept from them are
+    /// left out, as if they had never been written.
+    #[must_use]
+    pub fn seen_by(&self, actor: &Actor) -> Self {
+        let mut shown = true;
+        let blocks = self
+            .blocks
+            .iter()
+            .filter(|block| {
+                if let Block::Heading {
+                    level: 2,
+                    visibility,
+                    ..
+                } = block
+                {
+                    shown = visibility.admits(actor);
+                }
+                shown
+            })
+            .cloned()
+            .collect();
+        Self {
+            version: self.version,
+            blocks,
+        }
+    }
+
     /// The names of the drawings the document shows.
     pub fn diagrams(&self) -> impl Iterator<Item = &str> {
         self.blocks.iter().filter_map(|block| match block {
@@ -155,6 +191,14 @@ impl Document {
             _ => None,
         })
     }
+}
+
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "serde hands fields over by reference"
+)]
+fn is_public(visibility: &Visibility) -> bool {
+    visibility.is_public()
 }
 
 #[cfg(test)]
@@ -167,12 +211,89 @@ mod tests {
         }
     }
 
+    fn heading(level: u8, title: &str, visibility: Visibility) -> Block {
+        Block::Heading {
+            level,
+            text: title.to_owned(),
+            visibility,
+        }
+    }
+
+    fn paragraph(words: &str) -> Block {
+        Block::Paragraph {
+            children: vec![text(words)],
+        }
+    }
+
+    #[test]
+    fn a_section_kept_from_a_reader_is_left_out_whole() {
+        let document = Document::new(vec![
+            heading(2, "Context", Visibility::Public),
+            paragraph("for everyone"),
+            heading(2, "Code", Visibility::Restricted),
+            heading(3, "The engine", Visibility::Public),
+            paragraph("for recruiters"),
+            heading(2, "Notes", Visibility::Private),
+            paragraph("for the owner"),
+            heading(2, "Outcome", Visibility::Public),
+        ])
+        .expect("a valid document");
+        let recruiter = Actor::Account {
+            id: uuid::Uuid::nil(),
+            grants: vec![sk_kernel::Grant::Recruiter],
+        };
+        let titles = |document: Document| -> Vec<String> {
+            document
+                .blocks()
+                .iter()
+                .filter_map(|block| match block {
+                    Block::Heading { text, .. } => Some(text.clone()),
+                    _ => None,
+                })
+                .collect()
+        };
+
+        assert_eq!(
+            titles(document.seen_by(&Actor::Visitor)),
+            ["Context", "Outcome"]
+        );
+        assert_eq!(
+            titles(document.seen_by(&recruiter)),
+            ["Context", "Code", "The engine", "Outcome"]
+        );
+        assert_eq!(document.seen_by(&Actor::Visitor).blocks().len(), 3);
+    }
+
+    #[test]
+    fn only_a_section_is_kept_from_readers() {
+        let subsection = Document::new(vec![
+            heading(2, "Context", Visibility::Public),
+            heading(3, "Detail", Visibility::Restricted),
+        ]);
+
+        assert_eq!(subsection, Err(ValidationError::SubsectionVisibility));
+    }
+
+    #[test]
+    fn an_older_heading_reads_as_public() {
+        let block: Block =
+            serde_json::from_str(r#"{"type":"heading","level":2,"text":"Context"}"#).expect("read");
+
+        assert_eq!(block, heading(2, "Context", Visibility::Public));
+        assert!(
+            !serde_json::to_string(&block)
+                .expect("written")
+                .contains("visibility")
+        );
+    }
+
     #[test]
     fn reads_back_from_json() {
         let document = Document::new(vec![
             Block::Heading {
                 level: 2,
                 text: "Context".to_owned(),
+                visibility: Visibility::Public,
             },
             Block::Paragraph {
                 children: vec![
@@ -200,13 +321,7 @@ mod tests {
     #[test]
     fn refuses_empty_documents_and_odd_headings() {
         assert!(Document::new(vec![]).is_err());
-        assert!(
-            Document::new(vec![Block::Heading {
-                level: 1,
-                text: "Title".to_owned()
-            }])
-            .is_err()
-        );
+        assert!(Document::new(vec![heading(1, "Title", Visibility::Public)]).is_err());
     }
 
     #[test]

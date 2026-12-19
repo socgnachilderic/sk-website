@@ -3,7 +3,7 @@ use leptos_icons::Icon;
 
 use super::reading_tracker::{ReadSnapshot, ReadingTracker};
 use super::sent_part::SentPartItem;
-use crate::app::layout::{PUBLIC_EMAIL, mail_to};
+use crate::app::layout::{PUBLIC_EMAIL, mail_to, tel_to};
 use crate::features::invitations::SentPresentationView;
 use crate::i18n::{t_string, use_i18n};
 
@@ -45,6 +45,7 @@ pub(crate) fn SentPaper(presentation: SentPresentationView, name: String) -> imp
         profile_tagline,
         profile_summary,
         parts,
+        phone,
     } = presentation;
     view! {
         <article class="resume-sheet sent-sheet" lang=language>
@@ -57,6 +58,7 @@ pub(crate) fn SentPaper(presentation: SentPresentationView, name: String) -> imp
                 </div>
                 <ul class="resume-contacts">
                     <li><a href=mail_to()>{PUBLIC_EMAIL}</a></li>
+                    {phone.map(|phone| view! { <li><a href=tel_to(&phone)>{phone.clone()}</a></li> })}
                     <li>{move || t_string!(i18n, presentation.sent_on, date = &sent.written(i18n.get_locale())).to_string()}</li>
                 </ul>
             </header>

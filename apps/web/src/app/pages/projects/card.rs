@@ -33,8 +33,11 @@ pub(super) fn ProjectCard(card: CaseStudyCard) -> impl IntoView {
             <div class="project-text">
                 <p class="layer">
                     {facts}
-                    {(!card.published)
-                        .then(|| view! { <span class="draft-tag">{move || t_string!(i18n, projects.draft)}</span> })}
+                    {match card.visibility.as_str() {
+                        "private" => Some(view! { <span class="draft-tag">{move || t_string!(i18n, projects.draft)}</span> }.into_any()),
+                        "restricted" => Some(view! { <span class="draft-tag">{move || t_string!(i18n, projects.restricted)}</span> }.into_any()),
+                        _ => None,
+                    }}
                 </p>
                 <h2>
                     <a href=href.clone()>{card.title}</a>

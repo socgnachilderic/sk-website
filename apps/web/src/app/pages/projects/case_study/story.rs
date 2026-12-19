@@ -16,6 +16,7 @@ pub(super) fn Story(blocks: Vec<BlockView>, technologies: Vec<TechnologyLink>) -
                 level: 2,
                 text,
                 anchor,
+                ..
             } => Some((anchor.clone(), text.clone())),
             _ => None,
         })

@@ -81,6 +81,8 @@ impl<R: PortfolioRepository> QueryHandler<ListCaseStudies> for PortfolioQueryHan
 mod tests {
     use std::sync::Arc;
 
+    use sk_kernel::Visibility;
+
     use super::*;
     use crate::testing::{InMemoryPortfolio, owner, with};
 
@@ -95,9 +97,9 @@ mod tests {
 
     async fn portfolio() -> Arc<InMemoryPortfolio> {
         with(&[
-            ("sk-website", &["rust", "leptos", "sql"], true),
-            ("maduka", &["kotlin", "spring", "sql"], true),
-            ("draft", &["rust", "axum", "sql"], false),
+            ("sk-website", &["rust", "leptos", "sql"], Visibility::Public),
+            ("maduka", &["kotlin", "spring", "sql"], Visibility::Public),
+            ("draft", &["rust", "axum", "sql"], Visibility::Private),
         ])
         .await
     }
@@ -129,7 +131,11 @@ mod tests {
             .expect("list");
 
         assert_eq!(list.case_studies.len(), 2);
-        assert!(list.case_studies.iter().any(|c| !c.published));
+        assert!(
+            list.case_studies
+                .iter()
+                .any(|c| c.visibility == Visibility::Private)
+        );
     }
 
     #[tokio::test]

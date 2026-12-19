@@ -28,6 +28,7 @@ pub(crate) async fn fetch_resume(
         .parse()
         .map_err(|error: UnknownLanguage| ServerFnError::new(error.to_string()))?;
     let state = app_state()?;
+    let reader = actor().await?;
     let resume = state
         .get_resume
         .handle(GetResume {
@@ -43,7 +44,7 @@ pub(crate) async fn fetch_resume(
     let projects = state
         .portfolio
         .handle(ListCaseStudies {
-            actor: actor().await?,
+            actor: reader.clone(),
             language,
             technology: None,
             kind: None,
@@ -59,5 +60,7 @@ pub(crate) async fn fetch_resume(
             .map(|facet| (facet.slug, facet.name))
             .collect::<HashMap<_, _>>(),
     };
-    Ok(ResumeView::new(resume, technologies, angle))
+    let mut view = ResumeView::new(resume, technologies, angle);
+    view.phone = crate::server::owner::phone(&state, &reader).await;
+    Ok(view)
 }

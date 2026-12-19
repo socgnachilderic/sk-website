@@ -43,8 +43,9 @@ struct CaseStudyFile {
     /// `YYYY-MM`; absent while the project goes on.
     ended: Option<String>,
     team_size: u16,
-    /// A draft is only shown to the owner.
-    published: bool,
+    /// `public`, `restricted` (signed-in recruiters) or `private` (the
+    /// owner alone: a draft).
+    visibility: String,
     technologies: TechnologiesEntry,
     /// Language code → short texts.
     texts: BTreeMap<String, TextsEntry>,
@@ -170,7 +171,7 @@ fn read_case_study(folder: &Path) -> anyhow::Result<CaseStudy> {
             file.ended.as_deref().map(str::parse).transpose()?,
         )?,
         file.team_size,
-        file.published,
+        file.visibility.parse()?,
         Svg::parse(&read(&folder.join("visual.svg"))?).context("visual.svg")?,
         technologies,
         read_diagrams(&folder.join("diagrams"))?,

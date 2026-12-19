@@ -12,7 +12,7 @@ use super::rows::{
 macro_rules! select_case_studies {
     ($clause:literal) => {
         concat!(
-            "SELECT case_study_id, slug, kind, started, ended, team_size, published, visual ",
+            "SELECT case_study_id, slug, kind, started, ended, team_size, visibility, visual ",
             "FROM case_studies ",
             $clause,
         )
@@ -103,11 +103,11 @@ impl PortfolioRepository for PgPortfolioRepository {
         let mut transaction = self.pool.begin().await.map_err(RepositoryError::storage)?;
         let period = case_study.period();
         let id: Uuid = sqlx::query_scalar(
-            "INSERT INTO case_studies (slug, kind, started, ended, team_size, published, visual) \
+            "INSERT INTO case_studies (slug, kind, started, ended, team_size, visibility, visual) \
              VALUES ($1, $2, $3, $4, $5, $6, $7) \
              ON CONFLICT (slug) DO UPDATE SET kind = EXCLUDED.kind, \
                  started = EXCLUDED.started, ended = EXCLUDED.ended, \
-                 team_size = EXCLUDED.team_size, published = EXCLUDED.published, \
+                 team_size = EXCLUDED.team_size, visibility = EXCLUDED.visibility, \
                  visual = EXCLUDED.visual, updated_at = now() \
              RETURNING case_study_id",
         )
@@ -116,7 +116,7 @@ impl PortfolioRepository for PgPortfolioRepository {
         .bind(first_day(period.start()))
         .bind(period.end().map(first_day))
         .bind(i16::try_from(case_study.team_size()).unwrap_or(i16::MAX))
-        .bind(case_study.is_published())
+        .bind(case_study.visibility().code())
         .bind(case_study.visual().as_str())
         .fetch_one(&mut *transaction)
         .await

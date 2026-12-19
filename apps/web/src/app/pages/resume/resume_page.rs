@@ -70,11 +70,12 @@ fn ResumeSheet(found: ResumeView, name: String) -> impl IntoView {
         skill_groups,
         angles,
         angle,
+        phone,
     } = found;
     view! {
         <Angles angles angle />
         <article class="resume-sheet">
-            <ResumeHead name profile />
+            <ResumeHead name profile phone />
             <EntryList heading=Heading::Experiences entries=experiences />
             <Skills groups=skill_groups />
             <EntryList heading=Heading::Education entries=education />

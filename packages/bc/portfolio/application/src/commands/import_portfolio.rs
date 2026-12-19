@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use portfolio_domain::{CaseStudy, PortfolioRepository, Technology};
-use sk_kernel::CommandHandler;
+use sk_kernel::{CommandHandler, Visibility};
 
 use crate::PortfolioError;
 
@@ -89,7 +89,7 @@ impl<R: PortfolioRepository> CommandHandler<ImportPortfolio> for ImportPortfolio
             drafts: command
                 .case_studies
                 .iter()
-                .filter(|case_study| !case_study.is_published())
+                .filter(|case_study| case_study.visibility() == Visibility::Private)
                 .count(),
         })
     }
@@ -97,6 +97,8 @@ impl<R: PortfolioRepository> CommandHandler<ImportPortfolio> for ImportPortfolio
 
 #[cfg(test)]
 mod tests {
+    use sk_kernel::Visibility;
+
     use super::*;
     use crate::testing::{InMemoryPortfolio, case_study, technology};
 
@@ -106,7 +108,11 @@ mod tests {
         let import = ImportPortfolioHandler::new(portfolio.clone());
         let command = ImportPortfolio {
             technologies: vec![technology("rust"), technology("leptos"), technology("sql")],
-            case_studies: vec![case_study("sk-website", &["rust", "leptos", "sql"], true)],
+            case_studies: vec![case_study(
+                "sk-website",
+                &["rust", "leptos", "sql"],
+                Visibility::Public,
+            )],
         };
 
         import.handle(command.clone()).await.expect("first import");
@@ -139,7 +145,11 @@ mod tests {
         let report = import
             .handle(ImportPortfolio {
                 technologies: vec![],
-                case_studies: vec![case_study("maduka", &["rust", "leptos", "sql"], false)],
+                case_studies: vec![case_study(
+                    "maduka",
+                    &["rust", "leptos", "sql"],
+                    Visibility::Private,
+                )],
             })
             .await
             .expect("case study");
@@ -153,7 +163,11 @@ mod tests {
         let result = ImportPortfolioHandler::new(portfolio.clone())
             .handle(ImportPortfolio {
                 technologies: vec![technology("rust"), technology("leptos")],
-                case_studies: vec![case_study("sk-website", &["rust", "leptos", "cobol"], true)],
+                case_studies: vec![case_study(
+                    "sk-website",
+                    &["rust", "leptos", "cobol"],
+                    Visibility::Public,
+                )],
             })
             .await;
 

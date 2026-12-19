@@ -1,11 +1,31 @@
 use leptos::prelude::*;
 
 use crate::features::portfolio::{BlockView, InlineView};
+use crate::i18n::{t_string, use_i18n};
 
 /// The blocks of a story, in order.
 #[component]
 pub(super) fn Blocks(blocks: Vec<BlockView>) -> impl IntoView {
     blocks.into_iter().map(block).collect_view()
+}
+
+/// Who a section is kept for, beside its title: the owner sees it on every
+/// section the public does not, a recruiter on those meant for them.
+#[component]
+fn KeptTag(kept: String) -> impl IntoView {
+    let i18n = use_i18n();
+    let private = kept == "private";
+    view! {
+        <span class="section-kept">
+            {move || {
+                if private {
+                    t_string!(i18n, case_study.kept_private)
+                } else {
+                    t_string!(i18n, case_study.kept_restricted)
+                }
+            }}
+        </span>
+    }
 }
 
 fn block(block: BlockView) -> AnyView {
@@ -14,7 +34,9 @@ fn block(block: BlockView) -> AnyView {
             level: 2,
             text,
             anchor,
-        } => view! { <h2 id=anchor>{text}</h2> }.into_any(),
+            kept,
+        } => view! { <h2 id=anchor>{text}{kept.map(|kept| view! { <KeptTag kept /> })}</h2> }
+            .into_any(),
         BlockView::Heading { text, anchor, .. } => view! { <h3 id=anchor>{text}</h3> }.into_any(),
         BlockView::Paragraph(children) => view! { <p>{inlines(children)}</p> }.into_any(),
         BlockView::List { ordered, items } => {

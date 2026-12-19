@@ -4888,6 +4888,7 @@ dependencies = [
  "serde_json",
  "sk_kernel",
  "thiserror 2.0.21",
+ "uuid",
 ]
 
 [[package]]
@@ -6305,6 +6306,7 @@ dependencies = [
 name = "sk_kernel"
 version = "0.1.0"
 dependencies = [
+ "serde",
  "thiserror 2.0.21",
  "uuid",
 ]

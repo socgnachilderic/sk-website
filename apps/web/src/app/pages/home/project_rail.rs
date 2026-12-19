@@ -3,7 +3,7 @@ use leptos::prelude::*;
 
 use super::project_tile::ProjectTile;
 use crate::app::routes::Page;
-use crate::features::portfolio::fetch_case_studies;
+use crate::features::portfolio::{CaseStudyCard, fetch_case_studies};
 use crate::i18n::{t_string, use_i18n};
 use crate::shared::components::ArrowIcon;
 
@@ -38,7 +38,7 @@ pub(super) fn ProjectRail() -> impl IntoView {
                     .map(|list| list.case_studies)
                     .unwrap_or_default()
                     .into_iter()
-                    .filter(|card| card.published)
+                    .filter(CaseStudyCard::is_public)
                     .collect::<Vec<_>>();
                 let any = !cards.is_empty();
                 view! {

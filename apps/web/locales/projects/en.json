@@ -23,7 +23,8 @@
     "read": "Read the case study",
     "unavailable": "The list cannot be read right now. Please try again in a moment.",
     "more": "+ {{ count }} more",
-    "less": "Fewer"
+    "less": "Fewer",
+    "restricted": "Restricted"
   },
   "case_study": {
     "title": "{{ project }} · {{ name }}",
@@ -41,7 +42,10 @@
     "story": "The story in depth",
     "contents": "On this page",
     "back": "All the projects",
-    "draft_note": "Draft: only the site's owner sees it."
+    "draft_note": "Draft: only the site's owner sees it.",
+    "restricted_note": "For signed-in recruiters only: the public does not see it.",
+    "kept_restricted": "For recruiters",
+    "kept_private": "Private"
   },
   "technology": {
     "title": "{{ technology }} · Projects · {{ name }}",

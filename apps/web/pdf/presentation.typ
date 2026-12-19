@@ -76,6 +76,10 @@
   align(right + bottom, {
     mono(link("mailto:" + data.email)[#data.email])
     linebreak()
+    if data.phone != none {
+      mono(link(data.phone.href)[#data.phone.text])
+      linebreak()
+    }
     mono(data.sent)
   }),
 )

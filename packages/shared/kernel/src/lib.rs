@@ -13,6 +13,7 @@ mod language;
 mod repository;
 mod slug;
 mod value;
+mod visibility;
 
 pub use access::{AccessDenied, Actor, Grant, UnknownGrant};
 pub use calendar::{Period, YearMonth};
@@ -21,3 +22,4 @@ pub use language::{Language, UnknownLanguage};
 pub use repository::RepositoryError;
 pub use slug::Slug;
 pub use value::InvalidValue;
+pub use visibility::{UnknownVisibility, Visibility};

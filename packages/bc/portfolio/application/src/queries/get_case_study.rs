@@ -1,5 +1,5 @@
 use portfolio_domain::{PortfolioRepository, Slug};
-use sk_kernel::{Actor, Grant, Language, QueryHandler};
+use sk_kernel::{Actor, Language, QueryHandler};
 
 use super::PortfolioQueryHandler;
 use crate::dto::whole;
@@ -21,18 +21,25 @@ impl<R: PortfolioRepository> QueryHandler<GetCaseStudy> for PortfolioQueryHandle
         let Some(case_study) = self.portfolio.find_case_study(&query.slug).await? else {
             return Ok(None);
         };
-        if !case_study.is_published() && !query.actor.holds(Grant::Owner) {
+        if !case_study.visibility().admits(&query.actor) {
             return Ok(None);
         }
         let technologies = self.portfolio.technologies().await?;
-        Ok(Some(whole(&case_study, query.language, &technologies)))
+        Ok(Some(whole(
+            &case_study,
+            query.language,
+            &technologies,
+            &query.actor,
+        )))
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use sk_kernel::Visibility;
+
     use super::*;
-    use crate::testing::{owner, with};
+    use crate::testing::{owner, recruiter, with};
 
     fn get(slug: &str, actor: Actor) -> GetCaseStudy {
         GetCaseStudy {
@@ -44,8 +51,9 @@ mod tests {
 
     #[tokio::test]
     async fn a_draft_is_the_owner_s_only() {
-        let handler =
-            PortfolioQueryHandler::new(with(&[("draft", &["rust", "leptos", "sql"], false)]).await);
+        let handler = PortfolioQueryHandler::new(
+            with(&[("draft", &["rust", "leptos", "sql"], Visibility::Private)]).await,
+        );
 
         let visitor = handler
             .handle(get("draft", Actor::Visitor))
@@ -55,9 +63,49 @@ mod tests {
 
         assert!(visitor.is_none());
         let owner = owner.expect("the owner reads the draft");
-        assert!(!owner.summary.published);
+        assert_eq!(owner.summary.visibility, sk_kernel::Visibility::Private);
         assert_eq!(owner.technologies.len(), 3);
         assert_eq!(owner.summary.main_technologies[0].name, "Rust");
+    }
+
+    #[tokio::test]
+    async fn a_restricted_case_study_and_section_reach_recruiters_only() {
+        let handler = PortfolioQueryHandler::new(
+            with(&[
+                ("public", &["rust", "leptos", "sql"], Visibility::Public),
+                (
+                    "reserved",
+                    &["rust", "leptos", "sql"],
+                    Visibility::Restricted,
+                ),
+            ])
+            .await,
+        );
+        let sections = |dto: Option<CaseStudyDto>| dto.expect("readable").body.blocks().len();
+
+        let visitor = handler
+            .handle(get("reserved", Actor::Visitor))
+            .await
+            .expect("read");
+        let public = handler
+            .handle(get("public", Actor::Visitor))
+            .await
+            .expect("read");
+        let reserved = handler
+            .handle(get("reserved", recruiter()))
+            .await
+            .expect("read");
+
+        assert!(
+            visitor.is_none(),
+            "the same as a case study that does not exist"
+        );
+        assert_eq!(
+            sections(public),
+            1,
+            "the client's code is kept from visitors"
+        );
+        assert_eq!(sections(reserved), 2);
     }
 
     #[tokio::test]

@@ -2,9 +2,11 @@
 //! blocks. Only what a block can hold is accepted: headings of level 2 and 3,
 //! paragraphs, lists, quotes, fenced code, and drawings written as an image
 //! alone on its line, `![what it shows](layers.svg "Caption")`, which name a
-//! drawing of the case study.
+//! drawing of the case study. A level 2 heading keeps its section from the
+//! public with `{.restricted}` (recruiters and the owner) or `{.private}`
+//! (the owner only): `## The code {.restricted}`.
 
-use portfolio_domain::{Block, Document, Inline, ValidationError};
+use portfolio_domain::{Block, Document, Inline, ValidationError, Visibility};
 use pulldown_cmark::{CodeBlockKind, Event, HeadingLevel, Options, Parser, Tag, TagEnd};
 
 /// Why a text cannot become a document.
@@ -29,7 +31,8 @@ pub enum MarkdownError {
 pub fn to_document(markdown: &str) -> Result<Document, MarkdownError> {
     let mut reader = Reader::default();
     // Tables are recognised only to be refused, rather than kept as text.
-    for event in Parser::new_ext(markdown, Options::ENABLE_TABLES) {
+    let options = Options::ENABLE_TABLES | Options::ENABLE_HEADING_ATTRIBUTES;
+    for event in Parser::new_ext(markdown, options) {
         reader.read(event)?;
     }
     Ok(Document::new(reader.blocks)?)
@@ -50,7 +53,7 @@ struct Reader {
     /// elements open within it.
     inlines: Vec<Inline>,
     open: Vec<(Open, Vec<Inline>)>,
-    heading: Option<u8>,
+    heading: Option<(u8, Visibility)>,
     list: Option<(bool, Vec<Vec<Inline>>)>,
     in_item: bool,
     quote: Option<Vec<Inline>>,
@@ -123,12 +126,33 @@ impl Reader {
     fn start(&mut self, tag: Tag<'_>) -> Result<(), MarkdownError> {
         match tag {
             Tag::Paragraph => {}
-            Tag::Heading { level, .. } => {
-                self.heading = Some(match level {
+            Tag::Heading {
+                level,
+                id,
+                classes,
+                attrs,
+            } => {
+                let level = match level {
                     HeadingLevel::H2 => 2,
                     HeadingLevel::H3 => 3,
                     _ => return Err(MarkdownError::Unsupported("a heading other than ## or ###")),
-                });
+                };
+                if id.is_some() || !attrs.is_empty() {
+                    return Err(MarkdownError::Unsupported(
+                        "a heading identifier or attribute",
+                    ));
+                }
+                let visibility = match classes.as_slice() {
+                    [] => Visibility::Public,
+                    [class] if &**class == "restricted" => Visibility::Restricted,
+                    [class] if &**class == "private" => Visibility::Private,
+                    _ => {
+                        return Err(MarkdownError::Unsupported(
+                            "a heading class other than .restricted or .private",
+                        ));
+                    }
+                };
+                self.heading = Some((level, visibility));
             }
             Tag::BlockQuote(_) => self.quote = Some(Vec::new()),
             Tag::CodeBlock(kind) => {
@@ -170,9 +194,13 @@ impl Reader {
         match tag {
             TagEnd::Paragraph => self.end_paragraph()?,
             TagEnd::Heading(_) => {
-                let level = self.heading.take().unwrap_or(2);
+                let (level, visibility) = self.heading.take().unwrap_or((2, Visibility::Public));
                 let text = Inline::plain(&self.take_inlines());
-                self.blocks.push(Block::Heading { level, text });
+                self.blocks.push(Block::Heading {
+                    level,
+                    text,
+                    visibility,
+                });
             }
             TagEnd::BlockQuote(_) => {
                 let children = self.quote.take().unwrap_or_default();
@@ -300,6 +328,56 @@ fn decode_figure(href: &str) -> (String, Option<String>) {
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_section_is_kept_from_the_public_by_its_heading_class() {
+        let document = to_document(
+            "## Context\n\nFor all.\n\n## The code {.restricted}\n\nFor recruiters.\n\n\
+             ## Notes {.private}\n\nFor the owner.\n",
+        )
+        .expect("a document");
+        let visibilities: Vec<Visibility> = document
+            .blocks()
+            .iter()
+            .filter_map(|block| match block {
+                Block::Heading { visibility, .. } => Some(*visibility),
+                _ => None,
+            })
+            .collect();
+
+        assert_eq!(
+            visibilities,
+            [
+                Visibility::Public,
+                Visibility::Restricted,
+                Visibility::Private
+            ]
+        );
+        assert!(matches!(
+            document.blocks()[2],
+            Block::Heading { ref text, .. } if text == "The code"
+        ));
+    }
+
+    #[test]
+    fn other_heading_attributes_are_refused() {
+        for markdown in [
+            "## Context {#anchor}\n",
+            "## Context {.secret}\n",
+            "## Context {lang=fr}\n",
+        ] {
+            assert!(
+                matches!(to_document(markdown), Err(MarkdownError::Unsupported(_))),
+                "{markdown}"
+            );
+        }
+        assert_eq!(
+            to_document("## Context\n\n### Detail {.restricted}\n"),
+            Err(MarkdownError::Invalid(
+                ValidationError::SubsectionVisibility
+            ))
+        );
+    }
+
     fn text(text: &str) -> Inline {
         Inline::Text {
             text: text.to_owned(),
@@ -322,7 +400,8 @@ mod tests {
             [
                 Block::Heading {
                     level: 2,
-                    text: "Context".to_owned()
+                    text: "Context".to_owned(),
+                    visibility: Visibility::Public
                 },
                 Block::Paragraph {
                     children: vec![
@@ -340,7 +419,8 @@ mod tests {
                 },
                 Block::Heading {
                     level: 3,
-                    text: "Detail".to_owned()
+                    text: "Detail".to_owned(),
+                    visibility: Visibility::Public
                 },
                 Block::List {
                     ordered: false,

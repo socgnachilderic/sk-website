@@ -19,6 +19,6 @@ pub use case_study::{
 pub use document::{Block, Document, Inline};
 pub use error::ValidationError;
 pub use repository::PortfolioRepository;
-pub use sk_kernel::{Period, Slug, YearMonth};
+pub use sk_kernel::{Period, Slug, Visibility, YearMonth};
 pub use svg::Svg;
 pub use technology::Technology;

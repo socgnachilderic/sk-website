@@ -23,7 +23,8 @@
     "read": "Lire l'étude de cas",
     "unavailable": "La liste ne peut pas être lue pour l'instant. Réessayez dans un moment.",
     "more": "+ {{ count }} autres",
-    "less": "Moins"
+    "less": "Moins",
+    "restricted": "Réservé"
   },
   "case_study": {
     "title": "{{ project }} · {{ name }}",
@@ -41,7 +42,10 @@
     "story": "L'histoire en détail",
     "contents": "Sur cette page",
     "back": "Tous les projets",
-    "draft_note": "Brouillon\u00a0: seul le propriétaire du site le voit."
+    "draft_note": "Brouillon\u00a0: seul le propriétaire du site le voit.",
+    "restricted_note": "Réservée aux recruteurs connectés\u00a0: le public ne la voit pas.",
+    "kept_restricted": "Réservé aux recruteurs",
+    "kept_private": "Privé"
   },
   "technology": {
     "title": "{{ technology }} · Projets · {{ name }}",

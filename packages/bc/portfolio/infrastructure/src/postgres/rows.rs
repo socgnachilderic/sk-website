@@ -8,7 +8,7 @@ use portfolio_domain::{
     Technology, UsedTechnology, ValidationError, YearMonth,
 };
 use serde::{Deserialize, Serialize};
-use sk_kernel::{InvalidValue, Language, RepositoryError};
+use sk_kernel::{InvalidValue, Language, RepositoryError, Visibility};
 use uuid::Uuid;
 
 #[derive(Debug, sqlx::FromRow)]
@@ -40,7 +40,7 @@ pub(super) struct CaseStudyRow {
     pub(super) started: NaiveDate,
     pub(super) ended: Option<NaiveDate>,
     pub(super) team_size: i16,
-    pub(super) published: bool,
+    pub(super) visibility: String,
     pub(super) visual: String,
 }
 
@@ -201,7 +201,9 @@ impl Parts {
             row.kind.parse::<ProjectKind>().map_err(&corrupted)?,
             period,
             u16::try_from(row.team_size).map_err(|_| corrupted(ValidationError::EmptyTeam))?,
-            row.published,
+            row.visibility.parse::<Visibility>().map_err(|error| {
+                RepositoryError::CorruptedRecord(format!("case study {slug}: {error}"))
+            })?,
             Svg::parse(&row.visual).map_err(&corrupted)?,
             technologies,
             diagrams,

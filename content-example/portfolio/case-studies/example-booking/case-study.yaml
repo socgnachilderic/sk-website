@@ -17,8 +17,9 @@ started: 2025-03
 # Leave `ended` out while the project goes on.
 ended: 2025-09
 team_size: 3
-# A draft is only shown to the owner, signed in.
-published: false
+# public, restricted (signed-in recruiters only) or private (the owner
+# alone, signed in: a draft).
+visibility: private
 technologies:
   # Three to five, shown first.
   main: [rust, axum, postgresql]

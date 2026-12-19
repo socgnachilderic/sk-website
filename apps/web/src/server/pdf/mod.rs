@@ -37,6 +37,8 @@ pub(crate) struct TypstPresentation {
     /// The owner's full name, at the head of the page.
     pub(crate) name: String,
     pub(crate) email: &'static str,
+    /// The owner's phone, for a reader the owner opened it to.
+    pub(crate) phone: Option<String>,
     /// The site's public origin, for the links.
     pub(crate) origin: String,
 }
@@ -48,13 +50,9 @@ impl TypstPresentation {
             Language::French => Locale::fr,
             Language::English => Locale::en,
         };
-        let sheet = Sheet::of(
-            SentPresentationView::from(presentation),
-            locale,
-            &self.name,
-            self.email,
-            &self.origin,
-        );
+        let mut presentation = SentPresentationView::from(presentation);
+        presentation.phone.clone_from(&self.phone);
+        let sheet = Sheet::of(presentation, locale, &self.name, self.email, &self.origin);
         serde_json::to_vec(&sheet).map_err(|error| TypesetError(error.to_string()))
     }
 }
@@ -130,6 +128,7 @@ mod tests {
         let typesetter = TypstPresentation {
             name: "Childéric SOCGNA".to_owned(),
             email: "owner@example.com",
+            phone: Some("+33 1 23 45 67 89".to_owned()),
             origin: "https://example.com".to_owned(),
         };
         let pdf = typesetter
@@ -140,5 +139,6 @@ mod tests {
         let text = String::from_utf8_lossy(&pdf);
         assert!(text.contains("AlbertSans"), "the site's fonts are embedded");
         assert!(text.contains("https://example.com/fr/projects/sk-website"));
+        assert!(text.contains("tel:+33123456789"), "the phone is a link");
     }
 }

@@ -13,14 +13,14 @@ use portfolio_domain::{
 };
 use portfolio_infrastructure::markdown::to_document;
 use portfolio_infrastructure::postgres::PgPortfolioRepository;
-use sk_kernel::Language;
+use sk_kernel::{Language, Visibility};
 use sqlx::PgPool;
 
 fn slug(value: &str) -> Slug {
     value.parse().expect("a slug")
 }
 
-fn case_study(published: bool, tagline: &str) -> CaseStudy {
+fn case_study(visibility: Visibility, tagline: &str) -> CaseStudy {
     let translations: BTreeMap<_, _> = Language::ALL
         .into_iter()
         .map(|language| {
@@ -45,7 +45,7 @@ fn case_study(published: bool, tagline: &str) -> CaseStudy {
         ProjectKind::Personal,
         Period::new("2026-11".parse().expect("a month"), None).expect("a period"),
         1,
-        published,
+        visibility,
         Svg::parse(r#"<svg viewBox="0 0 4 4"><path d="M0 0h4"/></svg>"#).expect("a drawing"),
         ["rust", "leptos", "postgresql", "axum"]
             .iter()
@@ -83,7 +83,7 @@ async fn technologies(repository: &PgPortfolioRepository) {
 async fn a_case_study_reads_back_whole(pool: PgPool) {
     let repository = PgPortfolioRepository::new(pool);
     technologies(&repository).await;
-    let saved = case_study(true, "A site that shows how it is built");
+    let saved = case_study(Visibility::Public, "A site that shows how it is built");
 
     repository.save_case_study(&saved).await.expect("saved");
     let found = repository
@@ -105,11 +105,11 @@ async fn saving_again_replaces_without_duplicates(pool: PgPool) {
     let repository = PgPortfolioRepository::new(pool);
     technologies(&repository).await;
     repository
-        .save_case_study(&case_study(true, "First words"))
+        .save_case_study(&case_study(Visibility::Public, "First words"))
         .await
         .expect("saved");
 
-    let changed = case_study(false, "Second words");
+    let changed = case_study(Visibility::Restricted, "Second words");
     repository
         .save_case_study(&changed)
         .await
@@ -124,7 +124,9 @@ async fn saving_again_replaces_without_duplicates(pool: PgPool) {
 async fn an_unknown_technology_saves_nothing(pool: PgPool) {
     let repository = PgPortfolioRepository::new(pool);
 
-    let result = repository.save_case_study(&case_study(true, "Words")).await;
+    let result = repository
+        .save_case_study(&case_study(Visibility::Public, "Words"))
+        .await;
 
     assert!(result.is_err());
     assert_eq!(

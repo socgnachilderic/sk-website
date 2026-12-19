@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::str::FromStr;
 
-use sk_kernel::Language;
+use sk_kernel::{Language, Visibility};
 
 use crate::error::non_empty;
 use crate::{Document, Period, Slug, Svg, ValidationError};
@@ -169,14 +169,15 @@ impl CaseStudyTranslation {
 ///
 /// It always reads in French and in English, shows three to five main
 /// technologies and one to four key figures, and every drawing its texts
-/// show is provided. A draft is only shown to the owner.
+/// show is provided. Its visibility says who may read it, and each section
+/// of its texts may narrow it further.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CaseStudy {
     slug: Slug,
     kind: ProjectKind,
     period: Period,
     team_size: u16,
-    published: bool,
+    visibility: Visibility,
     visual: Svg,
     technologies: Vec<UsedTechnology>,
     diagrams: Vec<Diagram>,
@@ -199,7 +200,7 @@ impl CaseStudy {
         kind: ProjectKind,
         period: Period,
         team_size: u16,
-        published: bool,
+        visibility: Visibility,
         visual: Svg,
         technologies: Vec<UsedTechnology>,
         diagrams: Vec<Diagram>,
@@ -216,7 +217,7 @@ impl CaseStudy {
             kind,
             period,
             team_size,
-            published,
+            visibility,
             visual,
             technologies,
             diagrams,
@@ -240,9 +241,10 @@ impl CaseStudy {
         self.team_size
     }
 
-    /// Whether everyone may read it; a draft is the owner's only.
-    pub fn is_published(&self) -> bool {
-        self.published
+    /// Who may read it: everyone, the recruiters, or the owner alone (a
+    /// draft).
+    pub fn visibility(&self) -> Visibility {
+        self.visibility
     }
 
     pub fn visual(&self) -> &Svg {
@@ -377,6 +379,7 @@ mod tests {
         let mut blocks = vec![Block::Heading {
             level: 2,
             text: "Context".to_owned(),
+            visibility: Visibility::Public,
         }];
         if let Some(name) = diagram {
             blocks.push(Block::Figure {
@@ -424,7 +427,7 @@ mod tests {
             ProjectKind::Personal,
             Period::new(start, None).expect("a period"),
             1,
-            true,
+            Visibility::Public,
             Svg::parse("<svg></svg>").expect("a drawing"),
             technologies,
             diagrams,

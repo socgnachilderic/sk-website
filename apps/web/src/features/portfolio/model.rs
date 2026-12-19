@@ -21,13 +21,22 @@ pub(crate) struct CaseStudyCard {
     /// `YYYY-MM`, or `None` while it goes on.
     pub(crate) ended: Option<String>,
     pub(crate) team_size: u16,
-    pub(crate) published: bool,
+    /// `public`, `restricted` (signed-in recruiters) or `private` (a draft):
+    /// only those who may read it ever receive it.
+    pub(crate) visibility: String,
     /// Value and what it measures.
     pub(crate) figures: Vec<(String, String)>,
     pub(crate) technologies: Vec<TechnologyLink>,
     /// SVG drawn by the owner, put as is in the page.
     pub(crate) visual: String,
     pub(crate) visual_alt: String,
+}
+
+impl CaseStudyCard {
+    /// Whether everyone may read it, search engines included.
+    pub(crate) fn is_public(&self) -> bool {
+        self.visibility == "public"
+    }
 }
 
 /// Text within a block.
@@ -50,6 +59,9 @@ pub(crate) enum BlockView {
         level: u8,
         text: String,
         anchor: String,
+        /// `restricted` or `private` when the section is kept from the
+        /// public; only those it is meant for receive it.
+        kept: Option<String>,
     },
     Paragraph(Vec<InlineView>),
     List {
@@ -163,7 +175,7 @@ mod from_dto {
                 started: dto.started,
                 ended: dto.ended,
                 team_size: dto.team_size,
-                published: dto.published,
+                visibility: dto.visibility.code().to_owned(),
                 figures: dto
                     .figures
                     .into_iter()
@@ -204,10 +216,15 @@ mod from_dto {
                 .iter()
                 .filter_map(|block| {
                     Some(match block {
-                        Block::Heading { level, text } => BlockView::Heading {
+                        Block::Heading {
+                            level,
+                            text,
+                            visibility,
+                        } => BlockView::Heading {
                             level: *level,
                             text: text.clone(),
                             anchor: anchor(text),
+                            kept: (!visibility.is_public()).then(|| visibility.code().to_owned()),
                         },
                         Block::Paragraph { children } => BlockView::Paragraph(inlines(children)),
                         Block::List { ordered, items } => BlockView::List {

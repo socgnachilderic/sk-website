@@ -42,6 +42,8 @@ impl<R: PortfolioRepository> QueryHandler<GetTechnology> for PortfolioQueryHandl
 
 #[cfg(test)]
 mod tests {
+    use sk_kernel::Visibility;
+
     use super::*;
     use crate::testing::with;
 
@@ -49,8 +51,8 @@ mod tests {
     async fn a_technology_leads_to_its_projects() {
         let handler = PortfolioQueryHandler::new(
             with(&[
-                ("sk-website", &["rust", "leptos", "sql"], true),
-                ("maduka", &["kotlin", "spring", "sql"], true),
+                ("sk-website", &["rust", "leptos", "sql"], Visibility::Public),
+                ("maduka", &["kotlin", "spring", "sql"], Visibility::Public),
             ])
             .await,
         );

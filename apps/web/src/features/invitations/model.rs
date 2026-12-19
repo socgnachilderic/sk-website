@@ -146,6 +146,8 @@ pub(crate) struct SentPresentationView {
     pub(crate) profile_tagline: Option<String>,
     pub(crate) profile_summary: Option<String>,
     pub(crate) parts: Vec<SentPart>,
+    /// The owner's phone, for its reader: the owner or an invited recruiter.
+    pub(crate) phone: Option<String>,
 }
 
 /// What the reader of a presentation's address gets.
@@ -222,6 +224,7 @@ mod convert {
                         },
                     })
                     .collect(),
+                phone: None,
             }
         }
     }
