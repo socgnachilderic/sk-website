@@ -97,6 +97,10 @@ pub struct AppState {
     pub(crate) preview_presentation: Arc<PreviewPresentationHandler<Catalogue, PortfolioProjects>>,
     pub(crate) read_sent_presentation: Arc<ReadSentPresentationHandler<Snapshots, InvitedReaders>>,
     pub(crate) record_reading: Arc<RecordReadingHandler<Snapshots, InvitedReaders>>,
+    /// What a download of a sent presentation is checked and recorded with;
+    /// its typesetter is made per request, in the owner's name.
+    pub(crate) snapshots: Arc<Snapshots>,
+    pub(crate) readers: Arc<InvitedReaders>,
     pub(crate) count_page_view: Arc<CountPageViewHandler<PgTrafficRepository>>,
     pub(crate) get_traffic: Arc<GetTrafficHandler<PgTrafficRepository>>,
     pub(crate) invitations: Arc<InvitationQueryHandler<Accounts, Access, Invitations>>,
@@ -210,7 +214,12 @@ impl AppState {
                 snapshots.clone(),
                 readers.clone(),
             )),
-            record_reading: Arc::new(RecordReadingHandler::new(snapshots, readers)),
+            record_reading: Arc::new(RecordReadingHandler::new(
+                snapshots.clone(),
+                readers.clone(),
+            )),
+            snapshots,
+            readers,
             count_page_view: Arc::new(CountPageViewHandler::new(traffic.clone())),
             get_traffic: Arc::new(GetTrafficHandler::new(traffic)),
             invite: Arc::new(InvitationCommandHandler::new(

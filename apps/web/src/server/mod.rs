@@ -10,6 +10,8 @@ mod entry_link;
 pub(crate) mod highlight;
 mod identity_provider;
 pub mod logging;
+pub(crate) mod owner;
+mod pdf;
 mod projects;
 mod readers;
 mod seo;
@@ -41,6 +43,7 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
     };
     let link_state = state.clone();
     let entry_state = state.clone();
+    let pdf_state = state.clone();
     let origin = state.site().origin().to_owned();
     let sitemap_state = state.clone();
     let policy = CachePolicy {
@@ -60,6 +63,10 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
         .route(
             "/admin/auth/link/{secret}",
             get(move |secret, headers| auth_link::open(link_state.clone(), secret, headers)),
+        )
+        .route(
+            "/presentation/{id}/pdf",
+            get(move |id, headers| pdf::download(pdf_state.clone(), id, headers)),
         )
         .route(
             "/auth/link/{secret}",

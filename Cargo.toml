@@ -3,6 +3,8 @@ resolver = "3"
 members = [
     # Shared kernel: conventions common to every bounded context
     "packages/shared/kernel",
+    # Typesetting: a Typst template over JSON data, into a PDF
+    "packages/shared/pdf",
 
     # Identity bounded context
     "packages/bc/identity/domain",
@@ -44,6 +46,7 @@ publish = false
 [workspace.dependencies]
 # Internal crates
 sk_kernel = { path = "packages/shared/kernel" }
+sk_pdf = { path = "packages/shared/pdf" }
 identity_domain = { path = "packages/bc/identity/domain" }
 identity_application = { path = "packages/bc/identity/application" }
 identity_infrastructure = { path = "packages/bc/identity/infrastructure" }
@@ -95,6 +98,10 @@ phonenumber = "0.3.10"
 unicode-normalization = "0.1.26"
 pulldown-cmark = { version = "0.13", default-features = false }
 syntect = { version = "5.3", default-features = false, features = ["default-fancy"] }
+# Typesetting of the presentations as PDF, on the server
+typst = "0.15.1"
+typst-layout = "0.15.1"
+typst-pdf = "0.15.1"
 leptos-use = { version = "0.19.3", default-features = false, features = [
     "on_click_outside",
     "signal_debounced",

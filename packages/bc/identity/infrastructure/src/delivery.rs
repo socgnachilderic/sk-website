@@ -156,13 +156,13 @@ fn invitation_written(message: &InvitationMessage, url: &str) -> (String, String
         Language::French => (
             format!("{owner} vous a préparé une présentation"),
             format!(
-                "Bonjour {recruiter},\n\n{owner} vous invite à lire «\u{202f}{label}\u{202f}», une présentation préparée pour vous.\n\nOuvrez-la ici, sans mot de passe (le lien sert une fois et reste valable {days}\u{a0}jours)\u{a0}:\n{url}\n\nVotre accès dure jusqu'au {until}. Pour revenir ensuite, demandez un lien de connexion à cette adresse depuis la page de connexion.\n\nVos consultations sont enregistrées (le moment de chaque visite, le temps passé sur chaque partie et les projets ouverts, en totaux) et {owner} les voit, pour savoir quoi approfondir et quand vous relancer. Rien d'autre n'est collecté.\n\nSi vous ne vous attendiez pas à ce message, ignorez-le.\n"
+                "Bonjour {recruiter},\n\n{owner} vous invite à lire «\u{202f}{label}\u{202f}», une présentation préparée pour vous.\n\nOuvrez-la ici, sans mot de passe (le lien sert une fois et reste valable {days}\u{a0}jours)\u{a0}:\n{url}\n\nVotre accès dure jusqu'au {until}. Pour revenir ensuite, demandez un lien de connexion à cette adresse depuis la page de connexion.\n\nVos consultations sont enregistrées (le moment de chaque visite, le temps passé sur chaque partie et les projets ouverts, en totaux, ainsi que les téléchargements du PDF) et {owner} les voit, pour savoir quoi approfondir et quand vous relancer. Rien d'autre n'est collecté.\n\nSi vous ne vous attendiez pas à ce message, ignorez-le.\n"
             ),
         ),
         Language::English => (
             format!("{owner} prepared a presentation for you"),
             format!(
-                "Hello {recruiter},\n\n{owner} invites you to read \u{201c}{label}\u{201d}, a presentation prepared for you.\n\nOpen it here, without a password (the link works once and for {days} days):\n{url}\n\nYour access lasts until {until}. To come back afterwards, ask for a sign-in link to this address from the sign-in page.\n\nYour visits are recorded (when each one happened, the time spent on each part and the projects opened, as totals) and {owner} sees them, to know what to go deeper into and when to follow up. Nothing else is collected.\n\nIf you did not expect this message, ignore it.\n"
+                "Hello {recruiter},\n\n{owner} invites you to read \u{201c}{label}\u{201d}, a presentation prepared for you.\n\nOpen it here, without a password (the link works once and for {days} days):\n{url}\n\nYour access lasts until {until}. To come back afterwards, ask for a sign-in link to this address from the sign-in page.\n\nYour visits are recorded (when each one happened, the time spent on each part and the projects opened, as totals, and the downloads of the PDF) and {owner} sees them, to know what to go deeper into and when to follow up. Nothing else is collected.\n\nIf you did not expect this message, ignore it.\n"
             ),
         ),
     }

@@ -4,17 +4,7 @@ use super::reading_tracker::{ReadSnapshot, report_opening};
 use crate::app::pages::format;
 use crate::app::routes::Detail;
 use crate::features::invitations::SentPart;
-use crate::i18n::{Locale, td_string, use_i18n};
-
-fn kind_label(locale: Locale, kind: &str) -> &'static str {
-    match kind {
-        "experience" => td_string!(locale, presentation.part.experience),
-        "education" => td_string!(locale, presentation.part.education),
-        "skill" => td_string!(locale, presentation.part.skill),
-        "certification" => td_string!(locale, presentation.part.certification),
-        _ => td_string!(locale, presentation.part.project),
-    }
-}
+use crate::i18n::use_i18n;
 
 /// One part of a sent presentation: an item told for the position, or a
 /// project leading to its case study.
@@ -39,7 +29,7 @@ pub(super) fn SentPartItem(part: SentPart, spot: String) -> impl IntoView {
             view! {
                 <li class="resume-entry" data-spot=spot>
                     <div class="resume-entry-when">
-                        <span class="sent-kind">{move || kind_label(i18n.get_locale(), &kind)}</span>
+                        <span class="sent-kind">{move || format::part_kind(i18n.get_locale(), &kind)}</span>
                         {period.map(|period| view! { <span>{period}</span> })}
                         {place.map(|place| view! { <span>{place}</span> })}
                     </div>
@@ -71,7 +61,7 @@ pub(super) fn SentPartItem(part: SentPart, spot: String) -> impl IntoView {
             view! {
                 <li class="resume-entry" data-spot=spot>
                     <div class="resume-entry-when">
-                        <span class="sent-kind">{move || kind_label(i18n.get_locale(), "project")}</span>
+                        <span class="sent-kind">{move || format::part_kind(i18n.get_locale(), "project")}</span>
                         <span>{since}</span>
                     </div>
                     <div class="resume-entry-what">

@@ -26,3 +26,17 @@ pub trait ReaderAccessCheck: Send + Sync {
         snapshot: SnapshotId,
     ) -> impl Future<Output = Result<ReaderAccess, RepositoryError>> + Send;
 }
+
+/// Why a sent presentation could not be typeset.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("the presentation could not be typeset: {0}")]
+pub struct TypesetError(pub String);
+
+/// Writes a sent presentation as a PDF; the layout and the type belong to
+/// the adapter.
+pub trait PresentationTypesetter: Send + Sync {
+    fn typeset(
+        &self,
+        presentation: super::SentPresentationDto,
+    ) -> impl Future<Output = Result<Vec<u8>, TypesetError>> + Send;
+}

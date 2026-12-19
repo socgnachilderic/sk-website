@@ -20,6 +20,8 @@ pub(crate) struct InvitationView {
     pub(crate) opened: Option<Date>,
     /// Each time the recruiter read it, the earliest first.
     pub(crate) visits: Vec<Moment>,
+    /// Each time the recruiter downloaded it as a PDF, the earliest first.
+    pub(crate) downloads: Vec<Moment>,
     /// They came back within the last week.
     pub(crate) recent: bool,
     /// The time they spent on each part, in reading order.

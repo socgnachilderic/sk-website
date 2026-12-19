@@ -60,7 +60,7 @@
     },
     "invitations": {
       "heading": "Recruiters' invitations",
-      "body": "An invited recruiter gets an email with a link that opens the presentation prepared for them: their account keeps their name, email address and language, the invitation their company's name. Each visit of the presentation is recorded (its time only), as well as the time spent on each of its parts and the projects opened from it, as totals per part, to know what to go deeper into and when to follow up; the invitation email and the presentation say so. Access lasts sixty days by default and can be withdrawn at any time. The opened link waits for your click in an “sk_entry” cookie for one hour."
+      "body": "An invited recruiter gets an email with a link that opens the presentation prepared for them: their account keeps their name, email address and language, the invitation their company's name. Each visit of the presentation is recorded (its time only), as well as the time spent on each of its parts and the projects opened from it, as totals per part, and each download of its PDF (its time only), to know what to go deeper into and when to follow up; the invitation email and the presentation say so. Access lasts sixty days by default and can be withdrawn at any time. The opened link waits for your click in an “sk_entry” cookie for one hour."
     }
   }
 }

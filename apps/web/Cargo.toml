@@ -73,6 +73,8 @@ thiserror = { workspace = true, optional = true }
 site_application = { workspace = true, optional = true }
 site_infrastructure = { workspace = true, optional = true }
 sk_kernel = { workspace = true, optional = true }
+sk_pdf = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
 sqlx = { workspace = true, optional = true }
 syntect = { workspace = true, optional = true }
 tokio = { workspace = true, optional = true }
@@ -125,6 +127,8 @@ ssr = [
     "dep:thiserror",
     "dep:site_infrastructure",
     "dep:sk_kernel",
+    "dep:sk_pdf",
+    "dep:serde_json",
     "dep:syntect",
     "dep:sqlx",
     "dep:tokio",

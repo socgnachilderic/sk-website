@@ -27,6 +27,6 @@ pub use repository::{
 };
 pub use skill_group::SkillGroup;
 pub use snapshot::{
-    PresentationSnapshot, SentItem, SentProfile, SentProject, SentSection, SnapshotContent,
-    SnapshotId, ViewEvent,
+    DownloadEvent, PresentationSnapshot, SentItem, SentProfile, SentProject, SentSection,
+    SnapshotContent, SnapshotId, ViewEvent,
 };

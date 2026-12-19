@@ -1,7 +1,7 @@
 use chrono::{DateTime, Utc};
 use resume_domain::{
-    PresentationId, PresentationSnapshot, ReadingEvent, ReadingSpot, SnapshotContent, SnapshotId,
-    SnapshotRepository, SpotReading, ViewEvent,
+    DownloadEvent, PresentationId, PresentationSnapshot, ReadingEvent, ReadingSpot,
+    SnapshotContent, SnapshotId, SnapshotRepository, SpotReading, ViewEvent,
 };
 use sk_kernel::{Language, RepositoryError};
 use sqlx::PgPool;
@@ -132,6 +132,39 @@ impl SnapshotRepository for PgSnapshotRepository {
             .collect())
     }
 
+    async fn record_download(&self, download: DownloadEvent) -> Result<(), RepositoryError> {
+        sqlx::query(
+            "INSERT INTO presentation_downloads (snapshot_id, account_id, downloaded_at) \
+             VALUES ($1, $2, $3)",
+        )
+        .bind(download.snapshot.as_uuid())
+        .bind(download.account)
+        .bind(download.downloaded_at)
+        .execute(&self.pool)
+        .await
+        .map_err(RepositoryError::storage)?;
+        Ok(())
+    }
+
+    async fn downloads(&self, snapshot: SnapshotId) -> Result<Vec<DownloadEvent>, RepositoryError> {
+        let rows = sqlx::query_as::<_, DownloadRow>(
+            "SELECT account_id, downloaded_at FROM presentation_downloads \
+             WHERE snapshot_id = $1 ORDER BY downloaded_at DESC",
+        )
+        .bind(snapshot.as_uuid())
+        .fetch_all(&self.pool)
+        .await
+        .map_err(RepositoryError::storage)?;
+        Ok(rows
+            .into_iter()
+            .map(|row| DownloadEvent {
+                snapshot,
+                account: row.account_id,
+                downloaded_at: row.downloaded_at,
+            })
+            .collect())
+    }
+
     async fn record_reading(&self, reading: ReadingEvent) -> Result<(), RepositoryError> {
         sqlx::query(
             "INSERT INTO presentation_readings \
@@ -200,4 +233,10 @@ impl TryFrom<ReadingRow> for SpotReading {
 struct ViewRow {
     account_id: Uuid,
     viewed_at: DateTime<Utc>,
+}
+
+#[derive(sqlx::FromRow)]
+struct DownloadRow {
+    account_id: Uuid,
+    downloaded_at: DateTime<Utc>,
 }

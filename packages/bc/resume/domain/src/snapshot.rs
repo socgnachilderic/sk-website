@@ -124,6 +124,15 @@ pub struct ViewEvent {
     pub viewed_at: DateTime<Utc>,
 }
 
+/// A recruiter downloaded a sent presentation as a PDF. Downloads, like
+/// views, are only ever added.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DownloadEvent {
+    pub snapshot: SnapshotId,
+    pub account: Uuid,
+    pub downloaded_at: DateTime<Utc>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

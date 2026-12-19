@@ -68,6 +68,18 @@ pub(crate) fn kind(locale: Locale, code: &str) -> &'static str {
     }
 }
 
+/// The kind of a part of a sent presentation, as its page and its PDF
+/// name it.
+pub(crate) fn part_kind(locale: Locale, kind: &str) -> &'static str {
+    match kind {
+        "experience" => td_string!(locale, presentation.part.experience),
+        "education" => td_string!(locale, presentation.part.education),
+        "skill" => td_string!(locale, presentation.part.skill),
+        "certification" => td_string!(locale, presentation.part.certification),
+        _ => td_string!(locale, presentation.part.project),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

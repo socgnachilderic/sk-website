@@ -344,6 +344,7 @@ mod tests {
             title: title.to_owned(),
             sent_at: at(10, 9),
             views,
+            downloads: Vec::new(),
             spots: Vec::new(),
             readings: Vec::new(),
         }

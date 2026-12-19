@@ -2,7 +2,7 @@ mod access;
 mod account_page;
 mod admin_availability_page;
 mod dashboard;
-mod format;
+pub(crate) mod format;
 mod home;
 mod invitations;
 mod legal;

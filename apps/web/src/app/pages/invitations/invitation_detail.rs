@@ -26,6 +26,7 @@ pub(super) fn InvitationDetail(invitation: InvitationView, reload: Callback<()>)
         recruiter,
         invited,
         visits,
+        downloads,
         reading,
         ..
     } = invitation;
@@ -66,7 +67,7 @@ pub(super) fn InvitationDetail(invitation: InvitationView, reload: Callback<()>)
 
     view! {
         <div class="inner">
-            <Visits visits invited />
+            <Visits visits downloads invited />
             <InvitationReading reading />
             <div class="detail-actions">
                 <a class="btn btn-sm btn-line" href=move || Detail::Presentation.path(i18n.get_locale(), &sent)>
@@ -107,12 +108,19 @@ pub(super) fn InvitationDetail(invitation: InvitationView, reload: Callback<()>)
 /// Each visit of the recruiter, the latest first; before the first one,
 /// how long the link they were sent still works.
 #[component]
-fn Visits(visits: Vec<Moment>, invited: Date) -> impl IntoView {
+fn Visits(visits: Vec<Moment>, downloads: Vec<Moment>, invited: Date) -> impl IntoView {
     let i18n = use_i18n();
     let hydrated = use_hydrated();
     let now = Moment::now();
     let count = visits.len();
-    let list = if visits.is_empty() {
+    // Visits and downloads in one history, the latest first.
+    let mut history: Vec<(Moment, bool)> = visits
+        .into_iter()
+        .map(|at| (at, false))
+        .chain(downloads.into_iter().map(|at| (at, true)))
+        .collect();
+    history.sort_by_key(|(at, _)| std::cmp::Reverse(at.iso()));
+    let list = if history.is_empty() {
         view! {
             <p class="hint">
                 {move || {
@@ -125,11 +133,10 @@ fn Visits(visits: Vec<Moment>, invited: Date) -> impl IntoView {
     } else {
         view! {
             <ul class="visits">
-                {visits
+                {history
                     .into_iter()
-                    .rev()
-                    .map(|at| view! {
-                        <li>
+                    .map(|(at, downloaded)| view! {
+                        <li class:download=downloaded>
                             <time datetime=at.iso()>
                                 {move || {
                                     let clock = at.shown(hydrated.get());
@@ -137,6 +144,9 @@ fn Visits(visits: Vec<Moment>, invited: Date) -> impl IntoView {
                                     format!("{} · {}", clock.day.relative(today, i18n.get_locale()), clock.time())
                                 }}
                             </time>
+                            {downloaded.then(|| view! {
+                                <span class="t-mono">{move || t_string!(i18n, invitations.downloaded)}</span>
+                            })}
                         </li>
                     })
                     .collect_view()}

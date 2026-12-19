@@ -296,8 +296,18 @@
     color: var(--ink-2);
   }
 
+  .sent-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 16px;
+  }
+  .sent-actions .btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
   @media print {
-    body:has(.sent-sheet) .sent-note {
+    body:has(.sent-sheet) :is(.sent-note, .sent-actions) {
       display: none;
     }
   }

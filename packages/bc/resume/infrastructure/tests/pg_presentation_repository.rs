@@ -101,7 +101,7 @@ async fn deletes_a_presentation(pool: PgPool) {
 #[sqlx::test(migrations = "../../../../migrations")]
 async fn a_snapshot_outlives_its_presentation(pool: PgPool) {
     use resume_domain::{
-        PresentationSnapshot, SentProject, SentSection, SnapshotContent, SnapshotId,
+        DownloadEvent, PresentationSnapshot, SentProject, SentSection, SnapshotContent, SnapshotId,
         SnapshotRepository, ViewEvent,
     };
     use resume_infrastructure::postgres::PgSnapshotRepository;
@@ -136,6 +136,12 @@ async fn a_snapshot_outlives_its_presentation(pool: PgPool) {
         viewed_at: snapshot.sent_at,
     };
     snapshots.record_view(view).await.expect("recorded");
+    let download = DownloadEvent {
+        snapshot: snapshot.id,
+        account: view.account,
+        downloaded_at: snapshot.sent_at,
+    };
+    snapshots.record_download(download).await.expect("recorded");
     assert_eq!(
         snapshots
             .of_presentation(saved.id())
@@ -155,6 +161,10 @@ async fn a_snapshot_outlives_its_presentation(pool: PgPool) {
     assert_eq!(kept.presentation, None);
     assert_eq!(kept.content, snapshot.content);
     assert_eq!(snapshots.views(snapshot.id).await.expect("read"), [view]);
+    assert_eq!(
+        snapshots.downloads(snapshot.id).await.expect("read"),
+        [download]
+    );
 }
 
 #[ignore = "requires PostgreSQL: set DATABASE_URL"]

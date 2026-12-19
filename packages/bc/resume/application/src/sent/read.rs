@@ -2,8 +2,8 @@ use std::sync::Arc;
 
 use chrono::{DateTime, Utc};
 use resume_domain::{
-    PresentationId, ReadingSpot, SentSection, SnapshotContent, SnapshotId, SnapshotRepository,
-    ViewEvent,
+    PresentationId, PresentationSnapshot, ReadingSpot, SentSection, SnapshotContent, SnapshotId,
+    SnapshotRepository, ViewEvent,
 };
 use sk_kernel::{Actor, Grant, Language, QueryHandler};
 
@@ -61,40 +61,79 @@ where
     type Error = ResumeError;
 
     async fn handle(&self, query: ReadSentPresentation) -> Result<Reading, ResumeError> {
-        let Ok(account) = query.actor.signed_in() else {
-            return Ok(Reading::SignInRequired);
-        };
-        let Ok(id) = query.id.parse::<SnapshotId>() else {
-            return Ok(Reading::NotFound);
-        };
-        if !query.actor.holds(Grant::Owner) {
-            match self.access.access(account, id).await? {
-                ReaderAccess::Granted => {}
-                ReaderAccess::Expired => return Ok(Reading::Expired),
-                ReaderAccess::Revoked => return Ok(Reading::Revoked),
-                ReaderAccess::None => return Ok(Reading::NotFound),
-            }
-        }
-        let Some(snapshot) = self.snapshots.find(id).await? else {
-            return Ok(Reading::NotFound);
-        };
-        if !query.actor.holds(Grant::Owner) {
+        let (snapshot, reader) =
+            match open(&*self.snapshots, &*self.access, &query.actor, &query.id).await? {
+                Opened::Snapshot { snapshot, reader } => (snapshot, reader),
+                Opened::Refused(reading) => return Ok(reading),
+            };
+        if let Some(account) = reader {
             self.snapshots
                 .record_view(ViewEvent {
-                    snapshot: id,
+                    snapshot: snapshot.id,
                     account,
                     viewed_at: Utc::now(),
                 })
                 .await?;
         }
-        Ok(Reading::Readable(Box::new(SentPresentationDto {
+        Ok(Reading::Readable(Box::new(SentPresentationDto::from(
+            *snapshot,
+        ))))
+    }
+}
+
+impl From<PresentationSnapshot> for SentPresentationDto {
+    fn from(snapshot: PresentationSnapshot) -> Self {
+        Self {
             id: snapshot.id.to_string(),
             language: snapshot.language,
             title: snapshot.title,
             sent_at: snapshot.sent_at,
             content: snapshot.content,
-        })))
+        }
     }
+}
+
+/// A sent presentation as the actor may open it.
+pub(super) enum Opened {
+    /// Readable; `reader` is the invited recruiter, `None` for the owner.
+    Snapshot {
+        snapshot: Box<PresentationSnapshot>,
+        reader: Option<uuid::Uuid>,
+    },
+    /// Not readable by them, and why, as [`Reading`] tells it.
+    Refused(Reading),
+}
+
+/// Opens what was sent at `id`: the owner always may; a recruiter only what
+/// they were invited to, while their access lasts.
+pub(super) async fn open<S: SnapshotRepository, A: ReaderAccessCheck>(
+    snapshots: &S,
+    access: &A,
+    actor: &Actor,
+    id: &str,
+) -> Result<Opened, ResumeError> {
+    let Ok(account) = actor.signed_in() else {
+        return Ok(Opened::Refused(Reading::SignInRequired));
+    };
+    let Ok(id) = id.parse::<SnapshotId>() else {
+        return Ok(Opened::Refused(Reading::NotFound));
+    };
+    let owner = actor.holds(Grant::Owner);
+    if !owner {
+        match access.access(account, id).await? {
+            ReaderAccess::Granted => {}
+            ReaderAccess::Expired => return Ok(Opened::Refused(Reading::Expired)),
+            ReaderAccess::Revoked => return Ok(Opened::Refused(Reading::Revoked)),
+            ReaderAccess::None => return Ok(Opened::Refused(Reading::NotFound)),
+        }
+    }
+    Ok(match snapshots.find(id).await? {
+        Some(snapshot) => Opened::Snapshot {
+            snapshot: Box::new(snapshot),
+            reader: (!owner).then_some(account),
+        },
+        None => Opened::Refused(Reading::NotFound),
+    })
 }
 
 /// What was sent from a presentation, the latest first.
@@ -120,6 +159,7 @@ where
         let mut sent = Vec::new();
         for snapshot in self.snapshots.of_presentation(id).await? {
             let views = self.snapshots.views(snapshot.id).await?;
+            let downloads = self.snapshots.downloads(snapshot.id).await?;
             let readings = self.snapshots.readings(snapshot.id).await?;
             sent.push(SentSummaryDto {
                 spots: SpotDto::of(&snapshot.content),
@@ -143,6 +183,13 @@ where
                         viewed_at: view.viewed_at,
                     })
                     .collect(),
+                downloads: downloads
+                    .into_iter()
+                    .map(|download| DownloadDto {
+                        account: download.account,
+                        downloaded_at: download.downloaded_at,
+                    })
+                    .collect(),
             });
         }
         Ok(sent)
@@ -157,6 +204,8 @@ pub struct SentSummaryDto {
     pub sent_at: DateTime<Utc>,
     /// The latest first.
     pub views: Vec<ViewDto>,
+    /// The latest first.
+    pub downloads: Vec<DownloadDto>,
     /// Where a reader can stay, in reading order.
     pub spots: Vec<SpotDto>,
     /// What each reader did at each spot.
@@ -214,4 +263,11 @@ pub struct ReadingDto {
 pub struct ViewDto {
     pub account: uuid::Uuid,
     pub viewed_at: chrono::DateTime<chrono::Utc>,
+}
+
+/// One download of a sent presentation as a PDF.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DownloadDto {
+    pub account: uuid::Uuid,
+    pub downloaded_at: DateTime<Utc>,
 }

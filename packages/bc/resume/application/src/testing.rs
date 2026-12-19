@@ -8,14 +8,16 @@
 use std::sync::Mutex;
 
 use resume_domain::{
-    Availability, AvailabilityRepository, CatalogueItem, CatalogueRepository, OwnerProfile,
-    Presentation, PresentationId, PresentationRepository, PresentationSnapshot, ReadingEvent,
-    SkillGroup, SnapshotId, SnapshotRepository, SpotReading, ViewEvent,
+    Availability, AvailabilityRepository, CatalogueItem, CatalogueRepository, DownloadEvent,
+    OwnerProfile, Presentation, PresentationId, PresentationRepository, PresentationSnapshot,
+    ReadingEvent, SkillGroup, SnapshotId, SnapshotRepository, SpotReading, ViewEvent,
 };
 use sk_kernel::{Language, RepositoryError};
 
 use crate::presentation::{ProjectCard, ProjectDirectory};
-use crate::sent::{ReaderAccess, ReaderAccessCheck};
+use crate::sent::{
+    PresentationTypesetter, ReaderAccess, ReaderAccessCheck, SentPresentationDto, TypesetError,
+};
 
 #[derive(Debug, Default)]
 pub(crate) struct InMemoryAvailabilityRepository {
@@ -181,6 +183,7 @@ impl ProjectDirectory for FixedProjects {
 pub(crate) struct InMemorySnapshots {
     snapshots: Mutex<Vec<PresentationSnapshot>>,
     pub(crate) views: Mutex<Vec<ViewEvent>>,
+    pub(crate) downloads: Mutex<Vec<DownloadEvent>>,
     pub(crate) readings: Mutex<Vec<ReadingEvent>>,
 }
 
@@ -233,6 +236,26 @@ impl SnapshotRepository for InMemorySnapshots {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .push(view);
         Ok(())
+    }
+
+    async fn record_download(&self, download: DownloadEvent) -> Result<(), RepositoryError> {
+        self.downloads
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .push(download);
+        Ok(())
+    }
+
+    async fn downloads(&self, snapshot: SnapshotId) -> Result<Vec<DownloadEvent>, RepositoryError> {
+        Ok(self
+            .downloads
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .iter()
+            .rev()
+            .filter(|download| download.snapshot == snapshot)
+            .copied()
+            .collect())
     }
 
     async fn record_reading(&self, reading: ReadingEvent) -> Result<(), RepositoryError> {
@@ -304,6 +327,23 @@ impl ReaderAccessCheck for FixedAccess {
         } else {
             ReaderAccess::None
         })
+    }
+}
+
+/// A typesetter that writes the presentation's title as its "PDF", or fails
+/// when told to.
+#[derive(Debug, Default)]
+pub(crate) struct FakeTypesetter {
+    pub(crate) broken: bool,
+}
+
+impl PresentationTypesetter for FakeTypesetter {
+    async fn typeset(&self, presentation: SentPresentationDto) -> Result<Vec<u8>, TypesetError> {
+        if self.broken {
+            Err(TypesetError("broken".to_owned()))
+        } else {
+            Ok(presentation.title.into_bytes())
+        }
     }
 }
 

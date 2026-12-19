@@ -29,7 +29,15 @@ impl InvitationView {
                     .map(|view| view.viewed_at)
                     .collect();
                 visits.sort_unstable();
+                let mut downloads: Vec<DateTime<Utc>> = from
+                    .into_iter()
+                    .flat_map(|(_, summary)| &summary.downloads)
+                    .filter(|download| download.account == invitation.account)
+                    .map(|download| download.downloaded_at)
+                    .collect();
+                downloads.sort_unstable();
                 Self {
+                    downloads: downloads.into_iter().map(Moment::from).collect(),
                     recent: visits
                         .last()
                         .is_some_and(|last| now - *last < TimeDelta::days(7)),
@@ -56,7 +64,7 @@ impl InvitationView {
 
 #[cfg(test)]
 mod tests {
-    use resume_application::sent::{SentSummaryDto, ViewDto};
+    use resume_application::sent::{DownloadDto, SentSummaryDto, ViewDto};
     use uuid::Uuid;
 
     use super::*;
@@ -96,6 +104,10 @@ mod tests {
                 title: "Backend at Acme".to_owned(),
                 sent_at: at(20),
                 views: vec![view(ada, 2), view(Uuid::new_v4(), 1), view(ada, 19)],
+                downloads: vec![DownloadDto {
+                    account: ada,
+                    downloaded_at: at(2),
+                }],
                 spots: Vec::new(),
                 readings: Vec::new(),
             },
@@ -108,6 +120,7 @@ mod tests {
         );
 
         assert_eq!(lines[0].visits, [Moment::from(at(19)), Moment::from(at(2))]);
+        assert_eq!(lines[0].downloads, [Moment::from(at(2))]);
         assert!(lines[0].recent);
         assert_eq!(lines[0].label, "Backend at Acme");
         assert_eq!(lines[0].presentation.as_deref(), Some("presentation"));

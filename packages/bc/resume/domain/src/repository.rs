@@ -3,8 +3,8 @@ use std::future::Future;
 use sk_kernel::RepositoryError;
 
 use crate::{
-    Availability, CatalogueItem, OwnerProfile, Presentation, PresentationId, PresentationSnapshot,
-    ReadingEvent, SkillGroup, SnapshotId, SpotReading, ViewEvent,
+    Availability, CatalogueItem, DownloadEvent, OwnerProfile, Presentation, PresentationId,
+    PresentationSnapshot, ReadingEvent, SkillGroup, SnapshotId, SpotReading, ViewEvent,
 };
 
 /// Persistence port for the owner's [`Availability`].
@@ -78,7 +78,7 @@ pub trait PresentationRepository: Send + Sync {
 }
 
 /// Persistence port for the presentations as they were sent, and the views
-/// of them: both are only ever added.
+/// and downloads of them: all are only ever added.
 pub trait SnapshotRepository: Send + Sync {
     fn add(
         &self,
@@ -106,6 +106,17 @@ pub trait SnapshotRepository: Send + Sync {
         &self,
         snapshot: SnapshotId,
     ) -> impl Future<Output = Result<Vec<ViewEvent>, RepositoryError>> + Send;
+
+    fn record_download(
+        &self,
+        download: DownloadEvent,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// Every download of what was sent at `snapshot`, the latest first.
+    fn downloads(
+        &self,
+        snapshot: SnapshotId,
+    ) -> impl Future<Output = Result<Vec<DownloadEvent>, RepositoryError>> + Send;
 
     /// Adds some reading to the reader's totals for the spot.
     fn record_reading(

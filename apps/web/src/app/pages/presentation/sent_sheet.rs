@@ -1,4 +1,5 @@
 use leptos::prelude::*;
+use leptos_icons::Icon;
 
 use super::reading_tracker::{ReadSnapshot, ReadingTracker};
 use super::sent_part::SentPartItem;
@@ -14,7 +15,14 @@ pub(super) fn SentSheet(presentation: SentPresentationView, name: String) -> imp
     let id = presentation.id.clone();
     let note_name = name.clone();
     provide_context(ReadSnapshot(id.clone()));
+    let pdf = format!("/presentation/{id}/pdf");
     view! {
+        <p class="sent-actions">
+            <a class="btn btn-line" href=pdf download>
+                <Icon icon=icondata_lu::LuDownload />
+                {move || t_string!(i18n, presentation.download)}
+            </a>
+        </p>
         <SentPaper presentation name />
         <ReadingTracker snapshot=id />
         <p class="sent-note">{move || t_string!(i18n, presentation.tracking_note, name = &note_name).to_string()}</p>

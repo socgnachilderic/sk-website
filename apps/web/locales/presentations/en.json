@@ -76,7 +76,7 @@
     "fallback_title": "Presentation · {{ name }}",
     "sent_on": "Sent on {{ date }}",
     "parts_heading": "Chosen for this position",
-    "tracking_note": "Your visits to this page are recorded (when each one happened, the time spent on each part and the projects opened, as totals), so that {{ name }} knows what to go deeper into and when to follow up. Nothing else is collected.",
+    "tracking_note": "Your visits to this page are recorded (when each one happened, the time spent on each part and the projects opened, as totals, and the downloads of the PDF), so that {{ name }} knows what to go deeper into and when to follow up. Nothing else is collected.",
     "sign_in_heading": "This presentation is waiting for you",
     "sign_in_body": "Sign in to read it: ask for a sign-in link at the address that received the invitation. No password is needed.",
     "sign_in_link": "Get a sign-in link",
@@ -99,7 +99,8 @@
       "skill": "Skill",
       "certification": "Certification",
       "project": "Project"
-    }
+    },
+    "download": "Download as PDF"
   },
   "invitations": {
     "heading": "Invitations",
@@ -158,6 +159,7 @@
     "ended_on": "ended {{ date }}",
     "resent": "A new link was sent to {{ name }}.",
     "revoked": "{{ name }}'s access withdrawn.",
-    "link_still": "The link sent on {{ date }} stays valid for fourteen days."
+    "link_still": "The link sent on {{ date }} stays valid for fourteen days.",
+    "downloaded": " · PDF downloaded"
   }
 }

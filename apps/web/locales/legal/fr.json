@@ -60,7 +60,7 @@
     },
     "invitations": {
       "heading": "Invitations des recruteurs",
-      "body": "Un recruteur invité reçoit par e-mail un lien qui ouvre la présentation préparée pour lui\u00a0: son compte garde son nom, son adresse e-mail et sa langue, l'invitation le nom de son entreprise. Chaque visite de la présentation est enregistrée (le moment seulement), ainsi que le temps passé sur chacune de ses parties et les projets ouverts depuis elle, en totaux par partie, pour savoir quoi approfondir et quand le relancer\u202f; l'e-mail d'invitation et la présentation le disent. L'accès dure soixante jours par défaut et peut être retiré à tout moment. Le lien ouvert attend votre clic dans un cookie «\u202fsk_entry\u202f» d'une heure."
+      "body": "Un recruteur invité reçoit par e-mail un lien qui ouvre la présentation préparée pour lui\u00a0: son compte garde son nom, son adresse e-mail et sa langue, l'invitation le nom de son entreprise. Chaque visite de la présentation est enregistrée (le moment seulement), ainsi que le temps passé sur chacune de ses parties et les projets ouverts depuis elle, en totaux par partie, et chaque téléchargement de son PDF (le moment seulement), pour savoir quoi approfondir et quand le relancer\u202f; l'e-mail d'invitation et la présentation le disent. L'accès dure soixante jours par défaut et peut être retiré à tout moment. Le lien ouvert attend votre clic dans un cookie «\u202fsk_entry\u202f» d'une heure."
     }
   }
 }

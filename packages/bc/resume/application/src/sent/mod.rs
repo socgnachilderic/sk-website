@@ -1,18 +1,20 @@
 //! Presentations as they were sent: frozen when the owner invites a
 //! recruiter, then read by that recruiter only, while their access lasts.
 
+mod download;
 mod freeze;
 mod ports;
 mod read;
 mod reading;
 
+pub use download::{Download, DownloadSentPresentation, DownloadSentPresentationHandler};
 pub use freeze::{
     FreezePresentation, FreezePresentationHandler, PreviewPresentation, PreviewPresentationHandler,
     SentDto,
 };
-pub use ports::{ReaderAccess, ReaderAccessCheck};
+pub use ports::{PresentationTypesetter, ReaderAccess, ReaderAccessCheck, TypesetError};
 pub use read::{
-    ListSent, ReadSentPresentation, ReadSentPresentationHandler, Reading, ReadingDto,
+    DownloadDto, ListSent, ReadSentPresentation, ReadSentPresentationHandler, Reading, ReadingDto,
     SentPresentationDto, SentSummaryDto, SpotDto, ViewDto,
 };
 pub use reading::{RecordReading, RecordReadingHandler, Recorded};
@@ -28,9 +30,11 @@ mod tests {
     use sk_kernel::{Actor, CommandHandler, Grant, Language, QueryHandler};
 
     use super::*;
+    use crate::ResumeError;
     use crate::testing::build::{experience, slug};
     use crate::testing::{
-        FixedAccess, FixedProjects, InMemoryCatalogue, InMemoryPresentations, InMemorySnapshots,
+        FakeTypesetter, FixedAccess, FixedProjects, InMemoryCatalogue, InMemoryPresentations,
+        InMemorySnapshots,
     };
 
     fn owner() -> Actor {
@@ -261,6 +265,84 @@ mod tests {
             0,
             "the owner's visits are not views"
         );
+    }
+
+    fn downloader(
+        world: &World,
+        account: uuid::Uuid,
+        access: ReaderAccess,
+        broken: bool,
+    ) -> DownloadSentPresentationHandler<InMemorySnapshots, FixedAccess, FakeTypesetter> {
+        DownloadSentPresentationHandler::new(
+            world.snapshots.clone(),
+            Arc::new(FixedAccess { account, access }),
+            Arc::new(FakeTypesetter { broken }),
+        )
+    }
+
+    fn download_count(world: &World) -> usize {
+        world
+            .snapshots
+            .downloads
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .len()
+    }
+
+    #[tokio::test]
+    async fn a_download_follows_the_rule_of_reading_and_only_a_recruiter_s_is_recorded() {
+        let world = world().await;
+        let sent = sent(&world).await;
+        let invited = uuid::Uuid::new_v4();
+        let download = |actor: Actor, access: ReaderAccess| {
+            let handler = downloader(&world, invited, access, false);
+            let id = sent.id.clone();
+            async move {
+                handler
+                    .handle(DownloadSentPresentation { actor, id })
+                    .await
+                    .expect("answered")
+            }
+        };
+
+        assert_eq!(
+            download(recruiter(invited), ReaderAccess::Expired).await,
+            Download::Refused(Reading::Expired)
+        );
+        assert_eq!(
+            download(recruiter(uuid::Uuid::new_v4()), ReaderAccess::Granted).await,
+            Download::Refused(Reading::NotFound)
+        );
+        assert!(matches!(
+            download(owner(), ReaderAccess::None).await,
+            Download::Ready { .. }
+        ));
+        assert_eq!(
+            download_count(&world),
+            0,
+            "the owner's downloads are not counted"
+        );
+        let Download::Ready { pdf, .. } = download(recruiter(invited), ReaderAccess::Granted).await
+        else {
+            panic!("an invited recruiter downloads");
+        };
+        assert_eq!(pdf, b"Backend at Acme");
+        assert_eq!(download_count(&world), 1);
+    }
+
+    #[tokio::test]
+    async fn a_file_that_cannot_be_made_is_not_counted_as_downloaded() {
+        let world = world().await;
+        let sent = sent(&world).await;
+        let invited = uuid::Uuid::new_v4();
+        let failed = downloader(&world, invited, ReaderAccess::Granted, true)
+            .handle(DownloadSentPresentation {
+                actor: recruiter(invited),
+                id: sent.id.clone(),
+            })
+            .await;
+        assert!(matches!(failed, Err(ResumeError::Typeset(_))));
+        assert_eq!(download_count(&world), 0);
     }
 
     #[tokio::test]

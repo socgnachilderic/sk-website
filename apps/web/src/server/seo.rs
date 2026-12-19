@@ -34,8 +34,9 @@ pub(super) fn robots(origin: &str) -> Response {
 }
 
 fn robots_txt(origin: &str) -> String {
-    let mut body =
-        String::from("User-agent: *\nDisallow: /api/\nDisallow: /admin/\nDisallow: /auth/\n");
+    let mut body = String::from(
+        "User-agent: *\nDisallow: /api/\nDisallow: /admin/\nDisallow: /auth/\nDisallow: /presentation/\n",
+    );
     for page in Page::ALL.into_iter().filter(|page| !page.is_public()) {
         for lang in Locale::ALL {
             _ = writeln!(body, "Disallow: {}", page.path(lang));

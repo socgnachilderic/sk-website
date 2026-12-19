@@ -29,6 +29,9 @@ pub enum ResumeError {
     AccessDenied(#[from] AccessDenied),
 
     #[error(transparent)]
+    Typeset(#[from] sent::TypesetError),
+
+    #[error(transparent)]
     Validation(#[from] resume_domain::ValidationError),
 
     #[error("the skill group `{slug}` comes twice")]

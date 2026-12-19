@@ -76,7 +76,7 @@
     "fallback_title": "Présentation · {{ name }}",
     "sent_on": "Envoyée le {{ date }}",
     "parts_heading": "Choisi pour ce poste",
-    "tracking_note": "Vos visites de cette page sont enregistrées (le moment de chacune, le temps passé sur chaque partie et les projets ouverts, en totaux), pour que {{ name }} sache quoi approfondir et quand vous relancer. Rien d'autre n'est collecté.",
+    "tracking_note": "Vos visites de cette page sont enregistrées (le moment de chacune, le temps passé sur chaque partie et les projets ouverts, en totaux, ainsi que les téléchargements du PDF), pour que {{ name }} sache quoi approfondir et quand vous relancer. Rien d'autre n'est collecté.",
     "sign_in_heading": "Cette présentation vous attend",
     "sign_in_body": "Connectez-vous pour la lire\u00a0: demandez un lien de connexion à l'adresse qui a reçu l'invitation. Aucun mot de passe n'est nécessaire.",
     "sign_in_link": "Recevoir un lien de connexion",
@@ -99,7 +99,8 @@
       "skill": "Compétence",
       "certification": "Certification",
       "project": "Projet"
-    }
+    },
+    "download": "Télécharger en PDF"
   },
   "invitations": {
     "heading": "Invitations",
@@ -158,6 +159,7 @@
     "ended_on": "fin le {{ date }}",
     "resent": "Nouveau lien envoyé à {{ name }}.",
     "revoked": "Accès de {{ name }} retiré.",
-    "link_still": "Le lien envoyé le {{ date }} reste valable quatorze jours."
+    "link_still": "Le lien envoyé le {{ date }} reste valable quatorze jours.",
+    "downloaded": " · PDF téléchargé"
   }
 }
