@@ -1,0 +1,52 @@
+{
+  "admin": {
+    "workshop": "Workshop",
+    "subtitle": "Administration",
+    "nav_label": "Administration sections",
+    "groups": {
+      "applications": "Applications",
+      "path": "Career",
+      "portfolio": "Portfolio",
+      "contents": "Contents",
+      "settings": "Settings"
+    },
+    "sections": {
+      "dashboard": "Dashboard",
+      "presentations": "Presentations",
+      "invitations": "Invitations",
+      "recruiters": "Recruiters",
+      "catalogue": "Résumé catalogue",
+      "profile": "Profile",
+      "case_studies": "Case studies",
+      "technologies": "Technologies",
+      "reading": "Reading notebook",
+      "epigraphs": "Epigraphs",
+      "articles": "Articles",
+      "availability": "Availability",
+      "security": "Account and security"
+    },
+    "soon": "soon",
+    "fold": "Fold the sidebar",
+    "unfold": "Unfold the sidebar",
+    "open_nav": "Open the navigation",
+    "breadcrumb": "Breadcrumb",
+    "to_site": "View the site",
+    "role_owner": "Owner",
+    "account_menu": "Account menu",
+    "sign_out": "Sign out",
+    "dashboard": {
+      "title": "Dashboard · {{ name }}",
+      "greeting": "Hello",
+      "intro": "The workshop gathers your presentations, your invitations and the state of the site.",
+      "new_presentation": "New presentation",
+      "declare_availability": "Declare an availability"
+    },
+    "availability_title": "Availability · {{ name }}",
+    "availability_heading": "My availability",
+    "availability_body": "It shows at once on the home page and in link previews, with its date.",
+    "never_stated": "never stated",
+    "save": "Save",
+    "saved": "Saved.",
+    "failed": "Saving failed. Try again."
+  }
+}

@@ -19,7 +19,7 @@ use self::draft::Draft;
 use self::heading_fields::HeadingFields;
 use self::invitations::InvitationsPanel;
 use self::selection_card::SelectionCard;
-use crate::app::layout::Desk;
+use crate::app::layout::{Section, Workshop};
 use crate::app::routes::Page;
 use crate::features::presentations::{EditorView, fetch_presentation_editor, save_presentation};
 use crate::i18n::{t_string, td_string, use_i18n};
@@ -41,9 +41,9 @@ pub(crate) fn PresentationEditorPage() -> impl IntoView {
     let reload = Callback::new(move |()| editor.refetch());
 
     view! {
-        <Desk
+        <Workshop
+            section=Section::Presentations
             title=|locale, name| td_string!(locale, presentations.title, name = name).to_string()
-            sheet=|locale| td_string!(locale, presentations.sheet)
             wide=true
         >
             <Transition>
@@ -65,7 +65,7 @@ pub(crate) fn PresentationEditorPage() -> impl IntoView {
                     Some(view)
                 })}
             </Transition>
-        </Desk>
+        </Workshop>
     }
 }
 

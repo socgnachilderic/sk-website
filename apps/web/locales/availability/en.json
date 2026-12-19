@@ -1,15 +1,4 @@
 {
-  "admin": {
-    "availability_title": "Availability · {{ name }}",
-    "sheet": "SKC · sheet 00 / availability",
-    "availability_heading": "My availability",
-    "availability_body": "It shows at once on the home page and in link previews, with its date.",
-    "never_stated": "never stated",
-    "save": "Save",
-    "saved": "Saved.",
-    "back_to_account": "Back to the account",
-    "failed": "Saving failed. Try again."
-  },
   "availability": {
     "heading": "Availability",
     "kinds": {

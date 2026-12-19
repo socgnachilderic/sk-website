@@ -1,0 +1,650 @@
+/* The workshop, the frame of the owner's administration: an ink sidebar
+   drawn like a drawing's nomenclature, a title block across the top with a
+   graduated ruler, the page on the drafting paper in between. The sidebar
+   folds into a rail of icons (`<html data-side="rail">`, restored before the
+   first paint) and becomes a drawer on a phone. */
+
+@layer components {
+  .workshop {
+    --sidebar: 268px;
+    --topbar: 60px;
+    --schema-rule: rgba(239, 235, 227, .11);
+    --schema-tint: rgba(239, 235, 227, .07);
+    display: grid;
+    grid-template-columns: var(--sidebar) minmax(0, 1fr);
+    min-height: 100vh;
+    transition: grid-template-columns .45s var(--ease);
+  }
+  :root[data-side="rail"] .workshop {
+    --sidebar: 76px;
+  }
+  .work {
+    min-width: 0;
+  }
+
+  /* ---------- The nomenclature ---------- */
+
+  .side {
+    position: sticky;
+    top: 0;
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: var(--schema-bg);
+    color: var(--schema-line);
+  }
+  .side-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: var(--topbar);
+    padding: 0 14px 0 20px;
+    border-bottom: 1px solid var(--schema-rule);
+  }
+  .side-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .side-logo .logo-mark {
+    flex: none;
+    width: 38px;
+    height: 23px;
+    overflow: visible;
+  }
+  .side-logo .wordmark b {
+    display: block;
+    font: 700 16px/1 var(--font-display);
+    letter-spacing: -.01em;
+    white-space: nowrap;
+  }
+  .side-logo .wordmark small {
+    display: block;
+    margin-top: 5px;
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--schema-ink-2);
+  }
+  .side-fold {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-left: auto;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--schema-ink-2);
+    transition: background-color .2s, color .2s;
+  }
+  .side-fold:hover {
+    background: var(--schema-tint);
+    color: var(--schema-line);
+  }
+  .side-fold svg {
+    width: 17px;
+    height: 17px;
+    transition: transform .32s var(--ease);
+  }
+
+  .side-nav {
+    flex: 1;
+    padding: 14px 12px 18px;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--schema-rule) transparent;
+  }
+  .side-list {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .side-group {
+    margin-top: 16px;
+  }
+  .side-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 18px;
+    margin: 0 0 6px;
+    padding: 0 10px;
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--schema-ink-2);
+  }
+  .side-label::after {
+    content: "";
+    flex: 1;
+    border-top: 1px dashed var(--schema-rule);
+  }
+
+  .nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    height: 36px;
+    padding: 0 10px 0 12px;
+    border-radius: 10px;
+    color: color-mix(in oklab, var(--schema-line) 78%, var(--schema-bg));
+    font: 600 14px/1 var(--font-sans);
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color .2s var(--ease), color .2s var(--ease);
+  }
+  .nav-icon {
+    display: grid;
+    color: var(--schema-ink-2);
+    transition: color .2s;
+  }
+  .nav-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  a.nav-item:hover,
+  .nav-item[aria-current="page"] {
+    background: var(--schema-tint);
+    color: var(--schema-line);
+  }
+  a.nav-item:hover .nav-icon,
+  .nav-item[aria-current="page"] .nav-icon {
+    color: var(--schema-line);
+  }
+  /* The vermilion bead marks where you are, as it marks the current language
+     on the site. */
+  .nav-item .bead {
+    position: absolute;
+    left: -8px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: scale(0);
+    transition: transform .35s var(--ease);
+  }
+  .nav-item[aria-current="page"] .bead {
+    transform: scale(1);
+  }
+  .nav-label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-item.soon {
+    color: color-mix(in oklab, var(--schema-line) 40%, var(--schema-bg));
+    cursor: default;
+  }
+  .nav-item.soon .nav-icon {
+    color: inherit;
+  }
+  .nav-soon {
+    font: 500 10.5px/1 var(--font-mono);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- The owner, at the foot ---------- */
+
+  .me {
+    position: relative;
+    padding: 12px;
+    border-top: 1px solid var(--schema-rule);
+  }
+  .me-btn {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 6px 8px 6px 4px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: inherit;
+    text-align: left;
+    transition: background-color .2s;
+  }
+  .me-btn:hover,
+  .me[data-open="true"] .me-btn {
+    background: var(--schema-tint);
+  }
+  .avatar {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--schema-line);
+    color: var(--schema-bg);
+    font: 700 12.5px/1 var(--font-display);
+    letter-spacing: .02em;
+  }
+  .me-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .me-text b {
+    display: block;
+    overflow: hidden;
+    font: 600 13px/1.25 var(--font-sans);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .me-text small {
+    display: block;
+    margin-top: 2px;
+    font: 500 11px/1.4 var(--font-mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--schema-ink-2);
+  }
+  .me-chev {
+    display: grid;
+    color: var(--schema-ink-2);
+  }
+  .me-chev svg {
+    width: 16px;
+    height: 16px;
+  }
+  .me-menu {
+    position: absolute;
+    left: 12px;
+    bottom: calc(100% + 4px);
+    z-index: 50;
+    display: grid;
+    width: max(calc(100% - 24px), 220px);
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(17, 17, 16, .06), 0 12px 32px -12px var(--shadow-color);
+    transform-origin: bottom left;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px) scale(.97);
+    transition: opacity .18s var(--ease), transform .25s var(--ease), visibility 0s .25s;
+  }
+  .me[data-open="true"] .me-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity .18s var(--ease), transform .25s var(--ease);
+  }
+  .me-menu a,
+  .me-menu button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: inherit;
+    font: 600 14px/1.2 var(--font-sans);
+    text-align: left;
+    text-decoration: none;
+  }
+  .me-menu svg {
+    width: 16px;
+    height: 16px;
+    color: var(--ink-2);
+  }
+  .me-menu a:hover,
+  .me-menu button:hover {
+    background: var(--tint);
+  }
+  .me-menu hr {
+    width: 100%;
+    margin: 4px 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .me-menu .danger,
+  .me-menu .danger svg {
+    color: var(--accent-ink);
+  }
+
+  /* ---------- The rail: icons, names in tooltips ---------- */
+
+  @media (min-width: 761px) {
+    :root[data-side="rail"] .workshop :is(.side-logo, .side-label, .nav-label, .nav-soon, .me-text, .me-chev) {
+      display: none;
+    }
+    :root[data-side="rail"] .side-head {
+      justify-content: center;
+      padding: 0;
+    }
+    :root[data-side="rail"] .side-fold {
+      margin: 0;
+    }
+    :root[data-side="rail"] .side-fold svg {
+      transform: rotate(180deg);
+    }
+    :root[data-side="rail"] .side-nav {
+      padding-inline: 14px;
+      overflow: visible;
+    }
+    :root[data-side="rail"] .side-group {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--schema-rule);
+    }
+    :root[data-side="rail"] .nav-item {
+      justify-content: center;
+      height: 42px;
+      padding: 0;
+    }
+    :root[data-side="rail"] .me-btn {
+      position: relative;
+      justify-content: center;
+      padding: 6px 0;
+    }
+    :root[data-side="rail"] :is(.nav-item, .me-btn)[data-tip]:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: calc(100% + 16px);
+      top: 50%;
+      z-index: 5;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: var(--bg);
+      font: 600 12.5px/1 var(--font-sans);
+      white-space: nowrap;
+      pointer-events: none;
+      transform: translateY(-50%);
+      box-shadow: 0 10px 24px -10px var(--shadow-color);
+    }
+  }
+
+  /* ---------- The cartouche ---------- */
+
+  .cartouche {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: stretch;
+    height: var(--topbar);
+    background: color-mix(in oklab, var(--bg) 86%, transparent);
+    backdrop-filter: saturate(1.2) blur(12px);
+  }
+  .cartouche > .cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 20px;
+  }
+  .cartouche > .cell + .cell {
+    border-left: 1px solid var(--line);
+  }
+  .cartouche .where {
+    flex: 1;
+    min-width: 0;
+    padding-left: clamp(20px, 3vw, 40px);
+  }
+  .cartouche .where > nav {
+    min-width: 0;
+  }
+  .drawer-btn {
+    display: none;
+    flex: none;
+  }
+  .crumbs {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ink-2);
+  }
+  .crumbs li {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+  }
+  .crumbs li:last-child {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .crumbs li + li::before {
+    content: "/";
+    color: var(--line);
+  }
+  .crumbs a {
+    text-decoration: none;
+    transition: color .2s;
+  }
+  .crumbs a:hover {
+    color: var(--ink);
+  }
+  .crumbs [aria-current] {
+    overflow: hidden;
+    color: var(--ink);
+    text-overflow: ellipsis;
+  }
+  .to-site {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ink);
+    font: 700 14px/1 var(--font-display);
+    white-space: nowrap;
+  }
+  .to-site svg {
+    width: 15px;
+    height: 15px;
+    transition: transform .3s var(--ease);
+  }
+  .to-site:hover svg {
+    transform: translate(2px, -2px);
+  }
+  .cartouche .cell-tools .icon-btn {
+    width: 38px;
+    height: 38px;
+    background: var(--tint);
+  }
+  .cartouche .cell-tools .icon-btn:hover {
+    background: var(--tint-strong);
+  }
+  /* A graduated ruler: a millimetre every 8px, a mark every 40px. */
+  .ruler {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 7px;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--line), var(--line)) bottom / 100% 1px no-repeat,
+      repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 8px) bottom / 100% 4px no-repeat,
+      repeating-linear-gradient(90deg, var(--ink-2) 0 1px, transparent 1px 40px) bottom / 100% 7px no-repeat;
+  }
+  /* Its cursor follows the reading of the page. */
+  .ruler i {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+    height: 11px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: var(--accent);
+  }
+  .ruler i::after {
+    content: "";
+    position: absolute;
+    left: -2.5px;
+    top: -5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  @supports (animation-timeline: scroll()) {
+    .ruler i {
+      animation: ruler-read linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+  @keyframes ruler-read {
+    to {
+      left: 100%;
+    }
+  }
+
+  /* ---------- The page ---------- */
+
+  .workshop-main {
+    min-height: calc(100vh - var(--topbar));
+    padding: 36px clamp(24px, 3.2vw, 56px) 120px;
+  }
+  .workshop-main:focus {
+    outline: none;
+  }
+  .workshop-main > .desk {
+    margin-inline: auto;
+    padding: 0;
+  }
+  .workshop-main > .desk.desk-wide {
+    max-width: 1320px;
+  }
+
+  .scrim {
+    display: none;
+  }
+
+  /* ---------- On a phone: a drawer ---------- */
+
+  @media (max-width: 760px) {
+    .workshop {
+      --sidebar: min(300px, 86vw);
+      --topbar: 56px;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .side {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      z-index: 45;
+      width: var(--sidebar);
+      transform: translateX(-100%);
+      visibility: hidden;
+      transition: transform .45s var(--ease), visibility 0s .45s;
+    }
+    .nav-open .side {
+      transform: none;
+      visibility: visible;
+      box-shadow: 30px 0 60px -30px rgba(0, 0, 0, .5);
+      transition: transform .45s var(--ease);
+    }
+    .side-fold {
+      display: none;
+    }
+    .scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: block;
+      background: rgba(13, 13, 12, .42);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s var(--ease);
+    }
+    .nav-open .scrim {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-btn {
+      display: grid;
+    }
+    .cartouche > .cell {
+      padding: 0 10px;
+    }
+    .cartouche .where {
+      padding-left: 8px;
+    }
+    .cartouche > .cell:has(.to-site) {
+      display: none;
+    }
+    .crumbs li:not(:last-child) {
+      display: none;
+    }
+    .crumbs li + li::before {
+      content: none;
+    }
+    .workshop-main {
+      padding: 24px 16px 110px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .workshop,
+    .side,
+    .nav-item .bead,
+    .me-menu,
+    .scrim {
+      transition: none;
+    }
+    .ruler i {
+      animation: none;
+    }
+  }
+}
+
+/* The heading of a workshop page: its title and what it is for, its actions
+   on the right. */
+@layer components {
+  .page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 24px;
+  }
+  .page-head h1 {
+    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+    line-height: 1.08;
+  }
+  .page-head p {
+    max-width: 60ch;
+    margin-top: 10px;
+    color: var(--ink-2);
+  }
+  .page-head .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  @media (max-width: 760px) {
+    .page-head .actions {
+      width: 100%;
+    }
+    .page-head .actions .btn {
+      flex: 1;
+    }
+  }
+}

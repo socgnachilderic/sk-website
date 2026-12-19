@@ -13,6 +13,7 @@ mod page_meta;
 mod route_progress;
 mod theme_toggle;
 mod with_owner;
+mod workshop;
 
 pub(crate) use desk::Desk;
 pub(crate) use drafting::{DraftingAids, use_readout};
@@ -27,3 +28,4 @@ pub(crate) use page_meta::PageMeta;
 pub(crate) use route_progress::RouteProgress;
 pub(crate) use theme_toggle::ThemeToggle;
 pub(crate) use with_owner::WithOwner;
+pub(crate) use workshop::{Section, Workshop};

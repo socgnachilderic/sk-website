@@ -2,8 +2,7 @@ use leptos::prelude::*;
 
 use super::new_form::NewPresentationForm;
 use super::presentation_row::PresentationRow;
-use crate::app::layout::Desk;
-use crate::app::routes::Page;
+use crate::app::layout::{Section, Workshop};
 use crate::features::presentations::fetch_presentations;
 use crate::i18n::{t_string, td_string, use_i18n};
 
@@ -19,16 +18,13 @@ pub(crate) fn PresentationsPage() -> impl IntoView {
     let changed = Callback::new(move |()| list.refetch());
 
     view! {
-        <Desk
+        <Workshop
+            section=Section::Presentations
             title=|locale, name| td_string!(locale, presentations.title, name = name).to_string()
-            sheet=|locale| td_string!(locale, presentations.sheet)
         >
             <section class="panel">
                 <h1>{move || t_string!(i18n, presentations.heading)}</h1>
                 <p>{move || t_string!(i18n, presentations.body)}</p>
-                <a class="back" href=move || Page::Account.path(i18n.get_locale())>
-                    {move || t_string!(i18n, admin.back_to_account)}
-                </a>
             </section>
             <NewPresentationForm />
             <Transition>
@@ -55,6 +51,6 @@ pub(crate) fn PresentationsPage() -> impl IntoView {
                     Some(view)
                 })}
             </Transition>
-        </Desk>
+        </Workshop>
     }
 }

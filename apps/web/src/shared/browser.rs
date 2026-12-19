@@ -104,6 +104,23 @@ mod imp {
             .is_some_and(|root| root.class_list().contains(name))
     }
 
+    /// A `data-*` attribute of `<html>`, set before the first paint.
+    pub(crate) fn root_data(name: &str) -> Option<String> {
+        document()
+            .document_element()
+            .and_then(|root| root.get_attribute(&format!("data-{name}")))
+    }
+
+    /// Sets a `data-*` attribute of `<html>` and keeps it for the next visit.
+    pub(crate) fn keep_root_data(name: &str, value: &str) {
+        if let Some(root) = document().document_element() {
+            _ = root.set_attribute(&format!("data-{name}"), value);
+        }
+        if let Ok(Some(storage)) = window().local_storage() {
+            _ = storage.set_item(name, value);
+        }
+    }
+
     pub(crate) fn document_title() -> String {
         document().title()
     }
@@ -220,6 +237,12 @@ mod imp {
     pub(crate) fn has_root_class(_name: &str) -> bool {
         false
     }
+
+    pub(crate) fn root_data(_name: &str) -> Option<String> {
+        None
+    }
+
+    pub(crate) fn keep_root_data(_name: &str, _value: &str) {}
 
     pub(crate) fn document_title() -> String {
         String::new()

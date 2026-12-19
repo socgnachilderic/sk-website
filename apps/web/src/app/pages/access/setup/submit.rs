@@ -58,8 +58,8 @@ pub(super) fn advance(sheet: &Sheet, locale: Locale) {
         match answer {
             Ok(()) => {
                 sheet.granted.set(true);
-                let account = Page::Account.path(locale);
-                set_timeout(move || browser::go_to(account), Duration::from_millis(900));
+                let admin = Page::Admin.path(locale);
+                set_timeout(move || browser::go_to(admin), Duration::from_millis(900));
             }
             Err(failure) => refuse(&sheet, failure),
         }

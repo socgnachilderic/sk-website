@@ -351,6 +351,64 @@ Une même personne garde un seul compte, quels que soient ses rôles.
 
 ---
 
+## Phase 7 bis : Cadre de l'administration
+
+**User stories** : US-93 (cadre du premier tableau de bord)
+
+Ajoutée le 18 décembre 2026 : les pages d'administration réutilisaient la
+feuille étroite de la connexion, sans navigation ni vue d'ensemble. Maquette
+validée : `docs/admin-preview.html`.
+
+### Ce qu'on livre
+
+Livrée en quatre étapes, chacune démontrable et commitée seule.
+
+1. **Le cadre.** Toutes les pages du propriétaire sous `/{lang}/admin/…`
+   partagent une disposition :
+   - une barre latérale à l'encre, la « nomenclature » : Tableau de bord ·
+     Candidatures (présentations, invitations, recruteurs) · Parcours
+     (catalogue du CV, profil) · Portfolio (études de cas, technologies) ·
+     Contenus (carnet de lecture, épigraphes, articles) · Réglages
+     (disponibilités, compte et sécurité) ; la section courante porte la bille
+     vermillon, une section pas encore livrée est marquée « bientôt » ;
+   - elle se replie en rail d'icônes (choix retenu) et devient un tiroir sur
+     téléphone ;
+   - une barre du haut en cartouche : fil d'Ariane, « Voir le site », langue,
+     thème, et une règle graduée qui suit la lecture ;
+   - le compte en bas de la barre : nom, rôle, menu (compte et sécurité,
+     déconnexion).
+   `/{lang}/admin` devient le tableau de bord du propriétaire ; un recruteur y
+   est mené à son compte. La connexion et l'installation gardent leur feuille.
+2. **Le tableau de bord sur les données réelles** : le circuit des
+   candidatures (composées, envoyées, ouvertes, relues), « À faire » (lecture
+   récente, accès qui expire, lien jamais ouvert, présentation jamais
+   envoyée, disponibilité non déclarée), le journal des invitations et des
+   visites, et l'état du site (disponibilité, études de cas, catalogue,
+   carnet).
+3. **Les composants d'administration et les pages existantes remises dans le
+   cadre** : en-tête de page avec ses actions, tableau (filtre, tri), panneau
+   latéral, notifications avec annulation, état vide ; la liste des
+   présentations en tableau, l'éditeur pleine largeur avec le catalogue et
+   l'aperçu de ce que lira le recruteur, une page Invitations avec la règle
+   d'accès de chacune, l'invitation dans un panneau latéral.
+4. **Le mouvement et la navigation au clavier** : transitions de vue entre
+   les écrans, accordéons sur leur vraie hauteur, palette de commandes
+   (`Ctrl K`) et raccourcis, le tout coupé par la réduction des animations.
+
+### Critères d'acceptation
+
+- [ ] Chaque page d'administration du propriétaire s'affiche dans le cadre, et la section courante y est marquée.
+- [ ] Le repli de la barre est retenu d'une visite à l'autre ; sur un écran de téléphone, la barre s'ouvre en tiroir et aucune page ne défile horizontalement.
+- [ ] Un recruteur ne voit jamais le cadre du propriétaire.
+- [ ] Chaque élément « À faire » mène à l'action correspondante.
+- [ ] Tout est utilisable au clavier, et rien ne bouge avec la réduction des animations.
+
+## Bloquée par
+
+- Phase 7
+
+---
+
 ## Phase 8 : Suivi des consultations
 
 **User stories** : US-29, US-93 (premier tableau de bord)
@@ -371,7 +429,7 @@ la plus ancienne, avec l'historique de chacune.
 
 ## Bloquée par
 
-- Phase 7
+- Phase 7 bis
 
 ---
 

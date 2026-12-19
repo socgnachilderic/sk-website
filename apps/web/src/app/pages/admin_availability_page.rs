@@ -1,8 +1,7 @@
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 
-use crate::app::layout::Desk;
-use crate::app::routes::Page;
+use crate::app::layout::{Section, Workshop};
 use crate::features::availability::{
     AvailabilityView, Status, fetch_admin_availabilities, state_availability,
 };
@@ -20,16 +19,13 @@ pub(crate) fn AdminAvailabilityPage() -> impl IntoView {
     );
 
     view! {
-        <Desk
+        <Workshop
+            section=Section::Availability
             title=|locale, name| td_string!(locale, admin.availability_title, name = name).to_string()
-            sheet=|locale| td_string!(locale, admin.sheet)
         >
             <section class="panel">
                 <h1>{move || t_string!(i18n, admin.availability_heading)}</h1>
                 <p>{move || t_string!(i18n, admin.availability_body)}</p>
-                <a class="back" href=move || Page::Account.path(i18n.get_locale())>
-                    {move || t_string!(i18n, admin.back_to_account)}
-                </a>
             </section>
             <Suspense>
                 {move || Suspend::new(async move {
@@ -44,7 +40,7 @@ pub(crate) fn AdminAvailabilityPage() -> impl IntoView {
                         .ok()
                 })}
             </Suspense>
-        </Desk>
+        </Workshop>
     }
 }
 

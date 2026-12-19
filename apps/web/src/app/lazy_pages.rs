@@ -12,9 +12,9 @@ use leptos::prelude::*;
 use leptos_router::{LazyRoute, lazy_route};
 
 use super::pages::{
-    AccountPage, AdminAvailabilityPage, LegalPage, MethodPage, PresentationEditorPage,
-    PresentationPage, PresentationsPage, PrivacyPage, ReadingPage, SetUpPage, SignInPage,
-    TechnologyPage,
+    AccountPage, AdminAvailabilityPage, DashboardPage, LegalPage, MethodPage,
+    PresentationEditorPage, PresentationPage, PresentationsPage, PrivacyPage, ReadingPage,
+    SetUpPage, SignInPage, TechnologyPage,
 };
 
 /// A route that loads `$page` on demand. The page fetches its own data.
@@ -44,6 +44,10 @@ lazy_page!(
 lazy_page!(
     /// `/{lang}/admin/auth/setup`.
     SetUpRoute => SetUpPage
+);
+lazy_page!(
+    /// `/{lang}/admin`, the owner's dashboard.
+    DashboardRoute => DashboardPage
 );
 lazy_page!(
     /// `/{lang}/admin/account`.

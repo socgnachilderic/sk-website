@@ -82,8 +82,8 @@ pub(crate) fn SignInPage() -> impl IntoView {
                 {move || Suspend::new(async move {
                     // The server already redirected a page it rendered.
                     if session.await.unwrap_or(false) {
-                        let account = Page::Account.path(i18n.get_locale_untracked());
-                        return view! { <Redirect path=account /> }.into_any();
+                        let admin = Page::Admin.path(i18n.get_locale_untracked());
+                        return view! { <Redirect path=admin /> }.into_any();
                     }
                     if let Some(found) = pending.await {
                         let owner = owner

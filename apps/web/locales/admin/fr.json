@@ -1,0 +1,52 @@
+{
+  "admin": {
+    "workshop": "Atelier",
+    "subtitle": "Administration",
+    "nav_label": "Sections de l'administration",
+    "groups": {
+      "applications": "Candidatures",
+      "path": "Parcours",
+      "portfolio": "Portfolio",
+      "contents": "Contenus",
+      "settings": "Réglages"
+    },
+    "sections": {
+      "dashboard": "Tableau de bord",
+      "presentations": "Présentations",
+      "invitations": "Invitations",
+      "recruiters": "Recruteurs",
+      "catalogue": "Catalogue du CV",
+      "profile": "Profil",
+      "case_studies": "Études de cas",
+      "technologies": "Technologies",
+      "reading": "Carnet de lecture",
+      "epigraphs": "Épigraphes",
+      "articles": "Articles",
+      "availability": "Disponibilités",
+      "security": "Compte et sécurité"
+    },
+    "soon": "bientôt",
+    "fold": "Replier la barre latérale",
+    "unfold": "Déplier la barre latérale",
+    "open_nav": "Ouvrir la navigation",
+    "breadcrumb": "Fil d'Ariane",
+    "to_site": "Voir le site",
+    "role_owner": "Propriétaire",
+    "account_menu": "Menu du compte",
+    "sign_out": "Se déconnecter",
+    "dashboard": {
+      "title": "Tableau de bord · {{ name }}",
+      "greeting": "Bonjour",
+      "intro": "L'atelier rassemble vos présentations, vos invitations et l'état du site.",
+      "new_presentation": "Nouvelle présentation",
+      "declare_availability": "Déclarer une disponibilité"
+    },
+    "availability_title": "Disponibilités · {{ name }}",
+    "availability_heading": "Mes disponibilités",
+    "availability_body": "L'accueil et l'aperçu des liens partagés les affichent aussitôt, avec la date.",
+    "never_stated": "jamais renseignée",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "failed": "L'enregistrement a échoué. Réessayez."
+  }
+}

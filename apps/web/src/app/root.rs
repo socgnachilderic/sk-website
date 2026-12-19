@@ -5,23 +5,23 @@ use leptos_router::{Lazy, SsrMode, path};
 
 use super::layout::{DraftingAids, RouteProgress};
 use super::lazy_pages::{
-    AccountRoute, AvailabilityRoute, LegalRoute, MethodRoute, PresentationEditorRoute,
-    PresentationRoute, PresentationsRoute, PrivacyRoute, ReadingRoute, SetUpRoute, SignInRoute,
-    TechnologyRoute,
+    AccountRoute, AvailabilityRoute, DashboardRoute, LegalRoute, MethodRoute,
+    PresentationEditorRoute, PresentationRoute, PresentationsRoute, PrivacyRoute, ReadingRoute,
+    SetUpRoute, SignInRoute, TechnologyRoute,
 };
-use super::pages::{
-    AdminEntrance, CaseStudyPage, HomePage, NotFoundPage, ProjectsPage, ResumePage,
-};
+use super::pages::{CaseStudyPage, HomePage, NotFoundPage, ProjectsPage, ResumePage};
 use crate::features::profile::provide_owner;
 use crate::shared::i18n::LanguageScope;
 
 /// Runs before the first paint:
 /// - sets the theme, so a dark page never flashes light: the visitor's stored
 ///   choice, else the system preference;
+/// - restores the administration's sidebar, folded into a rail or open, as
+///   the owner left it, else folded on a screen narrower than 1180px;
 /// - on the first home page of a session, unless motion is reduced, asks the
 ///   stylesheet for the prologue (event-storming notes folding into the
 ///   circuit).
-const HEAD_SCRIPT: &str = r#"const r=document.documentElement;let t;try{t=localStorage.getItem("theme")}catch(e){}r.dataset.theme=t==="dark"||t==="light"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";try{if(/^\/(fr|en)\/?$/.test(location.pathname)&&!sessionStorage.getItem("built")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.setItem("built","1");r.classList.add("prologue")}}catch(e){}"#;
+const HEAD_SCRIPT: &str = r#"const r=document.documentElement;let t;try{t=localStorage.getItem("theme")}catch(e){}r.dataset.theme=t==="dark"||t==="light"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";let s=null;try{s=localStorage.getItem("side")}catch(e){}r.dataset.side=s==="rail"||s==="full"?s:matchMedia("(max-width: 1180px)").matches?"rail":"full";try{if(/^\/(fr|en)\/?$/.test(location.pathname)&&!sessionStorage.getItem("built")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.setItem("built","1");r.classList.add("prologue")}}catch(e){}"#;
 
 /// Fonts of the first screen, fetched before the stylesheet asks for them.
 const PRELOADED_FONTS: [&str; 2] = [
@@ -121,8 +121,8 @@ pub fn App() -> impl IntoView {
                             view={Lazy::<PresentationRoute>::new()}
                             ssr=SsrMode::Async
                         />
-                        <Route path=path!("/fr/admin") view=AdminEntrance />
-                        <Route path=path!("/en/admin") view=AdminEntrance />
+                        <Route path=path!("/fr/admin") view={Lazy::<DashboardRoute>::new()} ssr=SsrMode::Async />
+                        <Route path=path!("/en/admin") view={Lazy::<DashboardRoute>::new()} ssr=SsrMode::Async />
                         <Route
                             path=path!("/fr/admin/auth/sign-in")
                             view={Lazy::<SignInRoute>::new()}

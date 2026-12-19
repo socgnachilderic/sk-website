@@ -9,7 +9,7 @@
 
 use leptos::prelude::*;
 
-use super::model::{AccessFailure, AccountView, ChallengeView, OwnerSetup, PhoneShape};
+use super::model::{AccessFailure, AccountView, ChallengeView, DeskAccess, OwnerSetup, PhoneShape};
 
 /// What the account page shows. Sends a visitor without a session or a
 /// sign-in link to the sign-in page.
@@ -54,6 +54,38 @@ pub(crate) async fn fetch_account(language: String) -> Result<AccountView, Serve
     let lang = Locale::from_code(&language).unwrap_or(Locale::FALLBACK);
     leptos_axum::redirect(Page::SignIn.path(lang));
     Ok(AccountView::Visitor)
+}
+
+/// Whether the visitor may open the workshop. With `lead`, on a page the
+/// server renders, it also redirects: a visitor to signing in, a recruiter to
+/// their account.
+#[server]
+pub(crate) async fn fetch_desk_access(
+    language: String,
+    lead: bool,
+) -> Result<DeskAccess, ServerFnError> {
+    use sk_kernel::{Actor, Grant};
+
+    use crate::app::routes::Page;
+    use crate::i18n::Locale;
+    use crate::server::session;
+
+    let lang = Locale::from_code(&language).unwrap_or(Locale::FALLBACK);
+    Ok(match session::actor().await? {
+        Actor::Visitor => {
+            if lead {
+                leptos_axum::redirect(Page::SignIn.path(lang));
+            }
+            DeskAccess::Visitor
+        }
+        actor if actor.holds(Grant::Owner) => DeskAccess::Owner,
+        Actor::Account { .. } => {
+            if lead {
+                leptos_axum::redirect(Page::Account.path(lang));
+            }
+            DeskAccess::Elsewhere
+        }
+    })
 }
 
 /// Starts registering a passkey, for the session's account, else for the
@@ -450,7 +482,7 @@ pub(crate) async fn shape_phone(
 
 /// Whether a session is open. A signed-in visitor has no sign-in form to fill
 /// in until they sign out: a page rendered on the server is sent to the
-/// account.
+/// administration, which leads a recruiter on to their account.
 #[server]
 pub(crate) async fn signed_in_already(language: String) -> Result<bool, ServerFnError> {
     use crate::app::routes::Page;
@@ -460,7 +492,7 @@ pub(crate) async fn signed_in_already(language: String) -> Result<bool, ServerFn
     let signed_in = !matches!(session::actor().await?, sk_kernel::Actor::Visitor);
     if signed_in {
         let lang = Locale::from_code(&language).unwrap_or(Locale::FALLBACK);
-        leptos_axum::redirect(Page::Account.path(lang));
+        leptos_axum::redirect(Page::Admin.path(lang));
     }
     Ok(signed_in)
 }

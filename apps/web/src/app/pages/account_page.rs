@@ -3,7 +3,7 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 
 use super::my_presentations::MyPresentations;
-use crate::app::layout::Desk;
+use crate::app::layout::{Section, Workshop};
 use crate::app::routes::Page;
 use crate::features::account::{
     AccessFailure, AccountView, PasskeyView, fetch_account, register_passkey, renew_recovery_codes,
@@ -30,7 +30,8 @@ pub(crate) fn AccountPage() -> impl IntoView {
     let new_codes = RwSignal::new(None::<Vec<String>>);
 
     view! {
-        <Desk
+        <Workshop
+            section=Section::Security
             title=|locale, name| td_string!(locale, account.title, name = name).to_string()
             sheet=|locale| td_string!(locale, account.sheet)
         >
@@ -68,7 +69,7 @@ pub(crate) fn AccountPage() -> impl IntoView {
                     }
                 })}
             </Suspense>
-        </Desk>
+        </Workshop>
     }
 }
 
@@ -181,19 +182,6 @@ fn AccountDesk(
     view! {
         <section class="panel">
             <h1>{move || t_string!(i18n, account.heading)}</h1>
-            {is_owner
-                .then(|| {
-                    view! {
-                        <div class="admin-links">
-                            <a class="btn" href=move || Page::AdminAvailability.path(i18n.get_locale())>
-                                {move || t_string!(i18n, account.admin_link)}
-                            </a>
-                            <a class="btn btn-ghost" href=move || Page::AdminPresentations.path(i18n.get_locale())>
-                                {move || t_string!(i18n, account.presentations_link)}
-                            </a>
-                        </div>
-                    }
-                })}
         </section>
         // Recruiters come back by link or passkey, never by password.
         {if is_owner {

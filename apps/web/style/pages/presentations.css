@@ -2,12 +2,6 @@
    the other private pages, with the catalogue to choose from beside it. */
 
 @layer components {
-  .admin-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
   .desk.desk-wide {
     max-width: 1120px;
   }

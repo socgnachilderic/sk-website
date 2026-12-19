@@ -1,6 +1,7 @@
 mod access;
 mod account_page;
 mod admin_availability_page;
+mod dashboard;
 mod format;
 mod home;
 mod legal;
@@ -14,9 +15,10 @@ mod reading;
 mod resume;
 mod unavailable_page;
 
-pub(crate) use access::{AdminEntrance, SetUpPage, SignInPage};
+pub(crate) use access::{SetUpPage, SignInPage};
 pub(crate) use account_page::AccountPage;
 pub(crate) use admin_availability_page::AdminAvailabilityPage;
+pub(crate) use dashboard::DashboardPage;
 pub(crate) use home::HomePage;
 pub(crate) use legal::{LegalPage, PrivacyPage};
 pub(crate) use method::MethodPage;

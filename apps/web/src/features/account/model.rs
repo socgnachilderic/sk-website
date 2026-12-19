@@ -174,6 +174,17 @@ impl From<identity_application::PasskeyDto> for PasskeyView {
     }
 }
 
+/// Who opens the owner's workshop, the administration under `/admin`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) enum DeskAccess {
+    /// The owner: the workshop opens.
+    Owner,
+    /// Signed in without the owner's right, a recruiter: led to their account.
+    Elsewhere,
+    /// Nobody signed in: led to signing in.
+    Visitor,
+}
+
 /// What the account page shows.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) enum AccountView {
