@@ -6,6 +6,7 @@
 
 mod access_end;
 mod access_rule;
+mod bulk_revoke;
 mod extend_form;
 mod invitation_detail;
 mod invitation_line;
@@ -24,19 +25,26 @@ pub(crate) use self::invite_drawer::InviteDrawer;
 use self::table_state::TableState;
 use crate::app::layout::{Section, Workshop};
 use crate::app::pages::application_tabs::{ApplicationTab, ApplicationTabs};
-use crate::features::invitations::fetch_invitations;
+use crate::features::invitations::list_invitations;
 use crate::features::presentations::fetch_presentations;
 use crate::i18n::{t_string, td_string, use_i18n};
-use crate::shared::components::{EmptyState, PageHead, Skeleton};
+use crate::shared::components::PageHead;
 
 #[component]
 pub(crate) fn InvitationsPage() -> impl IntoView {
     let i18n = use_i18n();
     let query = use_query_map();
     let presentation = Memo::new(move |_| query.read().get("presentation"));
+    let state = TableState::new();
     let invitations = Resource::new(
-        move || (i18n.get_locale(), presentation.get()),
-        |(lang, presentation)| fetch_invitations(lang.code().to_owned(), presentation),
+        move || {
+            (
+                i18n.get_locale(),
+                presentation.get(),
+                state.address.query.get(),
+            )
+        },
+        |(lang, presentation, query)| list_invitations(lang.code().to_owned(), presentation, query),
     );
     let presentations = Resource::new(
         move || i18n.get_locale(),
@@ -50,7 +58,6 @@ pub(crate) fn InvitationsPage() -> impl IntoView {
             inviting.set(true);
         }
     });
-    let state = TableState::new();
     let choices = Signal::derive(move || {
         presentations
             .get()
@@ -59,6 +66,14 @@ pub(crate) fn InvitationsPage() -> impl IntoView {
             .into_iter()
             .map(|presentation| (presentation.id, presentation.title))
             .collect::<Vec<_>>()
+    });
+    // Told once the page is live: the titles come from another resource.
+    let narrowed = RwSignal::new(None::<(String, String)>);
+    Effect::new(move |_| {
+        let chosen = presentation.get();
+        narrowed.set(chosen.and_then(|id| {
+            choices.with(|choices| choices.iter().find(|(choice, _)| *choice == id).cloned())
+        }));
     });
 
     view! {
@@ -83,23 +98,7 @@ pub(crate) fn InvitationsPage() -> impl IntoView {
                 </button>
             </PageHead>
             <ApplicationTabs current=ApplicationTab::Invitations />
-            <Transition fallback=move || view! { <Skeleton label=move || t_string!(i18n, admin.loading).to_owned() /> }>
-                {move || Suspend::new(async move {
-                    let lines = invitations.await.ok()?;
-                    let view = if lines.is_empty() && presentation.get_untracked().is_none() {
-                        view! {
-                            <EmptyState
-                                title=Signal::derive(move || t_string!(i18n, invitations.empty_title).to_owned())
-                                body=Signal::derive(move || t_string!(i18n, invitations.empty).to_owned())
-                            />
-                        }
-                            .into_any()
-                    } else {
-                        view! { <InvitationTable lines state reload presentation /> }.into_any()
-                    };
-                    Some(view)
-                })}
-            </Transition>
+            <InvitationTable lines=invitations state reload narrowed=narrowed.into() />
             <InviteDrawer open=inviting presentations=choices chosen=presentation reload />
         </Workshop>
     }

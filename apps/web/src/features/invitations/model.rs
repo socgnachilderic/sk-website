@@ -77,6 +77,7 @@ impl InvitationView {
     }
 
     /// Whether `query` names the recruiter, their company or their address.
+    #[cfg(feature = "ssr")]
     pub(crate) fn matches(&self, query: &str) -> bool {
         let query = query.trim().to_lowercase();
         query.is_empty()

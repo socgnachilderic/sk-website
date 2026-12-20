@@ -374,8 +374,134 @@
     from { opacity: 0; }
   }
 
+  /* ---------- Checkbox ---------- */
+
+  /* Native underneath; the home page has a `.check` of its own, hence the longer name. */
+  :where(.desk) input.checkbox {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    border-radius: 5px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--line);
+    cursor: pointer;
+    transition: background .15s, box-shadow .15s;
+  }
+  :where(.desk) input.checkbox:hover {
+    box-shadow: inset 0 0 0 1.5px var(--ink-2);
+  }
+  :where(.desk) input.checkbox::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    background: var(--bg);
+    transform: scale(0);
+    transition: transform .15s var(--ease);
+  }
+  :where(.desk) input.checkbox:checked::before {
+    clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 22%, 86% 8%, 37% 70%);
+    transform: scale(1);
+  }
+  :where(.desk) input.checkbox:indeterminate::before {
+    height: 2px;
+    border-radius: 2px;
+    transform: scale(1);
+  }
+  :where(.desk) input.checkbox:is(:checked, :indeterminate) {
+    background: var(--ink);
+    box-shadow: none;
+  }
+  :where(.desk) input.checkbox:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+  :where(.desk) .pick {
+    width: 1%;
+    padding-inline-end: 0;
+  }
+
+  /* ---------- Selection bar ---------- */
+
+  /* Takes the toolbar's place while rows are ticked. */
+  :where(.desk) .selection-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    font: 600 13px/1 var(--font-sans);
+  }
+  :where(.desk) .selection-bar .count {
+    margin-inline-end: auto;
+  }
+  :where(.desk) .toolbar:has(.selection-bar) > :not(.selection-bar) {
+    display: none;
+  }
+  /* Nothing to filter while there is nothing at all. */
+  :where(.desk) .table-card:has(.empty-state) .toolbar {
+    display: none;
+  }
+
+  /* An outlined button whose action takes something away. */
+  :where(.desk) .btn-line.danger {
+    color: var(--accent-ink);
+  }
+
+  /* ---------- Pagination ---------- */
+
+  :where(.desk) .pagination {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  :where(.desk) .pagination.hidden {
+    display: none;
+  }
+  :where(.desk) .pagination button {
+    display: inline-grid;
+    place-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    font: 500 12px/1 var(--font-mono);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  :where(.desk) .pagination button:hover:not(:disabled) {
+    background: var(--tint);
+    color: var(--ink);
+  }
+  :where(.desk) .pagination button[aria-current="page"] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  :where(.desk) .pagination button:disabled {
+    opacity: .35;
+    cursor: default;
+  }
+  :where(.desk) .pagination button:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+  :where(.desk) .pagination svg {
+    width: 16px;
+    height: 16px;
+  }
+  :where(.desk) .pagination .gap {
+    min-width: 20px;
+    text-align: center;
+    color: var(--ink-2);
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    :where(.desk) :is(.select-list, .tip-bubble, .segmented button, .tabs a) {
+    :where(.desk) :is(.select-list, .tip-bubble, .segmented button, .tabs a, input.checkbox, input.checkbox::before, .pagination button) {
       transition: none;
     }
     :where(.desk) :is(.modal[open], .modal::backdrop, .skeleton-line) {

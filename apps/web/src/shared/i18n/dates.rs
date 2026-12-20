@@ -4,7 +4,8 @@ use crate::i18n::{Locale, td_string};
 
 /// A calendar day, as view models carry it: written the same way by the
 /// server and the browser, so hydration never disagrees on a date.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// Ordered by the calendar: its fields go from the year to the day.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub(crate) struct Date {
     pub(crate) year: i32,
     /// 1 to 12.

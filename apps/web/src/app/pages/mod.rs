@@ -7,6 +7,7 @@ pub(crate) mod format;
 mod home;
 mod invitations;
 mod legal;
+mod lists;
 mod method;
 mod my_presentations;
 mod not_found_page;

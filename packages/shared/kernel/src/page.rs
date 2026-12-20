@@ -106,14 +106,14 @@ pub struct Sort<F> {
 }
 
 impl<F> Sort<F> {
-    pub fn ascending(field: F) -> Self {
+    pub const fn ascending(field: F) -> Self {
         Self {
             field,
             order: SortOrder::Ascending,
         }
     }
 
-    pub fn descending(field: F) -> Self {
+    pub const fn descending(field: F) -> Self {
         Self {
             field,
             order: SortOrder::Descending,

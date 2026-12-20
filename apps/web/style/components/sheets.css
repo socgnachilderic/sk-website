@@ -306,6 +306,10 @@
     font-size: 13px;
     color: var(--ink-2);
   }
+  :where(.desk) .table-foot .tip {
+    margin-inline-start: auto;
+    text-align: end;
+  }
   :where(.desk) .row-actions {
     display: inline-flex;
     align-items: center;

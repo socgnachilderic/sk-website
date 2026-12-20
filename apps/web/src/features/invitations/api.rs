@@ -10,6 +10,7 @@
 use leptos::prelude::*;
 
 use super::InvitationView;
+use crate::features::listing::{ListQuery, Listing};
 
 /// Maps a refused or failed identity use case to the browser's answer.
 #[cfg(feature = "ssr")]
@@ -69,6 +70,24 @@ pub(crate) async fn fetch_invitations(
             .collect(),
         None => lines,
     })
+}
+
+/// A page of the invitations, or of those to what was sent from
+/// `presentation`, filtered by recruiter and state and sorted as `query`
+/// asks.
+// JSON carries the query as one value.
+#[server(input = leptos::server_fn::codec::Json)]
+pub(crate) async fn list_invitations(
+    language: String,
+    presentation: Option<String>,
+    query: ListQuery,
+) -> Result<Listing<InvitationView>, ServerFnError> {
+    use sk_kernel::PageRequest;
+
+    use super::listing::RULES;
+
+    let lines = fetch_invitations(language, presentation).await?;
+    Ok(query.serve(lines, &RULES, PageRequest::DEFAULT_SIZE))
 }
 
 /// Freezes the presentation as it stands and invites a recruiter to read

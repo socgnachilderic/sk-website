@@ -10,6 +10,7 @@ use leptos::prelude::*;
 
 use super::{EditorView, PresentationLine, PresentationView, SelectionView};
 use crate::features::invitations::SentPresentationView;
+use crate::features::listing::{ListQuery, Listing};
 
 /// Maps a refused or failed use case to the answer the browser gets.
 #[cfg(feature = "ssr")]
@@ -65,12 +66,17 @@ pub(crate) async fn fetch_presentations(
         .collect())
 }
 
-/// Every presentation, the latest changed first, with what came of its
-/// invitations: the list's lines.
-#[server]
-pub(crate) async fn fetch_presentation_lines(
+/// A page of the presentations, with what came of their invitations: the
+/// list's lines, filtered by title and language and sorted as `query` asks.
+// JSON carries the query as one value.
+#[server(input = leptos::server_fn::codec::Json)]
+pub(crate) async fn list_presentation_lines(
     language: String,
-) -> Result<Vec<PresentationLine>, ServerFnError> {
+    query: ListQuery,
+) -> Result<Listing<PresentationLine>, ServerFnError> {
+    use sk_kernel::PageRequest;
+
+    use super::listing::RULES;
     use crate::server::applications::applications;
     use crate::server::session::owner_or_sign_in;
 
@@ -79,7 +85,8 @@ pub(crate) async fn fetch_presentation_lines(
         tracing::error!(?error, "cannot list the presentations");
         ServerFnError::new("cannot list the presentations")
     })?;
-    Ok(PresentationLine::lines(presentations, &sent, &invitations))
+    let lines = PresentationLine::lines(presentations, &sent, &invitations);
+    Ok(query.serve(lines, &RULES, PageRequest::DEFAULT_SIZE))
 }
 
 /// What a recruiter would read of the presentation being composed, as the

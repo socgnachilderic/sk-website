@@ -6,9 +6,11 @@
 mod atoms;
 mod molecules;
 
-pub(crate) use atoms::{ArrowIcon, ChevronIcon, Logo, MoonIcon, Skeleton, SunIcon, Tooltip};
+pub(crate) use atoms::{
+    ArrowIcon, Checkbox, ChevronIcon, Logo, MoonIcon, Skeleton, SunIcon, Tooltip,
+};
 pub(crate) use molecules::{
     Alert, Card, Chip, Choice, Combobox, DatePicker, Dialog, Drawer, EmptyState, FilterChips,
-    Options, PageHead, SearchField, SearchMenu, Segmented, Select, SortHeader, Tab, Tabs,
-    ToastShelf, Toaster, Tone, today, use_dismiss,
+    Options, PageHead, Pagination, SearchField, SearchMenu, Segmented, Select, SortHeader, Tab,
+    Tabs, ToastShelf, Toaster, Tone, today, use_dismiss,
 };

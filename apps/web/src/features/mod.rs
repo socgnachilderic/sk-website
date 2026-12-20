@@ -8,6 +8,7 @@ pub(crate) mod dashboard;
 pub(crate) mod geography;
 pub(crate) mod invitations;
 pub(crate) mod legal;
+pub(crate) mod listing;
 pub(crate) mod portfolio;
 pub(crate) mod posts;
 pub(crate) mod presentations;

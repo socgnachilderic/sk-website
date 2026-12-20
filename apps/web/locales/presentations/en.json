@@ -68,7 +68,9 @@
     "autosave_note": "Changes save by themselves. An invitation sends the saved version.",
     "autosave_idle": "Saved",
     "saving": "Saving…",
-    "saved_at": "Saved · {{ time }}"
+    "saved_at": "Saved · {{ time }}",
+    "bulk_delete": "Delete",
+    "bulk_deleted": "{{ count }} presentation(s) deleted"
   },
   "presentation": {
     "title": "{{ title }} · {{ name }}",
@@ -162,6 +164,12 @@
     "downloaded": " · PDF downloaded",
     "extend_title": "Extend the access",
     "extend_failed": "The end of access did not change. Please try again in a moment.",
-    "extended": "{{ name }}’s access extended."
+    "extended": "{{ name }}’s access extended.",
+    "bulk_revoke": "Withdraw access",
+    "bulk_revoke_title": "Withdraw access for {{ count }} recruiter(s)?",
+    "bulk_revoke_body": "They will no longer be able to read the presentation sent. Extending an access opens it again, one invitation at a time.",
+    "bulk_revoked": "Access withdrawn for {{ count }} recruiter(s)",
+    "bulk_failed": "Some accesses could not be withdrawn.",
+    "total": "{{ count }} invitation(s)"
   }
 }

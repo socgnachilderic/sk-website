@@ -3,6 +3,7 @@
 //! (`/{lang}/admin/presentations/{id}`). Anyone else is sent to the sign-in
 //! page by the server.
 
+mod bulk_delete;
 mod editor;
 mod list_page;
 mod list_state;

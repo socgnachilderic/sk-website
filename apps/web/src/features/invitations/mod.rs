@@ -7,14 +7,17 @@ mod api;
 mod entry;
 #[cfg(feature = "ssr")]
 mod lines;
+mod listing;
 mod model;
 mod reading;
 mod sent;
 
 pub(crate) use api::{
-    extend_invitation, fetch_invitations, invite_recruiter, resend_invitation, revoke_invitation,
+    extend_invitation, fetch_invitations, invite_recruiter, list_invitations, resend_invitation,
+    revoke_invitation,
 };
 pub(crate) use entry::{fetch_my_invitations, pending_entry, send_sign_in_link, use_entry};
+pub(crate) use listing::SHAPE as INVITATION_LIST;
 pub(crate) use model::{
     EntryView, InvitationView, MyInvitationView, SentPart, SentPresentationView, SentView, SpotRead,
 };

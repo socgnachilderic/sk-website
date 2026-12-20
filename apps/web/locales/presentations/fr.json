@@ -68,7 +68,9 @@
     "autosave_note": "Les changements s'enregistrent seuls. Une invitation envoie la version enregistrée.",
     "autosave_idle": "Enregistrée",
     "saving": "Enregistrement…",
-    "saved_at": "Enregistrée · {{ time }}"
+    "saved_at": "Enregistrée · {{ time }}",
+    "bulk_delete": "Supprimer",
+    "bulk_deleted": "{{ count }} présentation(s) supprimée(s)"
   },
   "presentation": {
     "title": "{{ title }} · {{ name }}",
@@ -162,6 +164,12 @@
     "downloaded": " · PDF téléchargé",
     "extend_title": "Prolonger l’accès",
     "extend_failed": "La fin d’accès n’a pas changé. Réessayez dans un instant.",
-    "extended": "Accès de {{ name }} prolongé."
+    "extended": "Accès de {{ name }} prolongé.",
+    "bulk_revoke": "Retirer l'accès",
+    "bulk_revoke_title": "Retirer l'accès de {{ count }} recruteur(s)\u202f?",
+    "bulk_revoke_body": "Ils ne pourront plus lire la présentation envoyée. Prolonger un accès le rouvre, une invitation à la fois.",
+    "bulk_revoked": "Accès retiré pour {{ count }} recruteur(s)",
+    "bulk_failed": "Certains accès n'ont pas pu être retirés.",
+    "total": "{{ count }} invitation(s)"
   }
 }

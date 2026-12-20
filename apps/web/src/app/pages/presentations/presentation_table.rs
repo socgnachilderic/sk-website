@@ -1,115 +1,196 @@
 use leptos::prelude::*;
 
+use super::bulk_delete::BulkDelete;
 use super::language_name;
-use super::list_state::{ListState, Order, shown};
+use super::list_state::ListState;
 use super::presentation_row::PresentationRow;
-use crate::features::presentations::PresentationLine;
-use crate::i18n::{t_string, use_i18n};
-use crate::shared::components::{Chip, FilterChips, SearchField, SortHeader};
+use crate::app::pages::lists::{PickPage, SelectionBar};
+use crate::features::listing::Listing;
+use crate::features::presentations::{PRESENTATION_LIST, PresentationLine};
+use crate::i18n::{Locale, t_string, td_string, use_i18n};
+use crate::shared::components::{
+    Chip, EmptyState, FilterChips, Pagination, SearchField, Skeleton, SortHeader,
+};
+
+/// The list the server answers with.
+pub(super) type Lines = Resource<Result<Listing<PresentationLine>, ServerFnError>>;
+
+fn text(i18n: leptos_i18n::I18nContext<Locale>, of: fn(Locale) -> &'static str) -> Signal<String> {
+    Signal::derive(move || of(i18n.get_locale()).to_owned())
+}
 
 /// The presentations in a table: a filter by title and by language above
-/// it, columns to sort by, and a count below.
+/// it, which the rows ticked replace with what can be done to them;
+/// columns to sort by, and a count and the pages below. The toolbar stays
+/// put while the server answers, so typing never loses the field.
 #[component]
 pub(super) fn PresentationTable(
-    lines: Vec<PresentationLine>,
+    lines: Lines,
     state: ListState,
     /// Called once the list has changed.
     changed: Callback<()>,
+    /// Opens the form that starts a presentation.
+    creating: RwSignal<bool>,
 ) -> impl IntoView {
     let i18n = use_i18n();
-    let lines = StoredValue::new(lines);
     let ListState {
-        query,
-        language,
-        order,
-        hidden,
+        address, selection, ..
     } = state;
-    let rows = Memo::new(move |_| {
-        lines.with_value(|lines| {
-            shown(
-                lines,
-                &query.get(),
-                language.get(),
-                order.get(),
-                &hidden.get(),
-            )
-        })
+    // Fed once the page is live, so the server's page and hydration agree.
+    let counts = RwSignal::new(Vec::<(String, usize)>::new());
+    Effect::new(move |_| {
+        if let Some(Ok(listing)) = lines.get() {
+            // A page past the end was given the last one: say so.
+            if address.page.get_untracked() != listing.page {
+                address.page.set(listing.page);
+            }
+            counts.set(listing.counts.clone());
+            selection.show(
+                listing
+                    .items
+                    .iter()
+                    .map(|line| line.presentation.id.clone())
+                    .collect(),
+            );
+        }
     });
     let chips = Signal::derive(move || {
         let locale = i18n.get_locale();
-        let hidden = hidden.get();
-        let count = |code: &str| {
-            lines.with_value(|lines| {
-                lines
-                    .iter()
-                    .filter(|line| !hidden.contains(&line.presentation.id))
-                    .filter(|line| code.is_empty() || line.presentation.language == code)
-                    .count()
-            })
-        };
-        ["", "fr", "en"]
-            .into_iter()
+        PRESENTATION_LIST
+            .filters
+            .iter()
             .map(|code| Chip {
-                value: code,
-                label: if code.is_empty() {
-                    t_string!(i18n, presentations.all_languages).to_owned()
+                value: *code,
+                label: if *code == "all" {
+                    td_string!(locale, presentations.all_languages).to_owned()
                 } else {
                     language_name(locale, code).to_owned()
                 },
-                count: Some(count(code)),
+                count: counts.with(|counts| {
+                    counts
+                        .iter()
+                        .find(|(value, _)| value == code)
+                        .map(|(_, count)| *count)
+                }),
             })
             .collect()
     });
-    let label = |text: fn(crate::i18n::Locale) -> &'static str| {
-        Signal::derive(move || text(i18n.get_locale()).to_owned())
-    };
 
     view! {
         <section class="card table-card">
             <div class="toolbar">
-                <SearchField value=query label=label(|locale| crate::i18n::td_string!(locale, presentations.filter)) />
-                <FilterChips chips selected=language label=label(|locale| crate::i18n::td_string!(locale, presentations.col_language)) />
+                <SearchField value=address.text label=text(i18n, |locale| td_string!(locale, presentations.filter)) />
+                <FilterChips chips selected=address.filter label=text(i18n, |locale| td_string!(locale, presentations.col_language)) />
+                <SelectionBar selection>
+                    <BulkDelete state changed />
+                </SelectionBar>
             </div>
-            <div class="table-wrap">
-                <table class="schedule">
-                    <thead>
-                        <tr>
-                            <SortHeader
-                                label=label(|locale| crate::i18n::td_string!(locale, presentations.col_title))
-                                by=Order::Title
-                                default=Order::Changed
-                                sort=order
-                            />
-                            <th scope="col" class="hide-sm">{move || t_string!(i18n, presentations.col_language)}</th>
-                            <th scope="col" class="num hide-sm">{move || t_string!(i18n, presentations.col_items)}</th>
-                            <th scope="col">{move || t_string!(i18n, presentations.col_invitations)}</th>
-                            <SortHeader
-                                label=label(|locale| crate::i18n::td_string!(locale, presentations.col_read))
-                                by=Order::Read
-                                default=Order::Changed
-                                sort=order
-                                descending=true
-                                class="hide-sm"
-                            />
-                            <th scope="col">
-                                <span class="sr-only">{move || t_string!(i18n, presentations.col_actions)}</span>
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <For each=move || rows.get() key=|line| line.presentation.id.clone() let(line)>
-                            <PresentationRow line hidden changed />
-                        </For>
-                        <tr class="empty-row" class:hidden=move || !rows.with(Vec::is_empty)>
-                            <td colspan="6">{move || t_string!(i18n, presentations.none_match)}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <footer class="table-foot">
-                <span>{move || t_string!(i18n, presentations.total, count = rows.with(Vec::len)).to_string()}</span>
-                <span class="hide-sm">{move || t_string!(i18n, presentations.tip)}</span>
-            </footer>
+            <Transition fallback=move || view! { <Skeleton label=move || t_string!(i18n, admin.loading).to_owned() /> }>
+                {move || Suspend::new(async move {
+                    let listing = lines.await.ok()?;
+                    let nothing = listing.count("all") == Some(0)
+                        && address.query.with_untracked(|query| query.text.trim().is_empty());
+                    Some(if nothing {
+                        view! {
+                            <EmptyState
+                                title=Signal::derive(move || t_string!(i18n, presentations.empty_title).to_owned())
+                                body=Signal::derive(move || t_string!(i18n, presentations.empty).to_owned())
+                            >
+                                <button class="btn btn-line" type="button" on:click=move |_| creating.set(true)>
+                                    {move || t_string!(i18n, presentations.new_heading)}
+                                </button>
+                            </EmptyState>
+                        }
+                            .into_any()
+                    } else {
+                        view! { <Rows listing state changed /> }.into_any()
+                    })
+                })}
+            </Transition>
         </section>
+    }
+}
+
+/// One page of the table, its count and its pages.
+#[component]
+fn Rows(
+    listing: Listing<PresentationLine>,
+    state: ListState,
+    changed: Callback<()>,
+) -> impl IntoView {
+    let i18n = use_i18n();
+    let ListState {
+        address,
+        selection,
+        hidden,
+    } = state;
+    let Listing {
+        items,
+        total,
+        pages,
+        ..
+    } = listing;
+    let items = StoredValue::new(items);
+    let rows = Memo::new(move |_| {
+        let hidden = hidden.get();
+        items.with_value(|items| {
+            items
+                .iter()
+                .filter(|line| !hidden.contains(&line.presentation.id))
+                .cloned()
+                .collect::<Vec<_>>()
+        })
+    });
+
+    view! {
+        <div class="table-wrap">
+            <table class="schedule">
+                <thead>
+                    <tr>
+                        <PickPage selection />
+                        <SortHeader
+                            label=text(i18n, |locale| td_string!(locale, presentations.col_title))
+                            by="title"
+                            default=""
+                            sort=address.sort
+                        />
+                        <th scope="col" class="hide-sm">{move || t_string!(i18n, presentations.col_language)}</th>
+                        <th scope="col" class="num hide-sm">{move || t_string!(i18n, presentations.col_items)}</th>
+                        <th scope="col">{move || t_string!(i18n, presentations.col_invitations)}</th>
+                        <SortHeader
+                            label=text(i18n, |locale| td_string!(locale, presentations.col_read))
+                            by="-read"
+                            default=""
+                            sort=address.sort
+                            descending=true
+                            class="hide-sm"
+                        />
+                        <th scope="col">
+                            <span class="sr-only">{move || t_string!(i18n, presentations.col_actions)}</span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <For each=move || rows.get() key=|line| line.presentation.id.clone() let(line)>
+                        <PresentationRow line selection hidden changed />
+                    </For>
+                    <tr class="empty-row" class:hidden=move || !rows.with(Vec::is_empty)>
+                        <td colspan="7">{move || t_string!(i18n, presentations.none_match)}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <footer class="table-foot">
+            <span>{move || t_string!(i18n, presentations.total, count = total).to_string()}</span>
+            <span class="hide-sm tip">{move || t_string!(i18n, presentations.tip)}</span>
+            <Pagination
+                page=address.page
+                pages=pages
+                label=text(i18n, |locale| td_string!(locale, admin.list_pages))
+                previous=text(i18n, |locale| td_string!(locale, admin.previous_page))
+                next=text(i18n, |locale| td_string!(locale, admin.next_page))
+                named=move |n: u32| t_string!(i18n, admin.page_n, n = n).to_string()
+            />
+        </footer>
     }
 }

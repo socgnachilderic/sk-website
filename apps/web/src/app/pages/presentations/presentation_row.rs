@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 
 use super::row_actions::RowActions;
+use crate::app::pages::lists::{PickRow, Selection};
 use crate::app::routes::Detail;
 use crate::features::presentations::{PresentationLine, PresentationView};
 use crate::i18n::{t_string, use_i18n};
@@ -12,6 +13,8 @@ use crate::shared::i18n::Moment;
 #[component]
 pub(super) fn PresentationRow(
     line: PresentationLine,
+    /// The rows ticked.
+    selection: Selection,
     /// Presentations whose removal waits for its notification to end.
     hidden: RwSignal<Vec<String>>,
     /// Called once the list has changed.
@@ -47,6 +50,7 @@ pub(super) fn PresentationRow(
 
     view! {
         <tr>
+            <PickRow selection id=id.clone() name=title.clone() />
             <td class="lead">
                 <a class="t-title pencil" href=edit>{title.clone()}</a>
                 {hook}

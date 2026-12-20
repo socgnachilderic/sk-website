@@ -22,6 +22,7 @@ pub(crate) struct PresentationLine {
 
 impl PresentationLine {
     /// Whether `query` is found in its title.
+    #[cfg(feature = "ssr")]
     pub(crate) fn matches(&self, query: &str) -> bool {
         let query = query.trim().to_lowercase();
         query.is_empty() || self.presentation.title.to_lowercase().contains(&query)

@@ -3,6 +3,7 @@ use leptos_icons::Icon;
 
 use super::access_rule::{AccessRule, Rule};
 use super::invitation_detail::InvitationDetail;
+use crate::app::pages::lists::{PickRow, Selection};
 use crate::app::routes::Detail;
 use crate::features::invitations::InvitationView;
 use crate::i18n::{Locale, td_string, use_i18n};
@@ -45,6 +46,8 @@ fn state_of(invitation: &InvitationView, today: Date, locale: Locale) -> (&'stat
 #[component]
 pub(super) fn InvitationLine(
     invitation: InvitationView,
+    /// The rows ticked: only those still running can be.
+    selection: Selection,
     /// The invitation unfolded, if any.
     open: RwSignal<Option<String>>,
     reload: Callback<()>,
@@ -101,6 +104,11 @@ pub(super) fn InvitationLine(
     view! {
         <tbody class="invitation-group" class:open=move || is_open.get() class:recent=recent>
             <tr class="invitation-row">
+                {if live {
+                    view! { <PickRow selection id=stored.with_value(|line| line.id.clone()) name=stored.with_value(|line| line.recruiter.clone()) /> }.into_any()
+                } else {
+                    view! { <td class="pick"></td> }.into_any()
+                }}
                 <td class="hide-sm expand-cell">
                     <button
                         class="ghost expand"
@@ -131,7 +139,7 @@ pub(super) fn InvitationLine(
                 </td>
             </tr>
             <tr class="invitation-detail" id=format!("invitation-{}", stored.with_value(|line| line.id.clone()))>
-                <td colspan="5">
+                <td colspan="6">
                     <div class="fold" inert=move || !is_open.get()>
                         <div>
                             <InvitationDetail invitation=stored.get_value() reload />

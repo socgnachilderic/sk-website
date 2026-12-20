@@ -7,22 +7,22 @@ use super::new_form::NewPresentationForm;
 use super::presentation_table::PresentationTable;
 use crate::app::layout::{Section, Workshop};
 use crate::app::pages::application_tabs::{ApplicationTab, ApplicationTabs};
-use crate::features::presentations::fetch_presentation_lines;
+use crate::features::presentations::list_presentation_lines;
 use crate::i18n::{t_string, td_string, use_i18n};
-use crate::shared::components::{Dialog, EmptyState, PageHead, Skeleton};
+use crate::shared::components::{Dialog, PageHead};
 
-/// Every presentation in a table the owner filters and sorts; the page's
+/// The presentations in a table the owner filters, sorts and pages; the page's
 /// action opens the form that starts a new one.
 #[component]
 pub(crate) fn PresentationsPage() -> impl IntoView {
     let i18n = use_i18n();
+    let state = ListState::new();
     let lines = Resource::new(
-        move || i18n.get_locale(),
-        |lang| fetch_presentation_lines(lang.code().to_owned()),
+        move || (i18n.get_locale(), state.address.query.get()),
+        |(lang, query)| list_presentation_lines(lang.code().to_owned(), query),
     );
     let changed = Callback::new(move |()| lines.refetch());
     let creating = RwSignal::new(false);
-    let state = ListState::new();
     // `?new=1`, from the command palette, opens the form.
     let query = use_query_map();
     Effect::new(move |_| {
@@ -60,27 +60,7 @@ pub(crate) fn PresentationsPage() -> impl IntoView {
             >
                 <NewPresentationForm close=Callback::new(move |()| creating.set(false)) />
             </Dialog>
-            <Transition fallback=move || view! { <Skeleton label=move || t_string!(i18n, admin.loading).to_owned() /> }>
-                {move || Suspend::new(async move {
-                    let lines = lines.await.ok()?;
-                    let view = if lines.is_empty() {
-                        view! {
-                            <EmptyState
-                                title=Signal::derive(move || t_string!(i18n, presentations.empty_title).to_owned())
-                                body=Signal::derive(move || t_string!(i18n, presentations.empty).to_owned())
-                            >
-                                <button class="btn btn-line" type="button" on:click=move |_| creating.set(true)>
-                                    {move || t_string!(i18n, presentations.new_heading)}
-                                </button>
-                            </EmptyState>
-                        }
-                            .into_any()
-                    } else {
-                        view! { <PresentationTable lines state changed /> }.into_any()
-                    };
-                    Some(view)
-                })}
-            </Transition>
+            <PresentationTable lines state changed creating />
         </Workshop>
     }
 }

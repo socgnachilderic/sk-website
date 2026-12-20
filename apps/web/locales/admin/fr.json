@@ -199,6 +199,15 @@
       "filter_key": "filtrer la page"
     },
     "loading": "Chargement…",
-    "application_tabs": "Les vues d'une candidature"
+    "application_tabs": "Les vues d'une candidature",
+    "list_pages": "Pages de la liste",
+    "previous_page": "Page précédente",
+    "next_page": "Page suivante",
+    "page_n": "Page {{ n }}",
+    "select_page": "Sélectionner toute la page",
+    "select_row": "Sélectionner «\u202f{{ name }}\u202f»",
+    "selected": "{{ count }} sélectionnée(s)",
+    "clear_selection": "Désélectionner",
+    "cancel": "Annuler"
   }
 }
