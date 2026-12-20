@@ -13,6 +13,7 @@ mod invitation_line;
 mod invitation_reading;
 mod invitation_table;
 mod invite_drawer;
+mod known_recruiter;
 mod table_state;
 mod text_field;
 

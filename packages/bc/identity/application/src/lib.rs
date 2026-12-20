@@ -10,6 +10,7 @@
 //! [`AccessRepository`]: identity_domain::access::AccessRepository
 
 pub mod commands;
+pub mod directory;
 mod dto;
 mod error;
 pub mod invitations;

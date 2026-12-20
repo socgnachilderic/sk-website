@@ -3,8 +3,9 @@ use leptos::task::spawn_local;
 use leptos_icons::Icon;
 
 use super::access_end::AccessEnd;
+use super::known_recruiter::{CompanyField, KnownRecruiter};
 use super::text_field::TextField;
-use crate::features::invitations::invite_recruiter;
+use crate::features::invitations::{RecruiterChoice, invite_recruiter};
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::components::{Alert, Drawer, Options, Select, Toaster, Tone};
 use crate::shared::hydration::use_hydrated;
@@ -135,6 +136,8 @@ struct Invitee {
     email: RwSignal<String>,
     company: RwSignal<String>,
     until: RwSignal<Option<Date>>,
+    /// What is typed to find a recruiter invited before.
+    search: RwSignal<String>,
 }
 
 impl Invitee {
@@ -145,7 +148,16 @@ impl Invitee {
             email: RwSignal::new(String::new()),
             company: RwSignal::new(String::new()),
             until: RwSignal::new(None),
+            search: RwSignal::new(String::new()),
         }
+    }
+
+    /// Fills the fields with a recruiter invited before.
+    fn fill(self, recruiter: RecruiterChoice) {
+        self.first_name.set(recruiter.first_name);
+        self.last_name.set(recruiter.last_name);
+        self.email.set(recruiter.email);
+        self.company.set(recruiter.company.unwrap_or_default());
     }
 
     /// The recruiter's full name, as typed.
@@ -173,7 +185,13 @@ impl Invitee {
     /// Empties the fields for the next recruiter; the end of the access
     /// stays.
     fn clear(self) {
-        for field in [self.first_name, self.last_name, self.email, self.company] {
+        for field in [
+            self.first_name,
+            self.last_name,
+            self.email,
+            self.company,
+            self.search,
+        ] {
             field.set(String::new());
         }
     }
@@ -189,14 +207,16 @@ fn InviteeFields(invitee: Invitee) -> impl IntoView {
         email,
         company,
         until,
+        search,
     } = invitee;
     view! {
+        <KnownRecruiter query=search fill=Callback::new(move |recruiter| invitee.fill(recruiter)) />
         <div class="two">
             <TextField id="invite-first-name" label=move || t_string!(i18n, invitations.first_name) value=first_name required=true />
             <TextField id="invite-last-name" label=move || t_string!(i18n, invitations.last_name) value=last_name required=true />
         </div>
         <TextField id="invite-email" label=move || t_string!(i18n, invitations.email) value=email kind="email" required=true />
-        <TextField id="invite-company" label=move || t_string!(i18n, invitations.company) value=company />
+        <CompanyField value=company />
         <div class="field">
             <label for="invite-until">{move || t_string!(i18n, invitations.until)}</label>
             <AccessEnd id="invite-until" value=until />

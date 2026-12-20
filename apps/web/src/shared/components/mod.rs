@@ -11,6 +11,7 @@ pub(crate) use atoms::{
 };
 pub(crate) use molecules::{
     Alert, Card, Chip, Choice, Combobox, DatePicker, Dialog, Drawer, EmptyState, FilterChips,
-    Options, PageHead, Pagination, SearchField, SearchMenu, Segmented, Select, SortHeader, Tab,
-    Tabs, ToastShelf, Toaster, Tone, today, use_dismiss,
+    Options, PageHead, Pagination, SearchField, SearchMenu, Segmented, Select, SortHeader,
+    TYPING_PAUSE_MS, Tab, Tabs, ToastShelf, Toaster, Tone, kept_results, search_text, today,
+    use_dismiss,
 };

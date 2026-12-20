@@ -73,6 +73,14 @@ cargo run -p sk-cli -- passkey-link
 Le compte affiche ensuite dix codes de secours à imprimer, et mène à
 l'administration des disponibilités.
 
+Le panneau d'invitation propose les recruteurs déjà invités et leurs
+entreprises, tirés de l'index de recherche que chaque invitation complète.
+Après une restauration de la base, le reconstruire :
+
+```bash
+cargo run -p sk-cli -- reindex
+```
+
 ## Personnage 3D
 
 Les fichiers du personnage (`apps/web/public/character/`) sont versionnés : le

@@ -101,6 +101,7 @@ pub(crate) async fn invite_recruiter(
     company: Option<String>,
     until: Option<String>,
 ) -> Result<(), ServerFnError> {
+    use identity_application::directory::FileRecruiter;
     use identity_application::invitations::InviteRecruiter;
     use resume_application::ResumeError;
     use resume_application::sent::FreezePresentation;
@@ -137,7 +138,7 @@ pub(crate) async fn invite_recruiter(
         .id
         .parse()
         .map_err(|_| ServerFnError::new("cannot send the presentation"))?;
-    state
+    let invited = state
         .invite
         .handle(InviteRecruiter {
             actor,
@@ -153,6 +154,18 @@ pub(crate) async fn invite_recruiter(
         .await
         .map_err(|error| failure(error, "invite the recruiter"))?;
     tracing::info!("recruiter invited");
+    // The suggestions follow the invitation; missing it only costs a
+    // suggestion until `sk-cli reindex`.
+    let filed = state
+        .file_recruiter
+        .handle(FileRecruiter {
+            account: invited.account,
+            company: invited.company,
+        })
+        .await;
+    if let Err(error) = filed {
+        tracing::warn!(?error, "cannot file the recruiter for suggestions");
+    }
     Ok(())
 }
 

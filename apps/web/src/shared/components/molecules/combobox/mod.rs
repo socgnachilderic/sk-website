@@ -8,6 +8,7 @@
 mod choice;
 mod list;
 mod machine;
+mod typing;
 
 use leptos::html::{Input, Ul};
 use leptos::prelude::*;
@@ -16,6 +17,7 @@ use leptos_icons::Icon;
 pub(crate) use choice::Choice;
 use list::{ChoiceList, option_id};
 use machine::Machine;
+pub(crate) use typing::{TYPING_PAUSE_MS, kept_results, search_text};
 
 #[component]
 pub(crate) fn Combobox(

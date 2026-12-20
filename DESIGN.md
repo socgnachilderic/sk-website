@@ -383,6 +383,8 @@ Pleine page, sans en-tête du site, à la hauteur de l'écran : la feuille (54 %
 ### Combobox
 Champ à texte libre dont la place à gauche porte toujours une icône de trait (globe, repère) ou le drapeau du choix fait, si bien que le texte ne bouge jamais. Il déroule une carte de suggestions (rayon 14px, ombre de feuille), vers le bas, ou vers le haut près du bas de l'écran : drapeau, nom, détail en mono à droite (indicatif, région), qui cède la place avant le nom. La ligne en main est teintée, la ligne choisie en gras avec une coche à droite, jamais de filet de côté. Les résultats précédents restent affichés pendant la recherche suivante, et les lignes sont mises à jour plutôt que redessinées. Clavier : flèches, Entrée, Échap ; la liste suit la ligne en main.
 
+Dans le panneau d'invitation, « Retrouver un recruteur » est une combobox de la même famille : à deux lettres, elle propose les recruteurs déjà invités (nom, puis entreprise et e-mail en mono) et le choix remplit les champs, qui restent modifiables ; l'entreprise est une combobox libre qui propose les entreprises connues et garde ce qui est tapé (« Nouvelle entreprise : elle sera retenue »).
+
 ### Menu de recherche
 Un bouton qui montre le choix fait (drapeau, +237, chevron) et ouvre une carte : un champ de recherche à loupe, puis la liste de tous les choix. Choisir ferme la carte et rend le focus au bouton ; Échap et un clic à côté aussi. Sert à l'indicatif du téléphone.
 

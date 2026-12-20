@@ -6,11 +6,10 @@ use leptos_use::signal_debounced;
 
 use super::DEBOUNCE_MS;
 use super::choices::dial_choice;
-use super::search::kept;
 use super::sheet::use_sheet;
 use crate::features::geography::search_countries;
 use crate::i18n::{t_string, use_i18n};
-use crate::shared::components::SearchMenu;
+use crate::shared::components::{SearchMenu, kept_results};
 
 #[component]
 pub(super) fn DialPicker() -> impl IntoView {
@@ -37,7 +36,7 @@ pub(super) fn DialPicker() -> impl IntoView {
             )
         }
     });
-    let (choices, searching) = kept(dials);
+    let (choices, searching) = kept_results(dials);
 
     view! {
         <SearchMenu

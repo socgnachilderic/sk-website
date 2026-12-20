@@ -170,6 +170,12 @@
     "bulk_revoke_body": "They will no longer be able to read the presentation sent. Extending an access opens it again, one invitation at a time.",
     "bulk_revoked": "Access withdrawn for {{ count }} recruiter(s)",
     "bulk_failed": "Some accesses could not be withdrawn.",
-    "total": "{{ count }} invitation(s)"
+    "total": "{{ count }} invitation(s)",
+    "known_label": "Find a recruiter",
+    "known_placeholder": "Name, email or company",
+    "known_hint": "For a recruiter invited before: picking them fills the fields below, which stay editable.",
+    "known_nothing": "No recruiter invited before matches.",
+    "type_more": "Two letters at least.",
+    "company_new": "New company: it will be remembered."
   }
 }

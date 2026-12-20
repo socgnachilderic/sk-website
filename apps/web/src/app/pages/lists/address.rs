@@ -11,9 +11,7 @@ use leptos_router::params::ParamsMap;
 use leptos_use::signal_debounced;
 
 use crate::features::listing::{ListQuery, ListShape};
-
-/// How long typing pauses before the list asks the server again.
-const DEBOUNCE_MS: f64 = 250.0;
+use crate::shared::components::TYPING_PAUSE_MS;
 
 // How the address spells a list's state: kept beside the address, away
 // from the type the server shares.
@@ -110,7 +108,7 @@ impl ListAddress {
     fn follow(self, shape: ListShape, address: Memo<ParamsMap>) {
         let navigate = use_navigate();
         let path = use_location().pathname;
-        let typed = signal_debounced(self.text, DEBOUNCE_MS);
+        let typed = signal_debounced(self.text, TYPING_PAUSE_MS);
         // The query string this list last wrote: when the address comes
         // back to it, it is the echo of its own change, not a new one.
         let written = StoredValue::new(None::<String>);

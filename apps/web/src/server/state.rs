@@ -11,6 +11,7 @@ use identity_application::commands::{
     CredentialsHandler, PasskeyEnrolmentHandler, RenewRecoveryCodesHandler, SessionHandler,
     SetPasswordHandler, SetUpHandler, SignInHandler, Throttled,
 };
+use identity_application::directory::{DirectoryCommandHandler, DirectoryQueryHandler};
 use identity_application::invitations::{InvitationCommandHandler, InvitationQueryHandler};
 use identity_application::queries::{
     AccessQueryHandler, GetAccessOverviewHandler, GetOwnerProfileHandler,
@@ -42,6 +43,7 @@ use site_application::queries::{
 use site_infrastructure::postgres::{
     PgNotablePostRepository, PgQuoteRepository, PgReadingRepository,
 };
+use sk_search::PgSearchIndex;
 use sqlx::PgPool;
 
 use super::projects::PortfolioProjects;
@@ -115,6 +117,9 @@ pub struct AppState {
     pub(crate) get_traffic: Arc<GetTrafficHandler<PgTrafficRepository>>,
     pub(crate) invitations: Arc<InvitationQueryHandler<Accounts, Access, Invitations>>,
     pub(crate) invite: Arc<InvitationCommandHandler<Accounts, Access, Invitations, LinkDelivery>>,
+    /// The recruiters and companies the invitation form suggests.
+    pub(crate) directory: Arc<DirectoryQueryHandler<Accounts, Invitations, PgSearchIndex>>,
+    pub(crate) file_recruiter: Arc<DirectoryCommandHandler<Accounts, Invitations, PgSearchIndex>>,
     /// What the public pages read again and again, kept between requests.
     pub(crate) cache: ReadCache,
     site: SiteConfig,
@@ -149,6 +154,7 @@ impl AppState {
         let snapshots = Arc::new(PgSnapshotRepository::new(pool.clone()));
         let invitations = Arc::new(PgInvitationRepository::new(pool.clone()));
         let traffic = Arc::new(PgTrafficRepository::new(pool.clone()));
+        let search = Arc::new(PgSearchIndex::new(pool.clone()));
         let invitation_queries = Arc::new(InvitationQueryHandler::new(
             accounts.clone(),
             access.clone(),
@@ -241,8 +247,18 @@ impl AppState {
             invite: Arc::new(InvitationCommandHandler::new(
                 accounts.clone(),
                 access.clone(),
-                invitations,
+                invitations.clone(),
                 Arc::new(links),
+            )),
+            directory: Arc::new(DirectoryQueryHandler::new(
+                accounts.clone(),
+                invitations.clone(),
+                search.clone(),
+            )),
+            file_recruiter: Arc::new(DirectoryCommandHandler::new(
+                accounts.clone(),
+                invitations,
+                search,
             )),
             invitations: invitation_queries,
             search_countries: Arc::new(SearchCountriesHandler::new(countries.clone())),

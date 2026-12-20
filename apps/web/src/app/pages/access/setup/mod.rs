@@ -21,7 +21,6 @@ mod group;
 mod password;
 mod phone;
 mod place;
-mod search;
 mod sheet;
 mod stepper;
 mod submit;
@@ -37,8 +36,8 @@ use crate::features::profile::use_owner;
 use crate::i18n::use_i18n;
 use board::SetUpBoard;
 
-/// How long typing must pause before a search or a layout is asked for.
-pub(super) const DEBOUNCE_MS: f64 = 220.0;
+// How long typing must pause before a search or a layout is asked for.
+pub(super) use crate::shared::components::TYPING_PAUSE_MS as DEBOUNCE_MS;
 
 /// The country the phone is dialled in until another is picked.
 pub(super) const DEFAULT_REGION: (&str, u16, &str) = ("CM", 237, "🇨🇲");

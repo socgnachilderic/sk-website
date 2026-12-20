@@ -5,12 +5,11 @@ use icondata_lu::LuGlobe;
 use leptos::prelude::*;
 
 use super::choices::dial_choice;
-use super::search::{kept, search_text};
 use super::sheet::{Sheet, use_sheet};
 use crate::features::account::SetupField;
 use crate::features::geography::search_countries;
 use crate::i18n::{t_string, use_i18n};
-use crate::shared::components::{Choice, Combobox};
+use crate::shared::components::{Choice, Combobox, kept_results, search_text};
 
 /// The code of the country picked.
 pub(super) fn country_code(sheet: &Sheet) -> Option<String> {
@@ -75,7 +74,7 @@ pub(super) fn CountryPicker() -> impl IntoView {
             }
         }
     });
-    let (choices, searching) = kept(countries);
+    let (choices, searching) = kept_results(countries);
 
     view! {
         <Combobox

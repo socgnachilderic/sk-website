@@ -28,6 +28,7 @@ site_application.workspace = true
 site_domain.workspace = true
 site_infrastructure.workspace = true
 sk_kernel.workspace = true
+sk_search.workspace = true
 
 anyhow.workspace = true
 clap.workspace = true

@@ -170,6 +170,12 @@
     "bulk_revoke_body": "Ils ne pourront plus lire la présentation envoyée. Prolonger un accès le rouvre, une invitation à la fois.",
     "bulk_revoked": "Accès retiré pour {{ count }} recruteur(s)",
     "bulk_failed": "Certains accès n'ont pas pu être retirés.",
-    "total": "{{ count }} invitation(s)"
+    "total": "{{ count }} invitation(s)",
+    "known_label": "Retrouver un recruteur",
+    "known_placeholder": "Nom, e-mail ou entreprise",
+    "known_hint": "Pour un recruteur déjà invité\u00a0: le choisir remplit les champs ci-dessous, qui restent modifiables.",
+    "known_nothing": "Aucun recruteur déjà invité ne correspond.",
+    "type_more": "Deux lettres au moins.",
+    "company_new": "Nouvelle entreprise\u00a0: elle sera retenue."
   }
 }

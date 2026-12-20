@@ -49,6 +49,7 @@ publish = false
 # Internal crates
 sk_kernel = { path = "packages/shared/kernel" }
 sk_pdf = { path = "packages/shared/pdf" }
+sk_search = { path = "packages/shared/search" }
 identity_domain = { path = "packages/bc/identity/domain" }
 identity_application = { path = "packages/bc/identity/application" }
 identity_infrastructure = { path = "packages/bc/identity/infrastructure" }

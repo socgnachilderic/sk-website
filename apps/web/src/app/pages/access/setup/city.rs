@@ -5,12 +5,11 @@ use icondata_lu::LuMapPin;
 use leptos::prelude::*;
 
 use super::country::country_code;
-use super::search::{kept, search_text};
 use super::sheet::use_sheet;
 use crate::features::account::SetupField;
 use crate::features::geography::search_cities;
 use crate::i18n::{t_string, use_i18n};
-use crate::shared::components::{Choice, Combobox};
+use crate::shared::components::{Choice, Combobox, kept_results, search_text};
 
 #[component]
 pub(super) fn CityPicker() -> impl IntoView {
@@ -31,7 +30,7 @@ pub(super) fn CityPicker() -> impl IntoView {
             }
         }
     });
-    let (choices, searching) = kept(cities);
+    let (choices, searching) = kept_results(cities);
     Effect::new(move |_| {
         if sheet.city.with(Option::is_some) {
             sheet.corrected(SetupField::City);

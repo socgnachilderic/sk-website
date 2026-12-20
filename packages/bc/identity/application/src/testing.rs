@@ -803,3 +803,73 @@ impl crate::ports::LinkSender for RecordingLinks {
         Ok(())
     }
 }
+
+/// The search index, in memory: a document answers when one of its folded
+/// words begins with the folded text, in the order filed.
+#[derive(Debug, Default)]
+pub(crate) struct InMemorySearchIndex {
+    documents: Mutex<Vec<sk_kernel::SearchDocument>>,
+}
+
+impl InMemorySearchIndex {
+    pub(crate) fn titles(&self, index: &str) -> Vec<String> {
+        lock(&self.documents)
+            .iter()
+            .filter(|document| document.index == index)
+            .map(|document| document.title.clone())
+            .collect()
+    }
+}
+
+impl sk_kernel::SearchIndex for InMemorySearchIndex {
+    async fn upsert(
+        &self,
+        documents: Vec<sk_kernel::SearchDocument>,
+    ) -> Result<(), RepositoryError> {
+        let mut stored = lock(&self.documents);
+        for document in documents {
+            stored.retain(|kept| (kept.index, &kept.id) != (document.index, &document.id));
+            stored.push(document);
+        }
+        Ok(())
+    }
+
+    async fn remove(&self, index: &'static str, id: &str) -> Result<(), RepositoryError> {
+        lock(&self.documents).retain(|kept| (kept.index, kept.id.as_str()) != (index, id));
+        Ok(())
+    }
+
+    async fn clear(&self, index: &'static str) -> Result<(), RepositoryError> {
+        lock(&self.documents).retain(|kept| kept.index != index);
+        Ok(())
+    }
+
+    async fn search(
+        &self,
+        query: sk_kernel::SearchQuery,
+    ) -> Result<Vec<sk_kernel::SearchHit>, RepositoryError> {
+        let text = sk_kernel::search_key(&query.text);
+        Ok(lock(&self.documents)
+            .iter()
+            .filter(|document| document.index == query.index)
+            .filter(|document| document.visibility.admits(&query.reader))
+            .filter(|document| {
+                std::iter::once(&document.title)
+                    .chain(&document.terms)
+                    .flat_map(|term| {
+                        sk_kernel::search_key(term)
+                            .split(' ')
+                            .map(str::to_owned)
+                            .collect::<Vec<_>>()
+                    })
+                    .any(|word| word.starts_with(&text))
+            })
+            .take(usize::from(query.limit))
+            .map(|document| sk_kernel::SearchHit {
+                id: document.id.clone(),
+                title: document.title.clone(),
+                subtitle: document.subtitle.clone(),
+            })
+            .collect())
+    }
+}

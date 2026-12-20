@@ -11,6 +11,7 @@
 //! sk-cli import-cities --cities cities5000.txt --regions admin1CodesASCII.txt
 //!                                                   # import GeoNames' cities
 //! sk-cli passkey-link                               # print a link to register the owner's passkey
+//! sk-cli reindex                                    # rebuild what the search index suggests
 //! ```
 
 mod import_cities;
@@ -21,6 +22,7 @@ mod import_site;
 mod passkey_link;
 mod portfolio_files;
 mod quotes_file;
+mod reindex;
 mod resume_file;
 mod seed;
 mod seed_file;
@@ -108,6 +110,10 @@ enum Command {
         #[arg(long, env = "SITE_URL", default_value = "http://localhost:3100")]
         site_url: String,
     },
+    /// Rebuild what the search index suggests (the recruiters invited and
+    /// their companies) from the database: after a restore, or once the
+    /// index missed an invitation.
+    Reindex,
 }
 
 #[tokio::main]
@@ -153,6 +159,7 @@ async fn main() -> anyhow::Result<()> {
         Command::ImportCities { cities, regions } => import_cities::run(pool, &cities, &regions)
             .await
             .map(|()| None),
+        Command::Reindex => reindex::run(pool).await.map(|()| None),
         Command::PasskeyLink { site_url } => {
             passkey_link::run(pool, &site_url).await.map(|()| None)
         }

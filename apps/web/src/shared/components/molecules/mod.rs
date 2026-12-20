@@ -24,7 +24,7 @@ mod tone;
 
 pub(crate) use alert::Alert;
 pub(crate) use card::Card;
-pub(crate) use combobox::{Choice, Combobox};
+pub(crate) use combobox::{Choice, Combobox, TYPING_PAUSE_MS, kept_results, search_text};
 pub(crate) use date_picker::{DatePicker, today};
 pub(crate) use dialog::Dialog;
 pub(crate) use dismiss::use_dismiss;
