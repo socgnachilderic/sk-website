@@ -165,7 +165,9 @@ impl ListAddress {
     }
 }
 
-#[cfg(test)]
+// `ParamsMap` decodes through the browser's API unless the crate is built
+// for the server: these tests run with `--features ssr`.
+#[cfg(all(test, feature = "ssr"))]
 mod tests {
     use super::*;
 
