@@ -1,6 +1,5 @@
 use leptos::prelude::*;
 use leptos::task::spawn_local;
-use leptos_router::hooks::use_navigate;
 
 use super::languages;
 use crate::app::routes::Detail;
@@ -8,6 +7,7 @@ use crate::features::presentations::create_presentation;
 use crate::i18n::{t_string, use_i18n};
 use crate::shared::components::{Alert, Segmented};
 use crate::shared::hydration::use_hydrated;
+use crate::shared::navigation::use_navigator;
 
 /// Starts a presentation from a title and the recruiter's language, then
 /// opens it in the editor. Shown in a dialog, from the page's action.
@@ -22,20 +22,19 @@ pub(super) fn NewPresentationForm(
     let pending = RwSignal::new(false);
     let failed = RwSignal::new(false);
     let hydrated = use_hydrated();
-    let navigate = use_navigate();
+    let navigator = use_navigator();
     let languages = languages(i18n);
 
     let create = move |event: leptos::ev::SubmitEvent| {
         event.prevent_default();
         pending.set(true);
         failed.set(false);
-        let navigate = navigate.clone();
         spawn_local(async move {
             if let Ok(id) =
                 create_presentation(title.get_untracked(), language.get_untracked()).await
             {
                 let path = Detail::AdminPresentation.path(i18n.get_locale_untracked(), &id);
-                navigate(&path, leptos_router::NavigateOptions::default());
+                navigator.go(&path, leptos_router::NavigateOptions::default());
             } else {
                 pending.set(false);
                 failed.set(true);

@@ -10,11 +10,12 @@ use leptos::html;
 use leptos::prelude::*;
 use leptos_icons::Icon;
 use leptos_router::NavigateOptions;
-use leptos_router::hooks::{use_location, use_navigate};
+use leptos_router::hooks::use_location;
 
 use crate::app::routes::{Page, translate_path};
 use crate::i18n::{Locale, t_string, use_i18n};
 use crate::shared::browser;
+use crate::shared::navigation::use_navigator;
 use commands::{Command, rank};
 
 #[component]
@@ -178,10 +179,8 @@ fn Item(
 fn runner(open: RwSignal<bool>) -> impl Fn(Command) + Copy + Send + Sync + 'static {
     let i18n = use_i18n();
     let pathname = use_location().pathname;
-    let navigate = StoredValue::new_local(use_navigate());
-    let go = move |path: &str| {
-        navigate.with_value(|navigate| navigate(path, NavigateOptions::default()));
-    };
+    let navigator = use_navigator();
+    let go = move |path: &str| navigator.go(path, NavigateOptions::default());
     move |command| {
         open.set(false);
         let locale = i18n.get_locale_untracked();

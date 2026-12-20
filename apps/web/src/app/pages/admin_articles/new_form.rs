@@ -1,6 +1,5 @@
 use leptos::prelude::*;
 use leptos::task::spawn_local;
-use leptos_router::hooks::use_navigate;
 
 use super::language_name;
 use crate::app::routes::Detail;
@@ -8,6 +7,7 @@ use crate::features::blog::create_article;
 use crate::i18n::{t_string, use_i18n};
 use crate::shared::components::{Alert, Segmented};
 use crate::shared::hydration::use_hydrated;
+use crate::shared::navigation::use_navigator;
 
 /// Starts an article from a title and its language, then opens it in the
 /// editor. Shown in a dialog, from the page's action.
@@ -22,7 +22,7 @@ pub(super) fn NewArticleForm(
     let pending = RwSignal::new(false);
     let failed = RwSignal::new(false);
     let hydrated = use_hydrated();
-    let navigate = use_navigate();
+    let navigator = use_navigator();
     let languages = Signal::derive(move || {
         let locale = i18n.get_locale();
         ["fr", "en"]
@@ -34,7 +34,6 @@ pub(super) fn NewArticleForm(
         event.prevent_default();
         pending.set(true);
         failed.set(false);
-        let navigate = navigate.clone();
         spawn_local(async move {
             let language = language.get_untracked();
             if let Ok(id) = create_article(title.get_untracked(), language.clone()).await {
@@ -42,7 +41,7 @@ pub(super) fn NewArticleForm(
                     "{}?language={language}",
                     Detail::AdminArticle.path(i18n.get_locale_untracked(), &id)
                 );
-                navigate(&path, leptos_router::NavigateOptions::default());
+                navigator.go(&path, leptos_router::NavigateOptions::default());
             } else {
                 pending.set(false);
                 failed.set(true);

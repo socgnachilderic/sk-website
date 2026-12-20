@@ -6,12 +6,13 @@
 
 use leptos::prelude::*;
 use leptos_router::NavigateOptions;
-use leptos_router::hooks::{use_location, use_navigate, use_query_map};
+use leptos_router::hooks::{use_location, use_query_map};
 use leptos_router::params::ParamsMap;
 use leptos_use::signal_debounced;
 
 use crate::features::listing::{ListQuery, ListShape};
 use crate::shared::components::TYPING_PAUSE_MS;
+use crate::shared::navigation::use_navigator;
 
 // How the address spells a list's state: kept beside the address, away
 // from the type the server shares.
@@ -106,7 +107,7 @@ impl ListAddress {
 
     /// Keeps the address and the signals in step, both ways.
     fn follow(self, shape: ListShape, address: Memo<ParamsMap>) {
-        let navigate = use_navigate();
+        let navigator = use_navigator();
         let path = use_location().pathname;
         let typed = signal_debounced(self.text, TYPING_PAUSE_MS);
         // The query string this list last wrote: when the address comes
@@ -138,7 +139,7 @@ impl ListAddress {
                 || written.with_value(|written| written.as_ref() == Some(&next));
             if !unchanged {
                 written.set_value(Some(next.clone()));
-                navigate(
+                navigator.go(
                     &format!("{}{next}", path.get_untracked()),
                     NavigateOptions {
                         replace: true,
