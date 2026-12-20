@@ -195,7 +195,15 @@ docs/
   signalé, et son adresse dans sa langue mène à une page qui le dit. Les thèmes
   sont une liste gérée (un slug, un nom par langue). Le corps est un document
   `sk_document`, rendu par le même composant que les études de cas, dans la
-  même feuille `.prose` que l'éditeur à venir.
+  même feuille `.prose` que l'éditeur.
+- **Éditeur par blocs écrit en Leptos.** Le texte s'écrit en place, chaque
+  bloc dessiné avec les éléments de la page publiée : ce que voit le
+  propriétaire est ce que liront les visiteurs. Les habitudes de Markdown
+  (`#`, `-`, `1.`, `>`, ```` ``` ````) changent un bloc, `/` ouvre le menu des
+  blocs, tout se fait au clavier. Le modèle de l'éditeur (un bloc par élément
+  de liste) est pur et testé : un document importé revient identique, donc
+  une étude de cas s'ouvre et se modifie sans perte. Il enregistre seul ;
+  publier copie le brouillon pour les lecteurs.
 - **Ce que chacun voit, filtré au serveur.** Une étude de cas est publique,
   restreinte (les recruteurs connectés et le propriétaire) ou privée (le
   propriétaire seul : un brouillon) ; un titre de niveau 2 marqué

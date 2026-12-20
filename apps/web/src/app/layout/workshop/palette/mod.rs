@@ -212,9 +212,14 @@ fn runner(open: RwSignal<bool>) -> impl Fn(Command) + Copy + Send + Sync + 'stat
 }
 
 /// `Ctrl K` / `⌘ K` opens or closes the palette from anywhere; `/` goes to
-/// the page's filter while the keyboard is not typing in a field.
+/// the page's filter while the keyboard is not typing in a field. A field
+/// that takes a shortcut for itself (the editor's link) has already
+/// prevented it: the palette then lets it be.
 fn shortcuts(open: RwSignal<bool>) {
     let keys = window_event_listener(ev::keydown, move |event| {
+        if event.default_prevented() {
+            return;
+        }
         let key = event.key();
         if (event.ctrl_key() || event.meta_key()) && key.eq_ignore_ascii_case("k") {
             event.prevent_default();

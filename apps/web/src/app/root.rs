@@ -5,9 +5,10 @@ use leptos_router::{Lazy, SsrMode, path};
 
 use super::layout::{DraftingAids, RouteProgress};
 use super::lazy_pages::{
-    AccountRoute, ArticleRoute, ArticlesRoute, AvailabilityRoute, DashboardRoute, InvitationsRoute,
-    LegalRoute, MethodRoute, PresentationEditorRoute, PresentationRoute, PresentationsRoute,
-    PrivacyRoute, ReadingRoute, SetUpRoute, SignInRoute, TechnologyRoute,
+    AccountRoute, AdminArticlesRoute, ArticleEditorRoute, ArticleRoute, ArticlesRoute,
+    AvailabilityRoute, DashboardRoute, InvitationsRoute, LegalRoute, MethodRoute,
+    PresentationEditorRoute, PresentationRoute, PresentationsRoute, PrivacyRoute, ReadingRoute,
+    SetUpRoute, SignInRoute, TechnologyRoute,
 };
 use super::pages::{CaseStudyPage, HomePage, NotFoundPage, ProjectsPage, ResumePage};
 use crate::features::audience::TrafficCounter;
@@ -149,6 +150,26 @@ pub fn App() -> impl IntoView {
                         />
                         <Route path=path!("/fr/admin/auth/setup") view={Lazy::<SetUpRoute>::new()} ssr=SsrMode::Async />
                         <Route path=path!("/en/admin/auth/setup") view={Lazy::<SetUpRoute>::new()} ssr=SsrMode::Async />
+                        <Route
+                            path=path!("/fr/admin/articles")
+                            view={Lazy::<AdminArticlesRoute>::new()}
+                            ssr=SsrMode::Async
+                        />
+                        <Route
+                            path=path!("/en/admin/articles")
+                            view={Lazy::<AdminArticlesRoute>::new()}
+                            ssr=SsrMode::Async
+                        />
+                        <Route
+                            path=path!("/fr/admin/articles/:slug")
+                            view={Lazy::<ArticleEditorRoute>::new()}
+                            ssr=SsrMode::Async
+                        />
+                        <Route
+                            path=path!("/en/admin/articles/:slug")
+                            view={Lazy::<ArticleEditorRoute>::new()}
+                            ssr=SsrMode::Async
+                        />
                         <Route path=path!("/fr/admin/account") view={Lazy::<AccountRoute>::new()} ssr=SsrMode::Async />
                         <Route path=path!("/en/admin/account") view={Lazy::<AccountRoute>::new()} ssr=SsrMode::Async />
                         <Route

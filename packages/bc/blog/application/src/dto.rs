@@ -87,3 +87,46 @@ pub enum ArticleLookup {
     },
     Missing,
 }
+
+/// Where one language of an article stands, in the owner's list.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LineVersion {
+    pub language: Language,
+    /// The draft's title.
+    pub title: String,
+    pub published: Option<DateTime<Utc>>,
+    /// The draft differs from what readers get, or was never published.
+    pub changed: bool,
+}
+
+/// An article in the owner's list.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ArticleLine {
+    pub id: Uuid,
+    pub versions: Vec<LineVersion>,
+    pub topics: Vec<Slug>,
+    pub featured: bool,
+    pub written: DateTime<Utc>,
+}
+
+/// One language of an article, as the editor opens it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct EditableVersion {
+    pub language: Language,
+    pub slug: Slug,
+    pub title: String,
+    pub summary: String,
+    pub body: Document,
+    pub published: Option<DateTime<Utc>>,
+    pub changed: bool,
+    pub written: DateTime<Utc>,
+}
+
+/// An article as the editor opens it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct EditableArticle {
+    pub id: Uuid,
+    pub versions: Vec<EditableVersion>,
+    pub topics: Vec<Slug>,
+    pub featured: bool,
+}

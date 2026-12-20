@@ -171,6 +171,9 @@ print_stdout = "warn"
 # name their file and line, which is what a backtrace needs here.
 [profile.dev]
 debug = false
+# Incremental caches piled up hundreds of gigabytes across the server,
+# browser, test and split builds; sccache keeps rebuilds quick without them.
+incremental = false
 
 # Size-optimised profile for the WebAssembly bundle (used by cargo-leptos).
 [profile.wasm-release]

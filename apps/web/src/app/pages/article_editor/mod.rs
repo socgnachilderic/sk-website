@@ -1,0 +1,66 @@
+//! The editor of one article, one language at a time: its title, summary
+//! and text written in place, on a sheet that looks like the published
+//! page; a tab per language, the other one to add; where publishing
+//! stands, and the buttons that change it. It saves by itself.
+
+mod autosave;
+mod desk;
+mod publish_bar;
+
+use leptos::prelude::*;
+use leptos_router::hooks::{use_params_map, use_query_map};
+
+use self::desk::ArticleDesk;
+use crate::app::layout::{Section, Workshop};
+use crate::app::routes::Page;
+use crate::features::blog::fetch_article_editor;
+use crate::i18n::{t_string, td_string, use_i18n};
+use crate::shared::components::PageHead;
+
+#[component]
+pub(crate) fn ArticleEditorPage() -> impl IntoView {
+    let i18n = use_i18n();
+    let params = use_params_map();
+    let query = use_query_map();
+    // Read again with each language: the other one may have been saved.
+    let editor = Resource::new(
+        move || {
+            (
+                params.read().get("slug").unwrap_or_default(),
+                query.read().get("language"),
+            )
+        },
+        |(id, _)| fetch_article_editor(id),
+    );
+    let leaf = RwSignal::new(String::new());
+
+    view! {
+        <Workshop
+            section=Section::Articles
+            title=|locale, name| td_string!(locale, writing.title, name = name).to_string()
+            leaf=leaf
+            wide=true
+        >
+            <Transition>
+                {move || Suspend::new(async move {
+                    let language = query.read_untracked().get("language");
+                    let view = match editor.await {
+                        Ok(Some(article)) => view! { <ArticleDesk article language leaf /> }.into_any(),
+                        Ok(None) => view! {
+                            <PageHead title=Signal::derive(move || t_string!(i18n, writing.not_found).to_owned()) />
+                            <a class="more-link" href=move || Page::AdminArticles.path(i18n.get_locale())>
+                                {move || t_string!(i18n, writing.back)}
+                            </a>
+                        }
+                        .into_any(),
+                        Err(_) => view! {
+                            <p class="hint" role="alert">{move || t_string!(i18n, writing.unavailable)}</p>
+                        }
+                        .into_any(),
+                    };
+                    Some(view)
+                })}
+            </Transition>
+        </Workshop>
+    }
+}

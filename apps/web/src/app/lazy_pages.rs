@@ -12,9 +12,10 @@ use leptos::prelude::*;
 use leptos_router::{LazyRoute, lazy_route};
 
 use super::pages::{
-    AccountPage, AdminAvailabilityPage, ArticlePage, ArticlesPage, DashboardPage, InvitationsPage,
-    LegalPage, MethodPage, PresentationEditorPage, PresentationPage, PresentationsPage,
-    PrivacyPage, ReadingPage, SetUpPage, SignInPage, TechnologyPage,
+    AccountPage, AdminArticlesPage, AdminAvailabilityPage, ArticleEditorPage, ArticlePage,
+    ArticlesPage, DashboardPage, InvitationsPage, LegalPage, MethodPage, PresentationEditorPage,
+    PresentationPage, PresentationsPage, PrivacyPage, ReadingPage, SetUpPage, SignInPage,
+    TechnologyPage,
 };
 
 /// A route that loads `$page` on demand. The page fetches its own data.
@@ -68,6 +69,14 @@ lazy_page!(
 lazy_page!(
     /// `/{lang}/admin/presentations/{id}`.
     PresentationEditorRoute => PresentationEditorPage
+);
+lazy_page!(
+    /// `/{lang}/admin/articles`.
+    AdminArticlesRoute => AdminArticlesPage
+);
+lazy_page!(
+    /// `/{lang}/admin/articles/{id}`, the block editor.
+    ArticleEditorRoute => ArticleEditorPage
 );
 lazy_page!(
     /// `/{lang}/presentation/{id}`, read by an invited recruiter.

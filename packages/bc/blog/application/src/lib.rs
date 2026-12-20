@@ -17,5 +17,8 @@ pub mod queries;
 #[cfg(test)]
 mod testing;
 
-pub use dto::{ArticleCard, ArticleDto, ArticleList, ArticleLookup, TopicDto, TopicFacet};
+pub use dto::{
+    ArticleCard, ArticleDto, ArticleLine, ArticleList, ArticleLookup, EditableArticle,
+    EditableVersion, LineVersion, TopicDto, TopicFacet,
+};
 pub use error::BlogError;

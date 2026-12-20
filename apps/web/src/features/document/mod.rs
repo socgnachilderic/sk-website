@@ -1,8 +1,9 @@
 //! Documents as readers see them: the blocks of a case study or an article,
-//! ready to show, and the one component that draws them. The editor draws its
-//! blocks with the same elements and classes (`.prose`), so what the owner
-//! writes is what is published.
+//! ready to show, and the one component that draws them; and the block
+//! editor, which draws its blocks with the same elements and classes
+//! (`.prose`), so what the owner writes is what is published.
 
+pub(crate) mod editor;
 mod model;
 #[cfg(feature = "ssr")]
 mod render;

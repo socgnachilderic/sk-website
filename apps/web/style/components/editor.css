@@ -1,0 +1,249 @@
+/* The block editor and the article being written. The sheet takes the
+   published page's look (`.article-head`, `.prose`): what the owner writes
+   is what readers get. Only the editor's own marks are drawn here: the
+   caret's rule in the margin, placeholders, the block menu, the toolbar. */
+
+@layer components {
+  :where(.desk) .article-editor-head {
+    align-items: center;
+  }
+  :where(.desk) .publish-bar .publish-status {
+    font: 500 11.5px/1.4 var(--font-mono);
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  :where(.desk) .publish-bar .publish-status.live {
+    color: var(--ok);
+  }
+  :where(.desk) .article-translating {
+    margin-bottom: 16px;
+  }
+
+  /* A sheet of paper, as wide as the published reading column. */
+  :where(.desk) .article-sheet {
+    max-width: calc(72ch + 2 * 56px);
+    margin-inline: auto;
+    padding: 40px 56px 24px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+  :where(.desk) .article-sheet .article-head {
+    margin-bottom: 32px;
+  }
+  :where(.desk) .editor-title {
+    font: 700 clamp(2.1rem, 4.4vw, 3.4rem)/1.06 var(--font-display);
+  }
+  :where(.desk) .address-note {
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  :where(.desk) .save-status {
+    max-width: calc(72ch + 2 * 56px);
+    min-height: 1.4em;
+    margin: 10px auto 24px;
+    font: 500 11.5px/1.4 var(--font-mono);
+    color: var(--ink-2);
+  }
+  :where(.desk) .save-status.failed {
+    color: var(--accent-ink);
+  }
+
+  /* Text written in place: no outline, a vermilion rule in the margin
+     beside the block the caret is in. */
+  .block-editor {
+    position: relative;
+  }
+  :where(.article-sheet, .block-editor) [contenteditable] {
+    outline: none;
+    caret-color: var(--accent);
+  }
+  .editor-prose [contenteditable]:focus,
+  .editor-prose textarea:focus,
+  .editor-prose .editor-figure:focus {
+    box-shadow: -18px 0 0 -16px var(--accent);
+  }
+  .editor-prose .editor-figure:focus {
+    outline: 1px dashed var(--accent);
+    outline-offset: 6px;
+  }
+  /* What to write, shown while a field is empty. */
+  :where(.article-sheet) [data-placeholder]:is(:empty, :has(> br:only-child))::before,
+  .editor-prose [data-placeholder]:focus:is(:empty, :has(> br:only-child))::before {
+    content: attr(data-placeholder);
+    color: var(--ink-2);
+    opacity: .6;
+    pointer-events: none;
+  }
+  .editor-prose li[data-placeholder]:is(:empty, :has(> br:only-child))::before,
+  .editor-prose :is(h2, h3, blockquote p)[data-placeholder]:is(:empty, :has(> br:only-child))::before {
+    content: attr(data-placeholder);
+    color: var(--ink-2);
+    opacity: .6;
+  }
+  /* A section kept from some readers says so, as on the published page. */
+  .editor-prose h2[data-kept]::after {
+    content: attr(data-kept);
+    display: inline-block;
+    margin-left: 12px;
+    padding: 3px 8px;
+    border: 1px dashed currentColor;
+    border-radius: 999px;
+    font: 500 11px/1.4 var(--font-mono);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    vertical-align: middle;
+    color: var(--ink-2);
+  }
+  /* Each item is a list of its own here: they read as one. */
+  .editor-prose ul + ul,
+  .editor-prose ol + ol {
+    margin-top: .5em;
+  }
+
+  .editor-code {
+    position: relative;
+  }
+  .editor-code .code-block {
+    padding-top: 34px;
+  }
+  .editor-code textarea {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    resize: none;
+    outline: none;
+    tab-size: 4;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .editor-code-language {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    z-index: 1;
+    width: 9rem;
+    padding: 3px 8px;
+    border: 1px solid color-mix(in oklab, var(--schema-line) 30%, transparent);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--schema-line);
+    font: 500 11px/1.4 var(--font-mono);
+    text-align: right;
+  }
+  .editor-figure {
+    position: relative;
+  }
+  .editor-figure-note {
+    display: block;
+    margin-top: 6px;
+    font: 500 10.5px/1.4 var(--font-mono);
+    color: var(--ink-2);
+  }
+  .editor-missing {
+    font: 500 12px var(--font-mono);
+    color: var(--ink-2);
+  }
+
+  /* The toolbar stays in reach while the text scrolls. */
+  .editor-toolbar {
+    position: sticky;
+    top: 8px;
+    z-index: 5;
+    display: inline-flex;
+    gap: 2px;
+    margin-bottom: 20px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 0 6px 18px -12px var(--shadow-color);
+  }
+  .editor-toolbar .editor-tool {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+
+  /* The block menu, under its block. */
+  .block-menu {
+    position: absolute;
+    left: 0;
+    z-index: 20;
+    width: min(300px, 100%);
+    max-height: 340px;
+    overflow-y: auto;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 18px 40px -18px var(--shadow-color);
+  }
+  .block-menu li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .block-menu li[aria-selected="true"],
+  .block-menu li:hover {
+    background: var(--tint);
+  }
+  .block-menu li.danger {
+    color: var(--accent-ink);
+  }
+  .block-menu kbd {
+    font: 500 11px var(--font-mono);
+    color: var(--ink-2);
+  }
+  .block-menu-empty {
+    padding: 8px 10px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+
+  /* Below the last block, a click writes a new paragraph. */
+  .editor-tail {
+    display: block;
+    width: 100%;
+    height: 72px;
+    border: 0;
+    background: transparent;
+    cursor: text;
+  }
+  .editor-help {
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font: 500 11px/1.6 var(--font-mono);
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 720px) {
+    :where(.desk) .article-sheet {
+      padding: 24px 20px 16px;
+    }
+    .editor-prose [contenteditable]:focus,
+    .editor-prose textarea:focus {
+      box-shadow: -12px 0 0 -10px var(--accent);
+    }
+  }
+}
+
+@layer components {
+  /* The list: each language and where it stands. */
+  :where(.desk) .article-language {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 14px;
+  }
+}

@@ -1,5 +1,6 @@
 use blog_domain::{Language, Slug, ValidationError};
 use sk_kernel::{AccessDenied, RepositoryError};
+use uuid::Uuid;
 
 /// Why a blog use case could not complete.
 #[derive(Debug, thiserror::Error)]
@@ -9,6 +10,9 @@ pub enum BlogError {
 
     #[error(transparent)]
     Invalid(#[from] ValidationError),
+
+    #[error("no article has the id {0}")]
+    UnknownArticle(Uuid),
 
     #[error("another article is already at `{slug}` in {language}")]
     SlugTaken { language: Language, slug: Slug },

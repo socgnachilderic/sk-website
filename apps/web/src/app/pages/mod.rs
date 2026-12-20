@@ -1,7 +1,9 @@
 mod access;
 mod account_page;
+mod admin_articles;
 mod admin_availability_page;
 mod application_tabs;
+mod article_editor;
 mod articles;
 mod dashboard;
 pub(crate) mod format;
@@ -21,7 +23,9 @@ mod unavailable_page;
 
 pub(crate) use access::{SetUpPage, SignInPage};
 pub(crate) use account_page::AccountPage;
+pub(crate) use admin_articles::AdminArticlesPage;
 pub(crate) use admin_availability_page::AdminAvailabilityPage;
+pub(crate) use article_editor::ArticleEditorPage;
 pub(crate) use articles::{ArticlePage, ArticlesPage, language_mark as articles_language_mark};
 pub(crate) use dashboard::DashboardPage;
 pub(crate) use home::HomePage;

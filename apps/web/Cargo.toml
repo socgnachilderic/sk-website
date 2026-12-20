@@ -27,6 +27,7 @@ leptos_meta.workspace = true
 leptos_router.workspace = true
 serde.workspace = true
 sk_document.workspace = true
+sk_kernel.workspace = true
 uuid.workspace = true
 
 # Browser only
@@ -35,15 +36,22 @@ js-sys = { workspace = true, optional = true }
 wasm-bindgen = { workspace = true, optional = true }
 wasm-bindgen-futures = { workspace = true, optional = true }
 web-sys = { workspace = true, optional = true, features = [
+    "Document",
     "DomRect",
     "HtmlElement",
     "HtmlDocument",
+    "HtmlTextAreaElement",
+    "InputEvent",
     "IntersectionObserver",
     "IntersectionObserverEntry",
     "IntersectionObserverInit",
     "MediaQueryList",
+    "KeyboardEvent",
     "Navigator",
+    "Node",
     "NodeList",
+    "Range",
+    "Selection",
     "Storage",
     "SvgGeometryElement",
     "SvgPoint",
@@ -76,7 +84,6 @@ resume_infrastructure = { workspace = true, optional = true }
 thiserror = { workspace = true, optional = true }
 site_application = { workspace = true, optional = true }
 site_infrastructure = { workspace = true, optional = true }
-sk_kernel = { workspace = true, optional = true }
 sk_search = { workspace = true, optional = true }
 sk_pdf = { workspace = true, optional = true }
 moka = { workspace = true, optional = true }
@@ -134,7 +141,6 @@ ssr = [
     "dep:site_application",
     "dep:thiserror",
     "dep:site_infrastructure",
-    "dep:sk_kernel",
     "dep:sk_search",
     "dep:sk_pdf",
     "dep:moka",
@@ -148,6 +154,7 @@ ssr = [
 ]
 
 [dev-dependencies]
+sk_document = { workspace = true, features = ["markdown"] }
 serde_json.workspace = true
 tokio.workspace = true
 
