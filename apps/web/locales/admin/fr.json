@@ -196,6 +196,7 @@
       "move_keys": "choisir",
       "run_key": "lancer",
       "filter_key": "filtrer la page"
-    }
+    },
+    "loading": "Chargement…"
   }
 }

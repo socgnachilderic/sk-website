@@ -196,6 +196,7 @@
       "move_keys": "choose",
       "run_key": "run",
       "filter_key": "filter the page"
-    }
+    },
+    "loading": "Loading…"
   }
 }

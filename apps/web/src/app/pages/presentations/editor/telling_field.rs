@@ -3,6 +3,7 @@ use leptos::prelude::*;
 use super::Draft;
 use crate::features::presentations::Telling;
 use crate::i18n::{t_string, use_i18n};
+use crate::shared::components::{Options, Select};
 
 /// The value of the menu for a way of telling.
 fn menu_value(telling: &Telling) -> String {
@@ -33,6 +34,23 @@ pub(super) fn TellingField(
     let text_field = StoredValue::new(format!("{field}-text"));
     let field_label = field.clone();
     let key = StoredValue::new(key);
+    let options: Options = Signal::derive(move || {
+        let mut options = vec![(
+            "catalogue".to_owned(),
+            t_string!(i18n, presentations.as_catalogued).to_owned(),
+        )];
+        options.extend(angles.iter().map(|angle| {
+            (
+                format!("angle:{angle}"),
+                t_string!(i18n, presentations.angle, name = angle).to_string(),
+            )
+        }));
+        options.push((
+            "own".to_owned(),
+            t_string!(i18n, presentations.own_text).to_owned(),
+        ));
+        options
+    });
     let tell = move || {
         let telling = match mode.get_untracked().as_str() {
             "own" => Telling::OwnText(own_text.get_untracked()),
@@ -46,36 +64,10 @@ pub(super) fn TellingField(
     };
 
     view! {
-        <label class="selection-telling" for=field_label>
-            {move || t_string!(i18n, presentations.telling_label)}
-            <select
-                id=field
-                prop:value=mode
-                on:change=move |event| {
-                    mode.set(event_target_value(&event));
-                    tell();
-                }
-            >
-                <option value="catalogue" selected=move || mode.get() == "catalogue">
-                    {move || t_string!(i18n, presentations.as_catalogued)}
-                </option>
-                {angles
-                    .into_iter()
-                    .map(|angle| {
-                        let value = format!("angle:{angle}");
-                        let selected = value.clone();
-                        view! {
-                            <option value=value selected=move || mode.get() == selected>
-                                {move || t_string!(i18n, presentations.angle, name = &angle).to_string()}
-                            </option>
-                        }
-                    })
-                    .collect_view()}
-                <option value="own" selected=move || mode.get() == "own">
-                    {move || t_string!(i18n, presentations.own_text)}
-                </option>
-            </select>
-        </label>
+        <div class="selection-telling">
+            <span id=format!("{field_label}-label")>{move || t_string!(i18n, presentations.telling_label)}</span>
+            <Select id=field value=mode options on_change=Callback::new(move |_| tell()) />
+        </div>
         <Show when=move || mode.get() == "own">
             <label class="selection-text" for=text_field.get_value()>
                 {move || t_string!(i18n, presentations.own_text_label)}

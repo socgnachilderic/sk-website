@@ -4,6 +4,7 @@ use leptos::task::spawn_local;
 use super::access_end::AccessEnd;
 use crate::features::invitations::extend_invitation;
 use crate::i18n::{t_string, td_string, use_i18n};
+use crate::shared::components::Alert;
 use crate::shared::hydration::use_hydrated;
 
 /// A new end for an access, even one that was withdrawn or is over.
@@ -47,9 +48,7 @@ pub(super) fn ExtendForm(
             <button class="btn" type="submit" disabled=move || pending.get() || !hydrated.get()>
                 {move || t_string!(i18n, invitations.extend)}
             </button>
-            <p class="failure" role="alert">
-                {move || failed.get().then(|| t_string!(i18n, invitations.failed))}
-            </p>
+            <Alert message=Signal::derive(move || failed.get().then(|| t_string!(i18n, invitations.failed).to_owned())) />
         </form>
     }
 }

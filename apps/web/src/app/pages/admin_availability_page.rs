@@ -6,7 +6,7 @@ use crate::features::availability::{
     AvailabilityView, Status, fetch_admin_availabilities, state_availability,
 };
 use crate::i18n::{t_string, td_string, use_i18n};
-use crate::shared::components::PageHead;
+use crate::shared::components::{Alert, PageHead};
 use crate::shared::hydration::use_hydrated;
 
 /// The owner states their availability for a new position and for a mission.
@@ -129,12 +129,9 @@ fn AvailabilityForm(availability: AvailabilityView) -> impl IntoView {
                     _ => None,
                 }}
             </p>
-            <p class="failure" role="alert">
-                {move || match outcome.get() {
-                    Some(false) => Some(t_string!(i18n, admin.failed)),
-                    _ => None,
-                }}
-            </p>
+            <Alert message=Signal::derive(move || {
+                matches!(outcome.get(), Some(false)).then(|| t_string!(i18n, admin.failed).to_owned())
+            }) />
             </div>
         </form>
     }

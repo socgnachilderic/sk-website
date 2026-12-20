@@ -8,7 +8,7 @@ use super::presentation_table::PresentationTable;
 use crate::app::layout::{Section, Workshop};
 use crate::features::presentations::fetch_presentation_lines;
 use crate::i18n::{t_string, td_string, use_i18n};
-use crate::shared::components::{EmptyState, PageHead};
+use crate::shared::components::{Dialog, EmptyState, PageHead, Skeleton};
 
 /// Every presentation in a table the owner filters and sorts; the page's
 /// action opens the form that starts a new one.
@@ -42,18 +42,22 @@ pub(crate) fn PresentationsPage() -> impl IntoView {
                 <button
                     class="btn"
                     type="button"
-                    aria-expanded=move || creating.get().to_string()
-                    aria-controls="new-presentation"
-                    on:click=move |_| creating.update(|open| *open = !*open)
+                    aria-haspopup="dialog"
+                    on:click=move |_| creating.set(true)
                 >
                     <Icon icon=icondata_lu::LuPlus />
                     {move || t_string!(i18n, presentations.new_heading)}
                 </button>
             </PageHead>
-            <Show when=move || creating.get()>
+            <Dialog
+                open=creating
+                id="new-presentation"
+                title=Signal::derive(move || t_string!(i18n, presentations.new_heading).to_owned())
+                close_label=Signal::derive(move || t_string!(i18n, admin.close).to_owned())
+            >
                 <NewPresentationForm close=Callback::new(move |()| creating.set(false)) />
-            </Show>
-            <Transition>
+            </Dialog>
+            <Transition fallback=move || view! { <Skeleton label=move || t_string!(i18n, admin.loading).to_owned() /> }>
                 {move || Suspend::new(async move {
                     let lines = lines.await.ok()?;
                     let view = if lines.is_empty() {

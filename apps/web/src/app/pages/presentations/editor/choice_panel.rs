@@ -5,6 +5,7 @@ use super::Draft;
 use crate::app::pages::presentations::kind_label;
 use crate::features::presentations::ChoiceView;
 use crate::i18n::{t_string, use_i18n};
+use crate::shared::components::Tooltip;
 
 /// The order of the groups of choices.
 const KINDS: [&str; 5] = [
@@ -81,17 +82,17 @@ fn ChoiceRow(choice: ChoiceView) -> impl IntoView {
                 <b>{title}</b>
                 {detail.map(|detail| view! { <small>{detail}</small> })}
             </span>
+            <Tooltip text=move || {
+                if chosen.get() {
+                    t_string!(i18n, presentations.added).to_owned()
+                } else {
+                    t_string!(i18n, presentations.add).to_owned()
+                }
+            }>
             <button
                 type="button"
                 class="add"
                 disabled=chosen
-                title=move || {
-                    if chosen.get() {
-                        t_string!(i18n, presentations.added)
-                    } else {
-                        t_string!(i18n, presentations.add)
-                    }
-                }
                 on:click=move |_| draft.add(&choice)
             >
                 <Icon icon=Signal::derive(move || if chosen.get() { icondata_lu::LuCheck } else { icondata_lu::LuPlus }) />
@@ -105,6 +106,7 @@ fn ChoiceRow(choice: ChoiceView) -> impl IntoView {
                     }}
                 </span>
             </button>
+            </Tooltip>
         </li>
     }
 }

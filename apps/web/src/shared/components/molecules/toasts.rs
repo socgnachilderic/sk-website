@@ -3,8 +3,12 @@ use std::time::Duration;
 use leptos::prelude::*;
 use leptos_icons::Icon;
 
+use super::tone::Tone;
+
 /// How long a notification stays.
 const LIFE: Duration = Duration::from_secs(5);
+/// How many notifications show at once; the oldest makes way.
+const AT_MOST: usize = 3;
 
 /// Something done later: an action waiting for its notification to end, or
 /// what takes it back. It owns what it needs, since the part of the page
@@ -16,13 +20,15 @@ type Deed = Box<dyn FnOnce() + Send + Sync>;
 struct Toast {
     id: u64,
     message: String,
+    tone: Tone,
     /// Its action waits, and can be taken back.
     deferred: bool,
 }
 
 /// The notifications of a page, at the foot of the window. An action that
 /// removes something waits for its notification to end before it runs,
-/// so it can still be taken back; leaving the page runs it at once.
+/// so it can still be taken back; leaving the page runs it at once. A
+/// failure stays until it is closed; at most three show at once.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Toaster {
     shelf: RwSignal<Vec<Toast>>,
@@ -64,7 +70,12 @@ impl Toaster {
 
     /// Tells that something was done.
     pub(crate) fn say(self, message: String) {
-        self.push(message, false);
+        self.push(message, Tone::Success, false);
+    }
+
+    /// Tells that something failed: it stays until it is closed.
+    pub(crate) fn fail(self, message: String) {
+        self.push(message, Tone::Error, false);
     }
 
     /// Tells that `act` will run, and runs it once the notification ends,
@@ -75,22 +86,33 @@ impl Toaster {
         act: impl FnOnce() + Send + Sync + 'static,
         undone: impl FnOnce() + Send + Sync + 'static,
     ) {
-        let id = self.push(message, true);
+        let id = self.push(message, Tone::Success, true);
         self.waiting
             .update_value(|waiting| waiting.push((id, Box::new(act), Box::new(undone))));
     }
 
-    fn push(self, message: String, deferred: bool) -> u64 {
+    fn push(self, message: String, tone: Tone, deferred: bool) -> u64 {
         let id = self.next.get_value();
         self.next.set_value(id + 1);
+        let oldest = self.shelf.with_untracked(|shelf| {
+            (shelf.len() >= AT_MOST)
+                .then(|| shelf.first().map(|toast| toast.id))
+                .flatten()
+        });
+        if let Some(oldest) = oldest {
+            self.end(oldest, false);
+        }
         self.shelf.update(|shelf| {
             shelf.push(Toast {
                 id,
                 message,
+                tone,
                 deferred,
             });
         });
-        set_timeout(move || self.end(id, false), LIFE);
+        if tone != Tone::Error {
+            set_timeout(move || self.end(id, false), LIFE);
+        }
         id
     }
 
@@ -123,16 +145,28 @@ pub(crate) fn ToastShelf(
     close_label: Signal<String>,
 ) -> impl IntoView {
     let toaster = Toaster::use_toaster();
-    view! {
-        <div class="toasts" role="status" aria-live="polite">
-            <For each=move || toaster.shelf.get() key=|toast| toast.id let(toast)>
+    // A failure is read out at once, anything else when the reader is free.
+    let shelf = move |urgent: bool| {
+        view! {
+            <For
+                each=move || {
+                    toaster
+                        .shelf
+                        .get()
+                        .into_iter()
+                        .filter(|toast| (toast.tone == Tone::Error) == urgent)
+                        .collect::<Vec<_>>()
+                }
+                key=|toast| toast.id
+                let(toast)
+            >
                 {
                     let id = toast.id;
                     let deferred = toast.deferred;
                     view! {
-                        <div class="toast" class:deferred=deferred>
+                        <div class="toast" class:deferred=deferred data-tone=toast.tone.code()>
                             <span aria-hidden="true">
-                                <Icon icon=icondata_lu::LuCheck />
+                                <Icon icon=toast.tone.icon() />
                             </span>
                             <p>{toast.message}</p>
                             {deferred.then(|| view! {
@@ -147,6 +181,12 @@ pub(crate) fn ToastShelf(
                     }
                 }
             </For>
+        }
+    };
+    view! {
+        <div class="toasts">
+            <div role="alert">{shelf(true)}</div>
+            <div role="status" aria-live="polite">{shelf(false)}</div>
         </div>
     }
 }

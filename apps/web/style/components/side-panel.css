@@ -97,20 +97,6 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 14px;
   }
-  :where(.workshop) .side-note {
-    display: flex;
-    gap: 10px;
-    padding: 12px 14px;
-    border-radius: 12px;
-    background: var(--bg-2);
-    font-size: 13px;
-    color: var(--ink-2);
-  }
-  :where(.workshop) .side-note svg {
-    width: 16px;
-    height: 16px;
-    margin-top: 2px;
-  }
   :where(.workshop) .side-panel .failure:empty {
     display: none;
   }
@@ -152,9 +138,21 @@
     pointer-events: auto;
     animation: toast-rise .4s var(--ease);
   }
+  :where(.workshop) .toasts > div {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+  }
   :where(.workshop) .toast > span {
     display: inline-flex;
     color: var(--ok-on-ink);
+  }
+  /* A failure stays until it is closed, with the accent's warning ring. */
+  :where(.workshop) .toast[data-tone="error"] {
+    box-shadow: inset 0 0 0 1.5px var(--accent), 0 18px 40px -16px rgb(0 0 0 / .45);
+  }
+  :where(.workshop) .toast[data-tone="error"] > span {
+    color: var(--accent);
   }
   :where(.workshop) .toast svg {
     width: 17px;

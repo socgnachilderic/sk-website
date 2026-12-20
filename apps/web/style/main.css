@@ -19,6 +19,7 @@
 @import "./components/search-menu.css";
 @import "./components/tables.css";
 @import "./components/side-panel.css";
+@import "./components/controls.css";
 @import "./components/palette.css";
 @import "./pages/desk.css";
 @import "./pages/workshop.css";

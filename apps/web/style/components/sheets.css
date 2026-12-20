@@ -170,7 +170,7 @@
     min-width: 0;
     width: 100%;
   }
-  :where(.desk) .card label:not(.choice, .lang-pick) {
+  :where(.desk) .card label:not(.choice) {
     font: 500 11px/1 var(--font-mono);
     letter-spacing: .05em;
     text-transform: uppercase;

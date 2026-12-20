@@ -6,7 +6,7 @@ use super::access_end::AccessEnd;
 use super::text_field::TextField;
 use crate::features::invitations::invite_recruiter;
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
-use crate::shared::components::{Drawer, Toaster};
+use crate::shared::components::{Alert, Drawer, Options, Select, Toaster, Tone};
 use crate::shared::hydration::use_hydrated;
 use crate::shared::i18n::Date;
 
@@ -111,11 +111,8 @@ pub(crate) fn InviteDrawer(
             <form class="invite-form" on:submit=submit>
                 <PresentationPick presentations presentation />
                 <InviteeFields invitee />
-                <p class="side-note">
-                    <span aria-hidden="true"><Icon icon=icondata_lu::LuInfo /></span>
-                    <span>{move || t_string!(i18n, invitations.frozen_note)}</span>
-                </p>
-                <p class="failure" role="alert">{refusal}</p>
+                <Alert tone=Tone::Info message=Signal::derive(move || Some(t_string!(i18n, invitations.frozen_note).to_owned())) />
+                <Alert message=Signal::derive(move || refusal().map(ToString::to_string)) />
                 <footer class="side-panel-foot">
                     <button class="btn btn-line" type="button" on:click=move |_| open.set(false)>
                         {move || t_string!(i18n, presentations.cancel)}
@@ -215,25 +212,21 @@ fn PresentationPick(
     presentation: RwSignal<Option<String>>,
 ) -> impl IntoView {
     let i18n = use_i18n();
+    let chosen = RwSignal::new(String::new());
+    Effect::new(move |_| chosen.set(presentation.get().unwrap_or_default()));
+    let options: Options = presentations;
     view! {
         <Show when=move || presentations.with(|all| all.len() > 1)>
             <div class="field">
-                <label for="invite-presentation">{move || t_string!(i18n, invitations.presentation)}</label>
-                <select
+                <label id="invite-presentation-label" for="invite-presentation">
+                    {move || t_string!(i18n, invitations.presentation)}
+                </label>
+                <Select
                     id="invite-presentation"
-                    on:change=move |event| presentation.set(Some(event_target_value(&event)))
-                >
-                    {move || {
-                        presentations
-                            .get()
-                            .into_iter()
-                            .map(|(id, title)| {
-                                let selected = presentation.with(|chosen| chosen.as_ref() == Some(&id));
-                                view! { <option value=id selected=selected>{title}</option> }
-                            })
-                            .collect_view()
-                    }}
-                </select>
+                    value=chosen
+                    options
+                    on_change=Callback::new(move |id| presentation.set(Some(id)))
+                />
             </div>
         </Show>
     }

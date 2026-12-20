@@ -48,6 +48,7 @@ web-sys = { workspace = true, optional = true, features = [
     "UrlSearchParams",
     "VisibilityState",
 ] }
+unicode-normalization.workspace = true
 
 # Server only
 anyhow = { workspace = true, optional = true }

@@ -389,6 +389,24 @@ Un bouton qui montre le choix fait (drapeau, +237, chevron) et ouvre une carte :
 ### Sélecteur de date
 Un champ-bouton qui montre la date écrite et une tuile de calendrier à anneaux (en-tête vermillon, jour en mono). Il ouvre une carte, vers le bas ou vers le haut selon la place : titre « Choisir une date » et grande tuile du jour en main, puis une légende entre deux flèches, « décembre 1990 ⌄ », qui bascule entre trois vues dessinées pareil. Les années vont par pages de vingt, quatre par ligne ; les mois douze, trois par ligne ; les jours sont une semaine du lundi, dimanches en vermillon, jours des mois voisins grisés. L'élément en main est une pastille d'encre, l'année, le mois ou le jour courant est souligné au crayon. Une date de naissance s'ouvre sur les années ; choisir une année mène aux mois, un mois aux jours. « Annuler » en contour, « Valider » en vermillon. Flèches pour se déplacer, Page préc./suiv. par mois, Entrée pour choisir.
 
+### Modale, panneau ou en place
+Créer ou modifier ne déplie jamais de bloc sous la page. Un formulaire court qui fait une seule chose (nouvelle présentation, prolonger un accès, mot de passe, clé d'accès, codes de secours) s'ouvre en **modale** : le `<dialog>` du navigateur, centré, rayon 22px, filet et ombre de feuille, voile d'encre à 42 %, titre en display 22px, pied filé avec « Annuler » en contour et l'action en vermillon. Un formulaire plus long, ou qui se consulte en gardant la page sous les yeux (inviter un recruteur), glisse en **panneau** depuis la droite. Seule une modification d'un champ dans sa ligne (un titre, un récit) reste **en place**. Échap, le voile et la croix ferment ; le focus revient à ce qui a ouvert.
+
+### Select
+Jamais le menu natif : un champ-bouton qui montre le choix et un chevron, ouvrant une carte de la même famille que le sélecteur de langue (rayon 14px, ombre de feuille). Chaque option porte un anneau vide, celle choisie la bille vermillon ; la ligne en main est teintée. Clavier de liste : flèches, Début/Fin, une lettre saute à l'option suivante qui la commence, Entrée ou Espace choisit, Échap referme sans choisir.
+
+### Choix segmenté
+Pour deux ou trois options qu'on veut voir d'un coup (la langue d'une présentation) : une gélule `bg-2` où l'option pressée est une pastille blanche filée. Groupe radio : les flèches déplacent le choix, Tab quitte le groupe. Au-delà de trois options, un select.
+
+### Infobulle
+Les boutons-icônes nomment leur action dans une petite bulle d'encre au survol (après un temps, pour qu'un passage sur la ligne ne la fasse pas clignoter) ou au focus clavier ; Échap la cache. Le nom reste sur le bouton (`aria-label`), la bulle ne fait que le montrer. Jamais l'attribut `title`.
+
+### Notifications et alertes
+Les toasts, pilule d'encre en bas de l'atelier : une réussite porte un cercle coché vert et part après cinq secondes ; un échec porte le cercle d'alerte vermillon, un liseré vermillon, et reste jusqu'à ce qu'on le ferme. Trois au plus à la fois. Une action réversible garde sa mèche et « Annuler ». Dans un formulaire, l'erreur est une **alerte** en place : icône et texte, fond vermillon à 9 % ; une information, fond `bg-2`. La couleur n'est jamais seule : toujours l'icône.
+
+### Squelette
+Une liste qui charge montre quelques filets gris qui luisent, seulement passé 150 ms pour qu'une réponse rapide ne fasse rien clignoter, immobiles si l'on demande moins de mouvement.
+
 ### Projets et études de cas
 
 La liste ouvre sur deux rangées de puces (technologies, puis type de projet), de simples liens : le filtre vit dans l'adresse. Chaque projet est une carte, dessin à gauche, faits à droite (type et période en mono vermillon, titre, accroche, rôle, chiffres clés en grand, technologies en étiquettes mono), toute la carte menant à l'étude. Un filtre vide le dit et propose de le retirer. L'étude ouvre sur un premier écran qui se suffit (titre, accroche, rôle, période, équipe, chiffres, technologies, dessin), puis le récit avec son sommaire numéroté en marge, collant. Les dessins du contenu sont tracés à l'encre (`d-line`), au graphite pointillé (`d-soft`), au vermillon (`d-accent`, `d-dot`), sur papier (`d-paper`), légendés en mono (`d-label`) ou en display (`d-note`) : ils suivent le thème. Le code est sur l'encre du schéma, colorié avec les couleurs des post-it.

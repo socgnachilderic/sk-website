@@ -41,10 +41,12 @@ pub(super) fn InvitationDetail(invitation: InvitationView, reload: Callback<()>)
         spawn_local(async move {
             let result = resend_invitation(id).await;
             pending.set(false);
-            toaster.say(match result {
-                Ok(()) => td_string!(locale, invitations.resent, name = name).to_string(),
-                Err(_) => td_string!(locale, invitations.failed).to_owned(),
-            });
+            match result {
+                Ok(()) => {
+                    toaster.say(td_string!(locale, invitations.resent, name = name).to_string());
+                }
+                Err(_) => toaster.fail(td_string!(locale, invitations.failed).to_owned()),
+            }
         });
     };
     let revoke = move |_| {
@@ -53,7 +55,7 @@ pub(super) fn InvitationDetail(invitation: InvitationView, reload: Callback<()>)
         let act = move || {
             spawn_local(async move {
                 if revoke_invitation(id).await.is_err() {
-                    toaster.say(td_string!(locale, invitations.failed).to_owned());
+                    toaster.fail(td_string!(locale, invitations.failed).to_owned());
                 }
                 reload.run(());
             });

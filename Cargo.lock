@@ -6325,6 +6325,7 @@ dependencies = [
  "tower-http",
  "tracing",
  "tracing-subscriber",
+ "unicode-normalization",
  "uuid",
  "wasm-bindgen",
  "wasm-bindgen-futures",

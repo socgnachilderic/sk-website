@@ -2,8 +2,9 @@ use leptos::prelude::*;
 
 use super::Draft;
 use super::autosave::Saving;
-use crate::app::pages::presentations::language_name;
+use crate::app::pages::presentations::languages;
 use crate::i18n::{t_string, td_string, use_i18n};
+use crate::shared::components::Segmented;
 use crate::shared::hydration::use_hydrated;
 
 /// The title, written straight in the page's heading, and under it the
@@ -29,26 +30,11 @@ pub(super) fn TitleFields(saving: RwSignal<Saving>) -> impl IntoView {
             on:input=move |event| draft.title.set(event_target_value(&event))
         />
         <div class="meta">
-            <label class="lang-pick">
-                <span class="sr-only">{move || t_string!(i18n, presentations.language_label)}</span>
-                <select
-                    id="presentation-language"
-                    form="composer"
-                    prop:value=draft.language
-                    on:change=move |event| draft.language.set(event_target_value(&event))
-                >
-                    {["fr", "en"]
-                        .into_iter()
-                        .map(|code| {
-                            view! {
-                                <option value=code selected=move || draft.language.get() == code>
-                                    {move || language_name(i18n.get_locale(), code)}
-                                </option>
-                            }
-                        })
-                        .collect_view()}
-                </select>
-            </label>
+            <Segmented
+                value=draft.language
+                options=languages(i18n)
+                label=move || t_string!(i18n, presentations.language_label).to_owned()
+            />
             <SaveStatus saving />
         </div>
     }

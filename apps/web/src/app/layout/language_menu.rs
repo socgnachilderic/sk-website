@@ -1,12 +1,10 @@
-use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos_router::hooks::use_location;
-use leptos_use::on_click_outside;
 
 use crate::app::routes::translate_path;
 use crate::i18n::{Locale, t_string, use_i18n};
-use crate::shared::components::ChevronIcon;
+use crate::shared::components::{ChevronIcon, use_dismiss};
 
 /// The language dropdown: a pill with the current code, opening a menu that
 /// names each language in its own language. The marble marks the current one.
@@ -24,16 +22,7 @@ pub(crate) fn LanguageMenu(
     let container = NodeRef::<Div>::new();
     let button = NodeRef::<leptos::html::Button>::new();
 
-    let _ = on_click_outside(container, move |_| open.set(false));
-    let escape = window_event_listener(ev::keydown, move |event| {
-        if event.key() == "Escape" && open.get_untracked() {
-            open.set(false);
-            if let Some(button) = button.get_untracked() {
-                _ = button.focus();
-            }
-        }
-    });
-    on_cleanup(move || escape.remove());
+    use_dismiss(open, container, button);
 
     view! {
         <div class="lang" data-open=move || open.get().to_string() node_ref=container>

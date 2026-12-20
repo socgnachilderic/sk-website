@@ -33,13 +33,10 @@
     gap: 6px 18px;
     margin-top: 10px;
   }
-  .lang-pick select {
-    height: 30px;
+  /* The language, small beside the save status. */
+  .composer-head .segmented button {
+    height: 26px;
     padding: 0 12px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--bg-2);
-    color: var(--ink);
     font: 500 11px/1 var(--font-mono);
     letter-spacing: .05em;
     text-transform: uppercase;
@@ -283,7 +280,12 @@
     display: grid;
     gap: 6px;
   }
-  .selection-telling select,
+  .selection-telling > span {
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
   .selection-text textarea {
     font: 400 1rem/1.5 var(--font-sans);
     letter-spacing: normal;

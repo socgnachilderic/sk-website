@@ -4,7 +4,7 @@ use leptos_icons::Icon;
 
 use crate::features::presentations::{delete_presentation, duplicate_presentation};
 use crate::i18n::{t_string, td_string, use_i18n};
-use crate::shared::components::Toaster;
+use crate::shared::components::{Toaster, Tooltip};
 use crate::shared::hydration::use_hydrated;
 
 /// Duplicates a presentation or removes it. A removal takes the row away
@@ -33,10 +33,11 @@ pub(super) fn RowActions(
         spawn_local(async move {
             let result = duplicate_presentation(id.get_value(), copy.clone()).await;
             pending.set(false);
-            toaster.say(match result {
-                Ok(_) => td_string!(locale, presentations.duplicated, title = copy).to_string(),
-                Err(_) => td_string!(locale, presentations.failed).to_owned(),
-            });
+            match result {
+                Ok(_) => toaster
+                    .say(td_string!(locale, presentations.duplicated, title = copy).to_string()),
+                Err(_) => toaster.fail(td_string!(locale, presentations.failed).to_owned()),
+            }
             changed.run(());
         });
     };
@@ -54,7 +55,7 @@ pub(super) fn RowActions(
             move || {
                 spawn_local(async move {
                     if delete_presentation(removed).await.is_err() {
-                        toaster.say(td_string!(locale, presentations.failed).to_owned());
+                        toaster.fail(td_string!(locale, presentations.failed).to_owned());
                         show_again();
                     }
                     changed.run(());
@@ -70,10 +71,10 @@ pub(super) fn RowActions(
 
     view! {
         <span class="row-actions">
+            <Tooltip text=move || t_string!(i18n, presentations.duplicate).to_owned()>
             <button
                 type="button"
                 class="ghost"
-                title=move || t_string!(i18n, presentations.duplicate)
                 aria-label=move || {
                     t_string!(i18n, presentations.duplicate_named, title = title.get_value()).to_string()
                 }
@@ -82,10 +83,11 @@ pub(super) fn RowActions(
             >
                 <Icon icon=icondata_lu::LuCopy />
             </button>
+            </Tooltip>
+            <Tooltip text=move || t_string!(i18n, presentations.delete).to_owned()>
             <button
                 type="button"
                 class="ghost danger"
-                title=move || t_string!(i18n, presentations.delete)
                 aria-label=move || {
                     t_string!(i18n, presentations.delete_named, title = title.get_value()).to_string()
                 }
@@ -94,6 +96,7 @@ pub(super) fn RowActions(
             >
                 <Icon icon=icondata_lu::LuTrash2 />
             </button>
+            </Tooltip>
         </span>
     }
 }

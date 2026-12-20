@@ -26,7 +26,7 @@ use crate::app::layout::{Section, Workshop};
 use crate::features::invitations::fetch_invitations;
 use crate::features::presentations::fetch_presentations;
 use crate::i18n::{t_string, td_string, use_i18n};
-use crate::shared::components::{EmptyState, PageHead};
+use crate::shared::components::{EmptyState, PageHead, Skeleton};
 
 #[component]
 pub(crate) fn InvitationsPage() -> impl IntoView {
@@ -80,7 +80,7 @@ pub(crate) fn InvitationsPage() -> impl IntoView {
                     {move || t_string!(i18n, invitations.invite_heading)}
                 </button>
             </PageHead>
-            <Transition>
+            <Transition fallback=move || view! { <Skeleton label=move || t_string!(i18n, admin.loading).to_owned() /> }>
                 {move || Suspend::new(async move {
                     let lines = invitations.await.ok()?;
                     let view = if lines.is_empty() && presentation.get_untracked().is_none() {
