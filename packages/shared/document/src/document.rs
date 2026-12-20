@@ -1,11 +1,9 @@
-//! Rich text as a typed document of blocks, stored as JSON with the number of
-//! its format. The server renders it; the block editor of a later phase will
-//! edit the same documents.
+//! The document, its blocks and their inline text.
 
 use serde::{Deserialize, Serialize};
 use sk_kernel::{Actor, Visibility};
 
-use crate::ValidationError;
+use crate::DocumentError;
 
 /// Text within a block, with its emphasis and links.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -33,7 +31,7 @@ impl Inline {
         text
     }
 
-    fn check(&self) -> Result<(), ValidationError> {
+    fn check(&self) -> Result<(), DocumentError> {
         match self {
             Self::Text { .. } | Self::Code { .. } => Ok(()),
             Self::Strong { children } | Self::Emphasis { children } => {
@@ -46,7 +44,7 @@ impl Inline {
                     || (href.starts_with('/') && !href.starts_with("//"))
                     || href.starts_with('#');
                 if !safe {
-                    return Err(ValidationError::InvalidLink { href: href.clone() });
+                    return Err(DocumentError::InvalidLink { href: href.clone() });
                 }
                 children.iter().try_for_each(Self::check)
             }
@@ -78,7 +76,7 @@ pub enum Block {
         language: Option<String>,
         source: String,
     },
-    /// One of the case study's drawings, by name.
+    /// One of the drawings that come with the document, by name.
     Figure {
         diagram: String,
         alt: String,
@@ -90,16 +88,16 @@ pub enum Block {
 }
 
 impl Block {
-    fn check(&self) -> Result<(), ValidationError> {
+    fn check(&self) -> Result<(), DocumentError> {
         match self {
             Self::Heading { level, .. } if !(2..=3).contains(level) => {
-                Err(ValidationError::HeadingLevel { level: *level })
+                Err(DocumentError::HeadingLevel { level: *level })
             }
             Self::Heading {
                 level: 3,
                 visibility,
                 ..
-            } if !visibility.is_public() => Err(ValidationError::SubsectionVisibility),
+            } if !visibility.is_public() => Err(DocumentError::SubsectionVisibility),
             Self::Paragraph { children } | Self::Quote { children } => {
                 children.iter().try_for_each(Inline::check)
             }
@@ -123,9 +121,9 @@ impl Document {
 
     /// # Errors
     ///
-    /// [`ValidationError::Empty`] without blocks, and the error of the first
+    /// [`DocumentError::Empty`] without blocks, and the error of the first
     /// block that breaks a rule (a heading level, an unsafe link).
-    pub fn new(blocks: Vec<Block>) -> Result<Self, ValidationError> {
+    pub fn new(blocks: Vec<Block>) -> Result<Self, DocumentError> {
         Self {
             version: Self::VERSION,
             blocks,
@@ -137,17 +135,17 @@ impl Document {
     ///
     /// # Errors
     ///
-    /// [`ValidationError::DocumentVersion`] for a format this code does not
+    /// [`DocumentError::DocumentVersion`] for a format this code does not
     /// know, and the errors of [`Document::new`].
-    pub fn checked(self) -> Result<Self, ValidationError> {
+    pub fn checked(self) -> Result<Self, DocumentError> {
         if self.version != Self::VERSION {
-            return Err(ValidationError::DocumentVersion {
+            return Err(DocumentError::Version {
                 version: self.version,
                 expected: Self::VERSION,
             });
         }
         if self.blocks.is_empty() {
-            return Err(ValidationError::Empty { field: "document" });
+            return Err(DocumentError::Empty);
         }
         self.blocks.iter().try_for_each(Block::check)?;
         Ok(self)
@@ -271,7 +269,7 @@ mod tests {
             heading(3, "Detail", Visibility::Restricted),
         ]);
 
-        assert_eq!(subsection, Err(ValidationError::SubsectionVisibility));
+        assert_eq!(subsection, Err(DocumentError::SubsectionVisibility));
     }
 
     #[test]

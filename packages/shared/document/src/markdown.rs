@@ -1,25 +1,27 @@
-//! Case study texts are written in Markdown and kept as a [`Document`] of
-//! blocks. Only what a block can hold is accepted: headings of level 2 and 3,
+//! Texts written outside the editor (case studies, imported from files) are
+//! Markdown read into a [`Document`] of blocks. Only what a block can hold is accepted: headings of level 2 and 3,
 //! paragraphs, lists, quotes, fenced code, and drawings written as an image
 //! alone on its line, `![what it shows](layers.svg "Caption")`, which name a
-//! drawing of the case study. A level 2 heading keeps its section from the
+//! drawing that comes with the text. A level 2 heading keeps its section from the
 //! public with `{.restricted}` (recruiters and the owner) or `{.private}`
 //! (the owner only): `## The code {.restricted}`.
 
-use portfolio_domain::{Block, Document, Inline, ValidationError, Visibility};
 use pulldown_cmark::{CodeBlockKind, Event, HeadingLevel, Options, Parser, Tag, TagEnd};
+use sk_kernel::Visibility;
+
+use crate::{Block, Document, DocumentError, Inline};
 
 /// Why a text cannot become a document.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum MarkdownError {
-    #[error("{0} is not supported in a case study")]
+    #[error("{0} is not supported in a document")]
     Unsupported(&'static str),
 
     #[error("a drawing is an image alone on its line, named after a drawing file: {0}")]
     Figure(String),
 
     #[error(transparent)]
-    Invalid(#[from] ValidationError),
+    Invalid(#[from] DocumentError),
 }
 
 /// Reads a Markdown text into a document.
@@ -372,9 +374,7 @@ mod tests {
         }
         assert_eq!(
             to_document("## Context\n\n### Detail {.restricted}\n"),
-            Err(MarkdownError::Invalid(
-                ValidationError::SubsectionVisibility
-            ))
+            Err(MarkdownError::Invalid(DocumentError::SubsectionVisibility))
         );
     }
 

@@ -43,9 +43,7 @@
     "contents": "On this page",
     "back": "All the projects",
     "draft_note": "Draft: only the site's owner sees it.",
-    "restricted_note": "For signed-in recruiters only: the public does not see it.",
-    "kept_restricted": "For recruiters",
-    "kept_private": "Private"
+    "restricted_note": "For signed-in recruiters only: the public does not see it."
   },
   "technology": {
     "title": "{{ technology }} · Projects · {{ name }}",

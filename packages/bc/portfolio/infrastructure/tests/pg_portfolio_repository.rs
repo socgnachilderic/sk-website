@@ -11,8 +11,8 @@ use portfolio_domain::{
     CaseStudy, CaseStudyTranslation, Diagram, Figure, Period, PortfolioRepository, ProjectKind,
     Slug, Svg, Technology, UsedTechnology,
 };
-use portfolio_infrastructure::markdown::to_document;
 use portfolio_infrastructure::postgres::PgPortfolioRepository;
+use sk_document::markdown::to_document;
 use sk_kernel::{Language, Visibility};
 use sqlx::PgPool;
 

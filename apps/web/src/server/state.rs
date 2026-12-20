@@ -2,6 +2,8 @@ use std::sync::Arc;
 
 use audience_application::{CountPageViewHandler, GetTrafficHandler};
 use audience_infrastructure::postgres::PgTrafficRepository;
+use blog_application::queries::BlogQueryHandler;
+use blog_infrastructure::postgres::PgBlogRepository;
 use geography_application::queries::{
     ResolvePlaceHandler, SearchCitiesHandler, SearchCountriesHandler,
 };
@@ -62,6 +64,7 @@ type Snapshots = PgSnapshotRepository;
 
 /// The case studies, answered from memory when they can be.
 pub(crate) type Portfolio = Cached<PortfolioQueryHandler<PgPortfolioRepository>>;
+pub(crate) type Blog = Cached<BlogQueryHandler<PgBlogRepository>>;
 
 /// `handler`, answering from `cache` what it already read.
 fn cached<H>(handler: H, cache: &ReadCache) -> Arc<Cached<H>> {
@@ -100,6 +103,7 @@ pub struct AppState {
     pub(crate) search_cities: Arc<SearchCitiesHandler<PgCityRepository>>,
     pub(crate) resolve_place: Arc<ResolvePlaceHandler<KeshvarCountries, PgCityRepository>>,
     pub(crate) portfolio: Arc<Portfolio>,
+    pub(crate) blog: Arc<Blog>,
     pub(crate) presentations:
         Arc<PresentationQueryHandler<Presentations, Catalogue, PortfolioProjects>>,
     pub(crate) compose_presentation:
@@ -161,6 +165,10 @@ impl AppState {
             invitations.clone(),
         ));
         let cache = ReadCache::default();
+        let blog = cached(
+            BlogQueryHandler::new(Arc::new(PgBlogRepository::new(pool.clone()))),
+            &cache,
+        );
         let portfolio = Arc::new(Cached::new(
             Arc::new(PortfolioQueryHandler::new(Arc::new(
                 PgPortfolioRepository::new(pool),
@@ -265,6 +273,7 @@ impl AppState {
             search_cities: Arc::new(SearchCitiesHandler::new(cities.clone())),
             resolve_place: Arc::new(ResolvePlaceHandler::new(countries, cities)),
             portfolio,
+            blog,
             cache,
             site,
         })

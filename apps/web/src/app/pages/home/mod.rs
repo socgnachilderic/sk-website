@@ -7,6 +7,7 @@ mod character;
 mod circuit;
 mod contact;
 mod early_step;
+mod featured_articles;
 mod posts;
 mod project_rail;
 mod project_tile;
@@ -21,6 +22,7 @@ use self::character::Character;
 use self::circuit::Circuit;
 use self::contact::ContactCard;
 use self::early_step::EARLY_STEP;
+use self::featured_articles::FeaturedArticles;
 use self::posts::NotablePosts;
 use self::track::{CHAPTERS, Stops, Track};
 use crate::app::layout::{
@@ -122,6 +124,7 @@ pub(crate) fn HomePage() -> impl IntoView {
                 <SiteHeader owner=owner.clone() cartouche=true />
                 <main id="content" tabindex="-1">
                     <JourneyView first_name=owner.first_name.clone() quotes />
+                    <FeaturedArticles />
                     <NotablePosts />
                     <ContactCard first_name=owner.first_name.clone() />
                 </main>

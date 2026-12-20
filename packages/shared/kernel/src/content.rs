@@ -17,10 +17,18 @@ pub enum ContentTopic {
     Site,
     /// The owner's account.
     Identity,
+    /// Articles and their topics.
+    Blog,
 }
 
 impl ContentTopic {
-    pub const ALL: [Self; 4] = [Self::Portfolio, Self::Resume, Self::Site, Self::Identity];
+    pub const ALL: [Self; 5] = [
+        Self::Portfolio,
+        Self::Resume,
+        Self::Site,
+        Self::Identity,
+        Self::Blog,
+    ];
 
     pub fn code(self) -> &'static str {
         match self {
@@ -28,6 +36,7 @@ impl ContentTopic {
             Self::Resume => "resume",
             Self::Site => "site",
             Self::Identity => "identity",
+            Self::Blog => "blog",
         }
     }
 }

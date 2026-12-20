@@ -3,6 +3,7 @@
 //! is keyed by the reader's audience ([`Visibility::widest_for`]), never by
 //! the reader.
 
+use blog_application::queries::{FeaturedArticles, GetArticle, ListArticles};
 use identity_application::queries::GetOwnerProfile;
 use portfolio_application::queries::{GetCaseStudy, GetTechnology, ListCaseStudies};
 use resume_application::catalogue::{GetProfile, GetResume};
@@ -22,6 +23,40 @@ impl Cacheable for ListCaseStudies {
             self.technology.as_ref().map_or("", |slug| slug.as_str()),
             self.kind.map_or("", |kind| kind.code()),
         )
+    }
+}
+
+impl Cacheable for ListArticles {
+    const TOPIC: ContentTopic = ContentTopic::Blog;
+
+    fn key(&self) -> String {
+        format!(
+            "articles/{}/{}/{}",
+            Visibility::widest_for(&self.actor),
+            self.language.code(),
+            self.topic.as_ref().map_or("", |slug| slug.as_str()),
+        )
+    }
+}
+
+impl Cacheable for GetArticle {
+    const TOPIC: ContentTopic = ContentTopic::Blog;
+
+    fn key(&self) -> String {
+        format!(
+            "article/{}/{}/{}",
+            Visibility::widest_for(&self.actor),
+            self.language.code(),
+            self.slug.as_str()
+        )
+    }
+}
+
+impl Cacheable for FeaturedArticles {
+    const TOPIC: ContentTopic = ContentTopic::Blog;
+
+    fn key(&self) -> String {
+        format!("featured/{}/{}", self.language.code(), self.limit)
     }
 }
 

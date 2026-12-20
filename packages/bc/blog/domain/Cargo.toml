@@ -1,0 +1,20 @@
+[package]
+name = "blog_domain"
+description = "Blog bounded context: articles told in each language, drafts and publications, topics"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+sk_document.workspace = true
+sk_kernel.workspace = true
+
+chrono.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[lints]
+workspace = true

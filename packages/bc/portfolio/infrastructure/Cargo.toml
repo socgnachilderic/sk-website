@@ -1,6 +1,6 @@
 [package]
 name = "portfolio_infrastructure"
-description = "Portfolio adapters: PostgreSQL persistence and Markdown reading"
+description = "Portfolio adapters: PostgreSQL persistence"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,7 +12,6 @@ publish.workspace = true
 portfolio_domain.workspace = true
 sk_kernel.workspace = true
 
-pulldown-cmark.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 chrono.workspace = true
@@ -21,6 +20,7 @@ thiserror.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+sk_document = { workspace = true, features = ["markdown"] }
 tokio.workspace = true
 
 [lints]

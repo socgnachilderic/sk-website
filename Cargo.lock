@@ -576,6 +576,43 @@ dependencies = [
 ]
 
 [[package]]
+name = "blog_application"
+version = "0.1.0"
+dependencies = [
+ "blog_domain",
+ "chrono",
+ "sk_kernel",
+ "thiserror 2.0.21",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
+name = "blog_domain"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "sk_document",
+ "sk_kernel",
+ "thiserror 2.0.21",
+ "uuid",
+]
+
+[[package]]
+name = "blog_infrastructure"
+version = "0.1.0"
+dependencies = [
+ "blog_domain",
+ "chrono",
+ "serde_json",
+ "sk_document",
+ "sk_kernel",
+ "sqlx",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
 name = "brotli"
 version = "8.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4914,6 +4951,7 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
+ "sk_document",
  "sk_kernel",
  "thiserror 2.0.21",
  "uuid",
@@ -4925,9 +4963,9 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "portfolio_domain",
- "pulldown-cmark",
  "serde",
  "serde_json",
+ "sk_document",
  "sk_kernel",
  "sqlx",
  "thiserror 2.0.21",
@@ -6253,6 +6291,10 @@ name = "sk-cli"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "blog_application",
+ "blog_domain",
+ "blog_infrastructure",
+ "chrono",
  "clap",
  "dotenvy",
  "geography_application",
@@ -6271,6 +6313,7 @@ dependencies = [
  "site_application",
  "site_domain",
  "site_infrastructure",
+ "sk_document",
  "sk_kernel",
  "sk_search",
  "sqlx",
@@ -6287,6 +6330,8 @@ dependencies = [
  "audience_application",
  "audience_infrastructure",
  "axum",
+ "blog_application",
+ "blog_infrastructure",
  "chrono",
  "console_error_panic_hook",
  "dotenvy",
@@ -6317,6 +6362,7 @@ dependencies = [
  "serde_json",
  "site_application",
  "site_infrastructure",
+ "sk_document",
  "sk_kernel",
  "sk_pdf",
  "sk_search",
@@ -6332,6 +6378,18 @@ dependencies = [
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
+]
+
+[[package]]
+name = "sk_document"
+version = "0.1.0"
+dependencies = [
+ "pulldown-cmark",
+ "serde",
+ "serde_json",
+ "sk_kernel",
+ "thiserror 2.0.21",
+ "uuid",
 ]
 
 [[package]]

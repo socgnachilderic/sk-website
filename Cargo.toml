@@ -3,6 +3,8 @@ resolver = "3"
 members = [
     # Shared kernel: conventions common to every bounded context
     "packages/shared/kernel",
+    # Documents: rich text as typed blocks, shared by the server and the editor
+    "packages/shared/document",
     # Typesetting: a Typst template over JSON data, into a PDF
     "packages/shared/pdf",
     # Search: the search port's adapters (PostgreSQL now, Meilisearch later)
@@ -31,6 +33,9 @@ members = [
     "packages/bc/audience/domain",
     "packages/bc/audience/application",
     "packages/bc/audience/infrastructure",
+    "packages/bc/blog/domain",
+    "packages/bc/blog/application",
+    "packages/bc/blog/infrastructure",
 
     # Applications (presentation layer)
     "apps/web",
@@ -48,6 +53,7 @@ publish = false
 [workspace.dependencies]
 # Internal crates
 sk_kernel = { path = "packages/shared/kernel" }
+sk_document = { path = "packages/shared/document" }
 sk_pdf = { path = "packages/shared/pdf" }
 sk_search = { path = "packages/shared/search" }
 identity_domain = { path = "packages/bc/identity/domain" }
@@ -63,6 +69,9 @@ geography_domain = { path = "packages/bc/geography/domain" }
 geography_application = { path = "packages/bc/geography/application" }
 geography_infrastructure = { path = "packages/bc/geography/infrastructure" }
 portfolio_domain = { path = "packages/bc/portfolio/domain" }
+blog_domain = { path = "packages/bc/blog/domain" }
+blog_application = { path = "packages/bc/blog/application" }
+blog_infrastructure = { path = "packages/bc/blog/infrastructure" }
 portfolio_application = { path = "packages/bc/portfolio/application" }
 portfolio_infrastructure = { path = "packages/bc/portfolio/infrastructure" }
 audience_domain = { path = "packages/bc/audience/domain" }

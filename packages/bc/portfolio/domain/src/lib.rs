@@ -7,7 +7,6 @@
 //! typed [`Document`] of blocks.
 
 mod case_study;
-mod document;
 mod error;
 mod repository;
 mod svg;
@@ -16,9 +15,9 @@ mod technology;
 pub use case_study::{
     CaseStudy, CaseStudyTranslation, Diagram, Figure, ProjectKind, UsedTechnology,
 };
-pub use document::{Block, Document, Inline};
 pub use error::ValidationError;
 pub use repository::PortfolioRepository;
+pub use sk_document::{Block, Document, DocumentError, Inline};
 pub use sk_kernel::{Period, Slug, Visibility, YearMonth};
 pub use svg::Svg;
 pub use technology::Technology;

@@ -1,0 +1,10 @@
+# Told in French only: an English reader sees it in the list, marked as
+# French, and its page offers to read it in French.
+
+topics: [architecture]
+versions:
+  fr:
+    slug: un-cache-qui-sait-oublier
+    title: Un cache qui sait oublier
+    summary: Les lectures publiques passent par un cache en mémoire, que PostgreSQL prévient quand le contenu change.
+    published: 2026-12-10

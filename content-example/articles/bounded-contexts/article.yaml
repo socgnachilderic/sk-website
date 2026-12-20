@@ -1,0 +1,20 @@
+# One folder per article; its name is only for you. Each version is the
+# article told in one language: its address (unique in that language), title,
+# summary (cards and link previews, 280 characters at most) and publication
+# day. Without `published`, the version stays a draft only the owner sees.
+# The text is `<language>.md`: headings of level 2 and 3, paragraphs, lists,
+# quotes and fenced code.
+
+topics: [architecture, rust]
+featured: true
+versions:
+  fr:
+    slug: des-bounded-contexts-en-crates
+    title: Des bounded contexts en crates Rust
+    summary: Chaque contexte métier devient trois crates, et le compilateur vérifie que les dépendances pointent vers l'intérieur.
+    published: 2026-12-01
+  en:
+    slug: bounded-contexts-as-crates
+    title: Bounded contexts as Rust crates
+    summary: Each business context becomes three crates, and the compiler checks that dependencies point inwards.
+    published: 2026-12-01

@@ -5,6 +5,7 @@
 //! sk-cli seed --config sk-config.yaml               # register the users listed in a file
 //! sk-cli import-quotes --file content/quotes.yaml   # import quotes and the home journey
 //! sk-cli import-portfolio --folder content/portfolio # import case studies and technologies
+//! sk-cli import-articles --folder content/articles   # import articles and their topics
 //! sk-cli import-resume --file content/resume.yaml   # import the profile and the career catalogue
 //! sk-cli import-reading --file content/reading.yaml # replace the reading notebook (after the quotes)
 //! sk-cli import-posts --file content/posts.yaml     # replace the posts put forward on the home page
@@ -14,6 +15,8 @@
 //! sk-cli reindex                                    # rebuild what the search index suggests
 //! ```
 
+mod article_files;
+mod import_articles;
 mod import_cities;
 mod import_portfolio;
 mod import_quotes;
@@ -68,6 +71,13 @@ enum Command {
     /// with the same slug are replaced, so importing again updates them.
     ImportPortfolio {
         /// The folder (see `content-example/portfolio/`).
+        #[arg(long)]
+        folder: PathBuf,
+    },
+    /// Import topics and articles from a content folder. An article already
+    /// at one of its addresses is replaced, so importing again updates it.
+    ImportArticles {
+        /// The folder (see `content-example/articles/`).
         #[arg(long)]
         folder: PathBuf,
     },
@@ -147,6 +157,9 @@ async fn main() -> anyhow::Result<()> {
         Command::ImportPortfolio { folder } => import_portfolio::run(pool, &folder)
             .await
             .map(|()| Some(ContentTopic::Portfolio)),
+        Command::ImportArticles { folder } => import_articles::run(pool, &folder)
+            .await
+            .map(|()| Some(ContentTopic::Blog)),
         Command::ImportResume { file } => import_resume::run(pool, &file)
             .await
             .map(|()| Some(ContentTopic::Resume)),

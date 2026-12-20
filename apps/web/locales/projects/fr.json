@@ -43,9 +43,7 @@
     "contents": "Sur cette page",
     "back": "Tous les projets",
     "draft_note": "Brouillon\u00a0: seul le propriétaire du site le voit.",
-    "restricted_note": "Réservée aux recruteurs connectés\u00a0: le public ne la voit pas.",
-    "kept_restricted": "Réservé aux recruteurs",
-    "kept_private": "Privé"
+    "restricted_note": "Réservée aux recruteurs connectés\u00a0: le public ne la voit pas."
   },
   "technology": {
     "title": "{{ technology }} · Projets · {{ name }}",

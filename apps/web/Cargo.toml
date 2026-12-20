@@ -26,6 +26,8 @@ icondata_lu.workspace = true
 leptos_meta.workspace = true
 leptos_router.workspace = true
 serde.workspace = true
+sk_document.workspace = true
+uuid.workspace = true
 
 # Browser only
 console_error_panic_hook = { workspace = true, optional = true }
@@ -54,6 +56,8 @@ unicode-normalization.workspace = true
 anyhow = { workspace = true, optional = true }
 audience_application = { workspace = true, optional = true }
 audience_infrastructure = { workspace = true, optional = true }
+blog_application = { workspace = true, optional = true }
+blog_infrastructure = { workspace = true, optional = true }
 axum = { workspace = true, optional = true }
 dotenvy = { workspace = true, optional = true }
 chrono = { workspace = true, optional = true }
@@ -68,7 +72,6 @@ portfolio_domain = { workspace = true, optional = true }
 portfolio_infrastructure = { workspace = true, optional = true }
 resume_application = { workspace = true, optional = true }
 resume_domain = { workspace = true, optional = true }
-uuid = { workspace = true, optional = true }
 resume_infrastructure = { workspace = true, optional = true }
 thiserror = { workspace = true, optional = true }
 site_application = { workspace = true, optional = true }
@@ -99,6 +102,7 @@ hydrate = [
     "dep:wasm-bindgen",
     "dep:wasm-bindgen-futures",
     "dep:web-sys",
+    "uuid/js",
 ]
 ssr = [
     "leptos/ssr",
@@ -110,6 +114,8 @@ ssr = [
     "dep:anyhow",
     "dep:audience_application",
     "dep:audience_infrastructure",
+    "dep:blog_application",
+    "dep:blog_infrastructure",
     "dep:axum",
     "dep:dotenvy",
     "dep:chrono",
@@ -124,7 +130,6 @@ ssr = [
     "dep:leptos_axum",
     "dep:resume_application",
     "dep:resume_domain",
-    "dep:uuid",
     "dep:resume_infrastructure",
     "dep:site_application",
     "dep:thiserror",

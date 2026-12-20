@@ -35,6 +35,8 @@ pub(crate) enum Page {
     Projects,
     /// The résumé, told from an angle by `?angle=…`.
     Resume,
+    /// The articles, filtered by `?topic=…`.
+    Articles,
     /// How the owner leads a project, from the need to production.
     Method,
     /// The reading notebook: books and the passage kept from each.
@@ -55,10 +57,11 @@ pub(crate) enum Page {
 }
 
 impl Page {
-    pub(crate) const ALL: [Self; 14] = [
+    pub(crate) const ALL: [Self; 15] = [
         Self::Home,
         Self::Projects,
         Self::Resume,
+        Self::Articles,
         Self::Method,
         Self::Reading,
         Self::Legal,
@@ -80,6 +83,8 @@ impl Page {
             (Self::Projects, Locale::en) => "/en/projects",
             (Self::Resume, Locale::fr) => "/fr/resume",
             (Self::Resume, Locale::en) => "/en/resume",
+            (Self::Articles, Locale::fr) => "/fr/articles",
+            (Self::Articles, Locale::en) => "/en/articles",
             (Self::Method, Locale::fr) => "/fr/method",
             (Self::Method, Locale::en) => "/en/method",
             (Self::Reading, Locale::fr) => "/fr/reading",
@@ -114,6 +119,7 @@ impl Page {
             Self::Home
                 | Self::Projects
                 | Self::Resume
+                | Self::Articles
                 | Self::Method
                 | Self::Reading
                 | Self::Legal
@@ -135,11 +141,14 @@ impl Page {
 }
 
 /// A page about one thing named by its slug or its identifier: a case
-/// study, a technology, a presentation being prepared.
+/// study, a technology, an article, a presentation being prepared.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Detail {
     CaseStudy,
     Technology,
+    /// An article in one language: its slug differs from one language to
+    /// the other.
+    Article,
     AdminPresentation,
     /// A presentation as it was sent, read by the recruiter invited to it.
     Presentation,
@@ -147,9 +156,10 @@ pub(crate) enum Detail {
 
 impl Detail {
     #[cfg(test)]
-    pub(crate) const ALL: [Self; 4] = [
+    pub(crate) const ALL: [Self; 5] = [
         Self::CaseStudy,
         Self::Technology,
+        Self::Article,
         Self::AdminPresentation,
         Self::Presentation,
     ];
@@ -162,6 +172,8 @@ impl Detail {
             (Self::CaseStudy, Locale::en) => "/en/projects/{slug}",
             (Self::Technology, Locale::fr) => "/fr/technologies/{slug}",
             (Self::Technology, Locale::en) => "/en/technologies/{slug}",
+            (Self::Article, Locale::fr) => "/fr/articles/{slug}",
+            (Self::Article, Locale::en) => "/en/articles/{slug}",
             (Self::AdminPresentation, Locale::fr) => "/fr/admin/presentations/{slug}",
             (Self::AdminPresentation, Locale::en) => "/en/admin/presentations/{slug}",
             (Self::Presentation, Locale::fr) => "/fr/presentation/{slug}",
@@ -173,6 +185,7 @@ impl Detail {
         let section = match self {
             Self::CaseStudy => "projects",
             Self::Technology => "technologies",
+            Self::Article => "articles",
             Self::AdminPresentation => "admin/presentations",
             Self::Presentation => "presentation",
         };
@@ -200,6 +213,14 @@ pub(crate) fn projects_filtered(
     path
 }
 
+/// The articles filed under a topic, or all of them.
+pub(crate) fn articles_filtered(lang: Locale, topic: Option<&str>) -> String {
+    match topic {
+        Some(topic) => format!("{}?topic={topic}", Page::Articles.path(lang)),
+        None => Page::Articles.path(lang).to_owned(),
+    }
+}
+
 /// The résumé, at the skill that leads to a technology.
 pub(crate) fn resume_skill(lang: Locale, skill: &str) -> String {
     format!("{}#skill-{skill}", Page::Resume.path(lang))
@@ -210,8 +231,6 @@ pub(crate) fn reading_book(lang: Locale, anchor: &str) -> String {
     format!("{}#{anchor}", Page::Reading.path(lang))
 }
 
-/// The address of the page on screen in another language: the same page when
-/// the table knows it, otherwise the same address under the other language.
 /// The page a public address shows, without its language, as the traffic
 /// counts it: `/` for the home page, `/projects/sk-website` for a case
 /// study. `None` for a private page or an address the site does not serve.
@@ -233,9 +252,12 @@ pub(crate) fn counted_page(path: &str) -> Option<String> {
         && slug
             .bytes()
             .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-');
-    (matches!(section, "projects" | "technologies") && slug_like).then(|| rest.to_owned())
+    (matches!(section, "projects" | "technologies" | "articles") && slug_like)
+        .then(|| rest.to_owned())
 }
 
+/// The address of the page on screen in another language: the same page when
+/// the table knows it, otherwise the same address under the other language.
 pub(crate) fn translate_path(path: &str, to: Locale) -> String {
     if let Some((page, _)) = Page::locate(path) {
         return page.path(to).to_owned();
@@ -286,6 +308,7 @@ mod tests {
                 Page::Home,
                 Page::Projects,
                 Page::Resume,
+                Page::Articles,
                 Page::Method,
                 Page::Reading,
                 Page::Legal,
@@ -332,6 +355,15 @@ mod tests {
     }
 
     #[test]
+    fn the_article_list_keeps_its_topic() {
+        assert_eq!(articles_filtered(Locale::fr, None), "/fr/articles");
+        assert_eq!(
+            articles_filtered(Locale::en, Some("rust")),
+            "/en/articles?topic=rust"
+        );
+    }
+
+    #[test]
     fn the_traffic_counts_public_pages_without_their_language() {
         assert_eq!(counted_page("/fr").as_deref(), Some("/"));
         assert_eq!(counted_page("/en/projects/").as_deref(), Some("/projects"));
@@ -342,6 +374,10 @@ mod tests {
         assert_eq!(
             counted_page("/en/technologies/rust").as_deref(),
             Some("/technologies/rust")
+        );
+        assert_eq!(
+            counted_page("/en/articles/bounded-contexts-as-crates").as_deref(),
+            Some("/articles/bounded-contexts-as-crates")
         );
         for private in [
             "/fr/admin",

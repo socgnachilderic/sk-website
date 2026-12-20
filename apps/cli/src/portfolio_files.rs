@@ -17,8 +17,8 @@ use portfolio_application::commands::ImportPortfolio;
 use portfolio_domain::{
     CaseStudy, CaseStudyTranslation, Diagram, Figure, Period, Slug, Svg, Technology, UsedTechnology,
 };
-use portfolio_infrastructure::markdown::to_document;
 use serde::Deserialize;
+use sk_document::markdown::to_document;
 use sk_kernel::Language;
 
 #[derive(Debug, Deserialize)]

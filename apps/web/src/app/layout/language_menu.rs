@@ -6,6 +6,13 @@ use crate::app::routes::translate_path;
 use crate::i18n::{Locale, t_string, use_i18n};
 use crate::shared::components::{ChevronIcon, use_dismiss};
 
+/// Where the page on screen lives in other languages, when the route table
+/// cannot tell (an article's slug changes with its language). A page
+/// provides it around its header; a language missing from it falls back on
+/// the table.
+#[derive(Debug, Clone)]
+pub(crate) struct PageTranslations(pub(crate) Vec<(Locale, String)>);
+
 /// The language dropdown: a pill with the current code, opening a menu that
 /// names each language in its own language. The marble marks the current one.
 ///
@@ -18,6 +25,18 @@ pub(crate) fn LanguageMenu(
 ) -> impl IntoView {
     let i18n = use_i18n();
     let location = use_location();
+    let translations = use_context::<PageTranslations>();
+    let address = move |lang: Locale| {
+        translations
+            .as_ref()
+            .and_then(|PageTranslations(paths)| {
+                paths
+                    .iter()
+                    .find(|(other, _)| *other == lang)
+                    .map(|(_, path)| path.clone())
+            })
+            .unwrap_or_else(|| translate_path(&location.pathname.get(), lang))
+    };
     let open = RwSignal::new(false);
     let container = NodeRef::<Div>::new();
     let button = NodeRef::<leptos::html::Button>::new();
@@ -46,10 +65,11 @@ pub(crate) fn LanguageMenu(
                     {Locale::ALL
                         .into_iter()
                         .map(|lang| {
+                            let address = address.clone();
                             view! {
                                 <li>
                                     <a
-                                        href=move || translate_path(&location.pathname.get(), lang)
+                                        href=move || address(lang)
                                         hreflang=lang.code()
                                         lang=lang.code()
                                         aria-current=move || (i18n.get_locale() == lang).then_some("true")

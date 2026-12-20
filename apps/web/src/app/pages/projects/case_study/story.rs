@@ -1,8 +1,8 @@
 use leptos::prelude::*;
 
 use super::super::technologies::TechnologyTags;
-use super::blocks::Blocks;
-use crate::features::portfolio::{BlockView, TechnologyLink};
+use crate::features::document::{BlockView, DocumentBlocks};
+use crate::features::portfolio::TechnologyLink;
 use crate::i18n::{t_string, use_i18n};
 
 /// The whole story, with its contents in the margin.
@@ -42,8 +42,8 @@ pub(super) fn Story(blocks: Vec<BlockView>, technologies: Vec<TechnologyLink>) -
                         </nav>
                     })}
             </aside>
-            <article class="story-body">
-                <Blocks blocks />
+            <article class="story-body prose">
+                <DocumentBlocks blocks />
                 <h2>{move || t_string!(i18n, case_study.all_technologies)}</h2>
                 <TechnologyTags technologies />
             </article>

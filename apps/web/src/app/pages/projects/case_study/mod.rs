@@ -1,7 +1,6 @@
 //! A case study: the overview that fits the first screen, then the story
 //! for the reader who wants it.
 
-mod blocks;
 mod overview;
 mod story;
 

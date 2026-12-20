@@ -169,6 +169,12 @@
         "monitoring": "Monitoring"
       }
     },
+    "featured": {
+      "layer": "Writing",
+      "heading": "Worth reading",
+      "all": "All articles",
+      "read": "Read the article"
+    },
     "posts": {
       "layer": "Elsewhere",
       "heading": "A few posts",

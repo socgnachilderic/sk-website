@@ -217,20 +217,6 @@
     border: 1px dashed currentColor;
     border-radius: 999px;
   }
-  /* Who a section of the story is kept for, beside its title. */
-  .case-story .section-kept {
-    display: inline-block;
-    margin-left: 12px;
-    padding: 3px 8px;
-    border: 1px dashed currentColor;
-    border-radius: 999px;
-    font: 500 11px/1.4 var(--font-mono);
-    letter-spacing: .04em;
-    text-transform: uppercase;
-    vertical-align: middle;
-    color: var(--ink-2);
-  }
-
   /* Figures: a value over what it measures. */
   .key-figures {
     display: grid;
@@ -393,83 +379,8 @@
   .story-body {
     max-width: 70ch;
   }
-  .story-body > * + * {
-    margin-top: 1.1em;
-  }
-  .story-body h2 {
-    margin-top: 2.2em;
-    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
-    line-height: 1.1;
-    scroll-margin-top: calc(var(--nav-height) + 24px);
-  }
-  .story-body h2:first-child {
-    margin-top: 0;
-  }
-  .story-body h3 {
-    margin-top: 1.8em;
-    font-size: 1.25rem;
-    scroll-margin-top: calc(var(--nav-height) + 24px);
-  }
-  .story-body p,
-  .story-body li {
-    font-size: 1.06rem;
-    line-height: 1.65;
-  }
-  .story-body ul,
-  .story-body ol {
-    display: grid;
-    gap: .5em;
-    padding-left: 1.3em;
-  }
-  .story-body ul {
-    list-style: square;
-  }
-  .story-body ol {
-    list-style: decimal;
-  }
-  .story-body li::marker {
-    color: var(--accent);
-  }
-  .story-body a {
-    color: var(--accent-ink);
-  }
-  .story-body :not(pre) > code {
-    padding: .1em .35em;
-    border-radius: 6px;
-    background: var(--tint);
-    font: .86em var(--font-mono);
-  }
-  .story-body blockquote {
-    padding-left: 20px;
-    border-left: 3px solid var(--accent);
-    font: 600 1.18rem/1.45 var(--font-display);
-  }
   .story-body .tech-tags {
     margin-top: .8em;
-  }
-
-  .diagram {
-    margin-block: 2em;
-  }
-  .diagram-art {
-    padding: 20px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background:
-      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 16px 16px,
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 16px 16px,
-      var(--surface);
-    color: var(--ink);
-  }
-  .diagram-art svg {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .diagram figcaption {
-    margin-top: 10px;
-    font: 500 11.5px/1.4 var(--font-mono);
-    color: var(--ink-2);
   }
 
   /* The drawings' vocabulary. */
@@ -508,37 +419,6 @@
       fill: currentColor;
       font: 700 15px var(--font-display);
     }
-  }
-
-  /* Code, coloured by the server; the colours follow the theme. */
-  .code-block {
-    overflow-x: auto;
-    padding: 18px 20px;
-    border-radius: 14px;
-    background: var(--schema-bg);
-    color: var(--schema-line);
-    font: 12.5px/1.7 var(--font-mono);
-    tab-size: 4;
-  }
-  .code-block .hl-comment {
-    color: var(--schema-ink-2);
-    font-style: italic;
-  }
-  .code-block :is(.hl-keyword, .hl-storage) {
-    color: #FF8F7D;
-  }
-  .code-block :is(.hl-string, .hl-markup.hl-inserted) {
-    color: #4FC38A;
-  }
-  .code-block :is(.hl-constant, .hl-number) {
-    color: #FFB866;
-  }
-  .code-block :is(.hl-entity.hl-name, .hl-support.hl-function) {
-    color: #9BD4F5;
-  }
-  .code-block .hl-support.hl-type,
-  .code-block .hl-entity.hl-name.hl-type {
-    color: #FFE27A;
   }
 
   @media (max-width: 900px) {

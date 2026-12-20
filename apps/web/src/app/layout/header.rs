@@ -237,8 +237,11 @@ fn SectionLinks() -> impl IntoView {
     let (resume, in_resume) = link(Page::Resume);
     let (method, in_method) = link(Page::Method);
     let projects = move || Page::Projects.path(i18n.get_locale());
-    // The projects' pages are the case studies' too.
+    // The projects' pages are the case studies' too, and the articles'
+    // page each article's.
     let in_projects = move || here().starts_with(projects()).then_some("page");
+    let articles = move || Page::Articles.path(i18n.get_locale());
+    let in_articles = move || here().starts_with(articles()).then_some("page");
     view! {
         <li>
             <a href=home aria-current=in_home>
@@ -253,6 +256,11 @@ fn SectionLinks() -> impl IntoView {
         <li>
             <a href=resume aria-current=in_resume>
                 {move || t_string!(i18n, header.resume)}
+            </a>
+        </li>
+        <li>
+            <a href=articles aria-current=in_articles>
+                {move || t_string!(i18n, header.articles)}
             </a>
         </li>
         <li>

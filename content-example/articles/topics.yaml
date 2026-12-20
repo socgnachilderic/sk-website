@@ -1,0 +1,17 @@
+# Topics the articles are filed under, imported with them by `sk-cli
+# import-articles --folder content/articles` (or `make import`).
+#
+# Real content lives in `content/`, which git ignores; this folder shows the
+# format. A topic keeps one slug in every language (readers' filters survive
+# a change of language) and needs a name in each. New topics go last; known
+# ones keep their place and take the new names.
+
+topics:
+  - slug: architecture
+    names:
+      fr: Architecture
+      en: Architecture
+  - slug: rust
+    names:
+      fr: Rust
+      en: Rust

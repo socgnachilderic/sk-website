@@ -133,8 +133,10 @@ Mise en place, une seule fois :
    `docker compose run --rm -v ./posts.yaml:/app/posts.yaml:ro migrate sk-cli import-posts --file /app/posts.yaml`,
    le CV :
    `docker compose run --rm -v ./resume.yaml:/app/resume.yaml:ro migrate sk-cli import-resume --file /app/resume.yaml`,
-   et les études de cas :
-   `docker compose run --rm -v ./portfolio:/app/portfolio:ro migrate sk-cli import-portfolio --folder /app/portfolio`.
+   les études de cas :
+   `docker compose run --rm -v ./portfolio:/app/portfolio:ro migrate sk-cli import-portfolio --folder /app/portfolio`,
+   et, s'il y en a hors de l'éditeur, les articles :
+   `docker compose run --rm -v ./articles:/app/articles:ro migrate sk-cli import-articles --folder /app/articles`.
 4. Dans GitHub, environnement `production`, ajouter les secrets
    `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` (clé privée d'un utilisateur
    du VPS membre du groupe `docker`) et `DEPLOY_KNOWN_HOSTS`

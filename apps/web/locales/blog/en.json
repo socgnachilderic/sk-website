@@ -1,0 +1,34 @@
+{
+  "blog": {
+    "title": "Articles · {{ name }}",
+    "kicker": "Workshop notebook",
+    "heading": "Articles",
+    "lede": "What I learn while designing and coding: the decisions, why they were made and what came of them.",
+    "filter_label": "Filter the articles",
+    "topic": "Topic",
+    "all": "All",
+    "shown": "Articles shown: {{ count }}",
+    "empty_heading": "No article under this topic.",
+    "empty_body": "The list is not broken: this topic holds no article yet.",
+    "clear": "See every article",
+    "none_yet": "The first articles are on their way.",
+    "unavailable": "The articles cannot be read right now. Please try again in a moment.",
+    "draft": "Draft",
+    "in_fr": "In French",
+    "in_en": "In English",
+    "published_on": "Published on {{ date }}",
+    "revised_on": "revised on {{ date }}"
+  },
+  "article": {
+    "title": "{{ article }} · {{ name }}",
+    "back": "All articles",
+    "topics": "Topics",
+    "draft_note": "Draft: this version is not published, only you can see it.",
+    "read_fr": "Lire en français",
+    "read_en": "Read in English",
+    "untranslated_title": "Article not translated · {{ name }}",
+    "untranslated_heading": "This article is not available in English.",
+    "untranslated_body_fr": "It is written in French only; you can read it in that language.",
+    "untranslated_body_en": "It is written in English only."
+  }
+}

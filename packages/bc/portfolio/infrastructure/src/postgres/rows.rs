@@ -234,7 +234,10 @@ fn translation(
         &row.role,
         &row.visual_alt,
         figures,
-        row.body.0.checked().map_err(&corrupted)?,
+        row.body
+            .0
+            .checked()
+            .map_err(|error| corrupted(error.into()))?,
     )
     .map_err(corrupted)?;
     Ok((language, text))

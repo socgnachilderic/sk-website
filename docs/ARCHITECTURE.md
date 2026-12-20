@@ -45,7 +45,7 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 | `geography` | en place | Pays (keshvar : noms en français et en anglais, drapeaux, indicatifs) et villes de GeoNames, cherchés par le début de leur nom. |
 | `portfolio` | en place | Études de cas des projets (faits, chiffres, récit structuré, schémas SVG) et technologies qui les relient. |
 | `audience` | en place | Fréquentation du site public comptée sans suivre personne : un total par jour, heure (UTC), page sans sa langue et famille de provenance ; ni cookie, ni adresse IP, ni ligne par visiteur. Le navigateur range ces heures dans son propre fuseau. |
-| `blog` | prévu | Articles et commentaires. |
+| `blog` | en place | Articles racontés dans chaque langue : un brouillon et le texte publié par langue, une adresse traduite, des thèmes gérés, une mise à la une sur l'accueil ; à venir : commentaires. |
 | `workshop` | prévu | Concepts, diagrammes, extraits de code, ateliers. |
 
 ## Arborescence
@@ -55,6 +55,7 @@ Cargo.toml                    workspace, dépendances et lints partagés
 migrations/                   migrations SQL, appliquées par `sk-cli migrate`
 packages/
   shared/kernel/              conventions communes : CommandHandler, QueryHandler, RepositoryError, Language, Actor, Grant
+  shared/document/            texte riche : Document de blocs typé et versionné, partagé par le serveur et l'éditeur (compilé aussi pour le navigateur) ; lecture du Markdown des imports
   bc/identity/
     domain/                   Account, Profile, value objects ; access/ : Identifier, Password, OneTimeCode, Passkey, ProviderLink, RecoveryCode, LoginLink, Session ; ports AccountRepository, AccessRepository
     application/              RegisterMember, RegisterOwner, GetOwnerProfile ; enrôlement, connexion (mot de passe, code reçu, passkey), codes de secours ; ports PasskeyCeremony, OneTimeCodeSender, IdentityProvider
@@ -71,6 +72,10 @@ packages/
     domain/                   Quote, QuoteTranslation, JourneyStep, port QuoteRepository
     application/              ImportQuotes, GetJourneyQuotes
     infrastructure/           PgQuoteRepository
+  bc/blog/
+    domain/                   Article, Version, Draft, Publication, Topic ; ports ArticleRepository, TopicRepository
+    application/              ListArticles, GetArticle, FeaturedArticles, ImportArticles
+    infrastructure/           PgBlogRepository
 apps/
   web/                        site Leptos (rendu serveur + hydratation WebAssembly)
     src/app/                  document HTML, routeur, table des routes, cadre des pages, pages
@@ -172,7 +177,7 @@ docs/
   (contexte, rôle, architecture, décisions et alternatives, résultats). Le récit
   est écrit en Markdown dans `content/portfolio/` et converti à l'import en un
   document structuré et versionné (titres, paragraphes, listes, code, citations,
-  figures), stocké en JSONB : la page n'interprète jamais de Markdown ni de HTML
+  figures ; crate partagée `sk_document`), stocké en JSONB : la page n'interprète jamais de Markdown ni de HTML
   venu du contenu. Les schémas sont des SVG dessinés au style du site, vérifiés
   à l'import (ni script, ni attribut d'événement, ni lien sortant) et coloriés
   par le thème via quelques classes. Le code est colorié côté serveur par
@@ -180,6 +185,17 @@ docs/
   par type de projet (personnel, client, employeur) dans l'adresse
   (`?technology=…&kind=…`) ; chaque technologie a sa page. Un projet client ou
   employeur n'est publié qu'avec son accord.
+- **Articles : un brouillon et un texte publié par langue.** Un article se
+  raconte en français, en anglais ou dans les deux ; chaque version a son
+  adresse (`/fr/articles/…`, `/en/articles/…`, le slug traduit), son brouillon
+  et le texte que lisent les visiteurs. Publier copie le brouillon ; les
+  modifications suivantes restent un brouillon jusqu'à la publication suivante,
+  la date de première publication est gardée. Seul le propriétaire voit les
+  brouillons. Un lecteur dont la langue manque voit l'article dans l'autre,
+  signalé, et son adresse dans sa langue mène à une page qui le dit. Les thèmes
+  sont une liste gérée (un slug, un nom par langue). Le corps est un document
+  `sk_document`, rendu par le même composant que les études de cas, dans la
+  même feuille `.prose` que l'éditeur à venir.
 - **Ce que chacun voit, filtré au serveur.** Une étude de cas est publique,
   restreinte (les recruteurs connectés et le propriétaire) ou privée (le
   propriétaire seul : un brouillon) ; un titre de niveau 2 marqué

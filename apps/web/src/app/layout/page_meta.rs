@@ -21,6 +21,11 @@ pub(crate) fn PageMeta(
     /// A page about one thing, by its slug: a case study, a technology.
     #[prop(optional)]
     detail: Option<(Detail, String)>,
+    /// The page's address in each language it exists in, when they differ
+    /// from the route table's (an article's slug changes with its
+    /// language). It takes precedence over `page` and `detail`.
+    #[prop(optional)]
+    addresses: Option<Vec<(Locale, String)>>,
     /// What the link preview says, when the page has more to say than the
     /// site's usual line.
     #[prop(optional, into)]
@@ -39,24 +44,25 @@ pub(crate) fn PageMeta(
     view! {
         <Title text />
         <Meta name="description" content=description />
-        {match (page, detail) {
-            (Some(page), _) => {
-                let paths = Locale::ALL.map(|lang| (lang, page.path(lang).to_owned()));
+        {match (addresses, page, detail) {
+            (Some(paths), _, _) => view! { <Indexable paths title share /> }.into_any(),
+            (None, Some(page), _) => {
+                let paths = Locale::ALL.map(|lang| (lang, page.path(lang).to_owned())).to_vec();
                 view! { <Indexable paths title share /> }.into_any()
             }
-            (None, Some((detail, slug))) => {
-                let paths = Locale::ALL.map(|lang| (lang, detail.path(lang, &slug)));
+            (None, None, Some((detail, slug))) => {
+                let paths = Locale::ALL.map(|lang| (lang, detail.path(lang, &slug))).to_vec();
                 view! { <Indexable paths title share /> }.into_any()
             }
-            (None, None) => view! { <Meta name="robots" content="noindex" /> }.into_any(),
+            (None, None, None) => view! { <Meta name="robots" content="noindex" /> }.into_any(),
         }}
     }
 }
 
 #[component]
 fn Indexable(
-    /// The page's address in each language.
-    paths: [(Locale, String); 2],
+    /// The page's address in each language it exists in.
+    paths: Vec<(Locale, String)>,
     title: Signal<String>,
     share: Signal<String>,
 ) -> impl IntoView {

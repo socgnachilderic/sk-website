@@ -39,17 +39,8 @@ pub enum ValidationError {
     #[error("not a safe SVG drawing: {reason}")]
     UnsafeSvg { reason: &'static str },
 
-    #[error("a heading is of level 2 or 3, not {level}")]
-    HeadingLevel { level: u8 },
-
-    #[error("only a section, under a level 2 heading, can be kept from some readers")]
-    SubsectionVisibility,
-
-    #[error("`{href}` is not a link the site follows: http(s), mailto or a path")]
-    InvalidLink { href: String },
-
-    #[error("document format {version} is not known: expected {expected}")]
-    DocumentVersion { version: u16, expected: u16 },
+    #[error(transparent)]
+    Document(#[from] sk_document::DocumentError),
 }
 
 /// Trims `value` and rejects it when nothing is left.

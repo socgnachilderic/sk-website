@@ -31,7 +31,8 @@ DEV_ENV := CARGO_BUILD_JOBS=$(JOBS) DATABASE_URL=$(DATABASE_URL) LEPTOS_HASH_FIL
 OFFLINE_IDP := IDP_ISSUER=http://127.0.0.1:9
 
 INTEGRATION := -p identity_infrastructure -p site_infrastructure -p resume_infrastructure \
-	-p geography_infrastructure -p portfolio_infrastructure -p audience_infrastructure
+	-p geography_infrastructure -p portfolio_infrastructure -p audience_infrastructure \
+	-p blog_infrastructure
 
 .DEFAULT_GOAL := help
 
@@ -65,6 +66,7 @@ help:
 	@echo "  make import-posts        Import $(CONTENT)/posts.yaml (posts put forward on the home page)"
 	@echo "  make import-resume       Import $(CONTENT)/resume.yaml (profile and career catalogue)"
 	@echo "  make import-portfolio    Import $(CONTENT)/portfolio/ (case studies and technologies)"
+	@echo "  make import-articles     Import $(CONTENT)/articles/ (articles and their topics), when it exists"
 	@echo "  make passkey-link        Print a link that registers a passkey on the owner's account"
 	@echo ""
 	@echo "Verification:"
@@ -144,14 +146,14 @@ dev-down: down
 # Data
 #
 
-.PHONY: migrate seed import import-quotes import-reading import-posts import-resume import-portfolio passkey-link
+.PHONY: migrate seed import import-quotes import-reading import-posts import-resume import-portfolio import-articles passkey-link
 migrate: db
 	$(CLI) migrate
 
 seed: db
 	$(CLI) seed --config sk-config.yaml
 
-import: import-quotes import-reading import-posts import-resume import-portfolio
+import: import-quotes import-reading import-posts import-resume import-portfolio import-articles
 
 import-quotes: db
 	$(CLI) import-quotes --file $(CONTENT)/quotes.yaml
@@ -167,6 +169,14 @@ import-resume: db
 
 import-portfolio: db
 	$(CLI) import-portfolio --folder $(CONTENT)/portfolio
+
+# Articles are written in the editor; a folder of them is optional.
+import-articles: db
+	@if [ -d $(CONTENT)/articles ]; then \
+		$(CLI) import-articles --folder $(CONTENT)/articles; \
+	else \
+		echo "No $(CONTENT)/articles/: nothing to import"; \
+	fi
 
 passkey-link: db
 	$(CLI) passkey-link

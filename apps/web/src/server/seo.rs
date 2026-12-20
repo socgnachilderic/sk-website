@@ -50,13 +50,21 @@ fn robots_txt(origin: &str) -> String {
     body
 }
 
-/// The sitemap, with the published case studies and the technologies they
-/// use. When the portfolio cannot be read, the static pages are still listed.
+/// A page and its address in each language it exists in.
+type Addresses = Vec<(Locale, String)>;
+
+/// The sitemap, with the published case studies, the technologies they use
+/// and the published articles. When a context cannot be read, the rest is
+/// still listed.
 pub(super) async fn sitemap(state: AppState) -> Response {
-    let details = published_details(&state).await.unwrap_or_else(|error| {
+    let mut details = published_details(&state).await.unwrap_or_else(|error| {
         tracing::error!(?error, "cannot list the case studies for the sitemap");
         Vec::new()
     });
+    details.extend(published_articles(&state).await.unwrap_or_else(|error| {
+        tracing::error!(?error, "cannot list the articles for the sitemap");
+        Vec::new()
+    }));
     (
         [(CONTENT_TYPE, "application/xml; charset=utf-8")],
         sitemap_xml(state.site().origin(), &details),
@@ -64,10 +72,11 @@ pub(super) async fn sitemap(state: AppState) -> Response {
         .into_response()
 }
 
-/// What a visitor may read: the slugs are the same in every language.
+/// What a visitor may read of the portfolio: the slugs are the same in
+/// every language.
 async fn published_details(
     state: &AppState,
-) -> Result<Vec<(Detail, String)>, portfolio_application::PortfolioError> {
+) -> Result<Vec<Addresses>, portfolio_application::PortfolioError> {
     use portfolio_application::queries::ListCaseStudies;
     use sk_kernel::{Actor, Language, QueryHandler};
 
@@ -88,11 +97,49 @@ async fn published_details(
         .technologies
         .into_iter()
         .map(|technology| (Detail::Technology, technology.slug));
-    Ok(case_studies.chain(technologies).collect())
+    Ok(case_studies
+        .chain(technologies)
+        .map(|(detail, slug)| {
+            Locale::ALL
+                .map(|lang| (lang, detail.path(lang, &slug)))
+                .to_vec()
+        })
+        .collect())
+}
+
+/// The published articles, each at its address in every language it is
+/// told in.
+async fn published_articles(
+    state: &AppState,
+) -> Result<Vec<Addresses>, blog_application::BlogError> {
+    use blog_application::queries::ListArticles;
+    use sk_kernel::{Actor, Language, QueryHandler};
+
+    let list = state
+        .blog
+        .handle(ListArticles {
+            actor: Actor::Visitor,
+            language: Language::French,
+            topic: None,
+        })
+        .await?;
+    Ok(list
+        .articles
+        .into_iter()
+        .map(|card| {
+            card.addresses
+                .into_iter()
+                .filter_map(|(language, slug)| {
+                    let lang = Locale::from_code(language.code())?;
+                    Some((lang, Detail::Article.path(lang, slug.as_str())))
+                })
+                .collect()
+        })
+        .collect())
 }
 
 /// One `<url>` per page and language, each listing all the translations.
-fn sitemap_xml(origin: &str, details: &[(Detail, String)]) -> String {
+fn sitemap_xml(origin: &str, details: &[Addresses]) -> String {
     let mut xml = String::from(concat!(
         r#"<?xml version="1.0" encoding="UTF-8"?>"#,
         "\n",
@@ -102,11 +149,12 @@ fn sitemap_xml(origin: &str, details: &[(Detail, String)]) -> String {
     let pages = Page::ALL
         .into_iter()
         .filter(|page| page.is_public())
-        .map(|page| Locale::ALL.map(|lang| (lang, page.path(lang).to_owned())));
-    let details = details
-        .iter()
-        .map(|(detail, slug)| Locale::ALL.map(|lang| (lang, detail.path(lang, slug))));
-    for paths in pages.chain(details) {
+        .map(|page| {
+            Locale::ALL
+                .map(|lang| (lang, page.path(lang).to_owned()))
+                .to_vec()
+        });
+    for paths in pages.chain(details.iter().cloned()) {
         for (_, path) in &paths {
             _ = writeln!(xml, "  <url>\n    <loc>{origin}{path}</loc>");
             for (alternate, path) in &paths {
@@ -133,15 +181,19 @@ mod tests {
 
     #[test]
     fn the_sitemap_lists_every_public_page_with_its_translations() {
-        let xml = sitemap_xml(
-            "https://example.com",
-            &[(Detail::CaseStudy, "sk-website".to_owned())],
-        );
+        let case_study = Locale::ALL
+            .map(|lang| (lang, Detail::CaseStudy.path(lang, "sk-website")))
+            .to_vec();
+        let french_article = vec![(Locale::fr, Detail::Article.path(Locale::fr, "le-cache"))];
+        let xml = sitemap_xml("https://example.com", &[case_study, french_article]);
         let public = Page::ALL.iter().filter(|page| page.is_public()).count();
         assert_eq!(
             xml.matches("<url>").count(),
-            (public + 1) * Locale::ALL.len()
+            (public + 1) * Locale::ALL.len() + 1
         );
+        // An article told in one language lists that language alone.
+        assert!(xml.contains("<loc>https://example.com/fr/articles/le-cache</loc>"));
+        assert!(!xml.contains("/en/articles/le-cache"));
         assert!(xml.contains("<loc>https://example.com/en/projects/sk-website</loc>"));
         assert!(xml.contains(r#"hreflang="fr" href="https://example.com/fr/projects/sk-website""#));
         assert!(!xml.contains("/admin"));

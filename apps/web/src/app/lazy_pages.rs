@@ -1,7 +1,7 @@
 //! Pages whose code the browser downloads only when it opens them: the
 //! sign-in, the account, the administration and the recruiter's
-//! presentation, and the public pages read less often (method, reading
-//! notebook, legal notice, privacy, technology). The home page, the résumé
+//! presentation, and the public pages read less often (articles, method,
+//! reading notebook, legal notice, privacy, technology). The home page, the résumé
 //! and the projects stay in the main bundle, so their first visit never
 //! waits for a chunk. Each becomes its own WebAssembly chunk: every build of
 //! the browser side needs `cargo leptos … --split`, in development too, since
@@ -12,9 +12,9 @@ use leptos::prelude::*;
 use leptos_router::{LazyRoute, lazy_route};
 
 use super::pages::{
-    AccountPage, AdminAvailabilityPage, DashboardPage, InvitationsPage, LegalPage, MethodPage,
-    PresentationEditorPage, PresentationPage, PresentationsPage, PrivacyPage, ReadingPage,
-    SetUpPage, SignInPage, TechnologyPage,
+    AccountPage, AdminAvailabilityPage, ArticlePage, ArticlesPage, DashboardPage, InvitationsPage,
+    LegalPage, MethodPage, PresentationEditorPage, PresentationPage, PresentationsPage,
+    PrivacyPage, ReadingPage, SetUpPage, SignInPage, TechnologyPage,
 };
 
 /// A route that loads `$page` on demand. The page fetches its own data.
@@ -72,6 +72,14 @@ lazy_page!(
 lazy_page!(
     /// `/{lang}/presentation/{id}`, read by an invited recruiter.
     PresentationRoute => PresentationPage
+);
+lazy_page!(
+    /// `/{lang}/articles`, filtered by `?topic=…`.
+    ArticlesRoute => ArticlesPage
+);
+lazy_page!(
+    /// `/{lang}/articles/{slug}`.
+    ArticleRoute => ArticlePage
 );
 lazy_page!(
     /// `/{lang}/method`.
