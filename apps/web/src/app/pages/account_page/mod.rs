@@ -1,0 +1,147 @@
+mod passkeys;
+mod password;
+mod recovery;
+
+use leptos::prelude::*;
+use leptos::task::spawn_local;
+
+use self::passkeys::{PasskeyForm, PasskeysCard};
+use self::password::PasswordCard;
+use self::recovery::{RecoveryCard, RecoveryCodes};
+use super::my_presentations::MyPresentations;
+use crate::app::layout::{Section, Workshop};
+use crate::app::routes::Page;
+use crate::features::account::{AccountView, PasskeyView, fetch_account, sign_out};
+use crate::i18n::{t_string, td_string, use_i18n};
+use crate::shared::browser;
+use crate::shared::components::{Alert, PageHead, Tone};
+
+type AccountResource = Resource<Result<AccountView, ServerFnError>>;
+
+/// The account signed in: its passkeys; for the owner, also the password,
+/// the recovery codes and the way to the administration; for a recruiter,
+/// the presentations they were invited to. Opened from a sign-in
+/// link, it registers the first passkey.
+#[component]
+pub(crate) fn AccountPage() -> impl IntoView {
+    let i18n = use_i18n();
+    let account: AccountResource = Resource::new(
+        move || i18n.get_locale(),
+        |lang| fetch_account(lang.code().to_owned()),
+    );
+    // Shown once, right after they were printed.
+    let new_codes = RwSignal::new(None::<Vec<String>>);
+    // What was just done, above the cards: they are drawn again once the
+    // account is read again.
+    let notice = RwSignal::new(None::<String>);
+
+    view! {
+        <Workshop
+            section=Section::Security
+            title=|locale, name| td_string!(locale, account.title, name = name).to_string()
+            sheet=|locale| td_string!(locale, account.sheet)
+        >
+            <RecoveryCodes codes=new_codes />
+            <Alert tone=Tone::Success message=notice />
+            <Transition>
+                {move || Suspend::new(async move {
+                    match account.await {
+                        Ok(AccountView::SignedIn { is_owner, has_password, passkeys, unused_codes }) => {
+                            view! {
+                                <AccountDesk
+                                    is_owner
+                                    has_password
+                                    passkeys
+                                    unused_codes
+                                    account
+                                    new_codes
+                                    notice
+                                />
+                            }
+                                .into_any()
+                        }
+                        Ok(AccountView::Enrolling) => view! { <FirstPasskey account new_codes /> }.into_any(),
+                        Ok(AccountView::Visitor) => {
+                            // The server already redirected a page it rendered.
+                            Effect::new(move |_| browser::go_to(Page::SignIn.path(i18n.get_locale_untracked())));
+                            ().into_any()
+                        }
+                        Err(_) => {
+                            view! {
+                                <p class="failure" role="alert">
+                                    {move || t_string!(i18n, sign_in.errors.unexpected)}
+                                </p>
+                            }
+                                .into_any()
+                        }
+                    }
+                })}
+            </Transition>
+        </Workshop>
+    }
+}
+
+/// Registers the first passkey, through the sign-in link.
+#[component]
+fn FirstPasskey(
+    account: AccountResource,
+    new_codes: RwSignal<Option<Vec<String>>>,
+) -> impl IntoView {
+    let i18n = use_i18n();
+
+    view! {
+        <section class="panel">
+            <h1>{move || t_string!(i18n, account.enrol_heading)}</h1>
+            <p>{move || t_string!(i18n, account.enrol_body)}</p>
+            <PasskeyForm
+                label=|locale| td_string!(locale, account.create_passkey)
+                done=move |codes| {
+                    new_codes.set(codes);
+                    account.refetch();
+                }
+            />
+        </section>
+    }
+}
+
+#[component]
+fn AccountDesk(
+    is_owner: bool,
+    has_password: bool,
+    passkeys: Vec<PasskeyView>,
+    unused_codes: usize,
+    account: AccountResource,
+    new_codes: RwSignal<Option<Vec<String>>>,
+    notice: RwSignal<Option<String>>,
+) -> impl IntoView {
+    let i18n = use_i18n();
+    let leave = move |_| {
+        spawn_local(async move {
+            _ = sign_out().await;
+            browser::go_to(Page::SignIn.path(i18n.get_locale_untracked()));
+        });
+    };
+
+    view! {
+        <PageHead title=Signal::derive(move || t_string!(i18n, account.heading).to_owned()) />
+        <div class="cards">
+            // Recruiters come back by link or passkey, never by password.
+            {if is_owner {
+                view! { <PasswordCard has_password notice /> }.into_any()
+            } else {
+                view! { <MyPresentations /> }.into_any()
+            }}
+            <PasskeysCard passkeys account notice />
+            {is_owner.then(|| view! { <RecoveryCard unused_codes account new_codes /> })}
+        </div>
+        // The owner signs out from the workshop's account menu.
+        {(!is_owner)
+            .then(|| {
+                view! {
+                    <button class="sign-out" type="button" on:click=leave>
+                        {move || t_string!(i18n, account.sign_out)}
+                    </button>
+                }
+            })}
+    }
+}

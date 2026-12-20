@@ -28,7 +28,7 @@ use crate::app::routes::{Detail, Page};
 use crate::features::invitations::fetch_invitations;
 use crate::features::presentations::{EditorView, fetch_presentation_editor};
 use crate::i18n::{t_string, td_string, use_i18n};
-use crate::shared::components::PageHead;
+use crate::shared::components::{PageHead, Tab, Tabs};
 
 #[component]
 pub(crate) fn PresentationEditorPage() -> impl IntoView {
@@ -49,7 +49,7 @@ pub(crate) fn PresentationEditorPage() -> impl IntoView {
 
     view! {
         <Workshop
-            section=Section::Presentations
+            section=Section::Applications
             title=|locale, name| td_string!(locale, presentations.title, name = name).to_string()
             leaf=leaf
             wide=true
@@ -130,15 +130,23 @@ fn Editor(
                 </button>
             </div>
         </header>
-        <nav class="tabs" aria-label=move || t_string!(i18n, presentations.tabs)>
-            <a href=move || Detail::AdminPresentation.path(i18n.get_locale(), &id) aria-current="page">
-                {move || t_string!(i18n, presentations.composition)}
-            </a>
-            <a href=to_invitations>
-                {move || t_string!(i18n, invitations.heading)}
-                <small class:hidden=move || count().is_none()>{count}</small>
-            </a>
-        </nav>
+        <Tabs
+            label=move || t_string!(i18n, presentations.tabs).to_owned()
+            tabs=vec![
+                Tab {
+                    href: Signal::derive(move || Detail::AdminPresentation.path(i18n.get_locale(), &id)),
+                    label: Signal::derive(move || t_string!(i18n, presentations.composition).to_owned()),
+                    count: Signal::stored(None),
+                    current: true,
+                },
+                Tab {
+                    href: Signal::derive(to_invitations),
+                    label: Signal::derive(move || t_string!(i18n, invitations.heading).to_owned()),
+                    count: Signal::derive(count),
+                    current: false,
+                },
+            ]
+        />
         <div class="workbench" class:previewing=move || previewing.get()>
             <ChoicePanel />
             <div class="compose">

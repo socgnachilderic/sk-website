@@ -183,6 +183,14 @@
     "my_presentations": "Your presentations",
     "my_presentations_body": "What you were invited to read.",
     "until": "until {{ date }}",
-    "ended": "access ended"
+    "ended": "access ended",
+    "change_password": "Change the password",
+    "set_password": "Set a password",
+    "renew_title": "Print new codes?",
+    "renew_body": "The codes already printed will stop working. The new ones show only once: print them right away.",
+    "renew_confirm": "Replace the codes",
+    "cancel": "Cancel",
+    "close": "Close",
+    "codes_renewed": "New codes created: the previous ones no longer work."
   }
 }

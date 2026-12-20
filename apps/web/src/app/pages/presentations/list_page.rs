@@ -6,6 +6,7 @@ use super::list_state::ListState;
 use super::new_form::NewPresentationForm;
 use super::presentation_table::PresentationTable;
 use crate::app::layout::{Section, Workshop};
+use crate::app::pages::application_tabs::{ApplicationTab, ApplicationTabs};
 use crate::features::presentations::fetch_presentation_lines;
 use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::components::{Dialog, EmptyState, PageHead, Skeleton};
@@ -32,11 +33,12 @@ pub(crate) fn PresentationsPage() -> impl IntoView {
 
     view! {
         <Workshop
-            section=Section::Presentations
+            section=Section::Applications
+            leaf=ApplicationTab::Presentations.label()
             title=|locale, name| td_string!(locale, presentations.title, name = name).to_string()
         >
             <PageHead
-                title=Signal::derive(move || t_string!(i18n, presentations.heading).to_owned())
+                title=Signal::derive(move || t_string!(i18n, admin.sections.applications).to_owned())
                 lead=|locale| td_string!(locale, presentations.body)
             >
                 <button
@@ -49,6 +51,7 @@ pub(crate) fn PresentationsPage() -> impl IntoView {
                     {move || t_string!(i18n, presentations.new_heading)}
                 </button>
             </PageHead>
+            <ApplicationTabs current=ApplicationTab::Presentations />
             <Dialog
                 open=creating
                 id="new-presentation"

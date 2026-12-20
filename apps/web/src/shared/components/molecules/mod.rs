@@ -17,6 +17,7 @@ mod search_menu;
 mod segmented;
 mod select;
 mod sort_header;
+mod tabs;
 mod toasts;
 mod tone;
 
@@ -35,5 +36,6 @@ pub(crate) use search_menu::SearchMenu;
 pub(crate) use segmented::Segmented;
 pub(crate) use select::{Options, Select};
 pub(crate) use sort_header::SortHeader;
+pub(crate) use tabs::{Tab, Tabs};
 pub(crate) use toasts::{ToastShelf, Toaster};
 pub(crate) use tone::Tone;

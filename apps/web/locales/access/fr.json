@@ -183,6 +183,14 @@
     "my_presentations": "Vos présentations",
     "my_presentations_body": "Ce que l'on vous a invité à lire.",
     "until": "jusqu'au {{ date }}",
-    "ended": "accès terminé"
+    "ended": "accès terminé",
+    "change_password": "Changer le mot de passe",
+    "set_password": "Définir un mot de passe",
+    "renew_title": "Imprimer de nouveaux codes\u202f?",
+    "renew_body": "Les codes déjà imprimés ne fonctionneront plus. Les nouveaux s’affichent une seule fois\u00a0: imprimez-les aussitôt.",
+    "renew_confirm": "Remplacer les codes",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "codes_renewed": "Nouveaux codes créés\u00a0: les précédents ne fonctionnent plus."
   }
 }

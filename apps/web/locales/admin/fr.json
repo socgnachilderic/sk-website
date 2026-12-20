@@ -4,11 +4,11 @@
     "subtitle": "Administration",
     "nav_label": "Sections de l'administration",
     "groups": {
-      "applications": "Candidatures",
       "path": "Parcours",
       "portfolio": "Portfolio",
       "contents": "Contenus",
-      "settings": "Réglages"
+      "settings": "Réglages",
+      "hiring": "Recrutement"
     },
     "sections": {
       "dashboard": "Tableau de bord",
@@ -23,7 +23,8 @@
       "epigraphs": "Épigraphes",
       "articles": "Articles",
       "availability": "Disponibilités",
-      "security": "Compte et sécurité"
+      "security": "Compte et sécurité",
+      "applications": "Candidatures"
     },
     "soon": "bientôt",
     "fold": "Replier la barre latérale",
@@ -197,6 +198,7 @@
       "run_key": "lancer",
       "filter_key": "filtrer la page"
     },
-    "loading": "Chargement…"
+    "loading": "Chargement…",
+    "application_tabs": "Les vues d'une candidature"
   }
 }

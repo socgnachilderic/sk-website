@@ -195,13 +195,6 @@
   :where(.desk) .detail-actions .danger {
     color: var(--accent-ink);
   }
-  :where(.desk) .invitation-detail .invitation-extend {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: 10px 14px;
-  }
 
   @media (max-width: 1180px) {
     :where(.desk) .invitation-detail .inner {

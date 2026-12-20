@@ -1,7 +1,6 @@
 {
   "presentations": {
     "title": "Présentations · {{ name }}",
-    "heading": "Présentations",
     "body": "Une présentation par candidature\u00a0: les éléments du CV et les projets choisis pour le poste, racontés pour lui. L'envoyer la fige telle quelle pour le recruteur.",
     "new_heading": "Nouvelle présentation",
     "title_label": "Titre",
@@ -160,6 +159,9 @@
     "resent": "Nouveau lien envoyé à {{ name }}.",
     "revoked": "Accès de {{ name }} retiré.",
     "link_still": "Le lien envoyé le {{ date }} reste valable quatorze jours.",
-    "downloaded": " · PDF téléchargé"
+    "downloaded": " · PDF téléchargé",
+    "extend_title": "Prolonger l’accès",
+    "extend_failed": "La fin d’accès n’a pas changé. Réessayez dans un instant.",
+    "extended": "Accès de {{ name }} prolongé."
   }
 }

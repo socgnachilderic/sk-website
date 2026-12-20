@@ -1,6 +1,7 @@
 mod access;
 mod account_page;
 mod admin_availability_page;
+mod application_tabs;
 mod dashboard;
 pub(crate) mod format;
 mod home;

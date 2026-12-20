@@ -392,6 +392,9 @@ Un champ-bouton qui montre la date écrite et une tuile de calendrier à anneaux
 ### Modale, panneau ou en place
 Créer ou modifier ne déplie jamais de bloc sous la page. Un formulaire court qui fait une seule chose (nouvelle présentation, prolonger un accès, mot de passe, clé d'accès, codes de secours) s'ouvre en **modale** : le `<dialog>` du navigateur, centré, rayon 22px, filet et ombre de feuille, voile d'encre à 42 %, titre en display 22px, pied filé avec « Annuler » en contour et l'action en vermillon. Un formulaire plus long, ou qui se consulte en gardant la page sous les yeux (inviter un recruteur), glisse en **panneau** depuis la droite. Seule une modification d'un champ dans sa ligne (un titre, un récit) reste **en place**. Échap, le voile et la croix ferment ; le focus revient à ce qui a ouvert.
 
+### Onglets
+Les vues d'une même section (les présentations et les invitations d'une candidature, la composition et les invitations d'une présentation) sont des onglets sous l'en-tête : des liens, si bien que l'adresse dit lequel est ouvert, en display gris, le courant à l'encre et souligné d'un trait de 3px ; un compteur en mono dans une pastille `bg-2` quand il est connu. La barre latérale ne garde qu'une entrée par section.
+
 ### Select
 Jamais le menu natif : un champ-bouton qui montre le choix et un chevron, ouvrant une carte de la même famille que le sélecteur de langue (rayon 14px, ombre de feuille). Chaque option porte un anneau vide, celle choisie la bille vermillon ; la ligne en main est teintée. Clavier de liste : flèches, Début/Fin, une lettre saute à l'option suivante qui la commence, Entrée ou Espace choisit, Échap referme sans choisir.
 

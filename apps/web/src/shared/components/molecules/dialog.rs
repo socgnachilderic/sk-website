@@ -12,7 +12,8 @@ pub(crate) fn Dialog(
     /// Whether it is open.
     open: RwSignal<bool>,
     /// The identifier its title is named by.
-    id: &'static str,
+    #[prop(into)]
+    id: String,
     #[prop(into)] title: Signal<String>,
     /// What it does, under its title.
     #[prop(optional, into)]

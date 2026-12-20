@@ -4,11 +4,11 @@
     "subtitle": "Administration",
     "nav_label": "Administration sections",
     "groups": {
-      "applications": "Applications",
       "path": "Career",
       "portfolio": "Portfolio",
       "contents": "Contents",
-      "settings": "Settings"
+      "settings": "Settings",
+      "hiring": "Hiring"
     },
     "sections": {
       "dashboard": "Dashboard",
@@ -23,7 +23,8 @@
       "epigraphs": "Epigraphs",
       "articles": "Articles",
       "availability": "Availability",
-      "security": "Account and security"
+      "security": "Account and security",
+      "applications": "Applications"
     },
     "soon": "soon",
     "fold": "Fold the sidebar",
@@ -197,6 +198,7 @@
       "run_key": "run",
       "filter_key": "filter the page"
     },
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "application_tabs": "Views of the applications"
   }
 }

@@ -84,8 +84,10 @@
     background: var(--ink);
     color: var(--bg);
   }
+  /* Inherits the chip's ink, also inside a card (whose small print is grey). */
   :where(.desk) .filter-chip small {
     font: 500 11px/1 var(--font-mono);
+    color: inherit;
     opacity: .7;
   }
   :where(.desk) .filter-chip:focus-visible,

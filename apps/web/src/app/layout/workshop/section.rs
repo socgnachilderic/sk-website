@@ -4,8 +4,8 @@
 
 use icondata_core::Icon;
 use icondata_lu::{
-    LuBookOpen, LuCalendarClock, LuCpu, LuFileText, LuFolder, LuLayoutDashboard, LuPenLine,
-    LuQuote, LuRoute, LuSend, LuShieldCheck, LuUser, LuUsers,
+    LuBookOpen, LuBriefcaseBusiness, LuCalendarClock, LuCpu, LuFolder, LuLayoutDashboard,
+    LuPenLine, LuQuote, LuRoute, LuShieldCheck, LuUser, LuUsers,
 };
 
 use crate::app::routes::Page;
@@ -14,7 +14,7 @@ use crate::i18n::{Locale, td_string};
 /// A heading of the sidebar, grouping sections.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Group {
-    Applications,
+    Hiring,
     Path,
     Portfolio,
     Contents,
@@ -24,7 +24,7 @@ pub(crate) enum Group {
 impl Group {
     #[cfg(test)]
     pub(crate) const ALL: [Self; 5] = [
-        Self::Applications,
+        Self::Hiring,
         Self::Path,
         Self::Portfolio,
         Self::Contents,
@@ -33,16 +33,12 @@ impl Group {
 
     /// The groups the sidebar lists. The settings belong to the owner, so
     /// they open from the account menu at its foot.
-    pub(crate) const SIDEBAR: [Self; 4] = [
-        Self::Applications,
-        Self::Path,
-        Self::Portfolio,
-        Self::Contents,
-    ];
+    pub(crate) const SIDEBAR: [Self; 4] =
+        [Self::Hiring, Self::Path, Self::Portfolio, Self::Contents];
 
     pub(crate) fn label(self, locale: Locale) -> &'static str {
         match self {
-            Self::Applications => td_string!(locale, admin.groups.applications),
+            Self::Hiring => td_string!(locale, admin.groups.hiring),
             Self::Path => td_string!(locale, admin.groups.path),
             Self::Portfolio => td_string!(locale, admin.groups.portfolio),
             Self::Contents => td_string!(locale, admin.groups.contents),
@@ -61,8 +57,8 @@ impl Group {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Section {
     Dashboard,
-    Presentations,
-    Invitations,
+    /// The presentations and the invitations sending them, as two tabs.
+    Applications,
     Recruiters,
     Catalogue,
     Profile,
@@ -76,10 +72,9 @@ pub(crate) enum Section {
 }
 
 impl Section {
-    pub(crate) const ALL: [Self; 13] = [
+    pub(crate) const ALL: [Self; 12] = [
         Self::Dashboard,
-        Self::Presentations,
-        Self::Invitations,
+        Self::Applications,
         Self::Recruiters,
         Self::Catalogue,
         Self::Profile,
@@ -96,7 +91,7 @@ impl Section {
     pub(crate) fn group(self) -> Option<Group> {
         match self {
             Self::Dashboard => None,
-            Self::Presentations | Self::Invitations | Self::Recruiters => Some(Group::Applications),
+            Self::Applications | Self::Recruiters => Some(Group::Hiring),
             Self::Catalogue | Self::Profile => Some(Group::Path),
             Self::CaseStudies | Self::Technologies => Some(Group::Portfolio),
             Self::Reading | Self::Epigraphs | Self::Articles => Some(Group::Contents),
@@ -108,8 +103,7 @@ impl Section {
     pub(crate) fn page(self) -> Option<Page> {
         match self {
             Self::Dashboard => Some(Page::Admin),
-            Self::Presentations => Some(Page::AdminPresentations),
-            Self::Invitations => Some(Page::AdminInvitations),
+            Self::Applications => Some(Page::AdminPresentations),
             Self::Availability => Some(Page::AdminAvailability),
             Self::Security => Some(Page::Account),
             Self::Recruiters
@@ -126,8 +120,7 @@ impl Section {
     pub(crate) fn icon(self) -> Icon {
         match self {
             Self::Dashboard => LuLayoutDashboard,
-            Self::Presentations => LuFileText,
-            Self::Invitations => LuSend,
+            Self::Applications => LuBriefcaseBusiness,
             Self::Recruiters => LuUsers,
             Self::Catalogue => LuRoute,
             Self::Profile => LuUser,
@@ -144,8 +137,7 @@ impl Section {
     pub(crate) fn label(self, locale: Locale) -> &'static str {
         match self {
             Self::Dashboard => td_string!(locale, admin.sections.dashboard),
-            Self::Presentations => td_string!(locale, admin.sections.presentations),
-            Self::Invitations => td_string!(locale, admin.sections.invitations),
+            Self::Applications => td_string!(locale, admin.sections.applications),
             Self::Recruiters => td_string!(locale, admin.sections.recruiters),
             Self::Catalogue => td_string!(locale, admin.sections.catalogue),
             Self::Profile => td_string!(locale, admin.sections.profile),

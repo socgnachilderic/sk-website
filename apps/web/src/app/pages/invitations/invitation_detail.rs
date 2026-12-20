@@ -7,7 +7,7 @@ use super::invitation_reading::InvitationReading;
 use crate::app::routes::Detail;
 use crate::features::invitations::{InvitationView, resend_invitation, revoke_invitation};
 use crate::i18n::{t_string, td_string, use_i18n};
-use crate::shared::components::Toaster;
+use crate::shared::components::{Dialog, Toaster};
 use crate::shared::hydration::use_hydrated;
 use crate::shared::i18n::{Date, Moment};
 
@@ -85,8 +85,8 @@ pub(super) fn InvitationDetail(invitation: InvitationView, reload: Callback<()>)
                 <button
                     class="btn btn-sm btn-line"
                     type="button"
-                    aria-expanded=move || extending.get().to_string()
-                    on:click=move |_| extending.update(|open| *open = !*open)
+                    aria-haspopup="dialog"
+                    on:click=move |_| extending.set(true)
                 >
                     <Icon icon=icondata_lu::LuCalendarPlus />
                     {move || t_string!(i18n, invitations.extend)}
@@ -98,11 +98,21 @@ pub(super) fn InvitationDetail(invitation: InvitationView, reload: Callback<()>)
                     </button>
                 })}
             </div>
-            <Show when=move || extending.get()>
+            <Dialog
+                open=extending
+                id=row.with_value(|(id, _)| format!("extend-dialog-{id}"))
+                title=Signal::derive(move || t_string!(i18n, invitations.extend_title).to_owned())
+                close_label=Signal::derive(move || t_string!(i18n, admin.close).to_owned())
+            >
                 {move || row.with_value(|(id, recruiter)| view! {
-                    <ExtendForm id=id.clone() recruiter=recruiter.clone() reload />
+                    <ExtendForm
+                        id=id.clone()
+                        recruiter=recruiter.clone()
+                        reload
+                        close=Callback::new(move |()| extending.set(false))
+                    />
                 })}
-            </Show>
+            </Dialog>
         </div>
     }
 }

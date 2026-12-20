@@ -11,6 +11,8 @@ pub(crate) enum Command {
     /// Opens a delivered section.
     Go(Section),
     NewPresentation,
+    /// The invitations' tab of the applications.
+    Invitations,
     Invite,
     ViewSite,
     Theme,
@@ -27,6 +29,7 @@ impl Command {
             .filter(|section| section.page().is_some())
             .map(Self::Go)
             .chain([
+                Self::Invitations,
                 Self::NewPresentation,
                 Self::Invite,
                 Self::ViewSite,
@@ -40,6 +43,7 @@ impl Command {
     pub(crate) fn label(self, locale: Locale) -> &'static str {
         match self {
             Self::Go(section) => section.label(locale),
+            Self::Invitations => td_string!(locale, admin.sections.invitations),
             Self::NewPresentation => td_string!(locale, admin.palette.new_presentation),
             Self::Invite => td_string!(locale, admin.palette.invite),
             Self::ViewSite => td_string!(locale, admin.to_site),
@@ -52,7 +56,7 @@ impl Command {
     /// What kind of command it is, shown on its right.
     pub(crate) fn kind(self, locale: Locale) -> &'static str {
         match self {
-            Self::Go(_) => td_string!(locale, admin.palette.go),
+            Self::Go(_) | Self::Invitations => td_string!(locale, admin.palette.go),
             Self::NewPresentation | Self::Invite | Self::ViewSite => {
                 td_string!(locale, admin.palette.action)
             }
@@ -65,6 +69,7 @@ impl Command {
     pub(crate) fn icon(self) -> Icon {
         match self {
             Self::Go(section) => section.icon(),
+            Self::Invitations => icondata_lu::LuMails,
             Self::NewPresentation => icondata_lu::LuPlus,
             Self::Invite => icondata_lu::LuSend,
             Self::ViewSite => icondata_lu::LuArrowUpRight,

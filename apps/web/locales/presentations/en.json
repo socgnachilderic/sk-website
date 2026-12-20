@@ -1,7 +1,6 @@
 {
   "presentations": {
     "title": "Presentations · {{ name }}",
-    "heading": "Presentations",
     "body": "One presentation per application: the résumé items and projects chosen for the position, told for it. Sending it freezes it as it is for the recruiter.",
     "new_heading": "New presentation",
     "title_label": "Title",
@@ -160,6 +159,9 @@
     "resent": "A new link was sent to {{ name }}.",
     "revoked": "{{ name }}'s access withdrawn.",
     "link_still": "The link sent on {{ date }} stays valid for fourteen days.",
-    "downloaded": " · PDF downloaded"
+    "downloaded": " · PDF downloaded",
+    "extend_title": "Extend the access",
+    "extend_failed": "The end of access did not change. Please try again in a moment.",
+    "extended": "{{ name }}’s access extended."
   }
 }

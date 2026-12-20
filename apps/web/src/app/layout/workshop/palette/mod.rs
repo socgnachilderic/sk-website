@@ -191,6 +191,7 @@ fn runner(open: RwSignal<bool>) -> impl Fn(Command) + Copy + Send + Sync + 'stat
                     go(page.path(locale));
                 }
             }
+            Command::Invitations => go(Page::AdminInvitations.path(locale)),
             Command::NewPresentation => {
                 go(&format!("{}?new=1", Page::AdminPresentations.path(locale)));
             }

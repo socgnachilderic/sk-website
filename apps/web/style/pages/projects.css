@@ -55,7 +55,7 @@
     flex-wrap: wrap;
     gap: 8px;
   }
-  .filter-chip {
+  .chip-row .filter-chip {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -68,19 +68,19 @@
     text-decoration: none;
     transition: border-color .2s, background-color .2s;
   }
-  .filter-chip:hover {
+  .chip-row .filter-chip:hover {
     border-color: var(--ink-2);
   }
-  .filter-chip small {
+  .chip-row .filter-chip small {
     font: 500 10.5px/1 var(--font-mono);
     color: var(--ink-2);
   }
-  .filter-chip[aria-current] {
+  .chip-row .filter-chip[aria-current] {
     border-color: var(--ink);
     background: var(--ink);
     color: var(--bg);
   }
-  .filter-chip[aria-current] small {
+  .chip-row .filter-chip[aria-current] small {
     color: inherit;
     opacity: .7;
   }

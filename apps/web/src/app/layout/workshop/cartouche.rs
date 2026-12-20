@@ -55,8 +55,10 @@ pub(crate) fn Cartouche(
                                     </li>
                                 }
                             })}
+                        // The group is no page: a trail that names a leaf leaves it out.
                         {current
                             .group()
+                            .filter(|_| leaf.is_none())
                             .map(|group| view! { <li><span>{move || group.label(i18n.get_locale())}</span></li> })}
                         <li aria-current=leaf.is_none().then_some("page")>{section_crumb}</li>
                         {leaf.map(|leaf| view! { <li aria-current="page"><span>{leaf}</span></li> })}
