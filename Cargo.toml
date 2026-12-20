@@ -5,6 +5,8 @@ members = [
     "packages/shared/kernel",
     # Typesetting: a Typst template over JSON data, into a PDF
     "packages/shared/pdf",
+    # Search: the search port's adapters (PostgreSQL now, Meilisearch later)
+    "packages/shared/search",
 
     # Identity bounded context
     "packages/bc/identity/domain",
@@ -99,6 +101,7 @@ unicode-normalization = "0.1.26"
 pulldown-cmark = { version = "0.13", default-features = false }
 syntect = { version = "5.3", default-features = false, features = ["default-fancy"] }
 # Typesetting of the presentations as PDF, on the server
+moka = { version = "0.12.16", features = ["future"] }
 typst = "0.15.1"
 typst-layout = "0.15.1"
 typst-pdf = "0.15.1"

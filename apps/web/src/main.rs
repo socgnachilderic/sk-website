@@ -3,7 +3,8 @@
 use anyhow::Context;
 use leptos::prelude::*;
 use sk_web::server::{
-    AppState, SiteConfig, deliveries_from_env, identity_provider_from_env, logging, router,
+    AppState, SiteConfig, deliveries_from_env, identity_provider_from_env,
+    listen_for_content_changes, logging, router,
 };
 use sqlx::PgPool;
 
@@ -30,7 +31,9 @@ async fn main() -> anyhow::Result<()> {
         .await
         .context("cannot connect to the database")?;
 
-    let state = AppState::new(pool, site, deliveries, provider)?;
+    let state = AppState::new(pool.clone(), site, deliveries, provider)?;
+    // `sk-cli` announces what it imports: the cache forgets it.
+    tokio::spawn(listen_for_content_changes(pool, state.cache()));
     let app = router(state, leptos_options);
     let listener = tokio::net::TcpListener::bind(address)
         .await

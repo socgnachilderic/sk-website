@@ -439,25 +439,25 @@ pub(crate) async fn set_up_owner(
     let Ok(location) = Location::new(&place.country.name, &place.city.name) else {
         return Ok(Err(AccessFailure::Invalid(SetupField::City)));
     };
-    signed_in(
-        "setup",
-        state
-            .set_up
-            .handle(SetUpOwner {
-                profile: Profile {
-                    name: owner.name,
-                    email: owner.email,
-                    phone_number: Some(owner.phone_number),
-                    details: Some(PersonalDetails {
-                        job_title: owner.job_title,
-                        birthdate: owner.birthdate,
-                        location,
-                    }),
-                },
-                password: setup.password,
-            })
-            .await,
-    )
+    let outcome = state
+        .set_up
+        .handle(SetUpOwner {
+            profile: Profile {
+                name: owner.name,
+                email: owner.email,
+                phone_number: Some(owner.phone_number),
+                details: Some(PersonalDetails {
+                    job_title: owner.job_title,
+                    birthdate: owner.birthdate,
+                    location,
+                }),
+            },
+            password: setup.password,
+        })
+        .await;
+    // The owner now exists: what was kept about them is stale.
+    state.cache.forget(sk_kernel::ContentTopic::Identity);
+    signed_in("setup", outcome)
 }
 
 /// A phone number of `region` as it is being typed: laid out the way that

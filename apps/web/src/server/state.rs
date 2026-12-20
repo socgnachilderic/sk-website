@@ -22,6 +22,8 @@ use identity_infrastructure::postgres::{
 };
 use identity_infrastructure::webauthn::{InvalidRelyingParty, WebauthnCeremony};
 use portfolio_application::queries::PortfolioQueryHandler;
+
+use super::read_cache::{Cached, ReadCache};
 use portfolio_infrastructure::postgres::PgPortfolioRepository;
 use resume_application::catalogue::{GetProfileHandler, GetResumeHandler};
 use resume_application::presentation::{PresentationCommandHandler, PresentationQueryHandler};
@@ -56,15 +58,23 @@ type Catalogue = PgCatalogueRepository;
 type Invitations = PgInvitationRepository;
 type Snapshots = PgSnapshotRepository;
 
+/// The case studies, answered from memory when they can be.
+pub(crate) type Portfolio = Cached<PortfolioQueryHandler<PgPortfolioRepository>>;
+
+/// `handler`, answering from `cache` what it already read.
+fn cached<H>(handler: H, cache: &ReadCache) -> Arc<Cached<H>> {
+    Arc::new(Cached::new(Arc::new(handler), cache.clone()))
+}
+
 /// Dependency container, cloned into every request: the use case handlers,
 /// built once at start-up, and the site settings.
 #[derive(Debug, Clone)]
 pub struct AppState {
-    pub(crate) get_owner_profile: Arc<GetOwnerProfileHandler<Accounts>>,
-    pub(crate) get_journey_quotes: Arc<GetJourneyQuotesHandler<PgQuoteRepository>>,
-    pub(crate) get_reading_notebook: Arc<GetReadingNotebookHandler<PgReadingRepository>>,
+    pub(crate) get_owner_profile: Arc<Cached<GetOwnerProfileHandler<Accounts>>>,
+    pub(crate) get_journey_quotes: Arc<Cached<GetJourneyQuotesHandler<PgQuoteRepository>>>,
+    pub(crate) get_reading_notebook: Arc<Cached<GetReadingNotebookHandler<PgReadingRepository>>>,
     pub(crate) get_footer_quote: Arc<GetFooterQuoteHandler<PgReadingRepository>>,
-    pub(crate) get_notable_posts: Arc<GetNotablePostsHandler<PgNotablePostRepository>>,
+    pub(crate) get_notable_posts: Arc<Cached<GetNotablePostsHandler<PgNotablePostRepository>>>,
     pub(crate) access: Arc<AccessQueryHandler<Accounts, Access>>,
     pub(crate) access_overview: Arc<GetAccessOverviewHandler<Access>>,
     pub(crate) enrolment: Arc<PasskeyEnrolmentHandler<Accounts, Access, WebauthnCeremony>>,
@@ -82,12 +92,12 @@ pub struct AppState {
     pub(crate) renew_recovery_codes: Arc<RenewRecoveryCodesHandler<Access>>,
     pub(crate) get_availabilities: Arc<GetAvailabilitiesHandler<PgAvailabilityRepository>>,
     pub(crate) state_availability: Arc<StateAvailabilityHandler<PgAvailabilityRepository>>,
-    pub(crate) get_profile: Arc<GetProfileHandler<PgCatalogueRepository>>,
-    pub(crate) get_resume: Arc<GetResumeHandler<PgCatalogueRepository>>,
+    pub(crate) get_profile: Arc<Cached<GetProfileHandler<PgCatalogueRepository>>>,
+    pub(crate) get_resume: Arc<Cached<GetResumeHandler<PgCatalogueRepository>>>,
     pub(crate) search_countries: Arc<SearchCountriesHandler<KeshvarCountries>>,
     pub(crate) search_cities: Arc<SearchCitiesHandler<PgCityRepository>>,
     pub(crate) resolve_place: Arc<ResolvePlaceHandler<KeshvarCountries, PgCityRepository>>,
-    pub(crate) portfolio: Arc<PortfolioQueryHandler<PgPortfolioRepository>>,
+    pub(crate) portfolio: Arc<Portfolio>,
     pub(crate) presentations:
         Arc<PresentationQueryHandler<Presentations, Catalogue, PortfolioProjects>>,
     pub(crate) compose_presentation:
@@ -105,6 +115,8 @@ pub struct AppState {
     pub(crate) get_traffic: Arc<GetTrafficHandler<PgTrafficRepository>>,
     pub(crate) invitations: Arc<InvitationQueryHandler<Accounts, Access, Invitations>>,
     pub(crate) invite: Arc<InvitationCommandHandler<Accounts, Access, Invitations, LinkDelivery>>,
+    /// What the public pages read again and again, kept between requests.
+    pub(crate) cache: ReadCache,
     site: SiteConfig,
 }
 
@@ -142,9 +154,13 @@ impl AppState {
             access.clone(),
             invitations.clone(),
         ));
-        let portfolio = Arc::new(PortfolioQueryHandler::new(Arc::new(
-            PgPortfolioRepository::new(pool),
-        )));
+        let cache = ReadCache::default();
+        let portfolio = Arc::new(Cached::new(
+            Arc::new(PortfolioQueryHandler::new(Arc::new(
+                PgPortfolioRepository::new(pool),
+            ))),
+            cache.clone(),
+        ));
         let projects = Arc::new(PortfolioProjects::new(portfolio.clone()));
         let readers = Arc::new(InvitedReaders::new(invitation_queries.clone()));
         let countries = Arc::new(KeshvarCountries);
@@ -158,11 +174,11 @@ impl AppState {
         ));
         let sessions = Arc::new(SessionHandler::new(access.clone()));
         Ok(Self {
-            get_owner_profile: Arc::new(GetOwnerProfileHandler::new(accounts.clone())),
-            get_journey_quotes: Arc::new(GetJourneyQuotesHandler::new(quotes)),
-            get_reading_notebook: Arc::new(GetReadingNotebookHandler::new(reading.clone())),
+            get_owner_profile: cached(GetOwnerProfileHandler::new(accounts.clone()), &cache),
+            get_journey_quotes: cached(GetJourneyQuotesHandler::new(quotes), &cache),
+            get_reading_notebook: cached(GetReadingNotebookHandler::new(reading.clone()), &cache),
             get_footer_quote: Arc::new(GetFooterQuoteHandler::new(reading)),
-            get_notable_posts: Arc::new(GetNotablePostsHandler::new(posts)),
+            get_notable_posts: cached(GetNotablePostsHandler::new(posts), &cache),
             access: Arc::new(AccessQueryHandler::new(accounts.clone(), access.clone())),
             access_overview: Arc::new(GetAccessOverviewHandler::new(access.clone())),
             enrolment: Arc::new(PasskeyEnrolmentHandler::new(
@@ -188,8 +204,8 @@ impl AppState {
             renew_recovery_codes: Arc::new(RenewRecoveryCodesHandler::new(access.clone())),
             get_availabilities: Arc::new(GetAvailabilitiesHandler::new(availabilities.clone())),
             state_availability: Arc::new(StateAvailabilityHandler::new(availabilities)),
-            get_profile: Arc::new(GetProfileHandler::new(catalogue.clone())),
-            get_resume: Arc::new(GetResumeHandler::new(catalogue.clone())),
+            get_profile: cached(GetProfileHandler::new(catalogue.clone()), &cache),
+            get_resume: cached(GetResumeHandler::new(catalogue.clone()), &cache),
             presentations: Arc::new(PresentationQueryHandler::new(
                 presentations.clone(),
                 catalogue.clone(),
@@ -233,8 +249,15 @@ impl AppState {
             search_cities: Arc::new(SearchCitiesHandler::new(cities.clone())),
             resolve_place: Arc::new(ResolvePlaceHandler::new(countries, cities)),
             portfolio,
+            cache,
             site,
         })
+    }
+
+    /// The memory of what the public pages read, for the listener that
+    /// empties it.
+    pub fn cache(&self) -> ReadCache {
+        self.cache.clone()
     }
 
     pub fn site(&self) -> &SiteConfig {

@@ -38,6 +38,19 @@ impl Visibility {
         self == Self::Public
     }
 
+    /// The widest visibility `actor` is admitted to: what they see is the
+    /// same as anyone else of that audience, so it can be shared between
+    /// them (a cache keys by it, never by the person).
+    pub fn widest_for(actor: &Actor) -> Self {
+        if actor.holds(Grant::Owner) {
+            Self::Private
+        } else if actor.holds(Grant::Recruiter) {
+            Self::Restricted
+        } else {
+            Self::Public
+        }
+    }
+
     /// Whether `actor` may see what is shown this way.
     pub fn admits(self, actor: &Actor) -> bool {
         match self {
@@ -94,6 +107,15 @@ mod tests {
         assert_eq!(admitted(Visibility::Public), [true, true, true, true]);
         assert_eq!(admitted(Visibility::Restricted), [false, false, true, true]);
         assert_eq!(admitted(Visibility::Private), [false, false, false, true]);
+        assert_eq!(
+            [&visitor, &client, &recruiter, &owner].map(Visibility::widest_for),
+            [
+                Visibility::Public,
+                Visibility::Public,
+                Visibility::Restricted,
+                Visibility::Private
+            ]
+        );
     }
 
     #[test]

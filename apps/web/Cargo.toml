@@ -74,6 +74,7 @@ site_application = { workspace = true, optional = true }
 site_infrastructure = { workspace = true, optional = true }
 sk_kernel = { workspace = true, optional = true }
 sk_pdf = { workspace = true, optional = true }
+moka = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 sqlx = { workspace = true, optional = true }
 syntect = { workspace = true, optional = true }
@@ -128,6 +129,7 @@ ssr = [
     "dep:site_infrastructure",
     "dep:sk_kernel",
     "dep:sk_pdf",
+    "dep:moka",
     "dep:serde_json",
     "dep:syntect",
     "dep:sqlx",

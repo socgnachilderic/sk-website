@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use portfolio_application::queries::{ListCaseStudies, PortfolioQueryHandler};
-use portfolio_infrastructure::postgres::PgPortfolioRepository;
+use super::state::Portfolio;
+use portfolio_application::queries::ListCaseStudies;
 use resume_application::presentation::{ProjectCard, ProjectDirectory};
 use sk_kernel::{Actor, Language, QueryHandler, RepositoryError};
 
@@ -13,11 +13,11 @@ use sk_kernel::{Actor, Language, QueryHandler, RepositoryError};
 /// them: drafts are never offered.
 #[derive(Debug, Clone)]
 pub(crate) struct PortfolioProjects {
-    portfolio: Arc<PortfolioQueryHandler<PgPortfolioRepository>>,
+    portfolio: Arc<Portfolio>,
 }
 
 impl PortfolioProjects {
-    pub(crate) fn new(portfolio: Arc<PortfolioQueryHandler<PgPortfolioRepository>>) -> Self {
+    pub(crate) fn new(portfolio: Arc<Portfolio>) -> Self {
         Self { portfolio }
     }
 }

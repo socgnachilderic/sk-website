@@ -13,6 +13,7 @@ pub mod logging;
 pub(crate) mod owner;
 mod pdf;
 mod projects;
+mod read_cache;
 mod readers;
 mod seo;
 pub(crate) mod session;
@@ -31,6 +32,7 @@ use caching::CachePolicy;
 pub use config::{InvalidOrigin, SiteConfig};
 pub use delivery::{Deliveries, InvalidDelivery, deliveries_from_env};
 pub use identity_provider::{InvalidProvider, identity_provider_from_env};
+pub use read_cache::{ReadCache, listen as listen_for_content_changes};
 pub use state::AppState;
 
 /// The whole site: pages, server functions, static files and the answers for

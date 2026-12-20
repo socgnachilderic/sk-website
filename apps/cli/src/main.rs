@@ -30,6 +30,7 @@ use std::path::PathBuf;
 
 use anyhow::Context;
 use clap::{Parser, Subcommand};
+use sk_kernel::{CONTENT_CHANNEL, ContentTopic};
 use sqlx::PgPool;
 use tracing_subscriber::EnvFilter;
 
@@ -128,18 +129,50 @@ async fn main() -> anyhow::Result<()> {
         .await
         .context("cannot connect to the database")?;
 
-    match cli.command {
-        Command::Migrate => migrate(&pool).await,
-        Command::Seed { config } => seed::run(pool, &config).await,
-        Command::ImportQuotes { file } => import_quotes::run(pool, &file).await,
-        Command::ImportPortfolio { folder } => import_portfolio::run(pool, &folder).await,
-        Command::ImportResume { file } => import_resume::run(pool, &file).await,
-        Command::ImportReading { file } => import_site::reading(pool, &file).await,
-        Command::ImportPosts { file } => import_site::posts(pool, &file).await,
-        Command::ImportCities { cities, regions } => {
-            import_cities::run(pool, &cities, &regions).await
+    let notifier = pool.clone();
+    let changed = match cli.command {
+        Command::Migrate => migrate(&pool).await.map(|()| None),
+        Command::Seed { config } => seed::run(pool, &config)
+            .await
+            .map(|()| Some(ContentTopic::Identity)),
+        Command::ImportQuotes { file } => import_quotes::run(pool, &file)
+            .await
+            .map(|()| Some(ContentTopic::Site)),
+        Command::ImportPortfolio { folder } => import_portfolio::run(pool, &folder)
+            .await
+            .map(|()| Some(ContentTopic::Portfolio)),
+        Command::ImportResume { file } => import_resume::run(pool, &file)
+            .await
+            .map(|()| Some(ContentTopic::Resume)),
+        Command::ImportReading { file } => import_site::reading(pool, &file)
+            .await
+            .map(|()| Some(ContentTopic::Site)),
+        Command::ImportPosts { file } => import_site::posts(pool, &file)
+            .await
+            .map(|()| Some(ContentTopic::Site)),
+        Command::ImportCities { cities, regions } => import_cities::run(pool, &cities, &regions)
+            .await
+            .map(|()| None),
+        Command::PasskeyLink { site_url } => {
+            passkey_link::run(pool, &site_url).await.map(|()| None)
         }
-        Command::PasskeyLink { site_url } => passkey_link::run(pool, &site_url).await,
+    }?;
+    if let Some(topic) = changed {
+        announce(&notifier, topic).await;
+    }
+    Ok(())
+}
+
+/// Tells the running web server what changed, so its cache forgets it. A
+/// server that does not hear it forgets anyway within minutes.
+async fn announce(pool: &PgPool, topic: ContentTopic) {
+    let notice = sqlx::query("SELECT pg_notify($1, $2)")
+        .bind(CONTENT_CHANNEL)
+        .bind(topic.code())
+        .execute(pool)
+        .await;
+    if let Err(error) = notice {
+        tracing::warn!(%error, %topic, "cannot announce the change: the site will see it within minutes");
     }
 }
 
