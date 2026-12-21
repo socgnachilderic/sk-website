@@ -66,6 +66,19 @@ fn block(block: BlockView) -> AnyView {
             </figure>
         }
         .into_any(),
+        BlockView::Image {
+            src,
+            alt,
+            caption,
+            width,
+            height,
+        } => view! {
+            <figure class="picture">
+                <img src=src alt=alt width=width height=height loading="lazy" decoding="async" />
+                {caption.map(|caption| view! { <figcaption>{caption}</figcaption> })}
+            </figure>
+        }
+        .into_any(),
         BlockView::Quote(children) => view! {
             <blockquote>
                 <p>{inlines(children)}</p>

@@ -85,6 +85,7 @@ thiserror = { workspace = true, optional = true }
 site_application = { workspace = true, optional = true }
 site_infrastructure = { workspace = true, optional = true }
 sk_search = { workspace = true, optional = true }
+sk_media = { workspace = true, optional = true, features = ["s3"] }
 sk_pdf = { workspace = true, optional = true }
 moka = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
@@ -106,6 +107,7 @@ hydrate = [
     "leptos_i18n_build/hydrate",
     "dep:console_error_panic_hook",
     "dep:js-sys",
+    "dep:serde_json",
     "dep:wasm-bindgen",
     "dep:wasm-bindgen-futures",
     "dep:web-sys",
@@ -142,6 +144,7 @@ ssr = [
     "dep:thiserror",
     "dep:site_infrastructure",
     "dep:sk_search",
+    "dep:sk_media",
     "dep:sk_pdf",
     "dep:moka",
     "dep:serde_json",

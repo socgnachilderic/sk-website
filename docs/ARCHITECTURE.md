@@ -204,6 +204,18 @@ docs/
   de liste) est pur et testé : un document importé revient identique, donc
   une étude de cas s'ouvre et se modifie sans perte. Il enregistre seul ;
   publier copie le brouillon pour les lecteurs.
+- **Images dans un stockage objet (RustFS).** Une image choisie dans
+  l'éditeur part aussitôt au serveur (`/admin/media/images`, propriétaire
+  seul), qui la redresse selon l'appareil photo, la ramène à 1600 pixels de
+  large au plus et l'encode à nouveau (`packages/shared/media`, crate
+  `sk_media`) : JPEG pour une photo, PNG pour une capture ou ce qui a de la
+  transparence, le plus léger des deux. Rien du fichier d'origine ne survit
+  que ses pixels : ni lieu, ni date, ni appareil. Elle est rangée sous
+  l'empreinte de son contenu dans un bucket S3 (RustFS, comme GIPES et Maduka),
+  et le document ne garde que ce nom, sa taille et ses mots (description pour
+  qui ne la voit pas, légende). `/media/{nom}` la sert à tous, en cache
+  immuable : un nom ne désigne jamais d'autres octets. Les requêtes S3 sont
+  signées par `rusty-s3` et envoyées par `reqwest`, sans SDK.
 - **Ce que chacun voit, filtré au serveur.** Une étude de cas est publique,
   restreinte (les recruteurs connectés et le propriétaire) ou privée (le
   propriétaire seul : un brouillon) ; un titre de niveau 2 marqué
@@ -351,8 +363,9 @@ docs/
   JavaScript.
 - **Déploiement.** Une image Docker contient le serveur, le bundle et `sk-cli`.
   Sur le VPS, Docker Compose assemble Caddy (HTTPS automatique), le site,
-  PostgreSQL, les migrations avant chaque démarrage et une sauvegarde quotidienne
-  envoyée sur un stockage compatible S3. Chaque push sur `main` passe les
+  PostgreSQL, RustFS (les images), les migrations avant chaque démarrage et une
+  sauvegarde quotidienne de la base et des images envoyée sur un stockage
+  compatible S3. Chaque push sur `main` passe les
   vérifications, publie l'image et la déploie. Les fichiers du bundle portent
   l'empreinte de leur contenu et sont précompressés en brotli : le navigateur
   les garde un an.

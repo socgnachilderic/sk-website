@@ -1,0 +1,164 @@
+//! The name of an image a document shows.
+
+use std::fmt;
+use std::str::FromStr;
+
+use serde::{Deserialize, Serialize};
+
+/// An image's name, as the media store gives it: the start of the hash of
+/// its bytes, in lowercase hexadecimal, then its format, as in `3f9a….jpg`.
+/// A name never points at other bytes, so it can be cached for good; and
+/// no other name is read, so a document cannot reach another file.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(try_from = "String", into = "String")]
+pub struct ImageName(String);
+
+/// A name that is not an image's.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("`{0}` does not name an image")]
+pub struct InvalidImageName(pub String);
+
+/// What an image is kept as: JPEG for a photo, PNG for a screenshot, a
+/// flat drawing or anything with transparency.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ImageFormat {
+    Jpeg,
+    Png,
+}
+
+impl ImageFormat {
+    const ALL: [Self; 2] = [Self::Jpeg, Self::Png];
+
+    pub fn extension(self) -> &'static str {
+        match self {
+            Self::Jpeg => "jpg",
+            Self::Png => "png",
+        }
+    }
+
+    pub fn content_type(self) -> &'static str {
+        match self {
+            Self::Jpeg => "image/jpeg",
+            Self::Png => "image/png",
+        }
+    }
+}
+
+impl ImageName {
+    /// Hexadecimal digits of the hash kept in a name: 128 bits.
+    pub const DIGITS: usize = 32;
+
+    /// The name of an image of `format` whose hash starts with `hash`.
+    ///
+    /// # Errors
+    ///
+    /// [`InvalidImageName`] unless `hash` is [`Self::DIGITS`] lowercase
+    /// hexadecimal digits.
+    pub fn new(hash: &str, format: ImageFormat) -> Result<Self, InvalidImageName> {
+        format!("{hash}.{}", format.extension()).parse()
+    }
+
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    pub fn format(&self) -> ImageFormat {
+        // A name is checked lowercase when made or read.
+        match self.0.rsplit_once('.') {
+            Some((_, "png")) => ImageFormat::Png,
+            _ => ImageFormat::Jpeg,
+        }
+    }
+
+    /// What the image is, for the `Content-Type` it is served with.
+    pub fn content_type(&self) -> &'static str {
+        self.format().content_type()
+    }
+
+    /// The address it is served at on the site.
+    pub fn path(&self) -> String {
+        format!("/media/{}", self.0)
+    }
+}
+
+impl FromStr for ImageName {
+    type Err = InvalidImageName;
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        let valid = name.split_once('.').is_some_and(|(hash, extension)| {
+            hash.len() == Self::DIGITS
+                && hash
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+                && ImageFormat::ALL
+                    .iter()
+                    .any(|format| format.extension() == extension)
+        });
+        if valid {
+            Ok(Self(name.to_owned()))
+        } else {
+            Err(InvalidImageName(name.to_owned()))
+        }
+    }
+}
+
+impl TryFrom<String> for ImageName {
+    type Error = InvalidImageName;
+
+    fn try_from(name: String) -> Result<Self, Self::Error> {
+        name.parse()
+    }
+}
+
+impl From<ImageName> for String {
+    fn from(name: ImageName) -> Self {
+        name.0
+    }
+}
+
+impl fmt::Display for ImageName {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(&self.0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const HASH: &str = "0123456789abcdef0123456789abcdef";
+
+    #[test]
+    fn a_name_is_a_hash_and_a_format() {
+        let name = ImageName::new(HASH, ImageFormat::Png).expect("a valid hash");
+        assert_eq!(name.as_str(), format!("{HASH}.png"));
+        assert_eq!(name.content_type(), "image/png");
+        assert_eq!(name.path(), format!("/media/{HASH}.png"));
+        assert_eq!(name.as_str().parse(), Ok(name));
+        let photo = ImageName::new(HASH, ImageFormat::Jpeg).expect("a valid hash");
+        assert_eq!(photo.content_type(), "image/jpeg");
+    }
+
+    #[test]
+    fn anything_else_is_refused() {
+        for name in [
+            "",
+            "photo.jpg",
+            "../../secret.jpg",
+            "0123456789abcdef0123456789abcdef.svg",
+            "0123456789ABCDEF0123456789ABCDEF.jpg",
+            "0123456789abcdef0123456789abcdef",
+            "0123456789abcdef0123456789abcde.jpg",
+            "0123456789abcdef0123456789abcdef.jpg.png",
+        ] {
+            assert!(name.parse::<ImageName>().is_err(), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_stored_name_is_checked_when_read() {
+        let read = |json: &str| serde_json::from_str::<ImageName>(json);
+        assert!(read(&format!("\"{HASH}.jpg\"")).is_ok());
+        assert!(read("\"../etc/passwd\"").is_err());
+    }
+}

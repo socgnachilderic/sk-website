@@ -5735,6 +5735,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
+name = "rusty-s3"
+version = "0.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7c091b4ca9c4d51c1a959fa746cc74f5a612a2242070a4ae7b14e22b04c71f8c"
+dependencies = [
+ "hmac",
+ "jiff 1.1.1",
+ "percent-encoding",
+ "sha2 0.11.3",
+ "url",
+ "zeroize",
+]
+
+[[package]]
 name = "rustybuzz"
 version = "0.20.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6364,6 +6378,7 @@ dependencies = [
  "site_infrastructure",
  "sk_document",
  "sk_kernel",
+ "sk_media",
  "sk_pdf",
  "sk_search",
  "sqlx",
@@ -6400,6 +6415,24 @@ dependencies = [
  "thiserror 2.0.21",
  "unicode-normalization",
  "uuid",
+]
+
+[[package]]
+name = "sk_media"
+version = "0.1.0"
+dependencies = [
+ "image",
+ "reqwest",
+ "rustls",
+ "rusty-s3",
+ "sha2 0.10.9",
+ "sk_document",
+ "sk_kernel",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "uuid",
+ "webpki-roots",
 ]
 
 [[package]]

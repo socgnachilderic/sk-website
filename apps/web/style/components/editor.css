@@ -61,10 +61,10 @@
   }
   .editor-prose [contenteditable]:focus,
   .editor-prose textarea:focus,
-  .editor-prose .editor-figure:focus {
+  .editor-prose :is(.editor-figure, .editor-image):focus {
     box-shadow: -18px 0 0 -16px var(--accent);
   }
-  .editor-prose .editor-figure:focus {
+  .editor-prose :is(.editor-figure, .editor-image):focus {
     outline: 1px dashed var(--accent);
     outline-offset: 6px;
   }
@@ -144,6 +144,43 @@
     margin-top: 6px;
     font: 500 10.5px/1.4 var(--font-mono);
     color: var(--ink-2);
+  }
+  /* An image: its caption where the page shows it, its description under. */
+  .editor-image input {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    outline: none;
+  }
+  .editor-image input:focus {
+    box-shadow: 0 1px 0 var(--accent);
+  }
+  .editor-caption {
+    margin-top: 10px;
+    font: 500 11.5px/1.4 var(--font-mono);
+    text-align: center;
+  }
+  .editor-alt {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 8px;
+    font: 500 10.5px/1.4 var(--font-mono);
+    color: var(--ink-2);
+  }
+  .editor-alt input {
+    flex: 1;
+    font: inherit;
+  }
+  .editor-sending:not(:empty) {
+    margin-top: 8px;
+    font: 500 12px/1.4 var(--font-mono);
+    color: var(--ink-2);
+  }
+  .editor-sending.failed {
+    color: var(--accent-ink);
   }
   .editor-missing {
     font: 500 12px var(--font-mono);

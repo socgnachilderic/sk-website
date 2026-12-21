@@ -19,6 +19,17 @@ MAIL_IMAGE ?= maildev/maildev:latest
 MAIL_SMTP_PORT ?= 51025
 MAIL_WEB_PORT ?= 51080
 
+# Local media store: RustFS (S3) keeps the images of the documents; its
+# console is at http://localhost:$(MEDIA_CONSOLE_PORT) (user and password below).
+MEDIA_CONTAINER ?= sk-dev-media
+MEDIA_IMAGE ?= rustfs/rustfs:1.0.3
+MEDIA_VOLUME ?= sk_dev_media
+MEDIA_PORT ?= 59000
+MEDIA_CONSOLE_PORT ?= 59001
+MEDIA_KEY ?= sk-dev-media
+MEDIA_SECRET ?= sk-dev-media-secret
+MEDIA_BUCKET ?= sk-media
+
 # Low memory: two compiler jobs (cargo-leptos refuses `-j`).
 JOBS ?= 2
 CARGO := cargo
@@ -26,7 +37,9 @@ CLI := DATABASE_URL=$(DATABASE_URL) $(CARGO) run -q -j $(JOBS) -p sk-cli --
 
 CONTENT ?= content
 DEV_ENV := CARGO_BUILD_JOBS=$(JOBS) DATABASE_URL=$(DATABASE_URL) LEPTOS_HASH_FILES=false LOG_SIGN_IN_CODES=true \
-	SMTP_URL=smtp://127.0.0.1:$(MAIL_SMTP_PORT) MAIL_FROM="SKC <no-reply@localhost>"
+	SMTP_URL=smtp://127.0.0.1:$(MAIL_SMTP_PORT) MAIL_FROM="SKC <no-reply@localhost>" \
+	MEDIA_S3_ENDPOINT=http://127.0.0.1:$(MEDIA_PORT) MEDIA_S3_BUCKET=$(MEDIA_BUCKET) \
+	MEDIA_S3_ACCESS_KEY=$(MEDIA_KEY) MEDIA_S3_SECRET_KEY=$(MEDIA_SECRET)
 # An address nothing answers on: the site checks passwords itself.
 OFFLINE_IDP := IDP_ISSUER=http://127.0.0.1:9
 
@@ -50,9 +63,11 @@ help:
 	@echo "Development:"
 	@echo "  make dev                 Start the database, apply migrations, then the dev server (http://localhost:3100)"
 	@echo "  make dev-offline         Same, with passwords checked by the site instead of the identity provider"
-	@echo "  make down                Stop the dev server, the database and the mailbox"
+	@echo "  make down                Stop the dev server, the database, the mailbox and the media store"
 	@echo "  make mail                Start the local mailbox (maildev): emails at http://localhost:$(MAIL_WEB_PORT)"
 	@echo "  make mail-stop           Stop the local mailbox"
+	@echo "  make media               Start the local media store (RustFS, port $(MEDIA_PORT)): the documents' images"
+	@echo "  make media-stop          Stop the local media store"
 	@echo "  make db                  Start (or create) the local PostgreSQL ($(DB_CONTAINER), port $(DB_PORT), database $(DB_NAME))"
 	@echo "  make db-stop             Stop the local PostgreSQL"
 	@echo "  make psql                Open a SQL shell on the dev database"
@@ -91,11 +106,11 @@ help:
 # Development
 #
 
-.PHONY: dev dev-offline down dev-down up db db-stop psql mail mail-stop
-dev: db mail migrate
+.PHONY: dev dev-offline down dev-down up db db-stop psql mail mail-stop media media-stop
+dev: db mail media migrate
 	$(DEV_ENV) $(CARGO) leptos watch --split
 
-dev-offline: db mail migrate
+dev-offline: db mail media migrate
 	$(DEV_ENV) $(OFFLINE_IDP) $(CARGO) leptos watch --split
 
 down:
@@ -103,6 +118,7 @@ down:
 	-@pkill -f "[d]ebug/sk-web" || true
 	@$(MAKE) --no-print-directory db-stop
 	@$(MAKE) --no-print-directory mail-stop
+	@$(MAKE) --no-print-directory media-stop
 
 db:
 	@if ! docker container inspect $(DB_CONTAINER) >/dev/null 2>&1; then \
@@ -134,6 +150,22 @@ mail:
 
 mail-stop:
 	-@docker stop $(MAIL_CONTAINER) >/dev/null 2>&1 && echo "$(MAIL_CONTAINER) stopped" || true
+
+media:
+	@if ! docker container inspect $(MEDIA_CONTAINER) >/dev/null 2>&1; then \
+		echo "Creating $(MEDIA_CONTAINER)"; \
+		docker run -d --name $(MEDIA_CONTAINER) -p 127.0.0.1:$(MEDIA_PORT):9000 \
+			-p 127.0.0.1:$(MEDIA_CONSOLE_PORT):9001 -e RUSTFS_CONSOLE_ENABLE=true \
+			-e RUSTFS_ACCESS_KEY=$(MEDIA_KEY) -e RUSTFS_SECRET_KEY=$(MEDIA_SECRET) \
+			-v $(MEDIA_VOLUME):/data $(MEDIA_IMAGE) >/dev/null; \
+	elif [ "$$(docker inspect -f '{{.State.Running}}' $(MEDIA_CONTAINER))" != true ]; then \
+		docker start $(MEDIA_CONTAINER) >/dev/null; \
+	fi
+	@until curl -sf http://127.0.0.1:$(MEDIA_PORT)/health >/dev/null; do sleep 1; done
+	@echo "Media store ready: http://127.0.0.1:$(MEDIA_PORT) (console http://localhost:$(MEDIA_CONSOLE_PORT))"
+
+media-stop:
+	-@docker stop $(MEDIA_CONTAINER) >/dev/null 2>&1 && echo "$(MEDIA_CONTAINER) stopped" || true
 
 psql: db
 	docker exec -it $(DB_CONTAINER) psql -U postgres -d $(DB_NAME)

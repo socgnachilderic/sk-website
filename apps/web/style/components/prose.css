@@ -92,6 +92,26 @@
     color: var(--ink-2);
   }
 
+  /* An image of the media store: as wide as the text at most, its place
+     kept by its size before it arrives. */
+  .picture {
+    margin-block: 2em;
+  }
+  .picture img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  .picture figcaption {
+    margin-top: 10px;
+    font: 500 11.5px/1.4 var(--font-mono);
+    color: var(--ink-2);
+    text-align: center;
+  }
+
   /* Code, coloured by the server; the colours follow the theme. */
   .code-block {
     overflow-x: auto;

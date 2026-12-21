@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 use sk_kernel::{Actor, Visibility};
 
-use crate::DocumentError;
+use crate::{DocumentError, ImageName};
 
 /// Text within a block, with its emphasis and links.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -81,6 +81,15 @@ pub enum Block {
         diagram: String,
         alt: String,
         caption: Option<String>,
+    },
+    /// An image kept by the media store, by name, with its size in pixels
+    /// so the page keeps its place before it arrives.
+    Image {
+        image: ImageName,
+        alt: String,
+        caption: Option<String>,
+        width: u32,
+        height: u32,
     },
     Quote {
         children: Vec<Inline>,

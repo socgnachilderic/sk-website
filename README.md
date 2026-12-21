@@ -30,8 +30,8 @@ apps/cli/geonames/fetch.sh             # villes GeoNames (environ 12 Mo, une foi
 DATABASE_URL=postgres://postgres:test@127.0.0.1:55432/sk_setup cargo run -p sk-cli -- import-cities \
   --cities apps/cli/geonames/data/cities5000.txt \
   --regions apps/cli/geonames/data/admin1CodesASCII.txt
-make dev                               # base, boîte mail, migrations puis serveur de développement
-make down                              # arrête le serveur, la base et la boîte mail
+make dev                               # base, boîte mail, stockage des images, migrations puis serveur de développement
+make down                              # arrête le serveur, la base, la boîte mail et le stockage des images
 ```
 
 `make dev-offline` lance le serveur sans le fournisseur d'identité : le site
@@ -48,7 +48,9 @@ démarre aussi une boîte mail locale (maildev, conteneur `sk-dev-mail`) : les
 codes, les invitations et les liens de connexion y arrivent, lisibles sur
 <http://localhost:51080>, et rien ne sort de la machine. En production,
 `SMTP_URL` et `MAIL_FROM` les envoient. Le mot de passe se définit depuis le
-compte.
+compte. Les images des articles vont dans un RustFS local (conteneur
+`sk-dev-media`, port 59000, console sur <http://localhost:59001>), que
+`make dev` démarre et dont il passe les clés au site.
 
 Avec `IDP_TYPE=casdoor` et les réglages `IDP_*` de `.env.example`, Casdoor
 vérifie d'abord les mots de passe et les codes, et le compte du site est lié à
@@ -121,7 +123,8 @@ Mise en place, une seule fois :
 1. Faire pointer le domaine (et `www`) vers le VPS, ouvrir les ports 80 et 443.
 2. Sur le VPS, copier le dossier `deploy/` dans `/srv/sk-website/deploy`, puis
    `cp .env.example .env` et le remplir : domaine, mots de passe PostgreSQL,
-   stockage S3 des sauvegardes.
+   clés du stockage des images (RustFS, qui tourne sur le VPS ; le site crée
+   son bucket), stockage S3 des sauvegardes.
 3. `docker compose up -d` : Caddy obtient le certificat HTTPS, les migrations
    s'appliquent, le site démarre. Enregistrer ensuite le propriétaire à partir
    d'un `sk-config.yaml` (même format que `sk-config-example.yaml`) :
@@ -143,7 +146,9 @@ Mise en place, une seule fois :
    (`ssh-keyscan <hôte>`).
 
 Sauvegardes : le service `backup` envoie chaque nuit, à 2 h 30 UTC, un export
-de la base sur le stockage S3 et garde 30 jours d'historique. Pour restaurer
+de la base sur le stockage S3 et garde 30 jours d'historique ; il y copie aussi
+les images qui n'y sont pas encore (nommées d'après leur contenu, elles ne
+changent jamais). Restaurer remet la base, puis les images. Pour restaurer
 (le service `web` arrêté) :
 
 ```bash

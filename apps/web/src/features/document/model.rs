@@ -29,6 +29,14 @@ pub(crate) enum BlockView {
         alt: String,
         caption: Option<String>,
     },
+    /// An image of the media store, served by the site.
+    Image {
+        src: String,
+        alt: String,
+        caption: Option<String>,
+        width: u32,
+        height: u32,
+    },
     Quote(Vec<Inline>),
 }
 

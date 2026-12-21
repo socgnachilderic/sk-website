@@ -9,7 +9,7 @@ use sk_kernel::Visibility;
 use super::dom;
 use super::keys::{on_code_key, on_figure_key, on_text_key};
 use super::model::{
-    Content, EditBlock, Shortcut, TextKind, inline_html, safe_links, shortcut, split,
+    Content, EditBlock, Picture, Shortcut, TextKind, inline_html, safe_links, shortcut, split,
 };
 use super::state::{Editing, Menu, Turn};
 use crate::i18n::{t_string, use_i18n};
@@ -33,6 +33,7 @@ pub(super) fn BlockView(block: EditBlock) -> impl IntoView {
             alt,
             caption,
         } => view! { <FigureBlock id=block.id diagram alt caption /> }.into_any(),
+        Content::Image(picture) => view! { <ImageBlock id=block.id picture /> }.into_any(),
     }
 }
 
@@ -232,6 +233,69 @@ fn FigureBlock(id: u32, diagram: String, alt: String, caption: Option<String>) -
             }}
             {caption.map(|caption| view! { <figcaption>{caption}</figcaption> })}
             <span class="editor-figure-note">{move || t_string!(i18n, editor.figure_note)}</span>
+        </figure>
+    }
+}
+
+/// An image as the published page shows it, with the words that go with
+/// it: a caption under it and, for readers who cannot see it, a text
+/// alternative. On the image itself, the keys of a drawing apply.
+#[component]
+fn ImageBlock(id: u32, picture: Picture) -> impl IntoView {
+    let i18n = use_i18n();
+    let editing = expect_context::<Editing>();
+    let Picture {
+        image,
+        alt,
+        caption,
+        width,
+        height,
+    } = picture;
+    let shown_alt = RwSignal::new(alt.clone());
+    // Enter in a field goes on writing after the image.
+    let field_key = move |event: leptos::ev::KeyboardEvent| {
+        if event.key() == "Enter" && !event.is_composing() {
+            event.prevent_default();
+            editing.add_after(id, Vec::new());
+        }
+    };
+    view! {
+        <figure
+            class="picture editor-image"
+            data-block=id.to_string()
+            tabindex="0"
+            on:keydown=move |event| {
+                // Keys typed in its fields are theirs.
+                if event.target() == event.current_target() {
+                    on_figure_key(editing, id, &event);
+                }
+            }
+            on:focus=move |_| editing.current.set(Some(id))
+        >
+            <img src=image.path() alt=move || shown_alt.get() width=width height=height />
+            <input
+                class="editor-caption"
+                aria-label=move || t_string!(i18n, editor.image_caption)
+                placeholder=move || t_string!(i18n, editor.image_caption)
+                value=caption.unwrap_or_default()
+                on:input=move |event| editing.keep_picture(id, None, Some(event_target_value(&event)))
+                on:keydown=field_key
+                on:focus=move |_| editing.current.set(Some(id))
+            />
+            <label class="editor-alt">
+                <span>{move || t_string!(i18n, editor.image_alt)}</span>
+                <input
+                    placeholder=move || t_string!(i18n, editor.image_alt_hint)
+                    value=alt
+                    on:input=move |event| {
+                        let alt = event_target_value(&event);
+                        shown_alt.set(alt.clone());
+                        editing.keep_picture(id, Some(alt), None);
+                    }
+                    on:keydown=field_key
+                    on:focus=move |_| editing.current.set(Some(id))
+                />
+            </label>
         </figure>
     }
 }

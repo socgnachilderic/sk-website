@@ -42,6 +42,19 @@ pub(crate) fn shown_blocks(
                     alt: alt.clone(),
                     caption: caption.clone(),
                 },
+                Block::Image {
+                    image,
+                    alt,
+                    caption,
+                    width,
+                    height,
+                } => BlockView::Image {
+                    src: image.path(),
+                    alt: alt.clone(),
+                    caption: caption.clone(),
+                    width: *width,
+                    height: *height,
+                },
                 Block::Quote { children } => BlockView::Quote(children.clone()),
             })
         })

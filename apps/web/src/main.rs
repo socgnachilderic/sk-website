@@ -4,7 +4,7 @@ use anyhow::Context;
 use leptos::prelude::*;
 use sk_web::server::{
     AppState, SiteConfig, deliveries_from_env, identity_provider_from_env,
-    listen_for_content_changes, logging, router,
+    listen_for_content_changes, logging, media_from_env, router,
 };
 use sqlx::PgPool;
 
@@ -25,13 +25,14 @@ async fn main() -> anyhow::Result<()> {
     );
     let deliveries = deliveries_from_env(&site)?;
     let provider = identity_provider_from_env()?;
+    let media = media_from_env().await?;
 
     let database_url = std::env::var("DATABASE_URL").context("DATABASE_URL must be set")?;
     let pool = PgPool::connect(&database_url)
         .await
         .context("cannot connect to the database")?;
 
-    let state = AppState::new(pool.clone(), site, deliveries, provider)?;
+    let state = AppState::new(pool.clone(), site, deliveries, provider, media)?;
     // `sk-cli` announces what it imports: the cache forgets it.
     tokio::spawn(listen_for_content_changes(pool, state.cache()));
     let app = router(state, leptos_options);

@@ -46,9 +46,11 @@ use site_application::queries::{
 use site_infrastructure::postgres::{
     PgNotablePostRepository, PgQuoteRepository, PgReadingRepository,
 };
+use sk_media::s3::S3Store;
 use sk_search::PgSearchIndex;
 use sqlx::PgPool;
 
+use super::media::Media;
 use super::projects::PortfolioProjects;
 use super::readers::InvitedReaders;
 use super::{Deliveries, SiteConfig};
@@ -128,6 +130,8 @@ pub struct AppState {
     /// The recruiters and companies the invitation form suggests.
     pub(crate) directory: Arc<DirectoryQueryHandler<Accounts, Invitations, PgSearchIndex>>,
     pub(crate) file_recruiter: Arc<DirectoryCommandHandler<Accounts, Invitations, PgSearchIndex>>,
+    /// The documents' images, when a media store is set.
+    pub(crate) media: Option<Arc<Media>>,
     /// What the public pages read again and again, kept between requests.
     pub(crate) cache: ReadCache,
     site: SiteConfig,
@@ -147,6 +151,7 @@ impl AppState {
         site: SiteConfig,
         deliveries: Deliveries,
         provider: ConfiguredProvider,
+        media: Option<S3Store>,
     ) -> Result<Self, InvalidRelyingParty> {
         let Deliveries { codes, links } = deliveries;
         let accounts = Arc::new(PgAccountRepository::new(pool.clone()));
@@ -280,6 +285,7 @@ impl AppState {
             blog,
             blog_desk,
             blog_writer,
+            media: media.map(|store| Arc::new(Media::new(store))),
             cache,
             site,
         })

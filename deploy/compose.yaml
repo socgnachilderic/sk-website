@@ -1,5 +1,6 @@
 # Production on the VPS: Caddy (automatic HTTPS) in front of the site,
-# PostgreSQL, migrations before each start, and a daily off-site backup.
+# PostgreSQL, the media store (RustFS, the documents' images), migrations
+# before each start, and a daily off-site backup of the database and images.
 # Settings come from deploy/.env (see .env.example in this folder).
 name: sk-website
 
@@ -52,9 +53,16 @@ services:
       IDP_ORGANIZATION: ${IDP_ORGANIZATION:-}
       IDP_APPLICATION: ${IDP_APPLICATION:-}
       IDP_CALLBACK_URL: ${IDP_CALLBACK_URL:-}
+      # The documents' images, kept by the media store below.
+      MEDIA_S3_ENDPOINT: http://media:9000
+      MEDIA_S3_BUCKET: ${MEDIA_S3_BUCKET:-sk-media}
+      MEDIA_S3_ACCESS_KEY: ${MEDIA_S3_ACCESS_KEY:?}
+      MEDIA_S3_SECRET_KEY: ${MEDIA_S3_SECRET_KEY:?}
     depends_on:
       migrate:
         condition: service_completed_successfully
+      media:
+        condition: service_started
 
   migrate:
     image: ${WEB_IMAGE:-ghcr.io/socgnachilderic/sk-website:latest}
@@ -82,6 +90,26 @@ services:
       timeout: 5s
       retries: 12
 
+  # S3 storage for the images, reached by the site only (no port opened);
+  # the site creates its bucket.
+  media:
+    image: rustfs/rustfs:1.0.3
+    logging: *logging
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    environment:
+      RUSTFS_ACCESS_KEY: ${MEDIA_S3_ACCESS_KEY:?}
+      RUSTFS_SECRET_KEY: ${MEDIA_S3_SECRET_KEY:?}
+    volumes:
+      - media_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
   backup:
     build: ./backup
     logging: *logging
@@ -99,11 +127,21 @@ services:
       RCLONE_CONFIG_OFFSITE_REGION: ${BACKUP_S3_REGION:-}
       RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID:?}
       RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY:?}
+      # The images are copied off site too, from the media store.
+      BACKUP_MEDIA_BUCKET: ${MEDIA_S3_BUCKET:-sk-media}
+      RCLONE_CONFIG_MEDIA_TYPE: s3
+      RCLONE_CONFIG_MEDIA_PROVIDER: Other
+      RCLONE_CONFIG_MEDIA_ENDPOINT: http://media:9000
+      RCLONE_CONFIG_MEDIA_ACCESS_KEY_ID: ${MEDIA_S3_ACCESS_KEY:?}
+      RCLONE_CONFIG_MEDIA_SECRET_ACCESS_KEY: ${MEDIA_S3_SECRET_KEY:?}
     depends_on:
       postgres:
         condition: service_healthy
+      media:
+        condition: service_started
 
 volumes:
   caddy_data:
   caddy_config:
   postgres_data:
+  media_data:

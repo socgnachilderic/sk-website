@@ -3,7 +3,7 @@
 //! paragraph; saving puts consecutive items back into one list. Every block
 //! has an identifier that lives as long as its element on screen.
 
-use sk_document::{Block, Document, DocumentError, Inline};
+use sk_document::{Block, Document, DocumentError, ImageName, Inline};
 use sk_kernel::Visibility;
 
 /// What a block of text is.
@@ -40,6 +40,19 @@ pub(crate) enum Content {
         alt: String,
         caption: Option<String>,
     },
+    /// An image the owner sent: its text alternative and caption are
+    /// written here.
+    Image(Picture),
+}
+
+/// An image of the media store, as a block shows it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Picture {
+    pub(crate) image: ImageName,
+    pub(crate) alt: String,
+    pub(crate) caption: Option<String>,
+    pub(crate) width: u32,
+    pub(crate) height: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -154,6 +167,22 @@ pub(crate) fn blocks_of(document: &Document, ids: &mut Ids) -> Vec<EditBlock> {
                     caption: caption.clone(),
                 },
             }),
+            Block::Image {
+                image,
+                alt,
+                caption,
+                width,
+                height,
+            } => blocks.push(EditBlock {
+                id: ids.next(),
+                content: Content::Image(Picture {
+                    image: image.clone(),
+                    alt: alt.clone(),
+                    caption: caption.clone(),
+                    width: *width,
+                    height: *height,
+                }),
+            }),
         }
     }
     if blocks.is_empty() {
@@ -223,6 +252,18 @@ pub(crate) fn document_of(blocks: &[EditBlock]) -> Result<Document, DocumentErro
                 diagram: diagram.clone(),
                 alt: alt.clone(),
                 caption: caption.clone(),
+            }),
+            Content::Image(picture) => written.push(Block::Image {
+                image: picture.image.clone(),
+                alt: picture.alt.trim().to_owned(),
+                caption: picture
+                    .caption
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|caption| !caption.is_empty())
+                    .map(str::to_owned),
+                width: picture.width,
+                height: picture.height,
             }),
         }
     }
@@ -568,6 +609,39 @@ mod tests {
 
             assert_eq!(document_of(&blocks).expect("still a document"), document);
         }
+    }
+
+    #[test]
+    fn an_image_comes_back_with_its_words_trimmed() {
+        let image: ImageName = "0123456789abcdef0123456789abcdef.jpg"
+            .parse()
+            .expect("an image's name");
+        let document = Document::new(vec![Block::Image {
+            image: image.clone(),
+            alt: "A whiteboard".to_owned(),
+            caption: Some("The first sketch".to_owned()),
+            width: 1600,
+            height: 900,
+        }])
+        .expect("a document");
+        let mut blocks = blocks_of(&document, &mut Ids::default());
+        assert_eq!(document_of(&blocks).expect("still a document"), document);
+
+        let Content::Image(picture) = &mut blocks[0].content else {
+            panic!("an image block");
+        };
+        picture.alt = "  A whiteboard ".to_owned();
+        picture.caption = Some("   ".to_owned());
+        assert_eq!(
+            document_of(&blocks).expect("a document").blocks(),
+            [Block::Image {
+                image,
+                alt: "A whiteboard".to_owned(),
+                caption: None,
+                width: 1600,
+                height: 900,
+            }]
+        );
     }
 
     #[test]

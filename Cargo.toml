@@ -9,6 +9,8 @@ members = [
     "packages/shared/pdf",
     # Search: the search port's adapters (PostgreSQL now, Meilisearch later)
     "packages/shared/search",
+    # Media: the documents' images, made fit for the web and kept in object storage
+    "packages/shared/media",
 
     # Identity bounded context
     "packages/bc/identity/domain",
@@ -56,6 +58,7 @@ sk_kernel = { path = "packages/shared/kernel" }
 sk_document = { path = "packages/shared/document" }
 sk_pdf = { path = "packages/shared/pdf" }
 sk_search = { path = "packages/shared/search" }
+sk_media = { path = "packages/shared/media" }
 identity_domain = { path = "packages/bc/identity/domain" }
 identity_application = { path = "packages/bc/identity/application" }
 identity_infrastructure = { path = "packages/bc/identity/infrastructure" }
@@ -108,6 +111,10 @@ webpki-roots = "1.0.12"
 keshvar = { version = "0.7.0", features = ["emojis", "translations"] }
 phonenumber = "0.3.10"
 unicode-normalization = "0.1.26"
+# The documents' images: decoded, turned upright, resized and encoded again
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
+# S3 requests signed without an SDK, sent with reqwest (RustFS)
+rusty-s3 = { version = "0.12.0", default-features = false, features = ["rustcrypto"] }
 pulldown-cmark = { version = "0.13", default-features = false }
 syntect = { version = "5.3", default-features = false, features = ["default-fancy"] }
 # Typesetting of the presentations as PDF, on the server

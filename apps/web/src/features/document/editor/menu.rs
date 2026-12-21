@@ -5,7 +5,7 @@ use leptos::prelude::*;
 use sk_kernel::{Visibility, search_key};
 
 use super::dom;
-use super::model::{TextKind, split};
+use super::model::{TextKind, inline_html, split};
 use super::state::{Editing, Menu, Turn};
 use crate::i18n::{Locale, td_string, use_i18n};
 
@@ -33,6 +33,7 @@ impl Choice {
             }
             Turn::Text(TextKind::Quote) => td_string!(locale, editor.blocks.quote),
             Turn::Code => td_string!(locale, editor.blocks.code),
+            Turn::Image => td_string!(locale, editor.blocks.image),
             Turn::Kept(Visibility::Public) => td_string!(locale, editor.blocks.kept_public),
             Turn::Kept(Visibility::Restricted) => td_string!(locale, editor.blocks.kept_restricted),
             Turn::Kept(Visibility::Private) => td_string!(locale, editor.blocks.kept_private),
@@ -80,6 +81,10 @@ pub(super) fn choices(kind: Option<TextKind>, query: &str) -> Vec<Choice> {
             turn: Turn::Code,
             hint: "```",
         },
+        Choice {
+            turn: Turn::Image,
+            hint: "",
+        },
     ];
     if let Some(TextKind::Heading { level: 2, .. }) = kind {
         all.extend(
@@ -125,6 +130,16 @@ pub(super) fn choose(editing: Editing, menu: &Menu, kind: Option<TextKind>, inde
     } else {
         inlines
     };
+    if choice.turn == Turn::Image {
+        if menu.typed {
+            if let Some(element) = dom::block_element(menu.block) {
+                element.set_inner_html(&inline_html(&inlines));
+            }
+            editing.keep_inlines(menu.block, inlines);
+        }
+        editing.pick_image(menu.block);
+        return;
+    }
     editing.turn(menu.block, choice.turn, &inlines);
 }
 

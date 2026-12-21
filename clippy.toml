@@ -1,2 +1,2 @@
 # Proper names the documentation writes without backticks.
-doc-valid-idents = ["GeoNames", ".."]
+doc-valid-idents = ["GeoNames", "RustFS", ".."]

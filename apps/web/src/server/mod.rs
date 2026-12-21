@@ -10,6 +10,7 @@ mod entry_link;
 pub(crate) mod highlight;
 mod identity_provider;
 pub mod logging;
+mod media;
 pub(crate) mod owner;
 mod pdf;
 mod projects;
@@ -20,18 +21,21 @@ pub(crate) mod session;
 mod state;
 
 use axum::Router;
+use axum::extract::DefaultBodyLimit;
 use axum::middleware;
-use axum::routing::get;
+use axum::routing::{get, post};
 use leptos::prelude::*;
 use leptos_axum::{LeptosRoutes, file_and_error_handler_with_context, generate_route_list};
 use tower_http::compression::CompressionLayer;
 use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer};
 
 use crate::app::{App, shell};
+use crate::features::document::editor::upload::UPLOAD_PATH;
 use caching::CachePolicy;
 pub use config::{InvalidOrigin, SiteConfig};
 pub use delivery::{Deliveries, InvalidDelivery, deliveries_from_env};
 pub use identity_provider::{InvalidProvider, identity_provider_from_env};
+pub use media::{InvalidMedia, media_from_env};
 pub use read_cache::{ReadCache, listen as listen_for_content_changes};
 pub use state::AppState;
 
@@ -46,6 +50,8 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
     let link_state = state.clone();
     let entry_state = state.clone();
     let pdf_state = state.clone();
+    let image_state = state.clone();
+    let upload_state = state.clone();
     let origin = state.site().origin().to_owned();
     let sitemap_state = state.clone();
     let policy = CachePolicy {
@@ -69,6 +75,15 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
         .route(
             "/presentation/{id}/pdf",
             get(move |id, headers| pdf::download(pdf_state.clone(), id, headers)),
+        )
+        .route(
+            "/media/{name}",
+            get(move |name| media::serve(image_state.clone(), name)),
+        )
+        .route(
+            UPLOAD_PATH,
+            post(move |headers, body| media::upload(upload_state.clone(), headers, body))
+                .layer(DefaultBodyLimit::max(media::UPLOAD_LIMIT)),
         )
         .route(
             "/auth/link/{secret}",

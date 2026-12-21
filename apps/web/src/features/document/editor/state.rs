@@ -5,7 +5,10 @@ use leptos::prelude::*;
 use sk_document::{Document, DocumentError, Inline};
 use sk_kernel::Visibility;
 
-use super::model::{Content, EditBlock, Ids, TextKind, blocks_of, document_of, split, text_len};
+use super::model::{
+    Content, EditBlock, Ids, Picture, TextKind, blocks_of, document_of, split, text_len,
+};
+use super::upload::UploadFailure;
 
 /// Where the caret goes once the blocks are drawn: a block, and the
 /// selection in it, in characters.
@@ -23,6 +26,8 @@ pub(crate) enum Turn {
     Code,
     /// A section title keeps its section from some readers.
     Kept(Visibility),
+    /// An image the owner picks, in place of an empty block or after it.
+    Image,
     Remove,
 }
 
@@ -62,6 +67,20 @@ pub(crate) struct Editing {
     pub(crate) current: RwSignal<Option<u32>>,
     /// The drawings that come with the document, by name: their SVG.
     pub(crate) drawings: StoredValue<Vec<(String, String)>>,
+    /// The hidden field the owner picks an image with.
+    pub(crate) picker: NodeRef<leptos::html::Input>,
+    /// Where the image being picked goes: the block it was asked from.
+    pub(crate) picking: RwSignal<Option<u32>>,
+    pub(crate) sending: RwSignal<Sending>,
+}
+
+/// Where an image on its way to the server stands.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(crate) enum Sending {
+    #[default]
+    Idle,
+    Busy,
+    Failed(UploadFailure),
 }
 
 impl Editing {
@@ -77,6 +96,9 @@ impl Editing {
             linking: RwSignal::new(None),
             current: RwSignal::new(None),
             drawings: StoredValue::new(drawings),
+            picker: NodeRef::new(),
+            picking: RwSignal::new(None),
+            sending: RwSignal::new(Sending::Idle),
         }
     }
 
@@ -181,6 +203,67 @@ impl Editing {
         self.changed();
     }
 
+    /// Keeps the text alternative or the caption of the image `id`.
+    pub(crate) fn keep_picture(&self, id: u32, alt: Option<String>, caption: Option<String>) {
+        self.blocks.update(|blocks| {
+            if let Some(EditBlock {
+                content: Content::Image(picture),
+                ..
+            }) = blocks.iter_mut().find(|block| block.id == id)
+            {
+                if let Some(alt) = alt {
+                    picture.alt = alt;
+                }
+                if let Some(caption) = caption {
+                    picture.caption = Some(caption);
+                }
+            }
+        });
+        self.changed();
+    }
+
+    /// Opens the file chooser for an image that goes at block `id`.
+    pub(crate) fn pick_image(&self, id: u32) {
+        self.picking.set(Some(id));
+        if let Some(input) = self.picker.get_untracked() {
+            super::upload::pick(&input);
+        }
+    }
+
+    /// Shows `picture` in place of block `at` when it is an empty
+    /// paragraph, else after it; the focus goes to it, for its words.
+    pub(crate) fn put_picture(&self, at: Option<u32>, picture: Picture) {
+        let new = self.next_id();
+        let image = EditBlock {
+            id: new,
+            content: Content::Image(picture),
+        };
+        let caret = Some(Caret {
+            block: new,
+            start: 0,
+            end: 0,
+        });
+        let target = at
+            .and_then(|id| self.block(id))
+            .or_else(|| self.blocks.with_untracked(|blocks| blocks.last().cloned()));
+        match target {
+            Some(block)
+                if block.text_kind() == Some(TextKind::Paragraph) && block.inlines().is_empty() =>
+            {
+                self.replace(block.id, vec![image], caret);
+            }
+            Some(block) => {
+                let kept = block.clone();
+                self.replace(block.id, vec![kept, image], caret);
+            }
+            None => {
+                self.blocks.set(vec![image]);
+                self.caret.set(caret);
+                self.changed();
+            }
+        }
+    }
+
     /// Puts `with` in place of block `id`, then the caret where `caret` says.
     fn replace(&self, id: u32, with: Vec<EditBlock>, caret: Option<Caret>) {
         self.blocks.update(|blocks| {
@@ -270,6 +353,8 @@ impl Editing {
         let text = Inline::plain(inlines);
         let new = self.next_id();
         let (with, caret) = match turn {
+            // An image comes from the file chooser, not from a block.
+            Turn::Image => return,
             Turn::Remove => {
                 let target = self
                     .neighbour(id, -1)

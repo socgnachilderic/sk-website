@@ -23,8 +23,9 @@ impl CachePolicy {
     fn for_path(self, path: &str) -> Option<&'static str> {
         if path.starts_with("/pkg/") {
             self.hashed_bundle.then_some(FOREVER)
-        } else if path.starts_with("/character/") {
-            // Always hashed: `apps/web/character/build.sh` names them.
+        } else if path.starts_with("/character/") || path.starts_with("/media/") {
+            // Always hashed: `apps/web/character/build.sh` names the
+            // character's files, the media store its images.
             Some(FOREVER)
         } else if path.starts_with("/fonts/") {
             Some(A_MONTH)
@@ -73,12 +74,16 @@ mod tests {
     }
 
     #[test]
-    fn the_character_is_always_immutable() {
+    fn the_character_and_the_images_are_always_immutable() {
         let plain = CachePolicy {
             hashed_bundle: false,
         };
         assert_eq!(
             plain.for_path("/character/character.0a1b2c3d.glb"),
+            Some(FOREVER)
+        );
+        assert_eq!(
+            plain.for_path("/media/0123456789abcdef0123456789abcdef.jpg"),
             Some(FOREVER)
         );
     }
