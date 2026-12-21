@@ -13,7 +13,7 @@ use blog_domain::{Article, ArticleRepository, Draft, Language, Topic, TopicRepos
 use chrono::{DateTime, Utc};
 use sk_kernel::{Actor, Grant};
 
-pub use editing::{EditArticle, OwnerArticles};
+pub use editing::{EditArticle, OwnerArticles, OwnerTopics};
 pub use featured_articles::FeaturedArticles;
 pub use get_article::GetArticle;
 pub use list_articles::ListArticles;

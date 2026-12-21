@@ -8,7 +8,7 @@ use uuid::Uuid;
 
 use super::BlogQueryHandler;
 use crate::BlogError;
-use crate::dto::{ArticleLine, EditableArticle, EditableVersion, LineVersion};
+use crate::dto::{ArticleLine, EditableArticle, EditableVersion, LineVersion, OwnerTopic};
 
 /// Every article, drafts included, the latest written first: the owner's.
 #[derive(Debug, Clone)]
@@ -21,6 +21,12 @@ pub struct OwnerArticles {
 pub struct EditArticle {
     pub actor: Actor,
     pub id: Uuid,
+}
+
+/// Every topic, in the owner's order, with the articles filed under each.
+#[derive(Debug, Clone)]
+pub struct OwnerTopics {
+    pub actor: Actor,
 }
 
 fn published(version: &Version) -> Option<DateTime<Utc>> {
@@ -85,6 +91,33 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<EditArticle> for BlogQ
             topics: article.topics().to_vec(),
             featured: article.is_featured(),
         }))
+    }
+}
+
+impl<R: ArticleRepository + TopicRepository> QueryHandler<OwnerTopics> for BlogQueryHandler<R> {
+    type Output = Vec<OwnerTopic>;
+    type Error = BlogError;
+
+    async fn handle(&self, query: OwnerTopics) -> Result<Vec<OwnerTopic>, BlogError> {
+        query.actor.require(Grant::Owner)?;
+        let articles = self.blog.all().await?;
+        Ok(self
+            .blog
+            .topics()
+            .await?
+            .into_iter()
+            .map(|topic| OwnerTopic {
+                articles: articles
+                    .iter()
+                    .filter(|article| article.topics().contains(topic.slug()))
+                    .count(),
+                names: topic
+                    .names()
+                    .map(|(language, name)| (language, name.to_owned()))
+                    .collect(),
+                slug: topic.slug().clone(),
+            })
+            .collect())
     }
 }
 

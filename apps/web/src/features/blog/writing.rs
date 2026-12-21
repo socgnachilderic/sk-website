@@ -11,6 +11,7 @@ use leptos::prelude::*;
 use serde::{Deserialize, Serialize};
 use sk_document::Document;
 
+use crate::features::listing::{ListQuery, Listing};
 use crate::shared::i18n::{Date, Moment};
 
 /// Where one language of an article stands.
@@ -34,6 +35,8 @@ pub(crate) struct ArticleLineView {
     pub(crate) languages: Vec<(String, Standing)>,
     pub(crate) written: Moment,
     pub(crate) featured: bool,
+    /// The names of its topics, in the language asked.
+    pub(crate) topics: Vec<String>,
 }
 
 /// One language of an article, as the editor opens it.
@@ -53,6 +56,9 @@ pub(crate) struct VersionView {
 pub(crate) struct ArticleEditorView {
     pub(crate) id: String,
     pub(crate) versions: Vec<VersionView>,
+    /// The slugs of its topics, in its order.
+    pub(crate) topics: Vec<String>,
+    pub(crate) featured: bool,
 }
 
 /// What saving a draft settled: the address of the version.
@@ -72,7 +78,7 @@ fn standing(published: bool, changed: bool) -> Standing {
 
 /// Maps a refused or failed use case to the answer the browser gets.
 #[cfg(feature = "ssr")]
-fn failure(error: blog_application::BlogError, doing: &'static str) -> ServerFnError {
+pub(super) fn failure(error: blog_application::BlogError, doing: &'static str) -> ServerFnError {
     use blog_application::BlogError;
 
     use crate::server::session;
@@ -96,46 +102,55 @@ fn failure(error: blog_application::BlogError, doing: &'static str) -> ServerFnE
 }
 
 #[cfg(feature = "ssr")]
-fn language(code: &str) -> Result<sk_kernel::Language, ServerFnError> {
+pub(super) fn language(code: &str) -> Result<sk_kernel::Language, ServerFnError> {
     code.parse()
         .map_err(|error: sk_kernel::UnknownLanguage| ServerFnError::new(error.to_string()))
 }
 
 #[cfg(feature = "ssr")]
-fn article_id(id: &str) -> Result<uuid::Uuid, ServerFnError> {
+pub(super) fn article_id(id: &str) -> Result<uuid::Uuid, ServerFnError> {
     id.parse()
         .map_err(|_| ServerFnError::new("not an article's identifier"))
 }
 
 /// Readers' pages and the owner's previews forget what they kept.
 #[cfg(feature = "ssr")]
-fn forget() -> Result<(), ServerFnError> {
+pub(super) fn forget() -> Result<(), ServerFnError> {
     crate::server::session::app_state()?
         .cache
         .forget(sk_kernel::ContentTopic::Blog);
     Ok(())
 }
 
-/// Every article, drafts included, the latest written first, titled in
-/// `language` when they are told in it.
-#[server]
-pub(crate) async fn list_owner_articles(
+/// A page of the owner's articles, drafts included, titled in `language`
+/// when they are told in it, filtered and sorted as `query` asks.
+// JSON carries the query as one value.
+#[server(input = leptos::server_fn::codec::Json)]
+pub(crate) async fn list_article_lines(
     language: String,
-) -> Result<Vec<ArticleLineView>, ServerFnError> {
-    use blog_application::queries::OwnerArticles;
-    use sk_kernel::QueryHandler;
+    query: ListQuery,
+) -> Result<Listing<ArticleLineView>, ServerFnError> {
+    use blog_application::queries::{OwnerArticles, OwnerTopics};
+    use sk_kernel::{PageRequest, QueryHandler};
 
+    use super::listing::RULES;
     use crate::server::session::{actor, app_state};
 
     let language = self::language(&language)?;
-    let lines = app_state()?
+    let (state, actor) = (app_state()?, actor().await?);
+    let lines = state
         .blog_desk
         .handle(OwnerArticles {
-            actor: actor().await?,
+            actor: actor.clone(),
         })
         .await
         .map_err(|error| failure(error, "list the articles"))?;
-    Ok(lines
+    let topics = state
+        .blog_desk
+        .handle(OwnerTopics { actor })
+        .await
+        .map_err(|error| failure(error, "list the topics"))?;
+    let lines = lines
         .into_iter()
         .map(|line| {
             let title = line
@@ -160,9 +175,16 @@ pub(crate) async fn list_owner_articles(
                     .collect(),
                 written: line.written.into(),
                 featured: line.featured,
+                topics: line
+                    .topics
+                    .iter()
+                    .filter_map(|slug| topics.iter().find(|topic| topic.slug == *slug))
+                    .map(|topic| topic.name(language).to_owned())
+                    .collect(),
             }
         })
-        .collect())
+        .collect();
+    Ok(query.serve(lines, &RULES, PageRequest::DEFAULT_SIZE))
 }
 
 /// Starts an article in `language`, then answers its identifier.
@@ -212,6 +234,8 @@ pub(crate) async fn fetch_article_editor(
         .map_err(|error| failure(error, "open the article"))?;
     Ok(article.map(|article| ArticleEditorView {
         id: article.id.to_string(),
+        topics: article.topics.iter().map(ToString::to_string).collect(),
+        featured: article.featured,
         versions: article
             .versions
             .into_iter()

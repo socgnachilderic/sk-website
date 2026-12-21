@@ -205,4 +205,14 @@ impl TopicRepository for PgBlogRepository {
                 .map_err(RepositoryError::storage)?;
         rows::topics(slugs, names)
     }
+
+    async fn delete_topic(&self, slug: &Slug) -> Result<(), RepositoryError> {
+        // Its names and the articles' filings go with it (ON DELETE CASCADE).
+        sqlx::query("DELETE FROM blog_topics WHERE slug = $1")
+            .bind(slug.as_str())
+            .execute(&self.pool)
+            .await
+            .map_err(RepositoryError::storage)?;
+        Ok(())
+    }
 }

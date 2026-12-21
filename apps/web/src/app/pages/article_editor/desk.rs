@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 
 use super::autosave::{Saving, Version, autosave};
+use super::filing::Filing;
 use super::publish_bar::PublishBar;
 use crate::app::pages::admin_articles::language_name;
 use crate::app::routes::{Detail, Page};
@@ -170,7 +171,10 @@ pub(super) fn ArticleDesk(
     view! {
         <header class="page-head article-editor-head">
             <Tabs label=move || t_string!(i18n, writing.languages).to_owned() tabs />
-            <PublishBar version published=opened.published />
+            <div class="article-editor-actions">
+                <Filing id=article.id.clone() topics=article.topics.clone() featured=article.featured />
+                <PublishBar version published=opened.published />
+            </div>
         </header>
         {move || (!version.saved.get()).then(|| view! {
             <p class="hint article-translating">{move || t_string!(i18n, writing.translating)}</p>

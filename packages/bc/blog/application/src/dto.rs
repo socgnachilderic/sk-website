@@ -130,3 +130,21 @@ pub struct EditableArticle {
     pub topics: Vec<Slug>,
     pub featured: bool,
 }
+
+/// A topic as the owner manages it: its names, and how many articles are
+/// filed under it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OwnerTopic {
+    pub slug: Slug,
+    pub names: Vec<(Language, String)>,
+    pub articles: usize,
+}
+
+impl OwnerTopic {
+    pub fn name(&self, language: Language) -> &str {
+        self.names
+            .iter()
+            .find(|(named, _)| *named == language)
+            .map_or_else(|| self.slug.as_str(), |(_, name)| name.as_str())
+    }
+}

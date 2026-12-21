@@ -16,6 +16,54 @@
   :where(.desk) .publish-bar .publish-status.live {
     color: var(--ok);
   }
+  :where(.desk) .article-editor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* The article's filing, in its side panel: topics, then the home page. */
+  :where(.desk) .filing-group {
+    margin: 0 0 24px;
+    padding: 0;
+    border: 0;
+  }
+  :where(.desk) .filing-group legend {
+    margin-bottom: 10px;
+    font: 500 11.5px/1.4 var(--font-mono);
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  :where(.desk) .filing-choices {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+  }
+  :where(.desk) .filing-choices label,
+  :where(.desk) .filing-feature {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  /* The list of articles: each language and where it stands, the star of
+     those the home page puts forward. */
+  :where(.desk) .article-language {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 10px;
+  }
+  :where(.desk) .feature-toggle[aria-pressed="true"] svg {
+    color: var(--accent);
+    fill: currentColor;
+  }
+
   :where(.desk) .article-translating {
     margin-bottom: 16px;
   }

@@ -38,4 +38,9 @@ pub trait TopicRepository: Send + Sync {
 
     /// Every topic, in the order the owner set.
     fn topics(&self) -> impl Future<Output = Result<Vec<Topic>, RepositoryError>> + Send;
+
+    /// Forgets the topic; the articles filed under it no longer are.
+    /// Nothing happens when there is none.
+    fn delete_topic(&self, slug: &Slug)
+    -> impl Future<Output = Result<(), RepositoryError>> + Send;
 }

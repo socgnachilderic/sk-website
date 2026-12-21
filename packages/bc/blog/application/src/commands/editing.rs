@@ -61,7 +61,7 @@ pub struct Written {
 
 #[derive(Debug)]
 pub struct BlogCommandHandler<R> {
-    blog: Arc<R>,
+    pub(super) blog: Arc<R>,
 }
 
 impl<R> BlogCommandHandler<R> {
@@ -79,7 +79,7 @@ fn blank() -> Document {
 }
 
 impl<R: ArticleRepository + TopicRepository> BlogCommandHandler<R> {
-    async fn article(&self, id: Uuid) -> Result<Article, BlogError> {
+    pub(super) async fn article(&self, id: Uuid) -> Result<Article, BlogError> {
         self.blog
             .find(id)
             .await?

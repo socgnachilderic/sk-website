@@ -23,7 +23,7 @@ mod unavailable_page;
 
 pub(crate) use access::{SetUpPage, SignInPage};
 pub(crate) use account_page::AccountPage;
-pub(crate) use admin_articles::AdminArticlesPage;
+pub(crate) use admin_articles::{AdminArticlesPage, AdminTopicsPage};
 pub(crate) use admin_availability_page::AdminAvailabilityPage;
 pub(crate) use article_editor::ArticleEditorPage;
 pub(crate) use articles::{ArticlePage, ArticlesPage, language_mark as articles_language_mark};

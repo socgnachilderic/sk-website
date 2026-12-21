@@ -74,6 +74,22 @@ impl TopicRepository for InMemoryBlog {
     async fn topics(&self) -> Result<Vec<Topic>, RepositoryError> {
         Ok(lock(&self.topics).clone())
     }
+
+    async fn delete_topic(&self, slug: &Slug) -> Result<(), RepositoryError> {
+        lock(&self.topics).retain(|topic| topic.slug() != slug);
+        for article in lock(&self.articles).iter_mut() {
+            let kept = article
+                .topics()
+                .iter()
+                .filter(|topic| *topic != slug)
+                .cloned()
+                .collect();
+            article
+                .file_under(kept)
+                .expect("fewer topics stay distinct");
+        }
+        Ok(())
+    }
 }
 
 pub(crate) fn slug(value: &str) -> Slug {

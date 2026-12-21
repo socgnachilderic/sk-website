@@ -121,3 +121,35 @@ async fn saving_again_replaces_and_delete_forgets(pool: PgPool) {
     blog.delete(article.id()).await.expect("deleted");
     assert!(blog.find(article.id()).await.expect("read").is_none());
 }
+
+#[sqlx::test(migrations = "../../../../migrations")]
+#[ignore = "needs DATABASE_URL"]
+async fn a_removed_topic_leaves_the_articles_filed_under_the_others(pool: PgPool) {
+    let blog = PgBlogRepository::new(pool);
+    blog.save_topic(&topic("rust", "Rust"))
+        .await
+        .expect("saved");
+    blog.save_topic(&topic("architecture", "Architecture"))
+        .await
+        .expect("saved");
+    let mut article = Article::new(
+        Uuid::new_v4(),
+        Version::new(Language::French, slug("le-cache"), draft("Le cache"), at(1)),
+    );
+    article
+        .file_under(vec![slug("architecture"), slug("rust")])
+        .expect("filed");
+    blog.save(&article).await.expect("saved");
+
+    blog.delete_topic(&slug("architecture"))
+        .await
+        .expect("removed");
+    blog.delete_topic(&slug("never-there"))
+        .await
+        .expect("nothing to remove");
+
+    let topics = blog.topics().await.expect("read");
+    assert_eq!(topics.len(), 1);
+    let back = blog.find(article.id()).await.expect("read").expect("found");
+    assert_eq!(back.topics(), [slug("rust")]);
+}

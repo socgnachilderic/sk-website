@@ -19,6 +19,6 @@ mod testing;
 
 pub use dto::{
     ArticleCard, ArticleDto, ArticleLine, ArticleList, ArticleLookup, EditableArticle,
-    EditableVersion, LineVersion, TopicDto, TopicFacet,
+    EditableVersion, LineVersion, OwnerTopic, TopicDto, TopicFacet,
 };
 pub use error::BlogError;

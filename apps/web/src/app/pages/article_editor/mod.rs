@@ -1,10 +1,12 @@
 //! The editor of one article, one language at a time: its title, summary
 //! and text written in place, on a sheet that looks like the published
 //! page; a tab per language, the other one to add; where publishing
-//! stands, and the buttons that change it. It saves by itself.
+//! stands, and the buttons that change it; and, in a side panel, its
+//! topics and whether the home page puts it forward. It saves by itself.
 
 mod autosave;
 mod desk;
+mod filing;
 mod publish_bar;
 
 use leptos::prelude::*;

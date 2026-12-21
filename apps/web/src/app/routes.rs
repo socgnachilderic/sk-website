@@ -55,11 +55,13 @@ pub(crate) enum Page {
     AdminPresentations,
     /// The owner's articles, drafts included.
     AdminArticles,
+    /// The topics articles are filed under.
+    AdminTopics,
     AdminInvitations,
 }
 
 impl Page {
-    pub(crate) const ALL: [Self; 16] = [
+    pub(crate) const ALL: [Self; 17] = [
         Self::Home,
         Self::Projects,
         Self::Resume,
@@ -75,6 +77,7 @@ impl Page {
         Self::AdminAvailability,
         Self::AdminPresentations,
         Self::AdminArticles,
+        Self::AdminTopics,
         Self::AdminInvitations,
     ];
 
@@ -110,6 +113,8 @@ impl Page {
             (Self::AdminPresentations, Locale::en) => "/en/admin/presentations",
             (Self::AdminArticles, Locale::fr) => "/fr/admin/articles",
             (Self::AdminArticles, Locale::en) => "/en/admin/articles",
+            (Self::AdminTopics, Locale::fr) => "/fr/admin/topics",
+            (Self::AdminTopics, Locale::en) => "/en/admin/topics",
             (Self::AdminInvitations, Locale::fr) => "/fr/admin/invitations",
             (Self::AdminInvitations, Locale::en) => "/en/admin/invitations",
         }

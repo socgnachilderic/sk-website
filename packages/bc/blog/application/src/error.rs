@@ -23,6 +23,12 @@ pub enum BlogError {
     #[error("the article files itself under `{0}`, which is not a known topic")]
     UnknownTopic(Slug),
 
+    #[error("a topic is already at `{0}`")]
+    TopicTaken(Slug),
+
+    #[error("a topic is named after a word or more")]
+    UnnamedTopic,
+
     #[error(transparent)]
     Repository(#[from] RepositoryError),
 }
