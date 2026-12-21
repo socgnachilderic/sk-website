@@ -12,7 +12,6 @@
     "empty": "No presentation yet.",
     "duplicate": "Duplicate",
     "copy_title": "{{ title }} (copy)",
-    "delete": "Delete",
     "failed": "That did not work. Try again.",
     "back": "All presentations",
     "hook_label": "Hook",
@@ -47,7 +46,6 @@
     "tip": "For a similar application, duplicate a presentation rather than starting over.",
     "total": "{{ count }} presentation(s)",
     "duplicate_named": "Duplicate “{{ title }}”",
-    "delete_named": "Delete “{{ title }}”",
     "cancel": "Cancel",
     "empty_title": "No presentation yet",
     "all_languages": "All",
@@ -58,7 +56,6 @@
     "never_sent": "Never sent",
     "invitations_cell": "{{ count }} · {{ live }} live",
     "duplicated": "“{{ title }}” created.",
-    "deleted": "“{{ title }}” deleted.",
     "tabs": "Presentation",
     "composition": "Composition",
     "preview": "Preview",
@@ -69,8 +66,12 @@
     "autosave_idle": "Saved",
     "saving": "Saving…",
     "saved_at": "Saved · {{ time }}",
-    "bulk_delete": "Delete",
-    "bulk_deleted": "{{ count }} presentation(s) deleted"
+    "archived": "Archived",
+    "trash": "Trash",
+    "bulk_trash": "Move to the trash",
+    "bulk_trash_title": "Move {{ count }} presentation(s) to the trash?",
+    "bulk_trash_body": "Recruiters keep what was sent to them. You can restore each from the trash for 30 days.",
+    "bulk_trashed": "{{ count }} presentation(s) in the trash."
   },
   "presentation": {
     "title": "{{ title }} · {{ name }}",
@@ -176,6 +177,7 @@
     "known_hint": "For a recruiter invited before: picking them fills the fields below, which stay editable.",
     "known_nothing": "No recruiter invited before matches.",
     "type_more": "Two letters at least.",
-    "company_new": "New company: it will be remembered."
+    "company_new": "New company: it will be remembered.",
+    "revoke_title": "Withdraw {{ name }}'s access?"
   }
 }

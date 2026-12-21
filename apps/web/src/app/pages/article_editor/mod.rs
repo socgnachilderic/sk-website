@@ -8,14 +8,17 @@ mod autosave;
 mod desk;
 mod filing;
 mod publish_bar;
+mod shelf_notice;
 
 use leptos::prelude::*;
 use leptos_router::hooks::{use_params_map, use_query_map};
 
 use self::desk::ArticleDesk;
+use self::shelf_notice::ShelfNotice;
 use crate::app::layout::{Section, Workshop};
 use crate::app::routes::Page;
 use crate::features::blog::fetch_article_editor;
+use crate::features::shelf::ShelfPlace;
 use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::components::PageHead;
 
@@ -35,6 +38,7 @@ pub(crate) fn ArticleEditorPage() -> impl IntoView {
         |(id, _)| fetch_article_editor(id),
     );
     let leaf = RwSignal::new(String::new());
+    let changed = Callback::new(move |()| editor.refetch());
 
     view! {
         <Workshop
@@ -47,7 +51,22 @@ pub(crate) fn ArticleEditorPage() -> impl IntoView {
                 {move || Suspend::new(async move {
                     let language = query.read_untracked().get("language");
                     let view = match editor.await {
-                        Ok(Some(article)) => view! { <ArticleDesk article language leaf /> }.into_any(),
+                        Ok(Some(article)) if article.place == ShelfPlace::Trashed => {
+                            let title = article.versions.first().map(|version| version.title.clone()).unwrap_or_default();
+                            view! {
+                                <PageHead title=Signal::derive(move || title.clone()) />
+                                <ShelfNotice id=article.id place=article.place changed />
+                                <a class="more-link" href=move || Page::AdminArticles.path(i18n.get_locale())>
+                                    {move || t_string!(i18n, writing.back)}
+                                </a>
+                            }
+                                .into_any()
+                        }
+                        Ok(Some(article)) => view! {
+                            <ShelfNotice id=article.id.clone() place=article.place changed />
+                            <ArticleDesk article language leaf />
+                        }
+                            .into_any(),
                         Ok(None) => view! {
                             <PageHead title=Signal::derive(move || t_string!(i18n, writing.not_found).to_owned()) />
                             <a class="more-link" href=move || Page::AdminArticles.path(i18n.get_locale())>

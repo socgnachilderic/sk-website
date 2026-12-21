@@ -14,6 +14,7 @@ mod invitation_reading;
 mod invitation_table;
 mod invite_drawer;
 mod known_recruiter;
+mod revoke_access;
 mod table_state;
 mod text_field;
 

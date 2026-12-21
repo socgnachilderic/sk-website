@@ -24,13 +24,6 @@ pub struct FeatureArticle {
     pub featured: bool,
 }
 
-/// Forgets an article, every language of it.
-#[derive(Debug, Clone)]
-pub struct DeleteArticle {
-    pub actor: Actor,
-    pub id: Uuid,
-}
-
 /// Names a topic in every language: a new one when `slug` is `None` (its
 /// slug made from its English name, so the address reads the same in both
 /// languages), else the one at `slug`, renamed.
@@ -49,10 +42,11 @@ pub struct RemoveTopic {
 }
 
 impl<R: ArticleRepository + TopicRepository> CommandHandler<FileArticle> for BlogCommandHandler<R> {
-    type Output = ();
+    type Output = String;
     type Error = BlogError;
 
-    async fn handle(&self, command: FileArticle) -> Result<(), BlogError> {
+    /// Answers the article's title.
+    async fn handle(&self, command: FileArticle) -> Result<String, BlogError> {
         command.actor.require(Grant::Owner)?;
         let known = self.blog.topics().await?;
         if let Some(unknown) = command
@@ -62,38 +56,26 @@ impl<R: ArticleRepository + TopicRepository> CommandHandler<FileArticle> for Blo
         {
             return Err(BlogError::UnknownTopic(unknown.clone()));
         }
-        let mut article = self.article(command.id).await?;
+        let mut article = self.editable(command.id).await?;
         article.file_under(command.topics)?;
         self.blog.save(&article).await?;
-        Ok(())
+        Ok(article.title().to_owned())
     }
 }
 
 impl<R: ArticleRepository + TopicRepository> CommandHandler<FeatureArticle>
     for BlogCommandHandler<R>
 {
-    type Output = ();
+    type Output = String;
     type Error = BlogError;
 
-    async fn handle(&self, command: FeatureArticle) -> Result<(), BlogError> {
+    /// Answers the article's title.
+    async fn handle(&self, command: FeatureArticle) -> Result<String, BlogError> {
         command.actor.require(Grant::Owner)?;
-        let mut article = self.article(command.id).await?;
+        let mut article = self.editable(command.id).await?;
         article.feature(command.featured);
         self.blog.save(&article).await?;
-        Ok(())
-    }
-}
-
-impl<R: ArticleRepository + TopicRepository> CommandHandler<DeleteArticle>
-    for BlogCommandHandler<R>
-{
-    type Output = ();
-    type Error = BlogError;
-
-    async fn handle(&self, command: DeleteArticle) -> Result<(), BlogError> {
-        command.actor.require(Grant::Owner)?;
-        self.blog.delete(command.id).await?;
-        Ok(())
+        Ok(article.title().to_owned())
     }
 }
 
@@ -129,13 +111,24 @@ impl<R: ArticleRepository + TopicRepository> CommandHandler<NameTopic> for BlogC
 }
 
 impl<R: ArticleRepository + TopicRepository> CommandHandler<RemoveTopic> for BlogCommandHandler<R> {
-    type Output = ();
+    type Output = String;
     type Error = BlogError;
 
-    async fn handle(&self, command: RemoveTopic) -> Result<(), BlogError> {
+    /// Answers the topic's French name, or its slug when there was none.
+    async fn handle(&self, command: RemoveTopic) -> Result<String, BlogError> {
         command.actor.require(Grant::Owner)?;
+        let name = self
+            .blog
+            .topics()
+            .await?
+            .iter()
+            .find(|topic| *topic.slug() == command.slug)
+            .map_or_else(
+                || command.slug.to_string(),
+                |topic| topic.name(Language::French).to_owned(),
+            );
         self.blog.delete_topic(&command.slug).await?;
-        Ok(())
+        Ok(name)
     }
 }
 
@@ -200,7 +193,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn only_the_owner_files_features_and_deletes() {
+    async fn only_the_owner_files_features_and_trashes() {
         let blog = blog().await;
         let handler = BlogCommandHandler::new(Arc::clone(&blog));
         let id = first_id(&blog).await;
@@ -213,7 +206,7 @@ mod tests {
             })
             .await;
         let delete = handler
-            .handle(DeleteArticle {
+            .handle(crate::commands::TrashArticle {
                 actor: Actor::Visitor,
                 id,
             })
@@ -233,7 +226,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn an_article_leaves_the_home_page_then_goes_for_good() {
+    async fn an_article_leaves_the_home_page() {
         let blog = blog().await;
         let handler = BlogCommandHandler::new(Arc::clone(&blog));
         let id = first_id(&blog).await;
@@ -254,12 +247,6 @@ mod tests {
                 .expect("found")
                 .is_featured()
         );
-
-        handler
-            .handle(DeleteArticle { actor: owner(), id })
-            .await
-            .expect("deleted");
-        assert!(blog.find(id).await.expect("read").is_none());
     }
 
     #[tokio::test]

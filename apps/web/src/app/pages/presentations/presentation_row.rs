@@ -2,8 +2,10 @@ use leptos::prelude::*;
 
 use super::row_actions::RowActions;
 use crate::app::pages::lists::{PickRow, Selection};
+use crate::app::pages::shelf::{DeletedOn, Shelving};
 use crate::app::routes::Detail;
 use crate::features::presentations::{PresentationLine, PresentationView};
+use crate::features::shelf::ShelfPlace;
 use crate::i18n::{t_string, use_i18n};
 use crate::shared::hydration::use_hydrated;
 use crate::shared::i18n::Moment;
@@ -15,8 +17,7 @@ pub(super) fn PresentationRow(
     line: PresentationLine,
     /// The rows ticked.
     selection: Selection,
-    /// Presentations whose removal waits for its notification to end.
-    hidden: RwSignal<Vec<String>>,
+    shelving: Shelving,
     /// Called once the list has changed.
     changed: Callback<()>,
 ) -> impl IntoView {
@@ -34,6 +35,8 @@ pub(super) fn PresentationRow(
         title,
         hook,
         selections,
+        place,
+        deleted_at,
     } = presentation;
     let count = selections.len();
     let edit = {
@@ -52,7 +55,11 @@ pub(super) fn PresentationRow(
         <tr>
             <PickRow selection id=id.clone() name=title.clone() />
             <td class="lead">
-                <a class="t-title pencil" href=edit>{title.clone()}</a>
+                {if place == ShelfPlace::Trashed {
+                    view! { <span class="t-title">{title.clone()}</span> }.into_any()
+                } else {
+                    view! { <a class="t-title pencil" href=edit>{title.clone()}</a> }.into_any()
+                }}
                 {hook}
             </td>
             <td class="hide-sm">
@@ -65,10 +72,13 @@ pub(super) fn PresentationRow(
                 <InvitationsCell invitations opened live />
             </td>
             <td class="hide-sm">
-                <LastRead last_read />
+                {match deleted_at {
+                    Some(deleted) => view! { <DeletedOn deleted /> }.into_any(),
+                    None => view! { <LastRead last_read /> }.into_any(),
+                }}
             </td>
             <td class="end">
-                <RowActions id title hidden changed />
+                <RowActions id title place shelving changed />
             </td>
         </tr>
     }

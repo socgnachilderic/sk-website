@@ -243,20 +243,48 @@ pub(crate) async fn duplicate_presentation(
     Ok(copy.id)
 }
 
-/// Removes a presentation.
+/// Moves a presentation on its shelf: into the archive or out of it, into
+/// the trash or out of it, or out of the trash for good.
 #[server]
-pub(crate) async fn delete_presentation(id: String) -> Result<(), ServerFnError> {
-    use resume_application::presentation::DeletePresentation;
+pub(crate) async fn shelve_presentation(
+    id: String,
+    motion: crate::features::shelf::ShelfMove,
+) -> Result<(), ServerFnError> {
+    use resume_application::presentation::{
+        ArchivePresentation, DeletePresentation, RestorePresentation, TrashPresentation,
+        UnarchivePresentation,
+    };
+    use sk_kernel::CommandHandler;
+
+    use crate::features::shelf::ShelfMove;
+    use crate::server::session::{actor, app_state};
+
+    let (writer, actor) = (app_state()?.compose_presentation, actor().await?);
+    match motion {
+        ShelfMove::Archive => writer.handle(ArchivePresentation { actor, id }).await,
+        ShelfMove::Unarchive => writer.handle(UnarchivePresentation { actor, id }).await,
+        ShelfMove::Trash => writer.handle(TrashPresentation { actor, id }).await,
+        ShelfMove::Restore => writer.handle(RestorePresentation { actor, id }).await,
+        ShelfMove::Delete => writer.handle(DeletePresentation { actor, id }).await,
+    }
+    .map(|_| ())
+    .map_err(|error| failure(error, "move the presentation"))
+}
+
+/// Deletes for good every presentation in the trash; answers how many.
+#[server]
+pub(crate) async fn empty_presentation_trash() -> Result<usize, ServerFnError> {
+    use resume_application::presentation::EmptyPresentationTrash;
     use sk_kernel::CommandHandler;
 
     use crate::server::session::{actor, app_state};
 
     app_state()?
         .compose_presentation
-        .handle(DeletePresentation {
+        .handle(EmptyPresentationTrash {
             actor: actor().await?,
-            id,
         })
         .await
-        .map_err(|error| failure(error, "delete the presentation"))
+        .map(|deleted| deleted.len())
+        .map_err(|error| failure(error, "empty the trash"))
 }

@@ -1,12 +1,16 @@
 use leptos::prelude::*;
 
-use super::bulk_delete::BulkDelete;
+use super::bulk_trash::BulkTrash;
 use super::language_name;
 use super::list_state::ListState;
 use super::presentation_row::PresentationRow;
 use crate::app::pages::lists::{PickPage, SelectionBar};
+use crate::app::pages::shelf::{EmptyTrashButton, ShelfConfirm, ShelfKind, Shelving};
 use crate::features::listing::Listing;
-use crate::features::presentations::{PRESENTATION_LIST, PresentationLine};
+use crate::features::presentations::{
+    PRESENTATION_LIST, PresentationLine, empty_presentation_trash, shelve_presentation,
+};
+use crate::features::shelf::{ARCHIVED, TRASH};
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::components::{
     Chip, EmptyState, FilterChips, Pagination, SearchField, Skeleton, SortHeader,
@@ -34,8 +38,16 @@ pub(super) fn PresentationTable(
 ) -> impl IntoView {
     let i18n = use_i18n();
     let ListState {
-        address, selection, ..
+        address,
+        selection,
+        hidden,
     } = state;
+    let shelving = Shelving::new(
+        ShelfKind::Presentation,
+        shelve_presentation,
+        hidden,
+        changed,
+    );
     // Fed once the page is live, so the server's page and hydration agree.
     let counts = RwSignal::new(Vec::<(String, usize)>::new());
     Effect::new(move |_| {
@@ -61,10 +73,11 @@ pub(super) fn PresentationTable(
             .iter()
             .map(|code| Chip {
                 value: *code,
-                label: if *code == "all" {
-                    td_string!(locale, presentations.all_languages).to_owned()
-                } else {
-                    language_name(locale, code).to_owned()
+                label: match *code {
+                    "all" => td_string!(locale, presentations.all_languages).to_owned(),
+                    ARCHIVED => td_string!(locale, presentations.archived).to_owned(),
+                    TRASH => td_string!(locale, presentations.trash).to_owned(),
+                    code => language_name(locale, code).to_owned(),
                 },
                 count: counts.with(|counts| {
                     counts
@@ -82,9 +95,21 @@ pub(super) fn PresentationTable(
                 <SearchField value=address.text label=text(i18n, |locale| td_string!(locale, presentations.filter)) />
                 <FilterChips chips selected=address.filter label=text(i18n, |locale| td_string!(locale, presentations.col_language)) />
                 <SelectionBar selection>
-                    <BulkDelete state changed />
+                    <BulkTrash state changed />
                 </SelectionBar>
             </div>
+            // The trash says how long it keeps things, and empties at once.
+            <Show when=move || address.filter.with(|filter| *filter == TRASH)>
+                <div class="toolbar trash-bar">
+                    <p class="hint">{move || t_string!(i18n, shelf.trash_note)}</p>
+                    {move || {
+                        let count = counts
+                            .with(|counts| counts.iter().find(|(value, _)| value == TRASH).map_or(0, |(_, count)| *count));
+                        view! { <EmptyTrashButton kind=ShelfKind::Presentation count empty=empty_presentation_trash changed /> }
+                    }}
+                </div>
+            </Show>
+            <ShelfConfirm shelving />
             <Transition fallback=move || view! { <Skeleton label=move || t_string!(i18n, admin.loading).to_owned() /> }>
                 {move || Suspend::new(async move {
                     let listing = lines.await.ok()?;
@@ -103,7 +128,7 @@ pub(super) fn PresentationTable(
                         }
                             .into_any()
                     } else {
-                        view! { <Rows listing state changed /> }.into_any()
+                        view! { <Rows listing state shelving changed /> }.into_any()
                     })
                 })}
             </Transition>
@@ -116,6 +141,7 @@ pub(super) fn PresentationTable(
 fn Rows(
     listing: Listing<PresentationLine>,
     state: ListState,
+    shelving: Shelving,
     changed: Callback<()>,
 ) -> impl IntoView {
     let i18n = use_i18n();
@@ -172,7 +198,7 @@ fn Rows(
                 </thead>
                 <tbody>
                     <For each=move || rows.get() key=|line| line.presentation.id.clone() let(line)>
-                        <PresentationRow line selection hidden changed />
+                        <PresentationRow line selection shelving changed />
                     </For>
                     <tr class="empty-row" class:hidden=move || !rows.with(Vec::is_empty)>
                         <td colspan="7">{move || t_string!(i18n, presentations.none_match)}</td>

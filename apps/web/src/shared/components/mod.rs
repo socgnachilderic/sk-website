@@ -10,8 +10,8 @@ pub(crate) use atoms::{
     ArrowIcon, Checkbox, ChevronIcon, Logo, MoonIcon, Skeleton, SunIcon, Tooltip,
 };
 pub(crate) use molecules::{
-    Alert, Card, Chip, Choice, Combobox, DatePicker, Dialog, Drawer, EmptyState, FilterChips,
-    Options, PageHead, Pagination, SearchField, SearchMenu, Segmented, Select, SortHeader,
-    TYPING_PAUSE_MS, Tab, Tabs, ToastShelf, Toaster, Tone, kept_results, search_text, today,
-    use_dismiss,
+    Alert, Assurance, Card, Chip, Choice, Combobox, ConfirmDialog, DatePicker, Dialog, Drawer,
+    EmptyState, FilterChips, Options, PageHead, Pagination, SearchField, SearchMenu, Segmented,
+    Select, SortHeader, TYPING_PAUSE_MS, Tab, Tabs, ToastShelf, Toaster, Tone, kept_results,
+    search_text, today, use_dismiss,
 };

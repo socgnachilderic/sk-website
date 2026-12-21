@@ -45,7 +45,7 @@
     "link_remove": "Retirer le lien",
     "link_refused": "Adresse non suivie\u00a0: le site suit les adresses web (http ou https), les e-mails (mailto) et ses propres chemins (/…).",
     "cancel": "Annuler",
-    "help": "Entrée coupe le bloc · Retour arrière en début de bloc le joint au précédent · Alt+Maj+↑/↓ le déplace · «\u202f#\u202f», «\u202f-\u202f», «\u202f1.\u202f», «\u202f>\u202f» ou «\u202f```\u202f» en début de ligne changent le bloc."
+    "help": "Entrée coupe le bloc · Retour arrière en début de bloc le joint au précédent · Alt+Maj+↑/↓ le déplace · Ctrl+Z annule, Ctrl+Maj+Z rétablit · «\u202f#\u202f», «\u202f-\u202f», «\u202f1.\u202f», «\u202f>\u202f» ou «\u202f```\u202f» en début de ligne changent le bloc."
   },
   "writing": {
     "title": "Articles · {{ name }}",
@@ -127,7 +127,7 @@
     "rename_named": "Renommer «\u202f{{ name }}\u202f»",
     "delete_topic": "Supprimer le thème",
     "delete_topic_named": "Supprimer le thème «\u202f{{ name }}\u202f»",
-    "topic_deleted": "Thème «\u202f{{ name }}\u202f» supprimé\u202f; ses articles gardent leurs autres thèmes.",
+    "topic_deleted": "Thème «\u202f{{ name }}\u202f» supprimé.",
     "settings": "Classement",
     "settings_lead": "Ces réglages valent pour toutes les langues de l'article et s'appliquent dès qu'ils changent.",
     "topics_label": "Thèmes de l'article",
@@ -135,7 +135,12 @@
     "manage_topics": "Gérer les thèmes",
     "feature_label": "À la une sur la page d'accueil",
     "feature_hint": "Seules les langues publiées y apparaissent.",
-    "settings_saved": "Classement enregistré."
+    "settings_saved": "Classement enregistré.",
+    "archived": "Archivés",
+    "trash": "Corbeille",
+    "remove_topic_title": "Supprimer le thème «\u202f{{ name }}\u202f»\u202f?",
+    "remove_topic_unused": "Aucun article n'y est classé. Il disparaît des filtres des lecteurs.",
+    "remove_topic_used": "{{ count }} article(s) y sont classés et le perdront. Les adresses filtrées sur ce thème ne mèneront plus à rien. Rien ne pourra être restauré."
   },
   "studies": {
     "title": "Études de cas · {{ name }}",

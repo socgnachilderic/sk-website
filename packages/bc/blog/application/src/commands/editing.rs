@@ -70,6 +70,14 @@ impl<R> BlogCommandHandler<R> {
     }
 }
 
+/// The title of `article` in `language`, or its own.
+fn title_in(article: &Article, language: Language) -> String {
+    article
+        .version(language)
+        .map_or(article.title(), |version| version.draft().title())
+        .to_owned()
+}
+
 /// A document with nothing in it yet: one empty paragraph to write in.
 fn blank() -> Document {
     Document::new(vec![Block::Paragraph {
@@ -84,6 +92,13 @@ impl<R: ArticleRepository + TopicRepository> BlogCommandHandler<R> {
             .find(id)
             .await?
             .ok_or(BlogError::UnknownArticle(id))
+    }
+
+    /// The article, when its text may change: not while it is in the trash.
+    pub(super) async fn editable(&self, id: Uuid) -> Result<Article, BlogError> {
+        let article = self.article(id).await?;
+        article.check_editable()?;
+        Ok(article)
     }
 
     /// `wanted` when no other article holds it in `language`.
@@ -132,7 +147,7 @@ impl<R: ArticleRepository + TopicRepository> CommandHandler<WriteDraft> for Blog
 
     async fn handle(&self, command: WriteDraft) -> Result<Written, BlogError> {
         command.actor.require(Grant::Owner)?;
-        let mut article = self.article(command.id).await?;
+        let mut article = self.editable(command.id).await?;
         let draft = Draft::new(&command.title, &command.summary, command.body)?;
         let slug = match command.slug {
             Some(wanted) => {
@@ -165,30 +180,32 @@ impl<R: ArticleRepository + TopicRepository> CommandHandler<WriteDraft> for Blog
 impl<R: ArticleRepository + TopicRepository> CommandHandler<PublishVersion>
     for BlogCommandHandler<R>
 {
-    type Output = ();
+    type Output = String;
     type Error = BlogError;
 
-    async fn handle(&self, command: PublishVersion) -> Result<(), BlogError> {
+    /// Answers the title of the version.
+    async fn handle(&self, command: PublishVersion) -> Result<String, BlogError> {
         command.actor.require(Grant::Owner)?;
-        let mut article = self.article(command.id).await?;
+        let mut article = self.editable(command.id).await?;
         article.publish(command.language, Utc::now())?;
         self.blog.save(&article).await?;
-        Ok(())
+        Ok(title_in(&article, command.language))
     }
 }
 
 impl<R: ArticleRepository + TopicRepository> CommandHandler<UnpublishVersion>
     for BlogCommandHandler<R>
 {
-    type Output = ();
+    type Output = String;
     type Error = BlogError;
 
-    async fn handle(&self, command: UnpublishVersion) -> Result<(), BlogError> {
+    /// Answers the title of the version.
+    async fn handle(&self, command: UnpublishVersion) -> Result<String, BlogError> {
         command.actor.require(Grant::Owner)?;
-        let mut article = self.article(command.id).await?;
+        let mut article = self.editable(command.id).await?;
         article.unpublish(command.language)?;
         self.blog.save(&article).await?;
-        Ok(())
+        Ok(title_in(&article, command.language))
     }
 }
 

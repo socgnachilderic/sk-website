@@ -47,6 +47,8 @@ use site_application::queries::{
 use site_infrastructure::postgres::{
     PgNotablePostRepository, PgQuoteRepository, PgReadingRepository,
 };
+use sk_audit::{JournalHandler, PgAuditTrail};
+use sk_kernel::Recorded;
 use sk_media::s3::S3Store;
 use sk_search::PgSearchIndex;
 use sqlx::PgPool;
@@ -109,15 +111,22 @@ pub struct AppState {
     pub(crate) portfolio: Arc<Portfolio>,
     /// The owner's reads of the case studies, every section: never cached.
     pub(crate) portfolio_desk: Arc<PortfolioQueryHandler<PgPortfolioRepository>>,
-    pub(crate) portfolio_writer: Arc<PortfolioCommandHandler<PgPortfolioRepository>>,
+    pub(crate) portfolio_writer:
+        Arc<Recorded<PortfolioCommandHandler<PgPortfolioRepository>, PgAuditTrail>>,
     pub(crate) blog: Arc<Blog>,
     /// The owner's reads of the articles, drafts included: never cached.
     pub(crate) blog_desk: Arc<BlogQueryHandler<PgBlogRepository>>,
-    pub(crate) blog_writer: Arc<BlogCommandHandler<PgBlogRepository>>,
+    pub(crate) blog_writer: Arc<Recorded<BlogCommandHandler<PgBlogRepository>, PgAuditTrail>>,
+    /// The journal of the owner's changes, which the writers above fill.
+    pub(crate) journal: Arc<JournalHandler<PgAuditTrail>>,
     pub(crate) presentations:
         Arc<PresentationQueryHandler<Presentations, Catalogue, PortfolioProjects>>,
-    pub(crate) compose_presentation:
-        Arc<PresentationCommandHandler<Presentations, Catalogue, PortfolioProjects>>,
+    pub(crate) compose_presentation: Arc<
+        Recorded<
+            PresentationCommandHandler<Presentations, Catalogue, PortfolioProjects>,
+            PgAuditTrail,
+        >,
+    >,
     pub(crate) freeze_presentation:
         Arc<FreezePresentationHandler<Presentations, Catalogue, PortfolioProjects, Snapshots>>,
     pub(crate) preview_presentation: Arc<PreviewPresentationHandler<Catalogue, PortfolioProjects>>,
@@ -181,10 +190,17 @@ impl AppState {
         let articles = Arc::new(PgBlogRepository::new(pool.clone()));
         let blog = cached(BlogQueryHandler::new(articles.clone()), &cache);
         let blog_desk = Arc::new(BlogQueryHandler::new(articles.clone()));
-        let blog_writer = Arc::new(BlogCommandHandler::new(articles));
+        let trail = Arc::new(PgAuditTrail::new(pool.clone()));
+        let blog_writer = Arc::new(Recorded::new(
+            BlogCommandHandler::new(articles),
+            trail.clone(),
+        ));
         let case_studies = Arc::new(PgPortfolioRepository::new(pool));
         let portfolio_desk = Arc::new(PortfolioQueryHandler::new(case_studies.clone()));
-        let portfolio_writer = Arc::new(PortfolioCommandHandler::new(case_studies));
+        let portfolio_writer = Arc::new(Recorded::new(
+            PortfolioCommandHandler::new(case_studies),
+            trail.clone(),
+        ));
         let portfolio = Arc::new(Cached::new(portfolio_desk.clone(), cache.clone()));
         let projects = Arc::new(PortfolioProjects::new(portfolio.clone()));
         let readers = Arc::new(InvitedReaders::new(invitation_queries.clone()));
@@ -236,10 +252,13 @@ impl AppState {
                 catalogue.clone(),
                 projects.clone(),
             )),
-            compose_presentation: Arc::new(PresentationCommandHandler::new(
-                presentations.clone(),
-                catalogue.clone(),
-                projects.clone(),
+            compose_presentation: Arc::new(Recorded::new(
+                PresentationCommandHandler::new(
+                    presentations.clone(),
+                    catalogue.clone(),
+                    projects.clone(),
+                ),
+                trail.clone(),
             )),
             preview_presentation: Arc::new(PreviewPresentationHandler::new(
                 catalogue.clone(),
@@ -289,6 +308,7 @@ impl AppState {
             blog,
             blog_desk,
             blog_writer,
+            journal: Arc::new(JournalHandler::new(trail)),
             media: media.map(|store| Arc::new(Media::new(store))),
             cache,
             site,
@@ -299,6 +319,34 @@ impl AppState {
     /// empties it.
     pub fn cache(&self) -> ReadCache {
         self.cache.clone()
+    }
+
+    /// Deletes for good what has waited long enough in the trash; a failure
+    /// is logged, and the next round tries again.
+    pub(crate) async fn purge_trash(&self) {
+        use blog_application::commands::PurgeTrash;
+        use resume_application::presentation::PurgePresentationTrash;
+        use sk_kernel::CommandHandler;
+
+        let now = chrono::Utc::now();
+        match self.blog_writer.handle(PurgeTrash { now }).await {
+            Ok(titles) if !titles.is_empty() => {
+                tracing::info!(count = titles.len(), "articles deleted from the trash");
+            }
+            Ok(_) => {}
+            Err(error) => tracing::error!(%error, "cannot empty the trash of articles"),
+        }
+        match self
+            .compose_presentation
+            .handle(PurgePresentationTrash { now })
+            .await
+        {
+            Ok(titles) if !titles.is_empty() => {
+                tracing::info!(count = titles.len(), "presentations deleted from the trash");
+            }
+            Ok(_) => {}
+            Err(error) => tracing::error!(%error, "cannot empty the trash of presentations"),
+        }
     }
 
     pub fn site(&self) -> &SiteConfig {

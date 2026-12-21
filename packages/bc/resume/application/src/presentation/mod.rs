@@ -6,12 +6,17 @@ mod compose;
 mod dto;
 mod ports;
 mod read;
+mod shelving;
 
 pub(crate) use compose::selection_of;
-pub use compose::{DeletePresentation, DuplicatePresentation, SavePresentation};
+pub use compose::{DuplicatePresentation, SavePresentation};
 pub use dto::{ChoiceDto, ComposerDto, PresentationDto, SelectionDto};
 pub use ports::{ProjectCard, ProjectDirectory};
 pub use read::{GetComposer, GetPresentation, ListPresentations};
+pub use shelving::{
+    ArchivePresentation, DeletePresentation, EmptyPresentationTrash, PurgePresentationTrash,
+    RestorePresentation, TrashPresentation, UnarchivePresentation,
+};
 
 use std::sync::Arc;
 

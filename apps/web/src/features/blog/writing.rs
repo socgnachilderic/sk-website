@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use sk_document::Document;
 
 use crate::features::listing::{ListQuery, Listing};
+use crate::features::shelf::ShelfPlace;
 use crate::shared::i18n::{Date, Moment};
 
 /// Where one language of an article stands.
@@ -37,6 +38,9 @@ pub(crate) struct ArticleLineView {
     pub(crate) featured: bool,
     /// The names of its topics, in the language asked.
     pub(crate) topics: Vec<String>,
+    pub(crate) place: ShelfPlace,
+    /// When the trash deletes it, while it is there.
+    pub(crate) deleted_at: Option<Moment>,
 }
 
 /// One language of an article, as the editor opens it.
@@ -59,6 +63,8 @@ pub(crate) struct ArticleEditorView {
     /// The slugs of its topics, in its order.
     pub(crate) topics: Vec<String>,
     pub(crate) featured: bool,
+    /// Archived or in the trash, where it is left alone.
+    pub(crate) place: ShelfPlace,
 }
 
 /// What saving a draft settled: the address of the version.
@@ -181,6 +187,8 @@ pub(crate) async fn list_article_lines(
                     .filter_map(|slug| topics.iter().find(|topic| topic.slug == *slug))
                     .map(|topic| topic.name(language).to_owned())
                     .collect(),
+                place: line.place.into(),
+                deleted_at: line.deleted_at.map(Into::into),
             }
         })
         .collect();
@@ -236,6 +244,7 @@ pub(crate) async fn fetch_article_editor(
         id: article.id.to_string(),
         topics: article.topics.iter().map(ToString::to_string).collect(),
         featured: article.featured,
+        place: article.place.into(),
         versions: article
             .versions
             .into_iter()

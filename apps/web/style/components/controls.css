@@ -449,6 +449,49 @@
   :where(.desk) .btn-line.danger {
     color: var(--accent-ink);
   }
+  /* The button that confirms it, filled. */
+  :where(.desk) .btn.danger:not(.btn-line) {
+    background: var(--accent-ink);
+    color: var(--bg);
+  }
+  :where(.desk) .btn.danger:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  /* ---------- Confirmation ---------- */
+
+  /* What must be typed before a deletion for good, set apart. */
+  :where(.desk) .modal-form .confirm-expected {
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--tint);
+    color: var(--ink);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+
+  /* ---------- Archive and trash ---------- */
+
+  /* Above a list's trash: how long it keeps things, and the button that empties it. */
+  :where(.desk) .toolbar.trash-bar {
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+  }
+  :where(.desk) .trash-bar .hint {
+    margin: 0;
+  }
+  /* Above an editor: where the piece stands, and the way back. */
+  :where(.desk) .shelf-notice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  :where(.desk) .shelf-notice .alert {
+    flex: 1;
+  }
 
   /* ---------- Pagination ---------- */
 

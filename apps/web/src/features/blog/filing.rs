@@ -1,5 +1,5 @@
 //! How the owner files articles: under the topics they manage, on the home
-//! page, or away for good; and the topics themselves.
+//! page; and the topics themselves.
 
 #![allow(
     clippy::unused_async_trait_impl,
@@ -155,25 +155,5 @@ pub(crate) async fn feature_article(id: String, featured: bool) -> Result<(), Se
         })
         .await
         .map_err(|error| failure(error, "feature the article"))?;
-    forget()
-}
-
-/// Forgets the article, every language of it.
-#[server]
-pub(crate) async fn delete_article(id: String) -> Result<(), ServerFnError> {
-    use blog_application::commands::DeleteArticle;
-    use sk_kernel::CommandHandler;
-
-    use super::writing::{article_id, failure, forget};
-    use crate::server::session::{actor, app_state};
-
-    app_state()?
-        .blog_writer
-        .handle(DeleteArticle {
-            actor: actor().await?,
-            id: article_id(&id)?,
-        })
-        .await
-        .map_err(|error| failure(error, "delete the article"))?;
     forget()
 }

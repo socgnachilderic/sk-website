@@ -3,7 +3,7 @@
 
 use blog_domain::{ArticleRepository, TopicRepository, Version};
 use chrono::{DateTime, Utc};
-use sk_kernel::{Actor, Grant, QueryHandler};
+use sk_kernel::{Actor, Grant, Place, QueryHandler};
 use uuid::Uuid;
 
 use super::BlogQueryHandler;
@@ -58,6 +58,8 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<OwnerArticles> for Blo
                 topics: article.topics().to_vec(),
                 featured: article.is_featured(),
                 written: article.written(),
+                place: article.shelf().place(),
+                deleted_at: article.shelf().deleted_at(),
             })
             .collect())
     }
@@ -90,6 +92,7 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<EditArticle> for BlogQ
                 .collect(),
             topics: article.topics().to_vec(),
             featured: article.is_featured(),
+            place: article.shelf().place(),
         }))
     }
 }
@@ -109,7 +112,10 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<OwnerTopics> for BlogQ
             .map(|topic| OwnerTopic {
                 articles: articles
                     .iter()
-                    .filter(|article| article.topics().contains(topic.slug()))
+                    .filter(|article| {
+                        article.shelf().place() != Place::Trashed
+                            && article.topics().contains(topic.slug())
+                    })
                     .count(),
                 names: topic
                     .names()

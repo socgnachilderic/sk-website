@@ -19,6 +19,7 @@ mod readers;
 mod seo;
 pub(crate) mod session;
 mod state;
+mod trash;
 
 use axum::Router;
 use axum::extract::DefaultBodyLimit;
@@ -38,6 +39,7 @@ pub use identity_provider::{InvalidProvider, identity_provider_from_env};
 pub use media::{InvalidMedia, media_from_env};
 pub use read_cache::{ReadCache, listen as listen_for_content_changes};
 pub use state::AppState;
+pub use trash::empty_trash_on_time;
 
 /// The whole site: pages, server functions, static files and the answers for
 /// crawlers, with compression and cache headers; each request is named

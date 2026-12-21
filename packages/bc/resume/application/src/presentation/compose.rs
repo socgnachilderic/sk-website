@@ -2,7 +2,7 @@ use resume_domain::{
     CatalogueItem, CatalogueRepository, Presentation, PresentationId, PresentationRepository,
     Selection, Subject, Telling,
 };
-use sk_kernel::{Actor, CommandHandler, Grant, Language, Slug};
+use sk_kernel::{Actor, CommandHandler, Grant, Language, Shelf, Slug};
 
 use super::{
     PresentationCommandHandler, PresentationDto, ProjectCard, ProjectDirectory, SelectionDto,
@@ -34,14 +34,16 @@ where
 
     async fn handle(&self, command: SavePresentation) -> Result<PresentationDto, ResumeError> {
         command.actor.require(Grant::Owner)?;
-        let id = match &command.id {
-            None => PresentationId::generate(),
+        let (id, standing) = match &command.id {
+            None => (PresentationId::generate(), Shelf::default()),
             Some(id) => {
-                let id = parse_id(id)?;
-                if self.presentations.find(id).await?.is_none() {
-                    return Err(ResumeError::PresentationNotFound);
-                }
-                id
+                let replaced = self
+                    .presentations
+                    .find(parse_id(id)?)
+                    .await?
+                    .ok_or(ResumeError::PresentationNotFound)?;
+                replaced.check_usable()?;
+                (replaced.id(), replaced.shelf())
             }
         };
         let items = self.catalogue.items().await?;
@@ -57,7 +59,8 @@ where
             &command.title,
             command.hook.as_deref(),
             selections,
-        )?;
+        )?
+        .shelved(standing);
         self.presentations.save(&presentation).await?;
         Ok(PresentationDto::from(&presentation))
     }
@@ -93,30 +96,7 @@ where
     }
 }
 
-/// Removes a presentation; what was already sent from it stays readable.
-#[derive(Debug, Clone)]
-pub struct DeletePresentation {
-    pub actor: Actor,
-    pub id: String,
-}
-
-impl<P, C, D> CommandHandler<DeletePresentation> for PresentationCommandHandler<P, C, D>
-where
-    P: PresentationRepository,
-    C: CatalogueRepository,
-    D: ProjectDirectory,
-{
-    type Output = ();
-    type Error = ResumeError;
-
-    async fn handle(&self, command: DeletePresentation) -> Result<(), ResumeError> {
-        command.actor.require(Grant::Owner)?;
-        self.presentations.delete(parse_id(&command.id)?).await?;
-        Ok(())
-    }
-}
-
-fn parse_id(id: &str) -> Result<PresentationId, ResumeError> {
+pub(super) fn parse_id(id: &str) -> Result<PresentationId, ResumeError> {
     id.parse().map_err(|_| ResumeError::PresentationNotFound)
 }
 

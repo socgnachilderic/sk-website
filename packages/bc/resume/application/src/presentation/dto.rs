@@ -1,5 +1,6 @@
+use chrono::{DateTime, Utc};
 use resume_domain::{Presentation, Selection, Telling};
-use sk_kernel::Language;
+use sk_kernel::{Language, Place};
 
 /// A subject chosen for a presentation and how it is told: as catalogued
 /// when neither `angle` nor `own_text` is given.
@@ -37,6 +38,10 @@ pub struct PresentationDto {
     pub hook: Option<String>,
     /// In their order.
     pub selections: Vec<SelectionDto>,
+    /// Whether it is in use, archived or in the trash.
+    pub place: Place,
+    /// When the trash deletes it, while it is there.
+    pub deleted_at: Option<DateTime<Utc>>,
 }
 
 impl From<&Presentation> for PresentationDto {
@@ -51,6 +56,8 @@ impl From<&Presentation> for PresentationDto {
                 .iter()
                 .map(SelectionDto::from)
                 .collect(),
+            place: presentation.shelf().place(),
+            deleted_at: presentation.shelf().deleted_at(),
         }
     }
 }

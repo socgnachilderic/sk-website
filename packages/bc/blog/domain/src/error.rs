@@ -25,6 +25,8 @@ pub enum ValidationError {
     DuplicateTopic { slug: String },
 
     #[error(transparent)]
+    Shelf(#[from] sk_kernel::ShelfError),
+    #[error(transparent)]
     Document(#[from] sk_document::DocumentError),
 }
 

@@ -21,7 +21,8 @@ impl PgBlogRepository {
     /// The articles among `ids`, the latest written first.
     async fn load(&self, ids: &[Uuid]) -> Result<Vec<Article>, RepositoryError> {
         let articles: Vec<ArticleRow> = sqlx::query_as(
-            "SELECT a.article_id, a.featured, a.created_at FROM blog_articles a \
+            "SELECT a.article_id, a.featured, a.created_at, a.archived_at, a.trashed_at \
+             FROM blog_articles a \
              WHERE a.article_id = ANY($1) \
              ORDER BY (SELECT max(v.written_at) FROM blog_versions v \
                        WHERE v.article_id = a.article_id) DESC, a.article_id",
@@ -93,12 +94,17 @@ impl ArticleRepository for PgBlogRepository {
     async fn save(&self, article: &Article) -> Result<(), RepositoryError> {
         let mut transaction = self.pool.begin().await.map_err(RepositoryError::storage)?;
         sqlx::query(
-            "INSERT INTO blog_articles (article_id, featured, created_at) VALUES ($1, $2, $3) \
-             ON CONFLICT (article_id) DO UPDATE SET featured = EXCLUDED.featured",
+            "INSERT INTO blog_articles \
+                 (article_id, featured, created_at, archived_at, trashed_at) \
+             VALUES ($1, $2, $3, $4, $5) \
+             ON CONFLICT (article_id) DO UPDATE SET featured = EXCLUDED.featured, \
+                 archived_at = EXCLUDED.archived_at, trashed_at = EXCLUDED.trashed_at",
         )
         .bind(article.id())
         .bind(article.is_featured())
         .bind(article.created())
+        .bind(article.shelf().archived())
+        .bind(article.shelf().trashed())
         .execute(&mut *transaction)
         .await
         .map_err(RepositoryError::storage)?;

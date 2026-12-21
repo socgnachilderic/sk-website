@@ -1,5 +1,6 @@
 use blog_domain::{Document, Language, Slug, Topic};
 use chrono::{DateTime, Utc};
+use sk_kernel::Place;
 use uuid::Uuid;
 
 /// A topic, named in the reader's language.
@@ -107,6 +108,10 @@ pub struct ArticleLine {
     pub topics: Vec<Slug>,
     pub featured: bool,
     pub written: DateTime<Utc>,
+    /// Whether it is in use, archived or in the trash.
+    pub place: Place,
+    /// When the trash deletes it, while it is there.
+    pub deleted_at: Option<DateTime<Utc>>,
 }
 
 /// One language of an article, as the editor opens it.
@@ -129,6 +134,9 @@ pub struct EditableArticle {
     pub versions: Vec<EditableVersion>,
     pub topics: Vec<Slug>,
     pub featured: bool,
+    /// Whether it is in use, archived or in the trash, where it is left
+    /// alone.
+    pub place: Place,
 }
 
 /// A topic as the owner manages it: its names, and how many articles are

@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use portfolio_domain::{Document, PortfolioRepository, Slug};
-use sk_kernel::{Actor, CommandHandler, Grant, Language};
+use sk_kernel::{Actor, AuditNote, Audited, CommandHandler, Grant, Language, Subject};
 
 use crate::PortfolioError;
 
@@ -14,6 +14,17 @@ pub struct RewriteCaseStudy {
     pub slug: Slug,
     pub language: Language,
     pub body: Document,
+}
+
+impl Audited<()> for RewriteCaseStudy {
+    fn audit(&self) -> AuditNote {
+        AuditNote::new(
+            &self.actor,
+            "rewritten",
+            Subject::new("case_study", &self.slug),
+        )
+        .labelled(format!("{} ({})", self.slug, self.language.code()))
+    }
 }
 
 #[derive(Debug)]

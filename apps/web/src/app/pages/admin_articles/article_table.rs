@@ -2,8 +2,10 @@ use leptos::prelude::*;
 
 use super::article_row::ArticleRow;
 use crate::app::pages::lists::ListAddress;
-use crate::features::blog::{ARTICLE_LIST, ArticleLineView};
+use crate::app::pages::shelf::{EmptyTrashButton, ShelfConfirm, ShelfKind, Shelving};
+use crate::features::blog::{ARTICLE_LIST, ArticleLineView, empty_article_trash, shelve_article};
 use crate::features::listing::Listing;
+use crate::features::shelf::{ARCHIVED, TRASH};
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::components::{
     Chip, EmptyState, FilterChips, Pagination, SearchField, Skeleton, SortHeader,
@@ -21,6 +23,8 @@ fn filter_label(locale: Locale, filter: &str) -> &'static str {
         "published" => td_string!(locale, filing.published),
         "drafts" => td_string!(locale, filing.drafts),
         "featured" => td_string!(locale, filing.featured),
+        ARCHIVED => td_string!(locale, filing.archived),
+        TRASH => td_string!(locale, filing.trash),
         _ => td_string!(locale, filing.all),
     }
 }
@@ -38,8 +42,12 @@ pub(super) fn ArticleTable(
     creating: RwSignal<bool>,
 ) -> impl IntoView {
     let i18n = use_i18n();
-    // Removals waiting for their notification to end.
-    let hidden = RwSignal::new(Vec::<String>::new());
+    let shelving = Shelving::new(
+        ShelfKind::Article,
+        shelve_article,
+        RwSignal::new(Vec::new()),
+        changed,
+    );
     // Fed once the page is live, so the server's page and hydration agree.
     let counts = RwSignal::new(Vec::<(String, usize)>::new());
     Effect::new(move |_| {
@@ -75,6 +83,18 @@ pub(super) fn ArticleTable(
                 <SearchField value=address.text label=text(i18n, |locale| td_string!(locale, filing.filter)) />
                 <FilterChips chips selected=address.filter label=text(i18n, |locale| td_string!(locale, filing.standing)) />
             </div>
+            // The trash says how long it keeps things, and empties at once.
+            <Show when=move || address.filter.with(|filter| *filter == TRASH)>
+                <div class="toolbar trash-bar">
+                    <p class="hint">{move || t_string!(i18n, shelf.trash_note)}</p>
+                    {move || {
+                        let count = counts
+                            .with(|counts| counts.iter().find(|(value, _)| value == TRASH).map_or(0, |(_, count)| *count));
+                        view! { <EmptyTrashButton kind=ShelfKind::Article count empty=empty_article_trash changed /> }
+                    }}
+                </div>
+            </Show>
+            <ShelfConfirm shelving />
             <Transition fallback=move || view! { <Skeleton label=move || t_string!(i18n, admin.loading).to_owned() /> }>
                 {move || Suspend::new(async move {
                     let Ok(listing) = lines.await else {
@@ -98,7 +118,7 @@ pub(super) fn ArticleTable(
                         }
                             .into_any()
                     } else {
-                        view! { <Rows listing address hidden changed /> }.into_any()
+                        view! { <Rows listing address shelving changed /> }.into_any()
                     }
                 })}
             </Transition>
@@ -111,10 +131,11 @@ pub(super) fn ArticleTable(
 fn Rows(
     listing: Listing<ArticleLineView>,
     address: ListAddress,
-    hidden: RwSignal<Vec<String>>,
+    shelving: Shelving,
     changed: Callback<()>,
 ) -> impl IntoView {
     let i18n = use_i18n();
+    let hidden = shelving.hidden;
     let Listing {
         items,
         total,
@@ -161,7 +182,7 @@ fn Rows(
                 </thead>
                 <tbody>
                     <For each=move || rows.get() key=|line| line.id.clone() let(line)>
-                        <ArticleRow line hidden changed />
+                        <ArticleRow line shelving changed />
                     </For>
                     <tr class="empty-row" class:hidden=move || !rows.with(Vec::is_empty)>
                         <td colspan="5">{move || t_string!(i18n, filing.none_match)}</td>

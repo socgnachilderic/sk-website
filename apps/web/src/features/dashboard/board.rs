@@ -8,6 +8,7 @@ use chrono::{DateTime, Duration, Utc};
 use identity_application::invitations::InvitationDto;
 use resume_application::presentation::PresentationDto;
 use resume_application::sent::SentSummaryDto;
+use sk_kernel::Place;
 
 use super::model::{
     CircuitView, DashboardView, EntryView, Event, ReadView, ReaderMark, SiteView, TodoView,
@@ -134,7 +135,11 @@ fn circuit(ledger: &Ledger, followed: &[Followed<'_>]) -> CircuitView {
         .collect();
     returning.sort_unstable_by_key(|followed| Reverse(followed.last_visit()));
     CircuitView {
-        composed: ledger.presentations.len(),
+        composed: ledger
+            .presentations
+            .iter()
+            .filter(|presentation| presentation.place != Place::Trashed)
+            .count(),
         never_sent: never_sent(ledger).count(),
         invitations: followed.len(),
         waiting: followed
@@ -161,6 +166,8 @@ fn never_sent(ledger: &Ledger) -> impl Iterator<Item = &PresentationDto> {
     ledger
         .presentations
         .iter()
+        // Archived or in the trash, it no longer waits to be sent.
+        .filter(|presentation| presentation.place == Place::Current)
         .filter(|presentation| !ledger.sent.iter().any(|(from, _)| *from == presentation.id))
 }
 
@@ -319,6 +326,8 @@ mod tests {
             title: title.to_owned(),
             hook: None,
             selections: Vec::new(),
+            place: Place::Current,
+            deleted_at: None,
         }
     }
 

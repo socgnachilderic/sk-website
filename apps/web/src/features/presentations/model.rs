@@ -1,5 +1,8 @@
 use serde::{Deserialize, Serialize};
 
+use crate::features::shelf::ShelfPlace;
+use crate::shared::i18n::Moment;
+
 /// How a chosen subject is told, as the editor offers it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) enum Telling {
@@ -25,6 +28,10 @@ pub(crate) struct PresentationView {
     pub(crate) title: String,
     pub(crate) hook: Option<String>,
     pub(crate) selections: Vec<SelectionView>,
+    /// In use, archived or in the trash.
+    pub(crate) place: ShelfPlace,
+    /// When the trash deletes it, while it is there.
+    pub(crate) deleted_at: Option<Moment>,
 }
 
 /// Something the owner can choose, in the presentation's language.
@@ -102,6 +109,8 @@ mod convert {
                     .into_iter()
                     .map(SelectionView::from)
                     .collect(),
+                place: dto.place.into(),
+                deleted_at: dto.deleted_at.map(Into::into),
             }
         }
     }

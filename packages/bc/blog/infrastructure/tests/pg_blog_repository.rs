@@ -153,3 +153,22 @@ async fn a_removed_topic_leaves_the_articles_filed_under_the_others(pool: PgPool
     let back = blog.find(article.id()).await.expect("read").expect("found");
     assert_eq!(back.topics(), [slug("rust")]);
 }
+
+#[sqlx::test(migrations = "../../../../migrations")]
+#[ignore = "needs DATABASE_URL"]
+async fn an_article_reads_back_where_it_was_put_away(pool: PgPool) {
+    let blog = PgBlogRepository::new(pool);
+    let mut article = Article::new(
+        Uuid::new_v4(),
+        Version::new(Language::French, slug("range"), draft("Rangé"), at(1)),
+    );
+    article.archive(at(2)).expect("archived");
+    article.trash(at(3));
+    blog.save(&article).await.expect("saved");
+
+    let read = blog.find(article.id()).await.expect("read").expect("found");
+
+    assert_eq!(read.shelf().archived(), Some(at(2)));
+    assert_eq!(read.shelf().trashed(), Some(at(3)));
+    assert_eq!(read, article);
+}

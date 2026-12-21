@@ -10,6 +10,7 @@ mod dashboard;
 pub(crate) mod format;
 mod home;
 mod invitations;
+mod journal;
 mod legal;
 mod lists;
 mod method;
@@ -20,6 +21,7 @@ mod presentations;
 mod projects;
 mod reading;
 mod resume;
+mod shelf;
 mod unavailable_page;
 
 pub(crate) use access::{SetUpPage, SignInPage};
@@ -32,6 +34,7 @@ pub(crate) use articles::{ArticlePage, ArticlesPage, language_mark as articles_l
 pub(crate) use dashboard::DashboardPage;
 pub(crate) use home::HomePage;
 pub(crate) use invitations::InvitationsPage;
+pub(crate) use journal::AdminJournalPage;
 pub(crate) use legal::{LegalPage, PrivacyPage};
 pub(crate) use method::MethodPage;
 pub(crate) use not_found_page::NotFoundPage;

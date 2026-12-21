@@ -1,9 +1,10 @@
 use std::collections::BTreeMap;
 
+use chrono::{DateTime, Utc};
 use resume_domain::{
     Presentation, PresentationId, PresentationRepository, Selection, Subject, Telling,
 };
-use sk_kernel::{Language, RepositoryError, Slug};
+use sk_kernel::{Language, RepositoryError, Shelf, Slug};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -49,6 +50,8 @@ struct PresentationRow {
     language: String,
     title: String,
     hook: Option<String>,
+    archived_at: Option<DateTime<Utc>>,
+    trashed_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, sqlx::FromRow)]
@@ -96,6 +99,7 @@ impl PresentationRow {
             self.hook.as_deref(),
             selections,
         )
+        .map(|presentation| presentation.shelved(Shelf::restore(self.archived_at, self.trashed_at)))
         .map_err(|error| corrupted(&error))
     }
 }
@@ -107,7 +111,7 @@ fn position(value: usize) -> i16 {
 impl PresentationRepository for PgPresentationRepository {
     async fn all(&self) -> Result<Vec<Presentation>, RepositoryError> {
         let rows = sqlx::query_as::<_, PresentationRow>(
-            "SELECT presentation_id, language, title, hook FROM presentations \
+            "SELECT presentation_id, language, title, hook, archived_at, trashed_at FROM presentations \
              ORDER BY updated_at DESC, presentation_id",
         )
         .fetch_all(&self.pool)
@@ -118,7 +122,7 @@ impl PresentationRepository for PgPresentationRepository {
 
     async fn find(&self, id: PresentationId) -> Result<Option<Presentation>, RepositoryError> {
         let rows = sqlx::query_as::<_, PresentationRow>(
-            "SELECT presentation_id, language, title, hook FROM presentations \
+            "SELECT presentation_id, language, title, hook, archived_at, trashed_at FROM presentations \
              WHERE presentation_id = $1",
         )
         .bind(id.as_uuid())
@@ -132,15 +136,19 @@ impl PresentationRepository for PgPresentationRepository {
         let id = presentation.id().as_uuid();
         let mut transaction = self.pool.begin().await.map_err(RepositoryError::storage)?;
         sqlx::query(
-            "INSERT INTO presentations (presentation_id, language, title, hook) \
-             VALUES ($1, $2, $3, $4) \
+            "INSERT INTO presentations \
+                 (presentation_id, language, title, hook, archived_at, trashed_at) \
+             VALUES ($1, $2, $3, $4, $5, $6) \
              ON CONFLICT (presentation_id) DO UPDATE \
-             SET language = $2, title = $3, hook = $4, updated_at = now()",
+             SET language = $2, title = $3, hook = $4, archived_at = $5, trashed_at = $6, \
+                 updated_at = now()",
         )
         .bind(id)
         .bind(presentation.language().code())
         .bind(presentation.title())
         .bind(presentation.hook())
+        .bind(presentation.shelf().archived())
+        .bind(presentation.shelf().trashed())
         .execute(&mut *transaction)
         .await
         .map_err(RepositoryError::storage)?;

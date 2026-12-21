@@ -3,8 +3,10 @@ use leptos::task::spawn_local;
 use leptos_icons::Icon;
 
 use super::language_name;
+use crate::app::pages::shelf::{DeletedOn, ShelfButtons, Shelving};
 use crate::app::routes::Detail;
-use crate::features::blog::{ArticleLineView, Standing, delete_article, feature_article};
+use crate::features::blog::{ArticleLineView, Standing, feature_article};
+use crate::features::shelf::ShelfPlace;
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::components::{Toaster, Tooltip};
 use crate::shared::hydration::use_hydrated;
@@ -20,13 +22,13 @@ fn standing(locale: Locale, standing: Standing) -> (&'static str, &'static str) 
 }
 
 /// One article in the table: its title and topics, where each language
-/// stands, whether the home page puts it forward, when it was last written,
-/// and its removal.
+/// stands, whether the home page puts it forward, when it was last written
+/// (or when the trash deletes it), and its moves to the archive or the
+/// trash.
 #[component]
 pub(super) fn ArticleRow(
     line: ArticleLineView,
-    /// Articles whose removal waits for its notification to end.
-    hidden: RwSignal<Vec<String>>,
+    shelving: Shelving,
     /// Called once the list has changed.
     changed: Callback<()>,
 ) -> impl IntoView {
@@ -39,6 +41,8 @@ pub(super) fn ArticleRow(
         written,
         featured,
         topics,
+        place,
+        deleted_at,
     } = line;
     let edit = {
         let id = id.clone();
@@ -66,29 +70,43 @@ pub(super) fn ArticleRow(
     let topics =
         (!topics.is_empty()).then(|| view! { <span class="t-sub">{topics.join(" · ")}</span> });
 
+    // What is in the trash is left alone: it is restored before it is opened.
+    let heading = if place == ShelfPlace::Trashed {
+        view! { <span class="t-title">{title.clone()}</span> }.into_any()
+    } else {
+        view! { <a class="t-title pencil" href=edit>{title.clone()}</a> }.into_any()
+    };
+    let when = match deleted_at {
+        Some(deleted) => view! { <DeletedOn deleted /> }.into_any(),
+        None => view! {
+            <time class="t-mono" datetime=written.iso()>
+                {move || {
+                    let hydrated = hydrated.get();
+                    written
+                        .shown(hydrated)
+                        .day
+                        .relative(Moment::now().shown(hydrated).day, i18n.get_locale())
+                }}
+            </time>
+        }
+        .into_any(),
+    };
+    let star = (place == ShelfPlace::Current)
+        .then(|| view! { <FeatureToggle id=id.clone() title=title.clone() featured changed /> });
+
     view! {
         <tr>
             <td class="lead">
-                <a class="t-title pencil" href=edit>{title.clone()}</a>
+                {heading}
                 {topics}
             </td>
             <td class="nw">{pills}</td>
-            <td>
-                <FeatureToggle id=id.clone() title=title.clone() featured changed />
-            </td>
-            <td class="hide-sm">
-                <time class="t-mono" datetime=written.iso()>
-                    {move || {
-                        let hydrated = hydrated.get();
-                        written
-                            .shown(hydrated)
-                            .day
-                            .relative(Moment::now().shown(hydrated).day, i18n.get_locale())
-                    }}
-                </time>
-            </td>
+            <td>{star}</td>
+            <td class="hide-sm">{when}</td>
             <td class="end">
-                <DeleteArticle id title hidden changed />
+                <span class="row-actions">
+                    <ShelfButtons shelving id name=title place />
+                </span>
             </td>
         </tr>
     }
@@ -145,63 +163,5 @@ fn FeatureToggle(
                 <Icon icon=icondata_lu::LuStar />
             </button>
         </Tooltip>
-    }
-}
-
-/// Removes an article: the row goes at once, and the removal waits for its
-/// notification to end, so it can be taken back.
-#[component]
-fn DeleteArticle(
-    id: String,
-    title: String,
-    hidden: RwSignal<Vec<String>>,
-    changed: Callback<()>,
-) -> impl IntoView {
-    let i18n = use_i18n();
-    let hydrated = use_hydrated();
-    let toaster = Toaster::use_toaster();
-    let id = StoredValue::new(id);
-    let title = StoredValue::new(title);
-    let delete = move |_| {
-        let locale = i18n.get_locale_untracked();
-        let removed = id.get_value();
-        hidden.update(|hidden| hidden.push(removed.clone()));
-        // The row goes away now: what runs later owns its own copies.
-        let show_again = {
-            let removed = removed.clone();
-            move || hidden.update(|hidden| hidden.retain(|id| *id != removed))
-        };
-        let act = {
-            let show_again = show_again.clone();
-            move || {
-                spawn_local(async move {
-                    if delete_article(removed).await.is_err() {
-                        toaster.fail(td_string!(locale, filing.failed).to_owned());
-                        show_again();
-                    }
-                    changed.run(());
-                });
-            }
-        };
-        toaster.defer(
-            td_string!(locale, filing.deleted, title = title.get_value()).to_string(),
-            act,
-            show_again,
-        );
-    };
-    view! {
-        <span class="row-actions">
-            <Tooltip text=move || t_string!(i18n, filing.delete).to_owned()>
-                <button
-                    type="button"
-                    class="ghost danger"
-                    aria-label=move || t_string!(i18n, filing.delete_named, title = title.get_value()).to_string()
-                    disabled=move || !hydrated.get()
-                    on:click=delete
-                >
-                    <Icon icon=icondata_lu::LuTrash2 />
-                </button>
-            </Tooltip>
-        </span>
     }
 }

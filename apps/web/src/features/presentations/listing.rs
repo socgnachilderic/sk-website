@@ -2,11 +2,12 @@
 //! the server does it.
 
 use crate::features::listing::ListShape;
+use crate::features::shelf::{ARCHIVED, TRASH};
 
-/// Every language or one of them; the columns sort by title or by the
-/// latest reading, the latest first.
+/// Every language or one of them, the archive or the trash; the columns
+/// sort by title or by the latest reading, the latest first.
 pub(crate) const SHAPE: ListShape = ListShape {
-    filters: &["all", "fr", "en"],
+    filters: &["all", "fr", "en", ARCHIVED, TRASH],
     sorts: &["title", "-read"],
 };
 
@@ -48,7 +49,11 @@ mod serve {
 
     pub(crate) const RULES: Rules<PresentationLine, LineField> = Rules {
         shape: SHAPE,
-        keeps: |line, language| language == "all" || line.presentation.language == language,
+        keeps: |line, filter| {
+            let in_language =
+                !matches!(filter, "fr" | "en") || line.presentation.language == filter;
+            line.presentation.place.kept_by(filter) && in_language
+        },
         matches: |line, text| line.matches(text),
         default_sort: Sort::ascending(LineField::Changed),
         compare: |a, b, field| match field {

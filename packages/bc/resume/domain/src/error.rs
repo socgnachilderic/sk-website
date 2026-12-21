@@ -6,6 +6,9 @@ pub enum ValidationError {
     #[error(transparent)]
     Value(#[from] sk_kernel::InvalidValue),
 
+    #[error(transparent)]
+    Shelf(#[from] sk_kernel::ShelfError),
+
     #[error("{field} must not be empty")]
     Empty { field: &'static str },
 

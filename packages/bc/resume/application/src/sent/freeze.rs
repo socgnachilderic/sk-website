@@ -73,6 +73,7 @@ where
             .find(id)
             .await?
             .ok_or(ResumeError::PresentationNotFound)?;
+        presentation.check_usable()?;
         let language = presentation.language();
         let content = content(
             &*self.catalogue,

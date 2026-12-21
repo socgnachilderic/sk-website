@@ -2,12 +2,13 @@
 //! the server does it.
 
 use crate::features::listing::ListShape;
+use crate::features::shelf::{ARCHIVED, TRASH};
 
-/// Every article, those readers have, the drafts, or those on the home
-/// page; the columns sort by title or by when they were last written, the
-/// latest first.
+/// Every article in use, those readers have, the drafts, those on the home
+/// page, the archive or the trash; the columns sort by title or by when they
+/// were last written, the latest first.
 pub(crate) const ARTICLE_LIST: ListShape = ListShape {
-    filters: &["all", "published", "drafts", "featured"],
+    filters: &["all", "published", "drafts", "featured", ARCHIVED, TRASH],
     sorts: &["title", "-written"],
 };
 
@@ -58,11 +59,14 @@ mod serve {
 
     pub(crate) const RULES: Rules<ArticleLineView, LineField> = Rules {
         shape: ARTICLE_LIST,
-        keeps: |line, filter| match filter {
-            "published" => is_published(line),
-            "drafts" => !is_published(line),
-            "featured" => line.featured,
-            _ => true,
+        keeps: |line, filter| {
+            line.place.kept_by(filter)
+                && match filter {
+                    "published" => is_published(line),
+                    "drafts" => !is_published(line),
+                    "featured" => line.featured,
+                    _ => true,
+                }
         },
         matches,
         default_sort: Sort::descending(LineField::Written),
@@ -76,6 +80,7 @@ mod serve {
     mod tests {
         use super::*;
         use crate::features::listing::ListQuery;
+        use crate::features::shelf::ShelfPlace;
 
         fn line(title: &str, standing: Standing, featured: bool, day: u32) -> ArticleLineView {
             ArticleLineView {
@@ -88,14 +93,22 @@ mod serve {
                     .into(),
                 featured,
                 topics: Vec::new(),
+                place: ShelfPlace::Current,
+                deleted_at: None,
             }
         }
 
         fn titles(query: ListQuery) -> Vec<String> {
+            let shelved = |title, place| ArticleLineView {
+                place,
+                ..line(title, Standing::Published, true, 2)
+            };
             let lines = vec![
                 line("Le cache", Standing::Published, true, 3),
                 line("Brouillon", Standing::Draft, false, 5),
                 line("Les couches", Standing::Changed, false, 1),
+                shelved("Ancien", ShelfPlace::Archived),
+                shelved("Raté", ShelfPlace::Trashed),
             ];
             query
                 .serve(lines, &RULES, 20)
@@ -124,6 +137,8 @@ mod serve {
             assert_eq!(filtered("drafts"), ["Brouillon"]);
             assert_eq!(filtered("published"), ["Le cache", "Les couches"]);
             assert_eq!(filtered("featured"), ["Le cache"]);
+            assert_eq!(filtered("archived"), ["Ancien"]);
+            assert_eq!(filtered("trash"), ["Raté"]);
         }
 
         #[test]

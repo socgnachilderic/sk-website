@@ -4,8 +4,8 @@
 
 use icondata_core::Icon;
 use icondata_lu::{
-    LuBookOpen, LuBriefcaseBusiness, LuCalendarClock, LuCpu, LuFolder, LuLayoutDashboard,
-    LuPenLine, LuQuote, LuRoute, LuShieldCheck, LuUser, LuUsers,
+    LuBookOpen, LuBriefcaseBusiness, LuCalendarClock, LuCpu, LuFolder, LuHistory,
+    LuLayoutDashboard, LuPenLine, LuQuote, LuRoute, LuShieldCheck, LuUser, LuUsers,
 };
 
 use crate::app::routes::Page;
@@ -69,10 +69,12 @@ pub(crate) enum Section {
     Articles,
     Availability,
     Security,
+    /// The journal of the owner's changes.
+    Journal,
 }
 
 impl Section {
-    pub(crate) const ALL: [Self; 12] = [
+    pub(crate) const ALL: [Self; 13] = [
         Self::Dashboard,
         Self::Applications,
         Self::Recruiters,
@@ -85,6 +87,7 @@ impl Section {
         Self::Articles,
         Self::Availability,
         Self::Security,
+        Self::Journal,
     ];
 
     /// The heading it sits under; the dashboard stands alone at the top.
@@ -95,7 +98,7 @@ impl Section {
             Self::Catalogue | Self::Profile => Some(Group::Path),
             Self::CaseStudies | Self::Technologies => Some(Group::Portfolio),
             Self::Reading | Self::Epigraphs | Self::Articles => Some(Group::Contents),
-            Self::Availability | Self::Security => Some(Group::Settings),
+            Self::Availability | Self::Security | Self::Journal => Some(Group::Settings),
         }
     }
 
@@ -108,6 +111,7 @@ impl Section {
             Self::Security => Some(Page::Account),
             Self::Articles => Some(Page::AdminArticles),
             Self::CaseStudies => Some(Page::AdminCaseStudies),
+            Self::Journal => Some(Page::AdminJournal),
             Self::Recruiters
             | Self::Catalogue
             | Self::Profile
@@ -131,6 +135,7 @@ impl Section {
             Self::Articles => LuPenLine,
             Self::Availability => LuCalendarClock,
             Self::Security => LuShieldCheck,
+            Self::Journal => LuHistory,
         }
     }
 
@@ -148,6 +153,7 @@ impl Section {
             Self::Articles => td_string!(locale, admin.sections.articles),
             Self::Availability => td_string!(locale, admin.sections.availability),
             Self::Security => td_string!(locale, admin.sections.security),
+            Self::Journal => td_string!(locale, admin.sections.journal),
         }
     }
 }

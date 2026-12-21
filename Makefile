@@ -45,7 +45,7 @@ OFFLINE_IDP := IDP_ISSUER=http://127.0.0.1:9
 
 INTEGRATION := -p identity_infrastructure -p site_infrastructure -p resume_infrastructure \
 	-p geography_infrastructure -p portfolio_infrastructure -p audience_infrastructure \
-	-p blog_infrastructure
+	-p blog_infrastructure -p sk_search -p sk_audit
 
 .DEFAULT_GOAL := help
 

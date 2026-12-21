@@ -5,6 +5,7 @@
 mod alert;
 mod card;
 mod combobox;
+mod confirm;
 mod date_picker;
 mod dialog;
 mod dismiss;
@@ -25,6 +26,7 @@ mod tone;
 pub(crate) use alert::Alert;
 pub(crate) use card::Card;
 pub(crate) use combobox::{Choice, Combobox, TYPING_PAUSE_MS, kept_results, search_text};
+pub(crate) use confirm::{Assurance, ConfirmDialog};
 pub(crate) use date_picker::{DatePicker, today};
 pub(crate) use dialog::Dialog;
 pub(crate) use dismiss::use_dismiss;

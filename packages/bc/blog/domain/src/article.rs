@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 use sk_document::Document;
-use sk_kernel::{Language, Slug};
+use sk_kernel::{Language, Shelf, ShelfError, Slug};
 use uuid::Uuid;
 
 use crate::ValidationError;
@@ -157,6 +157,7 @@ pub struct Article {
     featured: bool,
     versions: Vec<Version>,
     created: DateTime<Utc>,
+    shelf: Shelf,
 }
 
 impl Article {
@@ -169,6 +170,7 @@ impl Article {
             featured: false,
             versions: vec![first],
             created,
+            shelf: Shelf::default(),
         }
     }
 
@@ -205,9 +207,17 @@ impl Article {
             featured,
             versions,
             created,
+            shelf: Shelf::default(),
         };
         article.file_under(topics)?;
         Ok(article)
+    }
+
+    /// The same article, put where storage says it stands.
+    #[must_use]
+    pub fn shelved(mut self, standing: Shelf) -> Self {
+        self.shelf = standing;
+        self
     }
 
     pub fn id(&self) -> Uuid {
@@ -244,6 +254,69 @@ impl Article {
             .map(Version::written)
             .max()
             .unwrap_or(self.created)
+    }
+
+    /// Whether it is in use, archived or in the trash.
+    pub fn shelf(&self) -> Shelf {
+        self.shelf
+    }
+
+    /// Its title, in French when it is told in French: how the owner names
+    /// it in the journal.
+    pub fn title(&self) -> &str {
+        self.versions
+            .first()
+            .map_or("", |version| version.draft.title())
+    }
+
+    /// Whether readers may get it: neither archived nor in the trash. Each
+    /// version still needs to be published.
+    pub fn is_on_site(&self) -> bool {
+        self.shelf.is_current()
+    }
+
+    /// Takes it off the site and out of the way, publications kept.
+    ///
+    /// # Errors
+    ///
+    /// [`ValidationError::Shelf`] when it is in the trash.
+    pub fn archive(&mut self, at: DateTime<Utc>) -> Result<(), ValidationError> {
+        Ok(self.shelf.archive(at)?)
+    }
+
+    /// Takes it out of the archive: readers get what was published again.
+    ///
+    /// # Errors
+    ///
+    /// [`ValidationError::Shelf`] when it is in the trash.
+    pub fn unarchive(&mut self) -> Result<(), ValidationError> {
+        Ok(self.shelf.unarchive()?)
+    }
+
+    /// Sends it to the trash: off the site, until restored or deleted.
+    pub fn trash(&mut self, at: DateTime<Utc>) {
+        self.shelf.trash(at);
+    }
+
+    /// Takes it out of the trash, back where it was.
+    ///
+    /// # Errors
+    ///
+    /// [`ValidationError::Shelf`] when it is not in the trash.
+    pub fn take_out_of_trash(&mut self) -> Result<(), ValidationError> {
+        Ok(self.shelf.take_out()?)
+    }
+
+    /// Whether its text may change: not while it is in the trash.
+    ///
+    /// # Errors
+    ///
+    /// [`ValidationError::Shelf`] when it is in the trash.
+    pub fn check_editable(&self) -> Result<(), ValidationError> {
+        match self.shelf.place() {
+            sk_kernel::Place::Trashed => Err(ShelfError::InTrash.into()),
+            _ => Ok(()),
+        }
     }
 
     /// Whether readers get it in at least one language.
@@ -469,6 +542,25 @@ mod tests {
                 language: Language::English
             })
         );
+    }
+
+    #[test]
+    fn an_article_in_the_trash_is_off_the_site_and_left_alone() {
+        let mut article = article();
+        article.publish(Language::French, at(2)).expect("published");
+        article.archive(at(3)).expect("archived");
+        assert!(!article.is_on_site());
+        assert!(article.check_editable().is_ok());
+
+        article.trash(at(4));
+
+        assert!(article.check_editable().is_err());
+        assert!(article.unarchive().is_err());
+        article.take_out_of_trash().expect("restored");
+        article.unarchive().expect("unarchived");
+        assert!(article.is_on_site());
+        assert!(article.is_published(), "the publication outlives the trash");
+        assert_eq!(article.title(), "Premier");
     }
 
     #[test]

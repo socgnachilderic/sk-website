@@ -6,7 +6,7 @@ use blog_domain::{
     Article, Document, Draft, Language, Publication, Slug, Topic, ValidationError, Version,
 };
 use chrono::{DateTime, Utc};
-use sk_kernel::RepositoryError;
+use sk_kernel::{RepositoryError, Shelf};
 use sqlx::types::Json;
 use uuid::Uuid;
 
@@ -22,6 +22,8 @@ pub(super) struct ArticleRow {
     pub(super) article_id: Uuid,
     pub(super) featured: bool,
     pub(super) created_at: DateTime<Utc>,
+    pub(super) archived_at: Option<DateTime<Utc>>,
+    pub(super) trashed_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, sqlx::FromRow)]
@@ -153,6 +155,7 @@ pub(super) fn articles(
                 versions_of.remove(&row.article_id).unwrap_or_default(),
                 row.created_at,
             )
+            .map(|article| article.shelved(Shelf::restore(row.archived_at, row.trashed_at)))
             .map_err(|error| corrupted(format!("article {}", row.article_id))(error.to_string()))
         })
         .collect()

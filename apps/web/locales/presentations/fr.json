@@ -12,7 +12,6 @@
     "empty": "Aucune présentation pour l'instant.",
     "duplicate": "Dupliquer",
     "copy_title": "{{ title }} (copie)",
-    "delete": "Supprimer",
     "failed": "L'opération a échoué. Réessayez.",
     "back": "Toutes les présentations",
     "hook_label": "Accroche",
@@ -47,7 +46,6 @@
     "tip": "Pour une candidature proche, dupliquez une présentation plutôt que de repartir de zéro.",
     "total": "{{ count }} présentation(s)",
     "duplicate_named": "Dupliquer «\u202f{{ title }}\u202f»",
-    "delete_named": "Supprimer «\u202f{{ title }}\u202f»",
     "cancel": "Annuler",
     "empty_title": "Aucune présentation",
     "all_languages": "Toutes",
@@ -58,7 +56,6 @@
     "never_sent": "Jamais envoyée",
     "invitations_cell": "{{ count }} · {{ live }} en cours",
     "duplicated": "«\u202f{{ title }}\u202f» créée.",
-    "deleted": "«\u202f{{ title }}\u202f» supprimée.",
     "tabs": "Présentation",
     "composition": "Composition",
     "preview": "Aperçu",
@@ -69,8 +66,12 @@
     "autosave_idle": "Enregistrée",
     "saving": "Enregistrement…",
     "saved_at": "Enregistrée · {{ time }}",
-    "bulk_delete": "Supprimer",
-    "bulk_deleted": "{{ count }} présentation(s) supprimée(s)"
+    "archived": "Archivées",
+    "trash": "Corbeille",
+    "bulk_trash": "Mettre à la corbeille",
+    "bulk_trash_title": "Mettre {{ count }} présentation(s) à la corbeille\u202f?",
+    "bulk_trash_body": "Les recruteurs gardent ce qui leur a été envoyé. Vous pourrez restaurer chacune depuis la corbeille pendant 30 jours.",
+    "bulk_trashed": "{{ count }} présentation(s) dans la corbeille."
   },
   "presentation": {
     "title": "{{ title }} · {{ name }}",
@@ -176,6 +177,7 @@
     "known_hint": "Pour un recruteur déjà invité\u00a0: le choisir remplit les champs ci-dessous, qui restent modifiables.",
     "known_nothing": "Aucun recruteur déjà invité ne correspond.",
     "type_more": "Deux lettres au moins.",
-    "company_new": "Nouvelle entreprise\u00a0: elle sera retenue."
+    "company_new": "Nouvelle entreprise\u00a0: elle sera retenue.",
+    "revoke_title": "Retirer l'accès de {{ name }}\u202f?"
   }
 }

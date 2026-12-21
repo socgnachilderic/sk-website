@@ -24,7 +24,8 @@
       "articles": "Articles",
       "availability": "Disponibilités",
       "security": "Compte et sécurité",
-      "applications": "Candidatures"
+      "applications": "Candidatures",
+      "journal": "Journal"
     },
     "soon": "bientôt",
     "fold": "Replier la barre latérale",
@@ -208,6 +209,10 @@
     "select_row": "Sélectionner «\u202f{{ name }}\u202f»",
     "selected": "{{ count }} sélectionnée(s)",
     "clear_selection": "Désélectionner",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "type_to_confirm": "Pour confirmer, recopiez\u00a0:",
+    "leave_title": "Quitter sans enregistrer\u202f?",
+    "leave_body": "Les modifications de ce texte ne sont pas enregistrées. En quittant la page, vous les perdez.",
+    "leave_confirm": "Quitter sans enregistrer"
   }
 }

@@ -1,6 +1,6 @@
 //! What the list of presentations keeps while the owner works on it: its
-//! state in the address, the rows ticked, and those taken out while their
-//! removal can still be taken back. It outlives a reload of the list.
+//! state in the address, the rows ticked, and those moved away. It outlives
+//! a reload of the list.
 
 use leptos::prelude::*;
 
@@ -11,7 +11,7 @@ use crate::features::presentations::PRESENTATION_LIST;
 pub(super) struct ListState {
     pub(super) address: ListAddress,
     pub(super) selection: Selection,
-    /// Presentations whose removal waits for its notification to end.
+    /// Presentations moved away, until the list is read again.
     pub(super) hidden: RwSignal<Vec<String>>,
 }
 

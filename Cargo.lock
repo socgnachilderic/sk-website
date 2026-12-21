@@ -6376,6 +6376,7 @@ dependencies = [
  "serde_json",
  "site_application",
  "site_infrastructure",
+ "sk_audit",
  "sk_document",
  "sk_kernel",
  "sk_media",
@@ -6396,6 +6397,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "sk_audit"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "sk_kernel",
+ "sqlx",
+ "thiserror 2.0.21",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
 name = "sk_document"
 version = "0.1.0"
 dependencies = [
@@ -6411,8 +6424,10 @@ dependencies = [
 name = "sk_kernel"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "serde",
  "thiserror 2.0.21",
+ "tracing",
  "unicode-normalization",
  "uuid",
 ]

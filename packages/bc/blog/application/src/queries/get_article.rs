@@ -22,9 +22,10 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<GetArticle> for BlogQu
             .find_by_slug(query.language, &query.slug)
             .await?
             .filter(|article| {
-                article
-                    .version(query.language)
-                    .is_some_and(|version| Shown::of(version, &query.actor).is_some())
+                article.is_on_site()
+                    && article
+                        .version(query.language)
+                        .is_some_and(|version| Shown::of(version, &query.actor).is_some())
             });
         if let Some(article) = shown_here {
             let topics = self.blog.topics().await?;
@@ -61,7 +62,12 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<GetArticle> for BlogQu
             .into_iter()
             .filter(|other| *other != query.language)
         {
-            let Some(article) = self.blog.find_by_slug(language, &query.slug).await? else {
+            let Some(article) = self
+                .blog
+                .find_by_slug(language, &query.slug)
+                .await?
+                .filter(blog_domain::Article::is_on_site)
+            else {
                 continue;
             };
             if article

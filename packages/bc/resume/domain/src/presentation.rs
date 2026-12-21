@@ -2,7 +2,8 @@ use std::collections::BTreeSet;
 use std::fmt;
 use std::str::FromStr;
 
-use sk_kernel::{Language, Slug};
+use chrono::{DateTime, Utc};
+use sk_kernel::{Language, Place, Shelf, ShelfError, Slug};
 use uuid::Uuid;
 
 use crate::ValidationError;
@@ -134,6 +135,7 @@ pub struct Presentation {
     title: String,
     hook: Option<String>,
     selections: Vec<Selection>,
+    shelf: Shelf,
 }
 
 impl Presentation {
@@ -162,7 +164,60 @@ impl Presentation {
             title: non_empty("title", title)?,
             hook: optional(hook),
             selections,
+            shelf: Shelf::default(),
         })
+    }
+
+    /// The same presentation, put where it stands: storage says, or the
+    /// one it replaces.
+    #[must_use]
+    pub fn shelved(mut self, standing: Shelf) -> Self {
+        self.shelf = standing;
+        self
+    }
+
+    /// Whether it is in use, archived or in the trash.
+    pub fn shelf(&self) -> Shelf {
+        self.shelf
+    }
+
+    /// Puts it away once its application is over.
+    ///
+    /// # Errors
+    ///
+    /// [`ValidationError::Shelf`] when it is in the trash.
+    pub fn archive(&mut self, at: DateTime<Utc>) -> Result<(), ValidationError> {
+        Ok(self.shelf.archive(at)?)
+    }
+
+    /// # Errors
+    ///
+    /// [`ValidationError::Shelf`] when it is in the trash.
+    pub fn unarchive(&mut self) -> Result<(), ValidationError> {
+        Ok(self.shelf.unarchive()?)
+    }
+
+    pub fn trash(&mut self, at: DateTime<Utc>) {
+        self.shelf.trash(at);
+    }
+
+    /// # Errors
+    ///
+    /// [`ValidationError::Shelf`] when it is not in the trash.
+    pub fn take_out_of_trash(&mut self) -> Result<(), ValidationError> {
+        Ok(self.shelf.take_out()?)
+    }
+
+    /// Whether it may change or be sent: not while it is in the trash.
+    ///
+    /// # Errors
+    ///
+    /// [`ValidationError::Shelf`] when it is in the trash.
+    pub fn check_usable(&self) -> Result<(), ValidationError> {
+        match self.shelf.place() {
+            Place::Trashed => Err(ShelfError::InTrash.into()),
+            _ => Ok(()),
+        }
     }
 
     /// A copy under a new identifier and title, to prepare a close
@@ -175,6 +230,7 @@ impl Presentation {
         Ok(Self {
             id,
             title: non_empty("title", title)?,
+            shelf: Shelf::default(),
             ..self.clone()
         })
     }

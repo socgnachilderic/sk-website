@@ -11,6 +11,8 @@ members = [
     "packages/shared/search",
     # Media: the documents' images, made fit for the web and kept in object storage
     "packages/shared/media",
+    # Audit: the journal of the owner's changes
+    "packages/shared/audit",
 
     # Identity bounded context
     "packages/bc/identity/domain",
@@ -59,6 +61,7 @@ sk_document = { path = "packages/shared/document" }
 sk_pdf = { path = "packages/shared/pdf" }
 sk_search = { path = "packages/shared/search" }
 sk_media = { path = "packages/shared/media" }
+sk_audit = { path = "packages/shared/audit" }
 identity_domain = { path = "packages/bc/identity/domain" }
 identity_application = { path = "packages/bc/identity/application" }
 identity_infrastructure = { path = "packages/bc/identity/infrastructure" }

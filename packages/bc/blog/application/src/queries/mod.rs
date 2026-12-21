@@ -40,10 +40,11 @@ impl<R: ArticleRepository + TopicRepository> BlogQueryHandler<R> {
             .await?
             .into_iter()
             .filter(|article| {
-                article
-                    .versions()
-                    .iter()
-                    .any(|version| Shown::of(version, actor).is_some())
+                article.is_on_site()
+                    && article
+                        .versions()
+                        .iter()
+                        .any(|version| Shown::of(version, actor).is_some())
             })
             .collect();
         Ok((articles, self.blog.topics().await?))

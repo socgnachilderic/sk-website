@@ -1,0 +1,56 @@
+{
+  "journal": {
+    "title": "Journal · {{ name }}",
+    "lead": "Qui a changé quoi, et quand. Chaque modification de l'atelier y laisse une ligne, gardée même quand l'élément disparaît.",
+    "filter": "Filtrer par nom",
+    "kinds_label": "Éléments",
+    "empty": "Rien n'a encore été modifié depuis l'atelier.",
+    "none_match": "Aucune ligne ne correspond.",
+    "unavailable": "Le journal est indisponible pour le moment.",
+    "total": "{{ count }} ligne(s)",
+    "column_when": "Quand",
+    "column_who": "Qui",
+    "column_what": "Action",
+    "column_subject": "Élément",
+    "authors": {
+      "you": "Vous",
+      "site": "Le site",
+      "other": "Un autre compte"
+    },
+    "kinds": {
+      "all": "Tout",
+      "article": "Articles",
+      "topic": "Thèmes",
+      "case_study": "Études de cas",
+      "presentation": "Présentations"
+    },
+    "kind": {
+      "article": "Article",
+      "topic": "Thème",
+      "case_study": "Étude de cas",
+      "presentation": "Présentation",
+      "other": "Élément"
+    },
+    "actions": {
+      "created": "Créé",
+      "written": "Modifié",
+      "published": "Publié",
+      "unpublished": "Retiré des lecteurs",
+      "filed": "Classé",
+      "featured": "Mis à la une",
+      "unfeatured": "Retiré de la une",
+      "archived": "Archivé",
+      "unarchived": "Sorti des archives",
+      "trashed": "Mis à la corbeille",
+      "restored": "Restauré",
+      "deleted": "Supprimé définitivement",
+      "emptied": "Corbeille vidée",
+      "purged": "Corbeille vidée à échéance",
+      "renamed": "Renommé",
+      "removed": "Supprimé",
+      "rewritten": "Texte réécrit",
+      "saved": "Enregistré",
+      "duplicated": "Dupliqué"
+    }
+  }
+}

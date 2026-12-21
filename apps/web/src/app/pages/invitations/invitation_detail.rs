@@ -4,16 +4,16 @@ use leptos_icons::Icon;
 
 use super::extend_form::ExtendForm;
 use super::invitation_reading::InvitationReading;
+use super::revoke_access::RevokeAccess;
 use crate::app::routes::Detail;
-use crate::features::invitations::{InvitationView, resend_invitation, revoke_invitation};
+use crate::features::invitations::{InvitationView, resend_invitation};
 use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::components::{Dialog, Toaster};
 use crate::shared::hydration::use_hydrated;
 use crate::shared::i18n::{Date, Moment};
 
 /// What an invitation unfolds: each visit, what was read of each part,
-/// and what can be done about the access. Withdrawing it waits for its
-/// notification to end, so it can be taken back.
+/// and what can be done about the access. Withdrawing it is asked first.
 #[component]
 pub(super) fn InvitationDetail(invitation: InvitationView, reload: Callback<()>) -> impl IntoView {
     let i18n = use_i18n();
@@ -49,24 +49,6 @@ pub(super) fn InvitationDetail(invitation: InvitationView, reload: Callback<()>)
             }
         });
     };
-    let revoke = move |_| {
-        let locale = i18n.get_locale_untracked();
-        let (id, name) = row.get_value();
-        let act = move || {
-            spawn_local(async move {
-                if revoke_invitation(id).await.is_err() {
-                    toaster.fail(td_string!(locale, invitations.failed).to_owned());
-                }
-                reload.run(());
-            });
-        };
-        toaster.defer(
-            td_string!(locale, invitations.revoked, name = name).to_string(),
-            act,
-            || {},
-        );
-    };
-
     view! {
         <div class="inner">
             <Visits visits downloads invited />
@@ -91,11 +73,9 @@ pub(super) fn InvitationDetail(invitation: InvitationView, reload: Callback<()>)
                     <Icon icon=icondata_lu::LuCalendarPlus />
                     {move || t_string!(i18n, invitations.extend)}
                 </button>
-                {live.then(|| view! {
-                    <button class="btn btn-sm btn-line danger" type="button" disabled=busy on:click=revoke>
-                        <Icon icon=icondata_lu::LuBan />
-                        {move || t_string!(i18n, invitations.revoke)}
-                    </button>
+                {live.then(|| {
+                    let (id, name) = row.get_value();
+                    view! { <RevokeAccess id name reload /> }
                 })}
             </div>
             <Dialog

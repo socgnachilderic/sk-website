@@ -24,7 +24,8 @@
       "articles": "Articles",
       "availability": "Availability",
       "security": "Account and security",
-      "applications": "Applications"
+      "applications": "Applications",
+      "journal": "Journal"
     },
     "soon": "soon",
     "fold": "Fold the sidebar",
@@ -208,6 +209,10 @@
     "select_row": "Select “{{ name }}”",
     "selected": "{{ count }} selected",
     "clear_selection": "Clear selection",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "type_to_confirm": "To confirm, type:",
+    "leave_title": "Leave without saving?",
+    "leave_body": "The changes to this text are not saved. Leaving the page loses them.",
+    "leave_confirm": "Leave without saving"
   }
 }

@@ -85,13 +85,14 @@ thiserror = { workspace = true, optional = true }
 site_application = { workspace = true, optional = true }
 site_infrastructure = { workspace = true, optional = true }
 sk_search = { workspace = true, optional = true }
+sk_audit = { workspace = true, optional = true }
 sk_media = { workspace = true, optional = true, features = ["s3"] }
 sk_pdf = { workspace = true, optional = true }
 moka = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 sqlx = { workspace = true, optional = true }
 syntect = { workspace = true, optional = true }
-tokio = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true, features = ["time"] }
 tower-http = { workspace = true, optional = true }
 tracing = { workspace = true, optional = true }
 tracing-subscriber = { workspace = true, optional = true }
@@ -144,6 +145,7 @@ ssr = [
     "dep:thiserror",
     "dep:site_infrastructure",
     "dep:sk_search",
+    "dep:sk_audit",
     "dep:sk_media",
     "dep:sk_pdf",
     "dep:moka",

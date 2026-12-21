@@ -23,7 +23,8 @@ pub trait ArticleRepository: Send + Sync {
         slug: &Slug,
     ) -> impl Future<Output = Result<Option<Article>, RepositoryError>> + Send;
 
-    /// Every article, drafts included, the latest written first.
+    /// Every article, drafts, archive and trash included, the latest
+    /// written first.
     fn all(&self) -> impl Future<Output = Result<Vec<Article>, RepositoryError>> + Send;
 
     /// Forgets the article; nothing happens when there is none.

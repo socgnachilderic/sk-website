@@ -1,0 +1,23 @@
+[package]
+name = "sk_audit"
+description = "The journal of the owner's changes: reading it, and keeping it in PostgreSQL"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+sk_kernel.workspace = true
+
+chrono.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints]
+workspace = true

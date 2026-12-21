@@ -60,10 +60,12 @@ pub(crate) enum Page {
     AdminInvitations,
     /// The case studies, whose text the owner rewrites.
     AdminCaseStudies,
+    /// The journal of the owner's changes.
+    AdminJournal,
 }
 
 impl Page {
-    pub(crate) const ALL: [Self; 18] = [
+    pub(crate) const ALL: [Self; 19] = [
         Self::Home,
         Self::Projects,
         Self::Resume,
@@ -82,6 +84,7 @@ impl Page {
         Self::AdminTopics,
         Self::AdminInvitations,
         Self::AdminCaseStudies,
+        Self::AdminJournal,
     ];
 
     pub(crate) fn path(self, lang: Locale) -> &'static str {
@@ -122,6 +125,8 @@ impl Page {
             (Self::AdminInvitations, Locale::en) => "/en/admin/invitations",
             (Self::AdminCaseStudies, Locale::fr) => "/fr/admin/case-studies",
             (Self::AdminCaseStudies, Locale::en) => "/en/admin/case-studies",
+            (Self::AdminJournal, Locale::fr) => "/fr/admin/journal",
+            (Self::AdminJournal, Locale::en) => "/en/admin/journal",
         }
     }
 
