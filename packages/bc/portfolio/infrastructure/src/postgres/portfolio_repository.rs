@@ -39,7 +39,7 @@ impl PgPortfolioRepository {
     /// The parts of the case studies with these identifiers.
     async fn parts(&self, ids: &[Uuid]) -> Result<Parts, RepositoryError> {
         let translations = sqlx::query_as::<_, TranslationRow>(
-            "SELECT case_study_id, language, title, tagline, role, visual_alt, figures, body \
+            "SELECT case_study_id, language, title, tagline, role, visual_alt, figures, body, rewritten \
              FROM case_study_translations WHERE case_study_id = ANY($1)",
         )
         .bind(ids)
@@ -138,8 +138,8 @@ impl PortfolioRepository for PgPortfolioRepository {
             let figures: Vec<FigureJson> = text.figures().iter().map(FigureJson::from).collect();
             sqlx::query(
                 "INSERT INTO case_study_translations \
-                 (case_study_id, language, title, tagline, role, visual_alt, figures, body) \
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+                 (case_study_id, language, title, tagline, role, visual_alt, figures, body, rewritten) \
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
             )
             .bind(id)
             .bind(language.code())
@@ -149,6 +149,7 @@ impl PortfolioRepository for PgPortfolioRepository {
             .bind(text.visual_alt())
             .bind(Json(figures))
             .bind(Json(text.body()))
+            .bind(text.rewritten())
             .execute(&mut *transaction)
             .await
             .map_err(RepositoryError::storage)?;

@@ -5,10 +5,24 @@ use leptos::prelude::*;
 use sk_document::{Document, DocumentError, Inline};
 use sk_kernel::Visibility;
 
+use super::history::{History, Snapshot};
 use super::model::{
     Content, EditBlock, Ids, Picture, TextKind, blocks_of, document_of, split, text_len,
 };
 use super::upload::UploadFailure;
+
+/// The time, in milliseconds: when typing pauses. Nothing is typed on the
+/// server.
+fn now_ms() -> f64 {
+    #[cfg(feature = "hydrate")]
+    {
+        leptos::web_sys::js_sys::Date::now()
+    }
+    #[cfg(not(feature = "hydrate"))]
+    {
+        0.0
+    }
+}
 
 /// Where the caret goes once the blocks are drawn: a block, and the
 /// selection in it, in characters.
@@ -72,6 +86,8 @@ pub(crate) struct Editing {
     /// Where the image being picked goes: the block it was asked from.
     pub(crate) picking: RwSignal<Option<u32>>,
     pub(crate) sending: RwSignal<Sending>,
+    /// What Ctrl+Z takes back.
+    history: StoredValue<History>,
 }
 
 /// Where an image on its way to the server stands.
@@ -99,6 +115,7 @@ impl Editing {
             picker: NodeRef::new(),
             picking: RwSignal::new(None),
             sending: RwSignal::new(Sending::Idle),
+            history: StoredValue::new(History::default()),
         }
     }
 
@@ -128,6 +145,77 @@ impl Editing {
 
     fn changed(&self) {
         self.edits.update(|edits| *edits += 1);
+    }
+
+    fn snapshot(&self, focus: Option<u32>) -> Snapshot {
+        Snapshot {
+            blocks: self.blocks.get_untracked(),
+            focus,
+        }
+    }
+
+    /// Before a change of structure made at block `focus`.
+    fn checkpoint(&self, focus: u32) {
+        let state = self.snapshot(Some(focus));
+        self.history.update_value(|history| history.before(state));
+    }
+
+    /// Before typing in block `id`.
+    fn typing(&self, id: u32) {
+        let state = self.snapshot(Some(id));
+        self.history
+            .update_value(|history| history.before_typing(state, id, now_ms()));
+    }
+
+    /// Takes the last change back, whatever block it was made in.
+    pub(crate) fn undo(&self) {
+        let now = self.snapshot(self.current.get_untracked());
+        let mut state = None;
+        self.history
+            .update_value(|history| state = history.undo(now));
+        if let Some(state) = state {
+            self.restore(state);
+        }
+    }
+
+    /// Makes the change taken back last again.
+    pub(crate) fn redo(&self) {
+        let now = self.snapshot(self.current.get_untracked());
+        let mut state = None;
+        self.history
+            .update_value(|history| state = history.redo(now));
+        if let Some(state) = state {
+            self.restore(state);
+        }
+    }
+
+    /// Shows `state` again. Every block gets a new identifier, so each is
+    /// drawn anew: the page's elements hold the text typed since.
+    fn restore(&self, state: Snapshot) {
+        let Snapshot { mut blocks, focus } = state;
+        let mut caret = None;
+        for block in &mut blocks {
+            let id = self.next_id();
+            if Some(block.id) == focus {
+                caret = Some(Caret {
+                    block: id,
+                    start: usize::MAX,
+                    end: usize::MAX,
+                });
+            }
+            block.id = id;
+        }
+        let caret = caret.or_else(|| {
+            blocks.first().map(|block| Caret {
+                block: block.id,
+                start: 0,
+                end: 0,
+            })
+        });
+        self.menu.set(None);
+        self.blocks.set(blocks);
+        self.caret.set(caret);
+        self.changed();
     }
 
     pub(crate) fn index(&self, id: u32) -> Option<usize> {
@@ -168,6 +256,7 @@ impl Editing {
 
     /// Keeps the text the page shows for block `id`.
     pub(crate) fn keep_inlines(&self, id: u32, inlines: Vec<Inline>) {
+        self.typing(id);
         self.blocks.update(|blocks| {
             if let Some(EditBlock {
                 content: Content::Text { inlines: kept, .. },
@@ -182,6 +271,7 @@ impl Editing {
 
     /// Keeps the source or the language of the code block `id`.
     pub(crate) fn keep_code(&self, id: u32, source: Option<String>, language: Option<String>) {
+        self.typing(id);
         self.blocks.update(|blocks| {
             if let Some(EditBlock {
                 content:
@@ -205,6 +295,7 @@ impl Editing {
 
     /// Keeps the text alternative or the caption of the image `id`.
     pub(crate) fn keep_picture(&self, id: u32, alt: Option<String>, caption: Option<String>) {
+        self.typing(id);
         self.blocks.update(|blocks| {
             if let Some(EditBlock {
                 content: Content::Image(picture),
@@ -257,6 +348,12 @@ impl Editing {
                 self.replace(block.id, vec![kept, image], caret);
             }
             None => {
+                self.history.update_value(|history| {
+                    history.before(Snapshot {
+                        blocks: Vec::new(),
+                        focus: None,
+                    });
+                });
                 self.blocks.set(vec![image]);
                 self.caret.set(caret);
                 self.changed();
@@ -266,6 +363,7 @@ impl Editing {
 
     /// Puts `with` in place of block `id`, then the caret where `caret` says.
     fn replace(&self, id: u32, with: Vec<EditBlock>, caret: Option<Caret>) {
+        self.checkpoint(id);
         self.blocks.update(|blocks| {
             if let Some(index) = blocks.iter().position(|block| block.id == id) {
                 blocks.splice(index..=index, with);
@@ -331,6 +429,7 @@ impl Editing {
         let mut joined = before;
         joined.extend_from_slice(inlines);
         let joined = super::model::normalized(joined);
+        self.checkpoint(id);
         self.blocks.update(|blocks| {
             blocks.retain(|block| block.id != id);
             if let Some(block) = blocks.iter_mut().find(|block| block.id == previous.id) {
@@ -432,6 +531,7 @@ impl Editing {
     /// A new paragraph after block `id`, holding `inlines`, the caret at
     /// its start.
     pub(crate) fn add_after(&self, id: u32, inlines: Vec<Inline>) {
+        self.checkpoint(id);
         let new = self.next_id();
         self.blocks.update(|blocks| {
             let index = blocks
@@ -452,6 +552,10 @@ impl Editing {
         let Some(target) = index.checked_add_signed(by) else {
             return;
         };
+        if target >= self.blocks.with_untracked(Vec::len) {
+            return;
+        }
+        self.checkpoint(id);
         let moved = self.blocks.try_update(|blocks| {
             if target < blocks.len() {
                 blocks.swap(index, target);

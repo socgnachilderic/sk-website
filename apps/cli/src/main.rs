@@ -68,11 +68,15 @@ enum Command {
         file: PathBuf,
     },
     /// Import technologies and case studies from a content folder. Those
-    /// with the same slug are replaced, so importing again updates them.
+    /// with the same slug are replaced, so importing again updates them; a
+    /// text rewritten in the workshop is kept unless `--replace-rewritten`.
     ImportPortfolio {
         /// The folder (see `content-example/portfolio/`).
         #[arg(long)]
         folder: PathBuf,
+        /// Replace the texts rewritten in the workshop too.
+        #[arg(long)]
+        replace_rewritten: bool,
     },
     /// Import topics and articles from a content folder. An article already
     /// at one of its addresses is replaced, so importing again updates it.
@@ -154,7 +158,10 @@ async fn main() -> anyhow::Result<()> {
         Command::ImportQuotes { file } => import_quotes::run(pool, &file)
             .await
             .map(|()| Some(ContentTopic::Site)),
-        Command::ImportPortfolio { folder } => import_portfolio::run(pool, &folder)
+        Command::ImportPortfolio {
+            folder,
+            replace_rewritten,
+        } => import_portfolio::run(pool, &folder, replace_rewritten)
             .await
             .map(|()| Some(ContentTopic::Portfolio)),
         Command::ImportArticles { folder } => import_articles::run(pool, &folder)

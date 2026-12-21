@@ -10,6 +10,7 @@ use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::components::{Tab, Tabs, Toaster};
 use crate::shared::hydration::use_hydrated;
 use crate::shared::i18n::Moment;
+use crate::shared::leave_guard::{LeaveConfirm, LeaveGuard};
 
 /// Where saving stands.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -124,6 +125,8 @@ pub(super) fn CaseStudyDesk(
     let lang = Locale::from_code(&language).unwrap_or_default();
     let page = slug.with_value(|slug| Detail::CaseStudy.path(lang, slug));
     let changed = move || matches!(status.get(), Saving::Changed | Saving::Failed(_));
+    // Another language, the list or any page of the site: asked first.
+    let guard = LeaveGuard::new(Signal::derive(changed));
 
     view! {
         <header class="page-head article-editor-head">
@@ -152,6 +155,7 @@ pub(super) fn CaseStudyDesk(
             <BlockEditor editing />
         </article>
         <SaveStatus status />
+        <LeaveConfirm guard />
         <a class="more-link" href=move || Page::AdminCaseStudies.path(i18n.get_locale())>
             {move || t_string!(i18n, studies.back)}
         </a>

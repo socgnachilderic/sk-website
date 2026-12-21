@@ -12,7 +12,7 @@ mod todo_action;
 
 use leptos::prelude::*;
 
-use self::audience::Audience;
+use self::audience::{Audience, TrafficReading};
 use self::circuit::Circuit;
 use self::journal::Journal;
 use self::reads::Reads;
@@ -33,6 +33,7 @@ pub(crate) fn DashboardPage() -> impl IntoView {
         move || i18n.get_locale(),
         |lang| fetch_dashboard(lang.code().to_owned()),
     );
+    let reading = TrafficReading::new();
 
     view! {
         <Workshop
@@ -43,7 +44,7 @@ pub(crate) fn DashboardPage() -> impl IntoView {
             <Transition fallback=|| view! { <Greeting news=None /> }>
                 {move || Suspend::new(async move {
                     match dashboard.await {
-                        Ok(board) => view! { <Board board /> }.into_any(),
+                        Ok(board) => view! { <Board board reading /> }.into_any(),
                         Err(_) => {
                             view! {
                                 <Greeting news=None />
@@ -63,7 +64,7 @@ pub(crate) fn DashboardPage() -> impl IntoView {
 /// The page once its data is read: the greeting with the news of the day,
 /// then the cards.
 #[component]
-fn Board(board: DashboardView) -> impl IntoView {
+fn Board(board: DashboardView, reading: TrafficReading) -> impl IntoView {
     let news = Some(board.clone());
 
     view! {
@@ -73,7 +74,7 @@ fn Board(board: DashboardView) -> impl IntoView {
             <Todo todo=board.todo />
             <Journal journal=board.journal now=board.now />
         </div>
-        <Audience visits=board.visits now=board.now />
+        <Audience reading visits=board.visits now=board.now />
         <div class="board">
             <Reads reads=board.reads />
             <SiteCard site=board.site />

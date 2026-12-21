@@ -533,7 +533,7 @@ visiteur est prévenu quand un contenu n'existe pas dans sa langue.
 
 ### Critères d'acceptation
 
-- [ ] Ce que montre l'éditeur correspond au rendu publié (tests de rendu sur les mêmes documents).
+- [x] Ce que montre l'éditeur correspond au rendu publié (tests de rendu sur les mêmes documents).
 - [x] Un brouillon n'est visible que du propriétaire.
 - [x] Un article sans traduction le signale et propose l'autre langue.
 - [x] Les articles se parcourent par thème ; ceux mis à la une apparaissent sur l'accueil.

@@ -115,6 +115,8 @@ pub struct CaseStudyTranslation {
     visual_alt: String,
     figures: Vec<Figure>,
     body: Document,
+    /// Whether this text was rewritten in the workshop since it was imported.
+    rewritten: bool,
 }
 
 impl CaseStudyTranslation {
@@ -136,7 +138,21 @@ impl CaseStudyTranslation {
             visual_alt: non_empty("visual description", visual_alt)?,
             figures,
             body,
+            rewritten: false,
         })
+    }
+
+    /// The same text, marked as rewritten in the workshop or not.
+    #[must_use]
+    pub fn marked_rewritten(mut self, rewritten: bool) -> Self {
+        self.rewritten = rewritten;
+        self
+    }
+
+    /// Whether the owner rewrote this text in the workshop since it was
+    /// imported: an import then leaves it alone unless told otherwise.
+    pub fn rewritten(&self) -> bool {
+        self.rewritten
     }
 
     pub fn title(&self) -> &str {
@@ -300,12 +316,38 @@ impl CaseStudy {
         let mut translations = self.translations.clone();
         if let Some(translation) = translations.get_mut(&language) {
             translation.body = body;
+            translation.rewritten = true;
         } else {
             return Err(ValidationError::MissingTranslation { language });
         }
         check_diagrams(&self.diagrams, &translations)?;
         self.translations = translations;
         Ok(())
+    }
+}
+
+impl CaseStudy {
+    /// Takes the texts `previous` had rewritten in the workshop in place of
+    /// the imported ones, and answers the languages kept. A rewritten text
+    /// showing a drawing this import no longer provides gives way to the
+    /// imported one.
+    pub fn keep_rewritten(&mut self, previous: &CaseStudy) -> Vec<Language> {
+        let mut kept = Vec::new();
+        for (language, text) in &previous.translations {
+            if !text.rewritten {
+                continue;
+            }
+            let mut translations = self.translations.clone();
+            if let Some(translation) = translations.get_mut(language) {
+                translation.body = text.body.clone();
+                translation.rewritten = true;
+            }
+            if check_diagrams(&self.diagrams, &translations).is_ok() {
+                self.translations = translations;
+                kept.push(*language);
+            }
+        }
+        kept
     }
 }
 

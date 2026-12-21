@@ -11,8 +11,13 @@ use sqlx::PgPool;
 
 use crate::portfolio_files::read_portfolio;
 
-pub(crate) async fn run(pool: PgPool, folder: &Path) -> anyhow::Result<()> {
-    let command = read_portfolio(folder)?;
+pub(crate) async fn run(
+    pool: PgPool,
+    folder: &Path,
+    replace_rewritten: bool,
+) -> anyhow::Result<()> {
+    let mut command = read_portfolio(folder)?;
+    command.replace_rewritten = replace_rewritten;
     let report = ImportPortfolioHandler::new(Arc::new(PgPortfolioRepository::new(pool)))
         .handle(command)
         .await?;
@@ -22,5 +27,12 @@ pub(crate) async fn run(pool: PgPool, folder: &Path) -> anyhow::Result<()> {
         drafts = report.drafts,
         "portfolio imported"
     );
+    for (slug, language) in &report.kept {
+        tracing::warn!(
+            case_study = %slug,
+            language = language.code(),
+            "text rewritten in the workshop kept; pass --replace-rewritten to replace it"
+        );
+    }
     Ok(())
 }

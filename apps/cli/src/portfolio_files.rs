@@ -116,6 +116,7 @@ pub(crate) fn read_portfolio(folder: &Path) -> anyhow::Result<ImportPortfolio> {
     Ok(ImportPortfolio {
         technologies,
         case_studies,
+        replace_rewritten: false,
     })
 }
 

@@ -54,6 +54,7 @@ pub(super) struct TranslationRow {
     pub(super) visual_alt: String,
     pub(super) figures: sqlx::types::Json<Vec<FigureJson>>,
     pub(super) body: sqlx::types::Json<Document>,
+    pub(super) rewritten: bool,
 }
 
 #[derive(Debug, sqlx::FromRow)]
@@ -239,6 +240,7 @@ fn translation(
             .checked()
             .map_err(|error| corrupted(error.into()))?,
     )
-    .map_err(corrupted)?;
+    .map_err(corrupted)?
+    .marked_rewritten(row.rewritten);
     Ok((language, text))
 }

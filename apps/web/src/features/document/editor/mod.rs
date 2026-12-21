@@ -8,6 +8,7 @@
 
 mod block;
 mod dom;
+mod history;
 mod keys;
 mod link;
 mod menu;

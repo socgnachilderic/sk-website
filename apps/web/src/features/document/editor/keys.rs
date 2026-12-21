@@ -111,12 +111,31 @@ fn modified_key(editing: Editing, id: u32, key: &str) -> bool {
     true
 }
 
+/// Ctrl (⌘) Z takes the last change back, whatever block it was made in;
+/// with Shift, or Ctrl Y, makes it again. Answers whether it was one.
+fn history_key(editing: Editing, event: &KeyboardEvent) -> bool {
+    if !(event.ctrl_key() || event.meta_key()) || event.alt_key() {
+        return false;
+    }
+    match event.key().to_lowercase().as_str() {
+        "z" if event.shift_key() => editing.redo(),
+        "z" => editing.undo(),
+        "y" => editing.redo(),
+        _ => return false,
+    }
+    event.prevent_default();
+    true
+}
+
 /// Keys on a block of text.
 pub(super) fn on_text_key(editing: Editing, id: u32, kind: TextKind, event: &KeyboardEvent) {
     let Some(element) = element_of(event) else {
         return;
     };
     if menu_key(editing, id, Some(kind), event) {
+        return;
+    }
+    if history_key(editing, event) {
         return;
     }
     let key = event.key();
@@ -263,7 +282,7 @@ pub(super) fn on_code_key(editing: Editing, id: u32, event: &KeyboardEvent) {
 
 /// Keys on a drawing: it is kept or removed whole.
 pub(super) fn on_figure_key(editing: Editing, id: u32, event: &KeyboardEvent) {
-    if menu_key(editing, id, None, event) {
+    if menu_key(editing, id, None, event) || history_key(editing, event) {
         return;
     }
     let key = event.key();

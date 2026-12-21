@@ -4,6 +4,8 @@
 //! (`.prose`), so what the owner writes is what is published.
 
 pub(crate) mod editor;
+#[cfg(all(test, feature = "ssr"))]
+mod likeness;
 mod model;
 #[cfg(feature = "ssr")]
 mod render;

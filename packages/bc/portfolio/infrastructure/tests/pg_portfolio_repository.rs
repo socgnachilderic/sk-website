@@ -83,7 +83,11 @@ async fn technologies(repository: &PgPortfolioRepository) {
 async fn a_case_study_reads_back_whole(pool: PgPool) {
     let repository = PgPortfolioRepository::new(pool);
     technologies(&repository).await;
-    let saved = case_study(Visibility::Public, "A site that shows how it is built");
+    let mut saved = case_study(Visibility::Public, "A site that shows how it is built");
+    let body = saved.translation(Language::English).body().clone();
+    saved
+        .rewrite(Language::English, body)
+        .expect("rewritten in the workshop");
 
     repository.save_case_study(&saved).await.expect("saved");
     let found = repository
@@ -93,6 +97,8 @@ async fn a_case_study_reads_back_whole(pool: PgPool) {
         .expect("found");
 
     assert_eq!(found, saved);
+    assert!(found.translation(Language::English).rewritten());
+    assert!(!found.translation(Language::French).rewritten());
     assert_eq!(
         repository.technologies().await.expect("read")[0].name(),
         "Axum"

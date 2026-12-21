@@ -524,6 +524,20 @@ pub(crate) fn shortcut(text: &str) -> Option<(Shortcut, usize)> {
     .map(|(prefix, shortcut)| (shortcut, prefix.chars().count()))
 }
 
+/// The elements a block of text is drawn with, those of the published
+/// page: the list or quote around it, if any, then the element holding its
+/// text. The editor draws one list per item, which reads as one list.
+pub(crate) fn elements(kind: TextKind) -> (Option<&'static str>, &'static str) {
+    match kind {
+        TextKind::Paragraph => (None, "p"),
+        TextKind::Heading { level: 2, .. } => (None, "h2"),
+        TextKind::Heading { .. } => (None, "h3"),
+        TextKind::Item { ordered: false } => (Some("ul"), "li"),
+        TextKind::Item { ordered: true } => (Some("ol"), "li"),
+        TextKind::Quote => (Some("blockquote"), "p"),
+    }
+}
+
 /// The inlines as the editor's HTML: the same elements the published page
 /// draws, every text escaped.
 pub(crate) fn inline_html(inlines: &[Inline]) -> String {

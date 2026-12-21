@@ -17,7 +17,7 @@ use self::hours::Hours;
 use self::kpis::Kpis;
 use self::range::RangeRow;
 use self::traffic::Traffic;
-use crate::features::audience::{Series, fetch_traffic};
+use crate::features::audience::{Series, TrafficView, fetch_traffic};
 use crate::i18n::{t_string, use_i18n};
 use crate::shared::hydration::use_hydrated;
 use crate::shared::i18n::Moment;
@@ -25,14 +25,31 @@ use crate::shared::i18n::Moment;
 /// The periods the owner can pick, in days.
 const RANGES: [u16; 3] = [7, 30, 90];
 
+/// The traffic over the period picked, and that period in days. Made with
+/// the page, before any of its data is awaited: a resource made inside a
+/// resolved `Suspend` is not always found again while hydrating.
+#[derive(Clone, Copy)]
+pub(super) struct TrafficReading {
+    days: RwSignal<u16>,
+    traffic: Resource<Result<TrafficView, ServerFnError>>,
+}
+
+impl TrafficReading {
+    pub(super) fn new() -> Self {
+        let i18n = use_i18n();
+        let days = RwSignal::new(RANGES[1]);
+        let traffic = Resource::new(
+            move || (i18n.get_locale(), days.get()),
+            |(lang, days)| fetch_traffic(lang.code().to_owned(), days),
+        );
+        Self { days, traffic }
+    }
+}
+
 #[component]
-pub(super) fn Audience(visits: Vec<Moment>, now: Moment) -> impl IntoView {
+pub(super) fn Audience(reading: TrafficReading, visits: Vec<Moment>, now: Moment) -> impl IntoView {
     let i18n = use_i18n();
-    let days = RwSignal::new(RANGES[1]);
-    let traffic = Resource::new(
-        move || (i18n.get_locale(), days.get()),
-        |(lang, days)| fetch_traffic(lang.code().to_owned(), days),
-    );
+    let TrafficReading { days, traffic } = reading;
     let hydrated = use_hydrated();
     let visits = StoredValue::new(visits);
 

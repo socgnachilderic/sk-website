@@ -382,6 +382,26 @@ docs/
   vérifications, publie l'image et la déploie. Les fichiers du bundle portent
   l'empreinte de leur contenu et sont précompressés en brotli : le navigateur
   les garde un an.
+- **Archive, corbeille et journal.** Rien ne disparaît d'un clic. Archiver
+  (un article, une présentation) le retire du site et des listes courantes
+  sans rien demander : la notification permet d'annuler. Mettre à la
+  corbeille demande oui ou non ; la corbeille garde trente jours, puis le
+  serveur supprime de lui-même (chaque heure). Supprimer pour de bon depuis la
+  corbeille demande de recopier le titre ; vider la corbeille, de taper
+  « vider ». Supprimer un thème demande son nom s'il classe des articles,
+  oui ou non sinon ; retirer l'accès d'un recruteur demande oui ou non. Le
+  journal (`/fr/admin/journal`) garde qui a fait quoi et quand : chaque
+  commande de l'atelier passe par le décorateur `Recorded`, qui écrit une
+  ligne après un succès seulement (un échec d'écriture est consigné dans les
+  journaux du serveur sans faire échouer la commande), et des modifications
+  répétées du même élément en trente minutes ne font qu'une ligne.
+- **Un texte réécrit dans l'atelier survit à l'import.** Une étude de cas
+  modifiée dans l'éditeur est marquée ; `sk-cli import-portfolio` garde ce
+  texte et le signale, sauf avec `--replace-rewritten`.
+- **Quitter sans enregistrer demande confirmation.** L'éditeur des études de
+  cas, enregistré à la main, retient les liens du site (onglet de langue,
+  fil d'Ariane, barre latérale) tant qu'un changement n'est pas enregistré,
+  et le navigateur demande avant de fermer ou de recharger la page.
 - **Qualité.** Clippy `pedantic` activé sur tout le workspace, `unsafe` interdit,
   `unwrap` interdit hors tests. Chaque exception est locale et justifiée par un
   `reason`.

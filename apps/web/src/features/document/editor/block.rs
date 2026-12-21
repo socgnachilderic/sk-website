@@ -9,7 +9,8 @@ use sk_kernel::Visibility;
 use super::dom;
 use super::keys::{on_code_key, on_figure_key, on_text_key};
 use super::model::{
-    Content, EditBlock, Picture, Shortcut, TextKind, inline_html, safe_links, shortcut, split,
+    Content, EditBlock, Picture, Shortcut, TextKind, elements, inline_html, safe_links, shortcut,
+    split,
 };
 use super::state::{Editing, Menu, Turn};
 use crate::i18n::{t_string, use_i18n};
@@ -103,13 +104,11 @@ fn TextBlock(id: u32, kind: TextKind, html: String) -> impl IntoView {
             <EditableText id kind html=html.clone() placeholder />
         }
     };
-    match kind {
-        TextKind::Paragraph | TextKind::Heading { .. } => field().into_any(),
-        TextKind::Item { ordered: false } => view! { <ul>{field()}</ul> }.into_any(),
-        TextKind::Item { ordered: true } => {
-            view! { <ol start=move || editing.ordinal(id)>{field()}</ol> }.into_any()
-        }
-        TextKind::Quote => view! { <blockquote>{field()}</blockquote> }.into_any(),
+    match elements(kind).0 {
+        None => field().into_any(),
+        Some("ul") => view! { <ul>{field()}</ul> }.into_any(),
+        Some("ol") => view! { <ol start=move || editing.ordinal(id)>{field()}</ol> }.into_any(),
+        Some(_) => view! { <blockquote>{field()}</blockquote> }.into_any(),
     }
 }
 
@@ -146,12 +145,7 @@ fn EditableText(
     };
     let keydown = move |event: leptos::ev::KeyboardEvent| on_text_key(editing, id, kind, &event);
     let focus = move |_| editing.current.set(Some(id));
-    let tag = match kind {
-        TextKind::Heading { level: 2, .. } => "h2",
-        TextKind::Heading { .. } => "h3",
-        TextKind::Item { .. } => "li",
-        TextKind::Paragraph | TextKind::Quote => "p",
-    };
+    let (_, tag) = elements(kind);
     macro_rules! editable {
         ($tag:ident) => {
             view! {
