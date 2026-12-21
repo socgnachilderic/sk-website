@@ -107,10 +107,10 @@ impl Section {
             Self::Availability => Some(Page::AdminAvailability),
             Self::Security => Some(Page::Account),
             Self::Articles => Some(Page::AdminArticles),
+            Self::CaseStudies => Some(Page::AdminCaseStudies),
             Self::Recruiters
             | Self::Catalogue
             | Self::Profile
-            | Self::CaseStudies
             | Self::Technologies
             | Self::Reading
             | Self::Epigraphs => None,

@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use portfolio_domain::{CaseStudy, Document, Technology};
+use portfolio_domain::{CaseStudy, Document, Slug, Technology};
 use serde::{Deserialize, Serialize};
 use sk_kernel::{Actor, Language, Visibility};
 
@@ -167,4 +167,27 @@ pub(crate) fn whole(
         body,
         diagrams,
     }
+}
+
+/// A case study in the owner's list: its title in each language and who
+/// may read it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CaseStudyLine {
+    pub slug: Slug,
+    pub titles: Vec<(Language, String)>,
+    pub visibility: Visibility,
+    /// `YYYY-MM`.
+    pub started: String,
+}
+
+/// One language of a case study, as the editor opens it: its title, its
+/// whole text (every section, whoever may read it) and the drawings it may
+/// show, by name.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EditableCaseStudy {
+    pub slug: Slug,
+    pub title: String,
+    pub visibility: Visibility,
+    pub body: Document,
+    pub drawings: Vec<(String, String)>,
 }

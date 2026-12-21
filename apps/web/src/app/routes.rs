@@ -58,10 +58,12 @@ pub(crate) enum Page {
     /// The topics articles are filed under.
     AdminTopics,
     AdminInvitations,
+    /// The case studies, whose text the owner rewrites.
+    AdminCaseStudies,
 }
 
 impl Page {
-    pub(crate) const ALL: [Self; 17] = [
+    pub(crate) const ALL: [Self; 18] = [
         Self::Home,
         Self::Projects,
         Self::Resume,
@@ -79,6 +81,7 @@ impl Page {
         Self::AdminArticles,
         Self::AdminTopics,
         Self::AdminInvitations,
+        Self::AdminCaseStudies,
     ];
 
     pub(crate) fn path(self, lang: Locale) -> &'static str {
@@ -117,6 +120,8 @@ impl Page {
             (Self::AdminTopics, Locale::en) => "/en/admin/topics",
             (Self::AdminInvitations, Locale::fr) => "/fr/admin/invitations",
             (Self::AdminInvitations, Locale::en) => "/en/admin/invitations",
+            (Self::AdminCaseStudies, Locale::fr) => "/fr/admin/case-studies",
+            (Self::AdminCaseStudies, Locale::en) => "/en/admin/case-studies",
         }
     }
 
@@ -162,18 +167,21 @@ pub(crate) enum Detail {
     AdminPresentation,
     /// An article in the editor, by its identifier.
     AdminArticle,
+    /// The text of a case study in the editor.
+    AdminCaseStudy,
     /// A presentation as it was sent, read by the recruiter invited to it.
     Presentation,
 }
 
 impl Detail {
     #[cfg(test)]
-    pub(crate) const ALL: [Self; 6] = [
+    pub(crate) const ALL: [Self; 7] = [
         Self::CaseStudy,
         Self::Technology,
         Self::Article,
         Self::AdminPresentation,
         Self::AdminArticle,
+        Self::AdminCaseStudy,
         Self::Presentation,
     ];
 
@@ -191,6 +199,8 @@ impl Detail {
             (Self::AdminPresentation, Locale::en) => "/en/admin/presentations/{slug}",
             (Self::AdminArticle, Locale::fr) => "/fr/admin/articles/{slug}",
             (Self::AdminArticle, Locale::en) => "/en/admin/articles/{slug}",
+            (Self::AdminCaseStudy, Locale::fr) => "/fr/admin/case-studies/{slug}",
+            (Self::AdminCaseStudy, Locale::en) => "/en/admin/case-studies/{slug}",
             (Self::Presentation, Locale::fr) => "/fr/presentation/{slug}",
             (Self::Presentation, Locale::en) => "/en/presentation/{slug}",
         }
@@ -203,6 +213,7 @@ impl Detail {
             Self::Article => "articles",
             Self::AdminPresentation => "admin/presentations",
             Self::AdminArticle => "admin/articles",
+            Self::AdminCaseStudy => "admin/case-studies",
             Self::Presentation => "presentation",
         };
         format!("/{}/{section}/{slug}", lang.code())

@@ -216,6 +216,19 @@ docs/
   qui ne la voit pas, légende). `/media/{nom}` la sert à tous, en cache
   immuable : un nom ne désigne jamais d'autres octets. Les requêtes S3 sont
   signées par `rusty-s3` et envoyées par `reqwest`, sans SDK.
+- **Le texte d'une étude de cas se reprend dans l'éditeur.** Une étude de cas
+  importée s'ouvre dans le même éditeur par blocs que les articles
+  (`/admin/case-studies/{slug}`), une langue à la fois, toutes ses sections
+  comprises. Seul son texte s'y modifie : chiffres, technologies, schémas et
+  visibilité restent ceux de l'import, et un schéma ne peut apparaître que
+  s'il a été importé. Ce texte est en ligne dès qu'il est enregistré, donc il
+  s'enregistre à la demande (bouton ou Ctrl/⌘ S), jamais tout seul, à
+  l'inverse d'un brouillon d'article. Un nouvel import le remplace : les
+  fichiers restent la source tant que l'atelier ne gère pas le reste.
+- **Thèmes gérés, adresses stables.** Les thèmes des articles se nomment dans
+  chaque langue depuis l'atelier ; leur adresse vient du nom anglais et ne
+  change plus, pour que les liens filtrés déjà partagés tiennent. Supprimer un
+  thème laisse aux articles leurs autres thèmes.
 - **Ce que chacun voit, filtré au serveur.** Une étude de cas est publique,
   restreinte (les recruteurs connectés et le propriétaire) ou privée (le
   propriétaire seul : un brouillon) ; un titre de niveau 2 marqué

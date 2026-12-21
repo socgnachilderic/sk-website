@@ -288,6 +288,25 @@ impl CaseStudy {
     pub fn translations(&self) -> &BTreeMap<Language, CaseStudyTranslation> {
         &self.translations
     }
+
+    /// Replaces the text of `language` with `body`; the other parts of the
+    /// case study stay as imported.
+    ///
+    /// # Errors
+    ///
+    /// [`ValidationError::UnknownDiagram`] when `body` shows a drawing the
+    /// case study does not provide: drawings come with the import only.
+    pub fn rewrite(&mut self, language: Language, body: Document) -> Result<(), ValidationError> {
+        let mut translations = self.translations.clone();
+        if let Some(translation) = translations.get_mut(&language) {
+            translation.body = body;
+        } else {
+            return Err(ValidationError::MissingTranslation { language });
+        }
+        check_diagrams(&self.diagrams, &translations)?;
+        self.translations = translations;
+        Ok(())
+    }
 }
 
 fn check_technologies(technologies: &[UsedTechnology]) -> Result<(), ValidationError> {
@@ -517,5 +536,42 @@ mod tests {
             assert_eq!(kind.code().parse::<ProjectKind>(), Ok(kind));
         }
         assert!("startup".parse::<ProjectKind>().is_err());
+    }
+
+    #[test]
+    fn a_text_is_rewritten_with_the_drawings_it_was_given() {
+        let mut case_study = CaseStudy::new(
+            slug("booking"),
+            ProjectKind::Personal,
+            Period::new("2025-01".parse::<YearMonth>().expect("a month"), None).expect("a period"),
+            1,
+            Visibility::Public,
+            Svg::parse("<svg></svg>").expect("a drawing"),
+            used(&["rust", "leptos", "sql"]),
+            vec![Diagram::new(
+                slug("flow"),
+                Svg::parse("<svg></svg>").expect("a drawing"),
+            )],
+            translations([1, 1], Some("flow")),
+        )
+        .expect("a case study");
+
+        case_study
+            .rewrite(Language::English, body(None))
+            .expect("rewritten");
+        let unknown = case_study.rewrite(Language::French, body(Some("other")));
+
+        assert_eq!(
+            case_study.translation(Language::English).body(),
+            &body(None)
+        );
+        assert_eq!(
+            case_study.translation(Language::French).body(),
+            &body(Some("flow"))
+        );
+        assert!(matches!(
+            unknown,
+            Err(ValidationError::UnknownDiagram { .. })
+        ));
     }
 }

@@ -25,6 +25,7 @@ use identity_infrastructure::postgres::{
     PgAccessRepository, PgAccountRepository, PgInvitationRepository, PgThrottleRepository,
 };
 use identity_infrastructure::webauthn::{InvalidRelyingParty, WebauthnCeremony};
+use portfolio_application::commands::PortfolioCommandHandler;
 use portfolio_application::queries::PortfolioQueryHandler;
 
 use super::read_cache::{Cached, ReadCache};
@@ -106,6 +107,9 @@ pub struct AppState {
     pub(crate) search_cities: Arc<SearchCitiesHandler<PgCityRepository>>,
     pub(crate) resolve_place: Arc<ResolvePlaceHandler<KeshvarCountries, PgCityRepository>>,
     pub(crate) portfolio: Arc<Portfolio>,
+    /// The owner's reads of the case studies, every section: never cached.
+    pub(crate) portfolio_desk: Arc<PortfolioQueryHandler<PgPortfolioRepository>>,
+    pub(crate) portfolio_writer: Arc<PortfolioCommandHandler<PgPortfolioRepository>>,
     pub(crate) blog: Arc<Blog>,
     /// The owner's reads of the articles, drafts included: never cached.
     pub(crate) blog_desk: Arc<BlogQueryHandler<PgBlogRepository>>,
@@ -178,12 +182,10 @@ impl AppState {
         let blog = cached(BlogQueryHandler::new(articles.clone()), &cache);
         let blog_desk = Arc::new(BlogQueryHandler::new(articles.clone()));
         let blog_writer = Arc::new(BlogCommandHandler::new(articles));
-        let portfolio = Arc::new(Cached::new(
-            Arc::new(PortfolioQueryHandler::new(Arc::new(
-                PgPortfolioRepository::new(pool),
-            ))),
-            cache.clone(),
-        ));
+        let case_studies = Arc::new(PgPortfolioRepository::new(pool));
+        let portfolio_desk = Arc::new(PortfolioQueryHandler::new(case_studies.clone()));
+        let portfolio_writer = Arc::new(PortfolioCommandHandler::new(case_studies));
+        let portfolio = Arc::new(Cached::new(portfolio_desk.clone(), cache.clone()));
         let projects = Arc::new(PortfolioProjects::new(portfolio.clone()));
         let readers = Arc::new(InvitedReaders::new(invitation_queries.clone()));
         let countries = Arc::new(KeshvarCountries);
@@ -282,6 +284,8 @@ impl AppState {
             search_cities: Arc::new(SearchCitiesHandler::new(cities.clone())),
             resolve_place: Arc::new(ResolvePlaceHandler::new(countries, cities)),
             portfolio,
+            portfolio_desk,
+            portfolio_writer,
             blog,
             blog_desk,
             blog_writer,

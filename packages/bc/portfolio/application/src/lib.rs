@@ -15,7 +15,7 @@ pub mod queries;
 mod testing;
 
 pub use dto::{
-    CaseStudyDto, CaseStudyList, CaseStudySummary, FacetDto, FigureDto, TechnologyDto,
-    TechnologyPage,
+    CaseStudyDto, CaseStudyLine, CaseStudyList, CaseStudySummary, EditableCaseStudy, FacetDto,
+    FigureDto, TechnologyDto, TechnologyPage,
 };
 pub use error::PortfolioError;

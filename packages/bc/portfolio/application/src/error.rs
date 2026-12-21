@@ -1,9 +1,18 @@
-use portfolio_domain::Slug;
-use sk_kernel::RepositoryError;
+use portfolio_domain::{Slug, ValidationError};
+use sk_kernel::{AccessDenied, RepositoryError};
 
 /// Why a portfolio use case could not complete.
 #[derive(Debug, thiserror::Error)]
 pub enum PortfolioError {
+    #[error(transparent)]
+    Denied(#[from] AccessDenied),
+
+    #[error(transparent)]
+    Invalid(#[from] ValidationError),
+
+    #[error("no case study is at `{0}`")]
+    UnknownCaseStudy(Slug),
+
     #[error("the case study `{0}` is listed twice")]
     DuplicateCaseStudy(Slug),
 

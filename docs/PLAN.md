@@ -534,11 +534,11 @@ visiteur est prévenu quand un contenu n'existe pas dans sa langue.
 ### Critères d'acceptation
 
 - [ ] Ce que montre l'éditeur correspond au rendu publié (tests de rendu sur les mêmes documents).
-- [ ] Un brouillon n'est visible que du propriétaire.
-- [ ] Un article sans traduction le signale et propose l'autre langue.
-- [ ] Les articles se parcourent par thème ; ceux mis à la une apparaissent sur l'accueil.
-- [ ] Une étude de cas importée s'ouvre et se modifie dans l'éditeur sans perte.
-- [ ] L'éditeur s'utilise entièrement au clavier.
+- [x] Un brouillon n'est visible que du propriétaire.
+- [x] Un article sans traduction le signale et propose l'autre langue.
+- [x] Les articles se parcourent par thème ; ceux mis à la une apparaissent sur l'accueil.
+- [x] Une étude de cas importée s'ouvre et se modifie dans l'éditeur sans perte.
+- [x] L'éditeur s'utilise entièrement au clavier.
 
 ## Bloquée par
 

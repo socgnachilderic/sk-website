@@ -136,5 +136,26 @@
     "feature_label": "Featured on the home page",
     "feature_hint": "Only its published languages show there.",
     "settings_saved": "Filing saved."
+  },
+  "studies": {
+    "title": "Case studies · {{ name }}",
+    "lead": "The text of each case study, to rework in the editor. It is live as soon as it is saved.",
+    "empty": "No case study yet. They come with the import (sk-cli import-portfolio).",
+    "unavailable": "The case studies cannot be read right now.",
+    "column_title": "Title",
+    "column_readers": "Readers",
+    "column_started": "Started",
+    "public": "Public",
+    "restricted": "Recruiters",
+    "private": "Draft",
+    "not_found": "This case study does not exist.",
+    "back": "Every case study",
+    "languages": "Languages of the case study",
+    "view": "View the page",
+    "save": "Save",
+    "import_note": "Only the text changes here; figures, technologies and drawings come from the import. A new import replaces this text too.",
+    "unsaved": "Unsaved changes: they are lost if you switch language or leave the page.",
+    "saved": "Saved and live at {{ time }}",
+    "saved_toast": "Case study saved."
   }
 }

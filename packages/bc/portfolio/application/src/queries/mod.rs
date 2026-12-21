@@ -3,6 +3,7 @@
 //! too for the owner, marked as such, to review them before they go out),
 //! and of each, only the sections meant for them.
 
+mod editing;
 mod get_case_study;
 mod get_technology;
 mod list_case_studies;
@@ -12,6 +13,7 @@ use std::sync::Arc;
 use portfolio_domain::{CaseStudy, PortfolioRepository};
 use sk_kernel::Actor;
 
+pub use editing::{EditCaseStudy, OwnerCaseStudies};
 pub use get_case_study::GetCaseStudy;
 pub use get_technology::GetTechnology;
 pub use list_case_studies::ListCaseStudies;
