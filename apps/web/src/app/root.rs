@@ -24,7 +24,7 @@ use crate::i18n::{I18nContextProvider, Locale};
 ///   its language), unless motion is reduced, asks the stylesheet for the
 ///   prologue (event-storming notes folding into the
 ///   circuit).
-const HEAD_SCRIPT: &str = r#"const r=document.documentElement;let t;try{t=localStorage.getItem("theme")}catch(e){}r.dataset.theme=t==="dark"||t==="light"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";let s=null;try{s=localStorage.getItem("side")}catch(e){}r.dataset.side=s==="rail"||s==="full"?s:matchMedia("(max-width: 1180px)").matches?"rail":"full";try{if(/^\/[^/]+\/?$/.test(location.pathname)&&!sessionStorage.getItem("built")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.setItem("built","1");r.classList.add("prologue")}}catch(e){}"#;
+pub(super) const HEAD_SCRIPT: &str = r#"const r=document.documentElement;let t;try{t=localStorage.getItem("theme")}catch(e){}r.dataset.theme=t==="dark"||t==="light"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";let s=null;try{s=localStorage.getItem("side")}catch(e){}r.dataset.side=s==="rail"||s==="full"?s:matchMedia("(max-width: 1180px)").matches?"rail":"full";try{if(/^\/[^/]+\/?$/.test(location.pathname)&&!sessionStorage.getItem("built")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.setItem("built","1");r.classList.add("prologue")}}catch(e){}"#;
 
 /// Fonts of the first screen, fetched before the stylesheet asks for them.
 const PRELOADED_FONTS: [&str; 2] = [

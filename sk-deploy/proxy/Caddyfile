@@ -1,13 +1,7 @@
 # HTTPS certificates are obtained and renewed by Caddy. The site compresses
-# its own responses.
+# its own responses and sets their security headers.
 {$SITE_DOMAIN} {
-	header {
-		Strict-Transport-Security "max-age=31536000; includeSubDomains"
-		X-Content-Type-Options "nosniff"
-		Referrer-Policy "strict-origin-when-cross-origin"
-		Permissions-Policy "camera=(), microphone=(), geolocation=()"
-		-Server
-	}
+	header -Server
 	reverse_proxy web:8080
 }
 

@@ -32,6 +32,8 @@ pub(crate) use article_editor::ArticleEditorPage;
 pub(crate) use articles::{ArticlePage, ArticlesPage, language_mark as articles_language_mark};
 pub(crate) use dashboard::DashboardPage;
 pub(crate) use home::HomePage;
+#[cfg(feature = "ssr")]
+pub(crate) use home::{EARLY_STEP, start_script};
 pub(crate) use invitations::InvitationsPage;
 pub(crate) use journal::AdminJournalPage;
 pub(crate) use legal::{LegalPage, PrivacyPage};

@@ -67,6 +67,7 @@ audience_infrastructure = { workspace = true, optional = true }
 blog_application = { workspace = true, optional = true }
 blog_infrastructure = { workspace = true, optional = true }
 axum = { workspace = true, optional = true }
+base64 = { workspace = true, optional = true }
 dotenvy = { workspace = true, optional = true }
 chrono = { workspace = true, optional = true }
 geography_application = { workspace = true, optional = true }
@@ -92,7 +93,8 @@ moka = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 sqlx = { workspace = true, optional = true }
 syntect = { workspace = true, optional = true }
-tokio = { workspace = true, optional = true, features = ["time"] }
+sha2 = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true, features = ["signal", "time"] }
 tower-http = { workspace = true, optional = true }
 tracing = { workspace = true, optional = true }
 tracing-subscriber = { workspace = true, optional = true }
@@ -126,6 +128,8 @@ ssr = [
     "dep:blog_application",
     "dep:blog_infrastructure",
     "dep:axum",
+    "dep:base64",
+    "dep:sha2",
     "dep:dotenvy",
     "dep:chrono",
     "dep:geography_application",

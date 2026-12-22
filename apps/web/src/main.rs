@@ -3,8 +3,8 @@
 use anyhow::Context;
 use leptos::prelude::*;
 use sk_web::server::{
-    AppState, SiteConfig, deliveries_from_env, empty_trash_on_time, identity_provider_from_env,
-    listen_for_content_changes, logging, media_from_env, router,
+    AppState, SiteConfig, asked_to_stop, deliveries_from_env, empty_trash_on_time,
+    identity_provider_from_env, listen_for_content_changes, logging, media_from_env, router,
 };
 use sqlx::PgPool;
 
@@ -46,6 +46,7 @@ async fn main() -> anyhow::Result<()> {
         listener,
         app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
     )
+    .with_graceful_shutdown(asked_to_stop())
     .await
     .context("server stopped unexpectedly")
 }

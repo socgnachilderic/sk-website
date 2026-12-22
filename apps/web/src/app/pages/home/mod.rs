@@ -19,9 +19,11 @@ use leptos::prelude::*;
 
 use self::chapters::Chapters;
 use self::character::Character;
+#[cfg(feature = "ssr")]
+pub(crate) use self::character::start_script;
 use self::circuit::Circuit;
 use self::contact::ContactCard;
-use self::early_step::EARLY_STEP;
+pub(crate) use self::early_step::EARLY_STEP;
 use self::featured_articles::FeaturedArticles;
 use self::posts::NotablePosts;
 use self::track::{CHAPTERS, Stops, Track};

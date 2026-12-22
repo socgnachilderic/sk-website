@@ -396,6 +396,13 @@ docs/
   de GitHub, où son cache sert, et l'image ne fait que recevoir le résultat. Les fichiers du bundle portent
   l'empreinte de leur contenu et sont précompressés en brotli : le navigateur
   les garde un an.
+- **Protections du navigateur.** Le serveur pose lui-même ses en-têtes
+  (`server/protection.rs`), quel que soit le proxy : aucun autre site ne peut
+  l'afficher dans un cadre, et une page n'exécute que les scripts du site. Ceux
+  écrits dans la page sont reconnus à leur empreinte (`app::inline_scripts`) ou
+  au jeton que Leptos donne à chaque réponse.
+- **Arrêt propre.** À `SIGTERM`, que Docker envoie à chaque mise à jour, le
+  serveur finit les requêtes reçues avant de partir (`server/shutdown.rs`).
 - **Archive, corbeille et journal.** Rien ne disparaît d'un clic. Archiver
   (un article, une présentation) le retire du site et des listes courantes
   sans rien demander : la notification permet d'annuler. Mettre à la

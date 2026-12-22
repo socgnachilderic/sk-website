@@ -19,7 +19,7 @@ use crate::shared::browser::Point;
 /// 3D may run: no reduced motion, no data saving, no slow connection, WebGL 2.
 /// Keep in step with `canAnimate` in `glue.js`, which does the same after a
 /// navigation in the browser.
-fn start_script() -> String {
+pub(crate) fn start_script() -> String {
     format!(
         r#"(()=>{{const canvas=document.currentScript.previousElementSibling,c=navigator.connection;if(matchMedia("(prefers-reduced-motion: reduce)").matches||c&&(c.saveData||/2g|3g/.test(c.effectiveType||""))||!("IntersectionObserver"in window&&"ResizeObserver"in window))return;const g=document.createElement("canvas").getContext("webgl2");if(!g)return;g.getExtension("WEBGL_lose_context")?.loseContext();const l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href="{MODEL}";document.head.append(l);const scene=import("{SCENE}").then(m=>m.mount(canvas)).catch(()=>null);window.skCharacter={{canvas,scene}}}})()"#
     )

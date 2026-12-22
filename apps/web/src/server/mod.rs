@@ -15,10 +15,12 @@ mod media;
 pub(crate) mod owner;
 mod pdf;
 mod projects;
+mod protection;
 mod read_cache;
 mod readers;
 mod seo;
 pub(crate) mod session;
+mod shutdown;
 mod state;
 mod trash;
 
@@ -39,6 +41,7 @@ pub use delivery::{Deliveries, InvalidDelivery, deliveries_from_env};
 pub use identity_provider::{InvalidProvider, identity_provider_from_env};
 pub use media::{InvalidMedia, media_from_env};
 pub use read_cache::{ReadCache, listen as listen_for_content_changes};
+pub use shutdown::asked_to_stop;
 pub use state::AppState;
 pub use trash::empty_trash_on_time;
 
@@ -56,9 +59,14 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
     let image_state = state.clone();
     let upload_state = state.clone();
     let origin = state.site().origin().to_owned();
+    let secure = state.site().is_secure();
     let sitemap_state = state.clone();
     let policy = CachePolicy {
         hashed_bundle: options.hash_files,
+    };
+    let page = |options: LeptosOptions| {
+        protection::guard_page(&options);
+        shell(options)
     };
 
     Router::new()
@@ -98,14 +106,15 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
             provide_state.clone(),
             {
                 let options = options.clone();
-                move || shell(options.clone())
+                move || page(options.clone())
             },
         )
-        .fallback(file_and_error_handler_with_context(provide_state, shell))
+        .fallback(file_and_error_handler_with_context(provide_state, page))
         .layer(middleware::from_fn_with_state(
             policy,
             caching::cache_control,
         ))
+        .layer(middleware::from_fn_with_state(secure, protection::protect))
         .layer(CompressionLayer::new())
         .layer(middleware::from_fn(logging::log_request))
         .layer(PropagateRequestIdLayer::new(logging::REQUEST_ID))

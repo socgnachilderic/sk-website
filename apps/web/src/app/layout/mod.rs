@@ -18,6 +18,8 @@ mod workshop;
 
 pub(crate) use desk::Desk;
 pub(crate) use drafting::{DraftingAids, use_readout};
+#[cfg(feature = "ssr")]
+pub(crate) use early_dock::EARLY_DOCK;
 pub(crate) use footer::SiteFooter;
 pub(crate) use header::SiteHeader;
 pub(crate) use language_menu::{LanguageMenu, PageTranslations};
