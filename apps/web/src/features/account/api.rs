@@ -10,17 +10,18 @@
 use leptos::prelude::*;
 
 use super::model::{AccessFailure, AccountView, ChallengeView, DeskAccess, OwnerSetup, PhoneShape};
+use crate::i18n::Locale;
 
 /// What the account page shows. Sends a visitor without a session or a
 /// sign-in link to the sign-in page.
 #[server]
-pub(crate) async fn fetch_account(language: String) -> Result<AccountView, ServerFnError> {
+pub(crate) async fn fetch_account(language: Locale) -> Result<AccountView, ServerFnError> {
     use identity_application::queries::{CheckLoginLink, GetAccessOverview};
     use sk_kernel::{Grant, QueryHandler};
 
     use super::PasskeyView;
     use crate::app::routes::Page;
-    use crate::i18n::Locale;
+
     use crate::server::session::{self, app_state};
 
     let state = app_state()?;
@@ -51,8 +52,7 @@ pub(crate) async fn fetch_account(language: String) -> Result<AccountView, Serve
     {
         return Ok(AccountView::Enrolling);
     }
-    let lang = language.parse::<Locale>().unwrap_or_default();
-    leptos_axum::redirect(&Page::SignIn.path(lang));
+    leptos_axum::redirect(&Page::SignIn.path(language));
     Ok(AccountView::Visitor)
 }
 
@@ -61,27 +61,26 @@ pub(crate) async fn fetch_account(language: String) -> Result<AccountView, Serve
 /// their account.
 #[server]
 pub(crate) async fn fetch_desk_access(
-    language: String,
+    language: Locale,
     lead: bool,
 ) -> Result<DeskAccess, ServerFnError> {
     use sk_kernel::{Actor, Grant};
 
     use crate::app::routes::Page;
-    use crate::i18n::Locale;
+
     use crate::server::session;
 
-    let lang = language.parse::<Locale>().unwrap_or_default();
     Ok(match session::actor().await? {
         Actor::Visitor => {
             if lead {
-                leptos_axum::redirect(&Page::SignIn.path(lang));
+                leptos_axum::redirect(&Page::SignIn.path(language));
             }
             DeskAccess::Visitor
         }
         actor if actor.holds(Grant::Owner) => DeskAccess::Owner,
         Actor::Account { .. } => {
             if lead {
-                leptos_axum::redirect(&Page::Account.path(lang));
+                leptos_axum::redirect(&Page::Account.path(language));
             }
             DeskAccess::Elsewhere
         }
@@ -394,18 +393,18 @@ pub(crate) async fn sign_out() -> Result<(), ServerFnError> {
 
 /// Sets the site up while it has no owner: the person filling in the setup
 /// page becomes it, at the identity provider too, and is signed in. The
-/// country is named in `language` (`fr`, `en`), the page's.
+/// country is named in `language`, the page's.
 #[server]
 pub(crate) async fn set_up_owner(
     setup: OwnerSetup,
-    language: String,
+    language: Locale,
 ) -> Result<Result<(), AccessFailure>, ServerFnError> {
     use geography_application::GeographyError;
     use geography_application::queries::ResolvePlace;
     use identity_application::commands::SetUpOwner;
     use identity_domain::value_objects::Location;
     use identity_domain::{PersonalDetails, Profile};
-    use sk_kernel::{CommandHandler, Language, QueryHandler};
+    use sk_kernel::{CommandHandler, QueryHandler};
 
     use super::model::SetupField;
     use crate::server::session::app_state;
@@ -420,7 +419,7 @@ pub(crate) async fn set_up_owner(
         .handle(ResolvePlace {
             country: setup.country.clone(),
             city: setup.city,
-            language: language.parse().unwrap_or(Language::French),
+            language: language.into(),
         })
         .await;
     let place = match place {
@@ -484,15 +483,14 @@ pub(crate) async fn shape_phone(
 /// in until they sign out: a page rendered on the server is sent to the
 /// administration, which leads a recruiter on to their account.
 #[server]
-pub(crate) async fn signed_in_already(language: String) -> Result<bool, ServerFnError> {
+pub(crate) async fn signed_in_already(language: Locale) -> Result<bool, ServerFnError> {
     use crate::app::routes::Page;
-    use crate::i18n::Locale;
+
     use crate::server::session;
 
     let signed_in = !matches!(session::actor().await?, sk_kernel::Actor::Visitor);
     if signed_in {
-        let lang = language.parse::<Locale>().unwrap_or_default();
-        leptos_axum::redirect(&Page::Admin.path(lang));
+        leptos_axum::redirect(&Page::Admin.path(language));
     }
     Ok(signed_in)
 }

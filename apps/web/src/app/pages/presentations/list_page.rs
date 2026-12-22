@@ -19,7 +19,7 @@ pub(crate) fn PresentationsPage() -> impl IntoView {
     let state = ListState::new();
     let lines = Resource::new(
         move || (i18n.get_locale(), state.address.query.get()),
-        |(lang, query)| list_presentation_lines(lang.code().to_owned(), query),
+        |(lang, query)| list_presentation_lines(lang, query),
     );
     let changed = Callback::new(move |()| lines.refetch());
     let creating = RwSignal::new(false);

@@ -12,8 +12,8 @@ pub(crate) struct OwnerIdentity {
     pub(crate) last_name: String,
     /// The title the account was registered with, in one language.
     pub(crate) job_title: String,
-    /// `(language code, title)` from the résumé's profile, once imported.
-    pub(crate) titles: Vec<(String, String)>,
+    /// `(language, title)` from the résumé's profile, once imported.
+    pub(crate) titles: Vec<(Locale, String)>,
 }
 
 impl OwnerIdentity {
@@ -26,7 +26,7 @@ impl OwnerIdentity {
     pub(crate) fn title(&self, locale: Locale) -> &str {
         self.titles
             .iter()
-            .find(|(code, _)| code == locale.code())
+            .find(|(language, _)| *language == locale)
             .map_or(&self.job_title, |(_, title)| title)
     }
 }
@@ -43,7 +43,7 @@ impl OwnerIdentity {
             job_title: user.job_title.unwrap_or_default(),
             titles: profile
                 .into_iter()
-                .map(|text| (text.language.code().to_owned(), text.title))
+                .map(|text| (text.language.into(), text.title))
                 .collect(),
         }
     }
@@ -53,7 +53,7 @@ impl OwnerIdentity {
 mod tests {
     use super::*;
 
-    fn owner(titles: Vec<(String, String)>) -> OwnerIdentity {
+    fn owner(titles: Vec<(Locale, String)>) -> OwnerIdentity {
         OwnerIdentity {
             first_name: "Childéric".into(),
             last_name: "Socgna Kouyem".into(),
@@ -69,7 +69,7 @@ mod tests {
 
     #[test]
     fn the_resume_title_comes_first_and_the_account_title_after() {
-        let owner = owner(vec![("en".into(), "Software engineer".into())]);
+        let owner = owner(vec![(Locale::en, "Software engineer".into())]);
 
         assert_eq!(owner.title(Locale::en), "Software engineer");
         assert_eq!(owner.title(Locale::fr), "Ingénieur logiciel");

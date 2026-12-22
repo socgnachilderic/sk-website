@@ -102,10 +102,7 @@ impl Journey {
 #[component]
 pub(crate) fn HomePage() -> impl IntoView {
     let i18n = use_i18n();
-    let quotes: JourneyQuotes = Resource::new(
-        move || i18n.get_locale(),
-        |lang| fetch_journey_quotes(lang.code().to_owned()),
-    );
+    let quotes: JourneyQuotes = Resource::new(move || i18n.get_locale(), fetch_journey_quotes);
     let availabilities = provide_availabilities();
 
     view! {

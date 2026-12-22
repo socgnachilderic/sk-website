@@ -11,6 +11,7 @@ use leptos::prelude::*;
 
 use super::InvitationView;
 use crate::features::listing::{ListQuery, Listing};
+use crate::i18n::Locale;
 
 /// Maps a refused or failed identity use case to the browser's answer.
 #[cfg(feature = "ssr")]
@@ -51,13 +52,13 @@ fn end_of(day: &str) -> Result<chrono::DateTime<chrono::Utc>, ServerFnError> {
 /// from `presentation`.
 #[server]
 pub(crate) async fn fetch_invitations(
-    language: String,
+    language: Locale,
     presentation: Option<String>,
 ) -> Result<Vec<InvitationView>, ServerFnError> {
     use crate::server::applications::applications;
     use crate::server::session::owner_or_sign_in;
 
-    let actor = owner_or_sign_in(&language).await?;
+    let actor = owner_or_sign_in(language).await?;
     let (_, sent, invitations) = applications(actor).await.map_err(|error| {
         tracing::error!(?error, "cannot list the invitations");
         ServerFnError::new("cannot list the invitations")
@@ -78,7 +79,7 @@ pub(crate) async fn fetch_invitations(
 // JSON carries the query as one value.
 #[server(input = leptos::server_fn::codec::Json)]
 pub(crate) async fn list_invitations(
-    language: String,
+    language: Locale,
     presentation: Option<String>,
     query: ListQuery,
 ) -> Result<Listing<InvitationView>, ServerFnError> {

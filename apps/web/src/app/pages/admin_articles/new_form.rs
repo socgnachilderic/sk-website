@@ -1,10 +1,9 @@
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 
-use super::language_name;
 use crate::app::routes::Detail;
 use crate::features::blog::create_article;
-use crate::i18n::{t_string, use_i18n};
+use crate::i18n::{Locale, t_string, use_i18n};
 use crate::shared::components::{Alert, Segmented};
 use crate::shared::hydration::use_hydrated;
 use crate::shared::navigation::use_navigator;
@@ -23,24 +22,18 @@ pub(super) fn NewArticleForm(
     let failed = RwSignal::new(false);
     let hydrated = use_hydrated();
     let navigator = use_navigator();
-    let languages = Signal::derive(move || {
-        let locale = i18n.get_locale();
-        ["fr", "en"]
-            .map(|code| (code.to_owned(), language_name(locale, code).to_owned()))
-            .to_vec()
-    });
+    let languages = Locale::choices(i18n);
 
     let create = move |event: leptos::ev::SubmitEvent| {
         event.prevent_default();
         pending.set(true);
         failed.set(false);
         spawn_local(async move {
-            let language = language.get_untracked();
-            if let Ok(id) = create_article(title.get_untracked(), language.clone()).await {
-                let path = format!(
-                    "{}?language={language}",
-                    Detail::AdminArticle.path(i18n.get_locale_untracked(), &id)
-                );
+            // The choices are the site's languages.
+            let language = language.get_untracked().parse().unwrap_or_default();
+            if let Ok(id) = create_article(title.get_untracked(), language).await {
+                let path =
+                    Detail::AdminArticle.path_in_text(i18n.get_locale_untracked(), &id, language);
                 navigator.go(&path, leptos_router::NavigateOptions::default());
             } else {
                 pending.set(false);

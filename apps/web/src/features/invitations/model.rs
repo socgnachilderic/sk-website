@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::i18n::Locale;
 use crate::shared::i18n::{Date, Moment};
 
 /// An invitation as the owner follows it.
@@ -139,8 +140,7 @@ pub(crate) struct SentPresentationView {
     /// The snapshot's identifier, which the reading reports name.
     pub(crate) id: String,
     pub(crate) title: String,
-    /// `fr` or `en`.
-    pub(crate) language: String,
+    pub(crate) language: Locale,
     pub(crate) sent: Date,
     pub(crate) hook: Option<String>,
     pub(crate) profile_title: Option<String>,
@@ -168,6 +168,7 @@ mod convert {
     use resume_domain::{SentSection, SnapshotContent};
 
     use super::{SentPart, SentPresentationView};
+    use crate::i18n::Locale;
     use crate::shared::i18n::Date;
 
     impl From<SentPresentationDto> for SentPresentationView {
@@ -175,7 +176,7 @@ mod convert {
             Self::of(
                 dto.id,
                 dto.title,
-                dto.language.code().to_owned(),
+                dto.language.into(),
                 Date::from(dto.sent_at),
                 dto.content,
             )
@@ -187,7 +188,7 @@ mod convert {
         pub(crate) fn of(
             id: String,
             title: String,
-            language: String,
+            language: Locale,
             sent: Date,
             content: SnapshotContent,
         ) -> Self {

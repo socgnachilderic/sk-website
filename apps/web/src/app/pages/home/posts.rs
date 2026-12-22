@@ -9,10 +9,7 @@ use crate::i18n::{t_string, use_i18n};
 #[component]
 pub(super) fn NotablePosts() -> impl IntoView {
     let i18n = use_i18n();
-    let posts = Resource::new(
-        move || i18n.get_locale(),
-        |lang| fetch_notable_posts(lang.code().to_owned()),
-    );
+    let posts = Resource::new(move || i18n.get_locale(), fetch_notable_posts);
     view! {
         <Transition>
             {move || Suspend::new(async move {

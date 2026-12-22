@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::features::shelf::ShelfPlace;
+use crate::i18n::Locale;
 use crate::shared::i18n::Moment;
 
 /// How a chosen subject is told, as the editor offers it.
@@ -23,8 +24,7 @@ pub(crate) struct SelectionView {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct PresentationView {
     pub(crate) id: String,
-    /// `fr` or `en`.
-    pub(crate) language: String,
+    pub(crate) language: Locale,
     pub(crate) title: String,
     pub(crate) hook: Option<String>,
     pub(crate) selections: Vec<SelectionView>,
@@ -101,7 +101,7 @@ mod convert {
         fn from(dto: PresentationDto) -> Self {
             Self {
                 id: dto.id,
-                language: dto.language.code().to_owned(),
+                language: dto.language.into(),
                 title: dto.title,
                 hook: dto.hook,
                 selections: dto

@@ -11,10 +11,7 @@ use crate::i18n::{t_string, use_i18n};
 #[component]
 pub(crate) fn ReadingPage() -> impl IntoView {
     let i18n = use_i18n();
-    let books = Resource::new(
-        move || i18n.get_locale(),
-        |lang| fetch_reading_notebook(lang.code().to_owned()),
-    );
+    let books = Resource::new(move || i18n.get_locale(), fetch_reading_notebook);
     view! {
         <WithOwner render=move |owner: OwnerIdentity| {
             let name = owner.full_name();

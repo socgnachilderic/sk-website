@@ -32,7 +32,7 @@ pub(super) fn TopicTable(
             return;
         };
         let locale = i18n.get_locale_untracked();
-        let named = topic.name(locale.code()).to_owned();
+        let named = topic.name(locale).to_owned();
         hidden.update(|hidden| hidden.push(topic.slug.clone()));
         spawn_local(async move {
             if remove_topic(topic.slug.clone()).await.is_ok() {
@@ -60,7 +60,7 @@ pub(super) fn TopicTable(
             open
             id="remove-topic"
             title=said(|locale, topic| {
-                td_string!(locale, filing.remove_topic_title, name = topic.name(locale.code())).to_string()
+                td_string!(locale, filing.remove_topic_title, name = topic.name(locale)).to_string()
             })
             lead=said(|locale, topic| {
                 if topic.articles == 0 {
@@ -73,7 +73,7 @@ pub(super) fn TopicTable(
             assurance=Signal::derive(move || {
                 asking.with(|topic| match topic {
                     Some(topic) if topic.articles > 0 => {
-                        Assurance::Typed(topic.name(i18n.get_locale().code()).to_owned())
+                        Assurance::Typed(topic.name(i18n.get_locale()).to_owned())
                     }
                     _ => Assurance::Answer,
                 })
@@ -161,7 +161,7 @@ fn TopicRow(
     let i18n = use_i18n();
     let hydrated = use_hydrated();
     let shown = StoredValue::new(topic.clone());
-    let name = move || shown.with_value(|topic| topic.name(i18n.get_locale().code()).to_owned());
+    let name = move || shown.with_value(|topic| topic.name(i18n.get_locale()).to_owned());
     let OwnerTopicView {
         slug,
         french,

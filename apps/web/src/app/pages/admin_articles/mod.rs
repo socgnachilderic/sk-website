@@ -11,13 +11,3 @@ mod topics;
 
 pub(crate) use list_page::AdminArticlesPage;
 pub(crate) use topics::AdminTopicsPage;
-
-use crate::i18n::{Locale, td_string};
-
-/// The name of a language of the site, in the reader's.
-pub(in crate::app::pages) fn language_name(locale: Locale, code: &str) -> &'static str {
-    match code {
-        "en" => td_string!(locale, presentations.language_en),
-        _ => td_string!(locale, presentations.language_fr),
-    }
-}

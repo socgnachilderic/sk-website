@@ -192,6 +192,11 @@ impl Detail {
     pub(crate) fn path(self, lang: Locale, slug: &str) -> String {
         localized(lang, &format!("{}/{slug}", self.section()))
     }
+
+    /// An editor's address, open at the text in one language.
+    pub(crate) fn path_in_text(self, lang: Locale, slug: &str, text: Locale) -> String {
+        format!("{}?language={text}", self.path(lang, slug))
+    }
 }
 
 /// An address in a language: the language, then the segments, the same in

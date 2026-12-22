@@ -23,7 +23,7 @@ pub(crate) fn ProjectsPage() -> impl IntoView {
     });
     let list = Resource::new(
         move || (i18n.get_locale(), filter.get()),
-        |(lang, filter)| fetch_case_studies(lang.code().to_owned(), filter.technology, filter.kind),
+        |(lang, filter)| fetch_case_studies(lang, filter.technology, filter.kind),
     );
 
     view! {

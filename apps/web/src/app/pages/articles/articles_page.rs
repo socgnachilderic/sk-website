@@ -17,7 +17,7 @@ pub(crate) fn ArticlesPage() -> impl IntoView {
     let topic = Memo::new(move |_| query.read().get("topic"));
     let list = Resource::new(
         move || (i18n.get_locale(), topic.get()),
-        |(lang, topic)| fetch_articles(lang.code().to_owned(), topic),
+        |(lang, topic)| fetch_articles(lang, topic),
     );
 
     view! {

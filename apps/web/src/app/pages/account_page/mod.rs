@@ -25,10 +25,7 @@ type AccountResource = Resource<Result<AccountView, ServerFnError>>;
 #[component]
 pub(crate) fn AccountPage() -> impl IntoView {
     let i18n = use_i18n();
-    let account: AccountResource = Resource::new(
-        move || i18n.get_locale(),
-        |lang| fetch_account(lang.code().to_owned()),
-    );
+    let account: AccountResource = Resource::new(move || i18n.get_locale(), fetch_account);
     // Shown once, right after they were printed.
     let new_codes = RwSignal::new(None::<Vec<String>>);
     // What was just done, above the cards: they are drawn again once the

@@ -41,7 +41,7 @@ pub(crate) fn PresentationEditorPage() -> impl IntoView {
                 params.read().get("slug").unwrap_or_default(),
             )
         },
-        |(lang, id)| fetch_presentation_editor(lang.code().to_owned(), id),
+        |(lang, id)| fetch_presentation_editor(lang, id),
     );
     let reload = Callback::new(move |()| editor.refetch());
     // The breadcrumb ends on the presentation's title, once read.
@@ -98,10 +98,7 @@ fn Editor(
     // Counted in the browser only: the tab shows the same before and after
     // hydration.
     let invitations = LocalResource::new(move || {
-        fetch_invitations(
-            i18n.get_locale().code().to_owned(),
-            Some(draft.id.get_value()),
-        )
+        fetch_invitations(i18n.get_locale(), Some(draft.id.get_value()))
     });
     let count = move || {
         invitations

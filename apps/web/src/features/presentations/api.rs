@@ -11,6 +11,7 @@ use leptos::prelude::*;
 use super::{EditorView, PresentationLine, PresentationView, SelectionView};
 use crate::features::invitations::SentPresentationView;
 use crate::features::listing::{ListQuery, Listing};
+use crate::i18n::Locale;
 
 /// Maps a refused or failed use case to the answer the browser gets.
 #[cfg(feature = "ssr")]
@@ -37,24 +38,18 @@ fn failure(error: resume_application::ResumeError, doing: &'static str) -> Serve
     }
 }
 
-#[cfg(feature = "ssr")]
-fn language_of(code: &str) -> Result<sk_kernel::Language, ServerFnError> {
-    code.parse()
-        .map_err(|error: sk_kernel::UnknownLanguage| ServerFnError::new(error.to_string()))
-}
-
 /// Every presentation, the latest changed first. Anyone but the owner is
 /// sent to the sign-in page in `language`.
 #[server]
 pub(crate) async fn fetch_presentations(
-    language: String,
+    language: Locale,
 ) -> Result<Vec<PresentationView>, ServerFnError> {
     use resume_application::presentation::ListPresentations;
     use sk_kernel::QueryHandler;
 
     use crate::server::session::{app_state, owner_or_sign_in};
 
-    let actor = owner_or_sign_in(&language).await?;
+    let actor = owner_or_sign_in(language).await?;
     let presentations = app_state()?
         .presentations
         .handle(ListPresentations { actor })
@@ -71,7 +66,7 @@ pub(crate) async fn fetch_presentations(
 // JSON carries the query as one value.
 #[server(input = leptos::server_fn::codec::Json)]
 pub(crate) async fn list_presentation_lines(
-    language: String,
+    language: Locale,
     query: ListQuery,
 ) -> Result<Listing<PresentationLine>, ServerFnError> {
     use sk_kernel::PageRequest;
@@ -80,7 +75,7 @@ pub(crate) async fn list_presentation_lines(
     use crate::server::applications::applications;
     use crate::server::session::owner_or_sign_in;
 
-    let actor = owner_or_sign_in(&language).await?;
+    let actor = owner_or_sign_in(language).await?;
     let (presentations, sent, invitations) = applications(actor).await.map_err(|error| {
         tracing::error!(?error, "cannot list the presentations");
         ServerFnError::new("cannot list the presentations")
@@ -94,7 +89,7 @@ pub(crate) async fn list_presentation_lines(
 // JSON keeps an empty list of selections, which a form body drops.
 #[server(input = leptos::server_fn::codec::Json)]
 pub(crate) async fn preview_presentation(
-    language: String,
+    language: Locale,
     title: String,
     hook: Option<String>,
     selections: Vec<SelectionView>,
@@ -109,7 +104,7 @@ pub(crate) async fn preview_presentation(
         .preview_presentation
         .handle(PreviewPresentation {
             actor: actor().await?,
-            language: language_of(&language)?,
+            language: language.into(),
             hook,
             selections: selections.into_iter().map(Into::into).collect(),
         })
@@ -128,7 +123,7 @@ pub(crate) async fn preview_presentation(
 /// when none has this identifier.
 #[server]
 pub(crate) async fn fetch_presentation_editor(
-    language: String,
+    language: Locale,
     id: String,
 ) -> Result<Option<EditorView>, ServerFnError> {
     use resume_application::presentation::{GetComposer, GetPresentation};
@@ -137,7 +132,7 @@ pub(crate) async fn fetch_presentation_editor(
     use super::ChoiceView;
     use crate::server::session::{app_state, owner_or_sign_in};
 
-    let actor = owner_or_sign_in(&language).await?;
+    let actor = owner_or_sign_in(language).await?;
     let state = app_state()?;
     let Some(presentation) = state
         .presentations
@@ -168,7 +163,7 @@ pub(crate) async fn fetch_presentation_editor(
 #[server]
 pub(crate) async fn create_presentation(
     title: String,
-    language: String,
+    language: Locale,
 ) -> Result<String, ServerFnError> {
     use resume_application::presentation::SavePresentation;
     use sk_kernel::CommandHandler;
@@ -180,7 +175,7 @@ pub(crate) async fn create_presentation(
         .handle(SavePresentation {
             actor: actor().await?,
             id: None,
-            language: language_of(&language)?,
+            language: language.into(),
             title,
             hook: None,
             selections: Vec::new(),
@@ -195,7 +190,7 @@ pub(crate) async fn create_presentation(
 #[server(input = leptos::server_fn::codec::Json)]
 pub(crate) async fn save_presentation(
     id: String,
-    language: String,
+    language: Locale,
     title: String,
     hook: Option<String>,
     selections: Vec<SelectionView>,
@@ -210,7 +205,7 @@ pub(crate) async fn save_presentation(
         .handle(SavePresentation {
             actor: actor().await?,
             id: Some(id),
-            language: language_of(&language)?,
+            language: language.into(),
             title,
             hook,
             selections: selections.into_iter().map(Into::into).collect(),

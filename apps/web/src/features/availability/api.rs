@@ -6,6 +6,7 @@
 use leptos::prelude::*;
 
 use super::AvailabilityView;
+use crate::i18n::Locale;
 
 /// The availabilities the owner stated, for every visitor.
 #[server]
@@ -33,14 +34,14 @@ pub(crate) async fn fetch_availabilities() -> Result<Vec<AvailabilityView>, Serv
 /// anyone else to the sign-in page.
 #[server]
 pub(crate) async fn fetch_admin_availabilities(
-    language: String,
+    language: Locale,
 ) -> Result<Vec<AvailabilityView>, ServerFnError> {
     use resume_application::GetAvailabilities;
     use sk_kernel::QueryHandler;
 
     use crate::server::session::{app_state, owner_or_sign_in};
 
-    owner_or_sign_in(&language).await?;
+    owner_or_sign_in(language).await?;
     let stated = app_state()?
         .get_availabilities
         .handle(GetAvailabilities)

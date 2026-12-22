@@ -52,7 +52,7 @@ pub(crate) fn Workshop(
     let leads_away = sheet.is_none();
     let access = Resource::new(
         move || i18n.get_locale(),
-        move |lang| fetch_desk_access(lang.code().to_owned(), leads_away),
+        move |lang| fetch_desk_access(lang, leads_away),
     );
     let children = StoredValue::new(children);
 

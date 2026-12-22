@@ -9,6 +9,8 @@
 use leptos::prelude::*;
 use serde::{Deserialize, Serialize};
 
+use crate::i18n::Locale;
+
 /// A topic as the owner manages it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct OwnerTopicView {
@@ -20,12 +22,11 @@ pub(crate) struct OwnerTopicView {
 }
 
 impl OwnerTopicView {
-    /// Its name in `language` (`fr` or `en`).
-    pub(crate) fn name(&self, language: &str) -> &str {
-        if language == "fr" {
-            &self.french
-        } else {
-            &self.english
+    /// Its name in `language`.
+    pub(crate) fn name(&self, language: Locale) -> &str {
+        match language {
+            Locale::fr => &self.french,
+            Locale::en => &self.english,
         }
     }
 }

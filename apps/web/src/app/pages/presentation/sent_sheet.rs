@@ -48,7 +48,7 @@ pub(crate) fn SentPaper(presentation: SentPresentationView, name: String) -> imp
         phone,
     } = presentation;
     view! {
-        <article class="resume-sheet sent-sheet" lang=language>
+        <article class="resume-sheet sent-sheet" lang=language.code()>
             <header class="resume-head">
                 <div class="resume-identity">
                     <p class="sent-label">{title}</p>

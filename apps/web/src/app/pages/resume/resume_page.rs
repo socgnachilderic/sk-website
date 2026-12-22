@@ -19,7 +19,7 @@ pub(crate) fn ResumePage() -> impl IntoView {
     let query = use_query_map();
     let resume = Resource::new(
         move || (i18n.get_locale(), query.read().get("angle")),
-        |(lang, angle)| fetch_resume(lang.code().to_owned(), angle),
+        |(lang, angle)| fetch_resume(lang, angle),
     );
 
     view! {

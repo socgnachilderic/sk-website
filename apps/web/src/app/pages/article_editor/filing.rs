@@ -119,7 +119,7 @@ fn TopicChoices(
                     let slug = StoredValue::new(topic.slug.clone());
                     let name = StoredValue::new(topic);
                     let shown = move || {
-                        name.with_value(|topic| topic.name(i18n.get_locale().code()).to_owned())
+                        name.with_value(|topic| topic.name(i18n.get_locale()).to_owned())
                     };
                     view! {
                         <li>

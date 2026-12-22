@@ -6,21 +6,20 @@
 use leptos::prelude::*;
 
 use super::QuoteView;
+use crate::i18n::Locale;
 
-/// Reads the quotes of the home page's journey in a language of the site
-/// (`fr`, `en`), in journey order.
+/// Reads the quotes of the home page's journey in a language of the site,
+/// in journey order.
 #[server]
 pub(crate) async fn fetch_journey_quotes(
-    language: String,
+    language: Locale,
 ) -> Result<Vec<QuoteView>, ServerFnError> {
     use site_application::queries::GetJourneyQuotes;
-    use sk_kernel::{Language, QueryHandler};
+    use sk_kernel::QueryHandler;
 
     use crate::server::AppState;
 
-    let language = language
-        .parse::<Language>()
-        .map_err(|error| ServerFnError::new(error.to_string()))?;
+    let language = sk_kernel::Language::from(language);
     let state = use_context::<AppState>()
         .ok_or_else(|| ServerFnError::new("application state is not configured"))?;
 

@@ -6,12 +6,7 @@
 use leptos::prelude::*;
 
 use super::{CaseStudiesView, CaseStudyView, TechnologyView};
-
-#[cfg(feature = "ssr")]
-fn language(code: &str) -> Result<sk_kernel::Language, ServerFnError> {
-    code.parse()
-        .map_err(|error: sk_kernel::UnknownLanguage| ServerFnError::new(error.to_string()))
-}
+use crate::i18n::Locale;
 
 #[cfg(feature = "ssr")]
 fn failed(error: &portfolio_application::PortfolioError) -> ServerFnError {
@@ -19,12 +14,12 @@ fn failed(error: &portfolio_application::PortfolioError) -> ServerFnError {
     ServerFnError::new("cannot read the portfolio")
 }
 
-/// The projects in a language of the site (`fr`, `en`), filtered by the
+/// The projects in a language of the site, filtered by the
 /// slug of a technology and a kind (`personal`, `client`, `employer`). A
 /// filter value that names nothing matches nothing.
 #[server]
 pub(crate) async fn fetch_case_studies(
-    language: String,
+    language: Locale,
     technology: Option<String>,
     kind: Option<String>,
 ) -> Result<CaseStudiesView, ServerFnError> {
@@ -42,7 +37,7 @@ pub(crate) async fn fetch_case_studies(
         .portfolio
         .handle(ListCaseStudies {
             actor: actor().await?,
-            language: self::language(&language)?,
+            language: language.into(),
             technology: technology.ok().flatten(),
             kind: kind.ok().flatten(),
         })
@@ -57,7 +52,7 @@ pub(crate) async fn fetch_case_studies(
 /// A whole case study, or `None` when there is none the reader may see.
 #[server]
 pub(crate) async fn fetch_case_study(
-    language: String,
+    language: Locale,
     slug: String,
 ) -> Result<Option<CaseStudyView>, ServerFnError> {
     use portfolio_application::queries::GetCaseStudy;
@@ -72,7 +67,7 @@ pub(crate) async fn fetch_case_study(
         .portfolio
         .handle(GetCaseStudy {
             actor: actor().await?,
-            language: self::language(&language)?,
+            language: language.into(),
             slug,
         })
         .await
@@ -84,7 +79,7 @@ pub(crate) async fn fetch_case_study(
 /// or `None` when it does not exist.
 #[server]
 pub(crate) async fn fetch_technology(
-    language: String,
+    language: Locale,
     slug: String,
 ) -> Result<Option<TechnologyView>, ServerFnError> {
     use portfolio_application::queries::GetTechnology;
@@ -97,7 +92,7 @@ pub(crate) async fn fetch_technology(
         return Ok(None);
     };
     let state = app_state()?;
-    let language = self::language(&language)?;
+    let language = language.into();
     let Some(technology) = state
         .portfolio
         .handle(GetTechnology {

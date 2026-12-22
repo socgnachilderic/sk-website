@@ -21,7 +21,7 @@ pub(crate) fn TechnologyPage() -> impl IntoView {
                 params.read().get("slug").unwrap_or_default(),
             )
         },
-        |(lang, slug)| fetch_technology(lang.code().to_owned(), slug),
+        |(lang, slug)| fetch_technology(lang, slug),
     );
 
     view! {

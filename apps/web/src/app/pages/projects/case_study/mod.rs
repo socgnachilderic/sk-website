@@ -27,7 +27,7 @@ pub(crate) fn CaseStudyPage() -> impl IntoView {
                 params.read().get("slug").unwrap_or_default(),
             )
         },
-        |(lang, slug)| fetch_case_study(lang.code().to_owned(), slug),
+        |(lang, slug)| fetch_case_study(lang, slug),
     );
 
     view! {

@@ -15,29 +15,7 @@ mod row_actions;
 pub(crate) use editor::PresentationEditorPage;
 pub(crate) use list_page::PresentationsPage;
 
-use leptos::prelude::*;
-use leptos_i18n::I18nContext;
-
 use crate::i18n::{Locale, td_string};
-use crate::shared::components::Options;
-
-/// The name of a language a presentation is written in, by its code.
-fn language_name(locale: Locale, code: &str) -> &'static str {
-    match code {
-        "en" => td_string!(locale, presentations.language_en),
-        _ => td_string!(locale, presentations.language_fr),
-    }
-}
-
-/// The languages a presentation may be written in, named in the reader's.
-fn languages(i18n: I18nContext<Locale>) -> Options {
-    Signal::derive(move || {
-        let locale = i18n.get_locale();
-        ["fr", "en"]
-            .map(|code| (code.to_owned(), language_name(locale, code).to_owned()))
-            .to_vec()
-    })
-}
 
 /// The heading of a kind of subject: `experience`… or `project`.
 fn kind_label(locale: Locale, kind: &str) -> &'static str {

@@ -1,7 +1,6 @@
 use leptos::prelude::*;
 
 use super::bulk_trash::BulkTrash;
-use super::language_name;
 use super::list_state::ListState;
 use super::presentation_row::PresentationRow;
 use crate::app::pages::lists::{PickPage, SelectionBar};
@@ -77,7 +76,10 @@ pub(super) fn PresentationTable(
                     "all" => td_string!(locale, presentations.all_languages).to_owned(),
                     ARCHIVED => td_string!(locale, presentations.archived).to_owned(),
                     TRASH => td_string!(locale, presentations.trash).to_owned(),
-                    code => language_name(locale, code).to_owned(),
+                    code => code
+                        .parse::<Locale>()
+                        .map_or(code, |lang| lang.named_in(locale))
+                        .to_owned(),
                 },
                 count: counts.with(|counts| {
                     counts

@@ -2,7 +2,6 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 
 use super::visibility_pill;
-use crate::app::pages::admin_articles::language_name;
 use crate::app::routes::{Detail, Page};
 use crate::features::document::editor::{BlockEditor, Editing};
 use crate::features::portfolio::{CaseStudyEditorView, save_case_study};
@@ -28,23 +27,19 @@ enum Saving {
 fn language_tabs(
     i18n: leptos_i18n::I18nContext<Locale>,
     slug: StoredValue<String>,
-    current: &str,
+    current: Locale,
 ) -> Vec<Tab> {
     Locale::ALL
         .into_iter()
-        .map(|lang| {
-            let code = lang.code();
-            Tab {
-                href: Signal::derive(move || {
-                    format!(
-                        "{}?language={code}",
-                        slug.with_value(|slug| Detail::AdminCaseStudy.path(i18n.get_locale(), slug))
-                    )
-                }),
-                label: Signal::derive(move || language_name(i18n.get_locale(), code).to_owned()),
-                count: Signal::stored(None),
-                current: code == current,
-            }
+        .map(|lang| Tab {
+            href: Signal::derive(move || {
+                slug.with_value(|slug| {
+                    Detail::AdminCaseStudy.path_in_text(i18n.get_locale(), slug, lang)
+                })
+            }),
+            label: Signal::derive(move || lang.named_in(i18n.get_locale()).to_owned()),
+            count: Signal::stored(None),
+            current: lang == current,
         })
         .collect()
 }
@@ -54,7 +49,7 @@ fn language_tabs(
 #[component]
 pub(super) fn CaseStudyDesk(
     case_study: CaseStudyEditorView,
-    language: String,
+    language: Locale,
     /// The end of the breadcrumb.
     leaf: RwSignal<String>,
 ) -> impl IntoView {
@@ -80,7 +75,6 @@ pub(super) fn CaseStudyDesk(
         }
     });
     let slug = StoredValue::new(slug);
-    let code = StoredValue::new(language.clone());
     let save = move || {
         if !matches!(status.get_untracked(), Saving::Changed | Saving::Failed(_)) {
             return;
@@ -95,7 +89,7 @@ pub(super) fn CaseStudyDesk(
         let edits = editing.edits.get_untracked();
         status.set(Saving::Pending);
         spawn_local(async move {
-            match save_case_study(slug.get_value(), code.get_value(), body).await {
+            match save_case_study(slug.get_value(), language, body).await {
                 Ok(()) => {
                     saved_edits.set(edits);
                     // Typed while it was sent: still a change.
@@ -121,9 +115,8 @@ pub(super) fn CaseStudyDesk(
     });
     on_cleanup(move || shortcut.remove());
 
-    let tabs = language_tabs(i18n, slug, &language);
-    let lang = language.parse::<Locale>().unwrap_or_default();
-    let page = slug.with_value(|slug| Detail::CaseStudy.path(lang, slug));
+    let tabs = language_tabs(i18n, slug, language);
+    let page = slug.with_value(|slug| Detail::CaseStudy.path(language, slug));
     let changed = move || matches!(status.get(), Saving::Changed | Saving::Failed(_));
     // Another language, the list or any page of the site: asked first.
     let guard = LeaveGuard::new(Signal::derive(changed));
@@ -148,7 +141,7 @@ pub(super) fn CaseStudyDesk(
             </div>
         </header>
         <p class="hint article-translating">{move || t_string!(i18n, studies.import_note)}</p>
-        <article class="article-sheet" lang=language>
+        <article class="article-sheet" lang=language.code()>
             <header class="article-head">
                 <h1 class="editor-title">{title}</h1>
             </header>

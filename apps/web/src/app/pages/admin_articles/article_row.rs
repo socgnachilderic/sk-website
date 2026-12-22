@@ -2,7 +2,6 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_icons::Icon;
 
-use super::language_name;
 use crate::app::pages::shelf::{DeletedOn, ShelfButtons, Shelving};
 use crate::app::routes::Detail;
 use crate::features::blog::{ArticleLineView, Standing, feature_article};
@@ -50,15 +49,15 @@ pub(super) fn ArticleRow(
     };
     let pills = languages
         .into_iter()
-        .map(|(code, state)| {
+        .map(|(lang, state)| {
             view! {
                 <span class="article-language">
-                    <span class="t-mono">{code.to_uppercase()}</span>
+                    <span class="t-mono">{lang.code().to_uppercase()}</span>
                     {move || {
                         let locale = i18n.get_locale();
                         let (label, class) = standing(locale, state);
                         view! {
-                            <span class=format!("pill {class}") title=language_name(locale, &code)>
+                            <span class=format!("pill {class}") title=lang.named_in(locale)>
                                 {label}
                             </span>
                         }

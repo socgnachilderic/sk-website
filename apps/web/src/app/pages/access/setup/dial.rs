@@ -17,7 +17,7 @@ pub(super) fn DialPicker() -> impl IntoView {
     let i18n = use_i18n();
     let text: Signal<String> = signal_debounced(sheet.dial_query, DEBOUNCE_MS);
     let dials = LocalResource::new(move || {
-        let language = i18n.get_locale().code().to_owned();
+        let language = i18n.get_locale();
         let text = text.get();
         async move {
             let found = search_countries(language, text).await.unwrap_or_default();

@@ -28,7 +28,7 @@ pub(super) fn PreviewPane(
         saves.track();
         let hook = draft.hook.get_untracked();
         preview_presentation(
-            draft.language.get_untracked(),
+            draft.chosen_language(),
             draft.title.get_untracked(),
             (!hook.trim().is_empty()).then_some(hook),
             draft.selections.get_untracked(),

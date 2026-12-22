@@ -29,10 +29,7 @@ use crate::shared::hydration::use_hydrated;
 #[component]
 pub(crate) fn DashboardPage() -> impl IntoView {
     let i18n = use_i18n();
-    let dashboard = Resource::new(
-        move || i18n.get_locale(),
-        |lang| fetch_dashboard(lang.code().to_owned()),
-    );
+    let dashboard = Resource::new(move || i18n.get_locale(), fetch_dashboard);
     let reading = TrafficReading::new();
 
     view! {

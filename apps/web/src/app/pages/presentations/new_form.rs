@@ -1,10 +1,9 @@
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 
-use super::languages;
 use crate::app::routes::Detail;
 use crate::features::presentations::create_presentation;
-use crate::i18n::{t_string, use_i18n};
+use crate::i18n::{Locale, t_string, use_i18n};
 use crate::shared::components::{Alert, Segmented};
 use crate::shared::hydration::use_hydrated;
 use crate::shared::navigation::use_navigator;
@@ -23,7 +22,7 @@ pub(super) fn NewPresentationForm(
     let failed = RwSignal::new(false);
     let hydrated = use_hydrated();
     let navigator = use_navigator();
-    let languages = languages(i18n);
+    let languages = Locale::choices(i18n);
 
     let create = move |event: leptos::ev::SubmitEvent| {
         event.prevent_default();
@@ -31,7 +30,12 @@ pub(super) fn NewPresentationForm(
         failed.set(false);
         spawn_local(async move {
             if let Ok(id) =
-                create_presentation(title.get_untracked(), language.get_untracked()).await
+                // The choices are the site's languages.
+                create_presentation(
+                    title.get_untracked(),
+                    language.get_untracked().parse().unwrap_or_default(),
+                )
+                .await
             {
                 let path = Detail::AdminPresentation.path(i18n.get_locale_untracked(), &id);
                 navigator.go(&path, leptos_router::NavigateOptions::default());

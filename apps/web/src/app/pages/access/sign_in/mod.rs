@@ -70,7 +70,7 @@ pub(crate) fn SignInPage() -> impl IntoView {
     let trace = Signal::derive(move || sign_in.trace());
     let session = Resource::new(
         || (),
-        move |()| signed_in_already(i18n.get_locale_untracked().code().to_owned()),
+        move |()| signed_in_already(i18n.get_locale_untracked()),
     );
 
     view! {

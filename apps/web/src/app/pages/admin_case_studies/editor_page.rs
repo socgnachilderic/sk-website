@@ -5,7 +5,7 @@ use super::desk::CaseStudyDesk;
 use crate::app::layout::{Section, Workshop};
 use crate::app::routes::Page;
 use crate::features::portfolio::fetch_case_study_editor;
-use crate::i18n::{Locale, t_string, td_string, use_i18n};
+use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::components::PageHead;
 
 /// `/{lang}/admin/case-studies/{slug}?language=fr|en`.
@@ -19,8 +19,8 @@ pub(crate) fn CaseStudyEditorPage() -> impl IntoView {
         query
             .read()
             .get("language")
-            .filter(|code| code.parse::<Locale>().is_ok())
-            .unwrap_or_else(|| i18n.get_locale_untracked().code().to_owned())
+            .and_then(|code| code.parse().ok())
+            .unwrap_or_else(|| i18n.get_locale_untracked())
     });
     let editor = Resource::new(
         move || {

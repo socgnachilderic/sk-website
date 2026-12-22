@@ -24,6 +24,7 @@ mod serve {
     use super::SHAPE;
     use crate::features::listing::Rules;
     use crate::features::presentations::PresentationLine;
+    use crate::i18n::Locale;
 
     /// What the list of presentations may be sorted by.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -50,8 +51,10 @@ mod serve {
     pub(crate) const RULES: Rules<PresentationLine, LineField> = Rules {
         shape: SHAPE,
         keeps: |line, filter| {
-            let in_language =
-                !matches!(filter, "fr" | "en") || line.presentation.language == filter;
+            let in_language = filter
+                .parse::<Locale>()
+                .ok()
+                .is_none_or(|lang| line.presentation.language == lang);
             line.presentation.place.kept_by(filter) && in_language
         },
         matches: |line, text| line.matches(text),

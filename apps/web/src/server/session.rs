@@ -135,17 +135,17 @@ pub(crate) fn forbid() {
 /// # Errors
 ///
 /// When the caller is not the owner, or the session cannot be read.
-pub(crate) async fn owner_or_sign_in(language: &str) -> Result<Actor, ServerFnError> {
+pub(crate) async fn owner_or_sign_in(
+    language: crate::i18n::Locale,
+) -> Result<Actor, ServerFnError> {
     use crate::app::routes::Page;
-    use crate::i18n::Locale;
 
     let actor = actor().await?;
     if actor.holds(Grant::Owner) {
         return Ok(actor);
     }
     forbid();
-    let lang = language.parse::<Locale>().unwrap_or_default();
-    leptos_axum::redirect(&Page::SignIn.path(lang));
+    leptos_axum::redirect(&Page::SignIn.path(language));
     Err(ServerFnError::new("the owner's session is required"))
 }
 

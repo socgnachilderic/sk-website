@@ -19,7 +19,7 @@ pub(crate) fn AdminArticlesPage() -> impl IntoView {
     let address = ListAddress::new(ARTICLE_LIST);
     let lines = Resource::new(
         move || (i18n.get_locale(), address.query.get()),
-        |(lang, query)| list_article_lines(lang.code().to_owned(), query),
+        |(lang, query)| list_article_lines(lang, query),
     );
     let changed = Callback::new(move |()| lines.refetch());
     let creating = RwSignal::new(false);

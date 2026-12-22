@@ -9,6 +9,7 @@
 use leptos::prelude::*;
 
 use super::DashboardView;
+use crate::i18n::Locale;
 
 /// Logs a failed use case where it is mapped, and answers without detail.
 #[cfg(feature = "ssr")]
@@ -21,15 +22,13 @@ fn failed(error: impl std::fmt::Debug, reading: &'static str) -> ServerFnError {
 /// language (the résumé's catalogue, the reading notebook). Anyone but the
 /// owner is sent to the sign-in page.
 #[server]
-pub(crate) async fn fetch_dashboard(language: String) -> Result<DashboardView, ServerFnError> {
+pub(crate) async fn fetch_dashboard(language: Locale) -> Result<DashboardView, ServerFnError> {
     use super::board::{Ledger, draw};
     use crate::server::applications::applications;
     use crate::server::session::owner_or_sign_in;
 
-    let actor = owner_or_sign_in(&language).await?;
-    let language: sk_kernel::Language = language
-        .parse()
-        .map_err(|error: sk_kernel::UnknownLanguage| ServerFnError::new(error.to_string()))?;
+    let actor = owner_or_sign_in(language).await?;
+    let language = sk_kernel::Language::from(language);
     let (presentations, sent, invitations) = applications(actor.clone())
         .await
         .map_err(|error| failed(error, "the applications"))?;

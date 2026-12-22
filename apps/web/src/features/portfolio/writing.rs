@@ -7,6 +7,7 @@
     reason = "`#[server]` generates a browser-side stub with nothing to await"
 )]
 
+use crate::i18n::Locale;
 use leptos::prelude::*;
 use serde::{Deserialize, Serialize};
 use sk_document::Document;
@@ -59,24 +60,18 @@ fn failure(error: portfolio_application::PortfolioError, doing: &'static str) ->
     }
 }
 
-#[cfg(feature = "ssr")]
-fn language(code: &str) -> Result<sk_kernel::Language, ServerFnError> {
-    code.parse()
-        .map_err(|error: sk_kernel::UnknownLanguage| ServerFnError::new(error.to_string()))
-}
-
 /// Every case study, drafts included, the latest started first, titled in
 /// `language`.
 #[server]
 pub(crate) async fn list_owner_case_studies(
-    language: String,
+    language: Locale,
 ) -> Result<Vec<CaseStudyLineView>, ServerFnError> {
     use portfolio_application::queries::OwnerCaseStudies;
     use sk_kernel::QueryHandler;
 
     use crate::server::session::{actor, app_state};
 
-    let language = self::language(&language)?;
+    let language = language.into();
     let lines = app_state()?
         .portfolio_desk
         .handle(OwnerCaseStudies {
@@ -106,7 +101,7 @@ pub(crate) async fn list_owner_case_studies(
 #[server]
 pub(crate) async fn fetch_case_study_editor(
     slug: String,
-    language: String,
+    language: Locale,
 ) -> Result<Option<CaseStudyEditorView>, ServerFnError> {
     use portfolio_application::queries::EditCaseStudy;
     use sk_kernel::QueryHandler;
@@ -121,7 +116,7 @@ pub(crate) async fn fetch_case_study_editor(
         .handle(EditCaseStudy {
             actor: actor().await?,
             slug,
-            language: self::language(&language)?,
+            language: language.into(),
         })
         .await
         .map_err(|error| failure(error, "open the case study"))?;
@@ -139,7 +134,7 @@ pub(crate) async fn fetch_case_study_editor(
 #[server(input = leptos::server_fn::codec::Json)]
 pub(crate) async fn save_case_study(
     slug: String,
-    language: String,
+    language: Locale,
     body: Document,
 ) -> Result<(), ServerFnError> {
     use portfolio_application::commands::RewriteCaseStudy;
@@ -159,7 +154,7 @@ pub(crate) async fn save_case_study(
         .handle(RewriteCaseStudy {
             actor: actor().await?,
             slug,
-            language: self::language(&language)?,
+            language: language.into(),
             body,
         })
         .await

@@ -33,11 +33,11 @@ pub(super) fn autosave(draft: Draft, reload: Callback<()>) -> (RwSignal<Saving>,
     let generation = StoredValue::new(0_u32);
     let save = move || {
         status.set(Saving::Pending);
-        let language = draft.language.get_untracked();
+        let language = draft.chosen_language();
         let hook = draft.hook.get_untracked();
         let call = save_presentation(
             draft.id.get_value(),
-            language.clone(),
+            language,
             draft.title.get_untracked(),
             (!hook.trim().is_empty()).then_some(hook),
             draft.selections.get_untracked(),

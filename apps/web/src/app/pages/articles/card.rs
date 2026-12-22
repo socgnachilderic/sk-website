@@ -6,10 +6,10 @@ use crate::i18n::{Locale, t_string, td_string, use_i18n};
 
 /// « En anglais » on an article shown in the other language, which its
 /// reader did not choose.
-pub(crate) fn language_mark(locale: Locale, language: &str) -> Option<&'static str> {
-    (language != locale.code()).then(|| match language {
-        "fr" => td_string!(locale, blog.in_fr),
-        _ => td_string!(locale, blog.in_en),
+pub(crate) fn language_mark(locale: Locale, language: Locale) -> Option<&'static str> {
+    (language != locale).then(|| match language {
+        Locale::fr => td_string!(locale, blog.in_fr),
+        Locale::en => td_string!(locale, blog.in_en),
     })
 }
 
@@ -26,16 +26,10 @@ pub(crate) fn ArticleRow(card: ArticleCardView) -> impl IntoView {
         published,
         topics,
     } = card;
-    let href = {
-        let (language, slug) = (language.clone(), slug.clone());
-        move || {
-            let lang = language.parse::<Locale>().unwrap_or(i18n.get_locale());
-            Detail::Article.path(lang, &slug)
-        }
-    };
+    let href = Detail::Article.path(language, &slug);
     let day = move || published.map(|day| day.written(i18n.get_locale()));
-    let lang_attr = language.clone();
-    let mark = move || language_mark(i18n.get_locale(), &language);
+    let lang_attr = language.code();
+    let mark = move || language_mark(i18n.get_locale(), language);
 
     view! {
         <article class="article-row">
@@ -46,7 +40,7 @@ pub(crate) fn ArticleRow(card: ArticleCardView) -> impl IntoView {
                 }}
             </p>
             <div class="article-text">
-                <h2 lang=lang_attr.clone()>
+                <h2 lang=lang_attr>
                     <a href=href>{title}</a>
                 </h2>
                 {(!summary.is_empty()).then(|| view! { <p lang=lang_attr class="article-summary">{summary}</p> })}

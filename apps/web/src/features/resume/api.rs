@@ -6,27 +6,26 @@
 use leptos::prelude::*;
 
 use super::ResumeView;
+use crate::i18n::Locale;
 
-/// The résumé in a language of the site (`fr`, `en`), told from `angle`
+/// The résumé in a language of the site, told from `angle`
 /// when an item was written for it. Its technologies lead to the projects
 /// that show them.
 #[server]
 pub(crate) async fn fetch_resume(
-    language: String,
+    language: Locale,
     angle: Option<String>,
 ) -> Result<ResumeView, ServerFnError> {
     use std::collections::HashMap;
 
     use portfolio_application::queries::ListCaseStudies;
     use resume_application::catalogue::GetResume;
-    use sk_kernel::{Language, QueryHandler, UnknownLanguage};
+    use sk_kernel::QueryHandler;
 
     use super::model::Technologies;
     use crate::server::session::{actor, app_state};
 
-    let language: Language = language
-        .parse()
-        .map_err(|error: UnknownLanguage| ServerFnError::new(error.to_string()))?;
+    let language = sk_kernel::Language::from(language);
     let state = app_state()?;
     let reader = actor().await?;
     let resume = state

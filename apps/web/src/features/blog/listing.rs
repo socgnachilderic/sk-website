@@ -81,12 +81,13 @@ mod serve {
         use super::*;
         use crate::features::listing::ListQuery;
         use crate::features::shelf::ShelfPlace;
+        use crate::i18n::Locale;
 
         fn line(title: &str, standing: Standing, featured: bool, day: u32) -> ArticleLineView {
             ArticleLineView {
                 id: title.to_owned(),
                 title: title.to_owned(),
-                languages: vec![("fr".to_owned(), standing)],
+                languages: vec![(Locale::fr, standing)],
                 written: chrono::TimeZone::with_ymd_and_hms(&chrono::Utc, 2026, 12, day, 9, 0, 0)
                     .single()
                     .expect("a date")

@@ -17,7 +17,7 @@ pub(super) fn ProjectRail() -> impl IntoView {
     let i18n = use_i18n();
     let projects = Resource::new(
         move || i18n.get_locale(),
-        |lang| fetch_case_studies(lang.code().to_owned(), None, None),
+        |lang| fetch_case_studies(lang, None, None),
     );
     let rail = NodeRef::<Ul>::new();
     // One tile further, or back: the rail's snap points do the rest.

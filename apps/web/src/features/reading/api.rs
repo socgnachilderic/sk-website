@@ -6,12 +6,7 @@
 use leptos::prelude::*;
 
 use super::BookView;
-
-#[cfg(feature = "ssr")]
-fn language(code: &str) -> Result<sk_kernel::Language, ServerFnError> {
-    code.parse()
-        .map_err(|error: sk_kernel::UnknownLanguage| ServerFnError::new(error.to_string()))
-}
+use crate::i18n::Locale;
 
 #[cfg(feature = "ssr")]
 #[expect(clippy::needless_pass_by_value, reason = "used with `map_err`")]
@@ -20,10 +15,10 @@ fn failed(error: site_application::SiteError) -> ServerFnError {
     ServerFnError::new("cannot read the reading notebook")
 }
 
-/// The notebook in a language of the site (`fr`, `en`), in its order.
+/// The notebook in a language of the site, in its order.
 #[server]
 pub(crate) async fn fetch_reading_notebook(
-    language: String,
+    language: Locale,
 ) -> Result<Vec<BookView>, ServerFnError> {
     use site_application::queries::GetReadingNotebook;
     use sk_kernel::QueryHandler;
@@ -33,7 +28,7 @@ pub(crate) async fn fetch_reading_notebook(
     let books = app_state()?
         .get_reading_notebook
         .handle(GetReadingNotebook {
-            language: self::language(&language)?,
+            language: language.into(),
         })
         .await
         .map_err(failed)?;
@@ -44,7 +39,7 @@ pub(crate) async fn fetch_reading_notebook(
 /// `None` while the notebook is empty.
 #[server]
 pub(crate) async fn fetch_footer_quote(
-    language: String,
+    language: Locale,
 ) -> Result<Option<BookView>, ServerFnError> {
     use std::hash::{BuildHasher, RandomState};
 
@@ -58,7 +53,7 @@ pub(crate) async fn fetch_footer_quote(
     let book = app_state()?
         .get_footer_quote
         .handle(GetFooterQuote {
-            language: self::language(&language)?,
+            language: language.into(),
             draw,
         })
         .await

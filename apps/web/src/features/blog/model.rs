@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::features::document::BlockView;
+use crate::i18n::Locale;
 use crate::shared::i18n::Date;
 
 /// A topic, named in the reader's language.
@@ -13,8 +14,8 @@ pub(crate) struct TopicView {
 /// An article as a card of a list.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct ArticleCardView {
-    /// `fr` or `en`: the reader's, unless the article is not told in it.
-    pub(crate) language: String,
+    /// The reader's language, unless the article is not told in it.
+    pub(crate) language: Locale,
     pub(crate) slug: String,
     pub(crate) title: String,
     pub(crate) summary: String,
@@ -35,7 +36,7 @@ pub(crate) struct ArticlesView {
 /// A whole article in the reader's language.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct ArticleView {
-    pub(crate) language: String,
+    pub(crate) language: Locale,
     pub(crate) slug: String,
     pub(crate) title: String,
     pub(crate) summary: String,
@@ -45,7 +46,7 @@ pub(crate) struct ArticleView {
     pub(crate) revised: Option<Date>,
     pub(crate) topics: Vec<TopicView>,
     /// `(language, slug)` of each other language it is told in.
-    pub(crate) translations: Vec<(String, String)>,
+    pub(crate) translations: Vec<(Locale, String)>,
     /// The owner reads the draft: never published, or changed since.
     pub(crate) draft: bool,
 }
@@ -56,7 +57,7 @@ pub(crate) enum ArticleAnswer {
     Found(Box<ArticleView>),
     /// Not told in the reader's language at this address: where to read it.
     Elsewhere {
-        language: String,
+        language: Locale,
         slug: String,
         title: String,
     },
@@ -82,7 +83,7 @@ mod from_dto {
     impl From<ArticleCard> for ArticleCardView {
         fn from(dto: ArticleCard) -> Self {
             Self {
-                language: dto.language.code().to_owned(),
+                language: dto.language.into(),
                 slug: dto.slug.to_string(),
                 title: dto.title,
                 summary: dto.summary,
@@ -112,7 +113,7 @@ mod from_dto {
     impl From<ArticleDto> for ArticleView {
         fn from(dto: ArticleDto) -> Self {
             Self {
-                language: dto.language.code().to_owned(),
+                language: dto.language.into(),
                 slug: dto.slug.to_string(),
                 title: dto.title,
                 summary: dto.summary,
@@ -124,7 +125,7 @@ mod from_dto {
                 translations: dto
                     .translations
                     .into_iter()
-                    .map(|(language, slug)| (language.code().to_owned(), slug.to_string()))
+                    .map(|(language, slug)| (language.into(), slug.to_string()))
                     .collect(),
                 draft: dto.draft,
             }
@@ -140,7 +141,7 @@ mod from_dto {
                     slug,
                     title,
                 } => Self::Elsewhere {
-                    language: language.code().to_owned(),
+                    language: language.into(),
                     slug: slug.to_string(),
                     title,
                 },

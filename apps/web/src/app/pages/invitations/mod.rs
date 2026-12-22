@@ -46,12 +46,9 @@ pub(crate) fn InvitationsPage() -> impl IntoView {
                 state.address.query.get(),
             )
         },
-        |(lang, presentation, query)| list_invitations(lang.code().to_owned(), presentation, query),
+        |(lang, presentation, query)| list_invitations(lang, presentation, query),
     );
-    let presentations = Resource::new(
-        move || i18n.get_locale(),
-        |lang| fetch_presentations(lang.code().to_owned()),
-    );
+    let presentations = Resource::new(move || i18n.get_locale(), fetch_presentations);
     let reload = Callback::new(move |()| invitations.refetch());
     let inviting = RwSignal::new(false);
     // `?invite=1`, from the command palette, opens the panel.

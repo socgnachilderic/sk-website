@@ -62,7 +62,7 @@ pub(super) fn CountryPicker() -> impl IntoView {
     follow();
     let search = search_text(sheet.country_query, sheet.country);
     let countries = LocalResource::new(move || {
-        let language = i18n.get_locale().code().to_owned();
+        let language = i18n.get_locale();
         let text = search.get();
         async move {
             match text {

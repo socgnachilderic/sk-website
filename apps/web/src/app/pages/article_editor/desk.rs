@@ -3,7 +3,6 @@ use leptos::prelude::*;
 use super::autosave::{Saving, Version, autosave};
 use super::filing::Filing;
 use super::publish_bar::PublishBar;
-use crate::app::pages::admin_articles::language_name;
 use crate::app::routes::{Detail, Page};
 use crate::features::blog::{ArticleEditorView, Standing, VersionView};
 use crate::features::document::editor::{BlockEditor, Editing};
@@ -58,7 +57,7 @@ fn PlainField(
 
 /// One language of the article, as written, or as a new translation from
 /// the other one.
-fn version_of(article: &ArticleEditorView, language: &str) -> (VersionView, bool) {
+fn version_of(article: &ArticleEditorView, language: Locale) -> (VersionView, bool) {
     if let Some(version) = article
         .versions
         .iter()
@@ -73,7 +72,7 @@ fn version_of(article: &ArticleEditorView, language: &str) -> (VersionView, bool
         .expect("an article is told in one language at least");
     (
         VersionView {
-            language: language.to_owned(),
+            language,
             slug: String::new(),
             standing: Standing::Draft,
             published: None,
@@ -88,7 +87,7 @@ fn version_of(article: &ArticleEditorView, language: &str) -> (VersionView, bool
 fn language_tabs(
     i18n: leptos_i18n::I18nContext<Locale>,
     article: &ArticleEditorView,
-    current: &str,
+    current: Locale,
     // Whether the language on screen is told: a new translation is once saved.
     current_saved: RwSignal<bool>,
 ) -> Vec<Tab> {
@@ -96,25 +95,21 @@ fn language_tabs(
     Locale::ALL
         .into_iter()
         .map(|lang| {
-            let code = lang.code();
             let stored = article
                 .versions
                 .iter()
-                .any(|version| version.language == code);
-            let mine = code == current;
+                .any(|version| version.language == lang);
+            let mine = lang == current;
             let told = move || stored || (mine && current_saved.get());
             let id = id.clone();
             Tab {
                 href: Signal::derive(move || {
-                    format!(
-                        "{}?language={code}",
-                        Detail::AdminArticle.path(i18n.get_locale(), &id)
-                    )
+                    Detail::AdminArticle.path_in_text(i18n.get_locale(), &id, lang)
                 }),
                 label: Signal::derive(move || {
                     let locale = i18n.get_locale();
                     match (told(), lang) {
-                        (true, _) => language_name(locale, code).to_owned(),
+                        (true, _) => lang.named_in(locale).to_owned(),
                         (false, Locale::fr) => td_string!(locale, writing.add_fr).to_owned(),
                         (false, Locale::en) => td_string!(locale, writing.add_en).to_owned(),
                     }
@@ -130,19 +125,17 @@ fn language_tabs(
 pub(super) fn ArticleDesk(
     article: ArticleEditorView,
     /// The language asked by the address; the first told one otherwise.
-    language: Option<String>,
+    language: Option<Locale>,
     /// The end of the breadcrumb.
     leaf: RwSignal<String>,
 ) -> impl IntoView {
     let i18n = use_i18n();
-    let language = language
-        .filter(|code| code.parse::<Locale>().is_ok())
-        .unwrap_or_else(|| article.versions[0].language.clone());
-    let (opened, saved) = version_of(&article, &language);
+    let language = language.unwrap_or(article.versions[0].language);
+    let (opened, saved) = version_of(&article, language);
     let editing = Editing::new(&opened.body, Vec::new());
     let version = Version::new(
         article.id.clone(),
-        language.clone(),
+        language,
         (opened.title, opened.summary, opened.slug),
         opened.standing,
         saved,
@@ -150,11 +143,10 @@ pub(super) fn ArticleDesk(
     );
     autosave(version);
     Effect::new(move |_| leaf.set(version.title.get()));
-    let tabs = language_tabs(i18n, &article, &language, version.saved);
-    let lang = language.parse::<Locale>().unwrap_or_default();
+    let tabs = language_tabs(i18n, &article, language, version.saved);
     let address = move || {
         let slug = version.slug.get();
-        (!slug.is_empty()).then(|| Detail::Article.path(lang, &slug))
+        (!slug.is_empty()).then(|| Detail::Article.path(language, &slug))
     };
     let to_text = Callback::new(move |()| {
         if let Some(first) = editing
@@ -179,7 +171,7 @@ pub(super) fn ArticleDesk(
         {move || (!version.saved.get()).then(|| view! {
             <p class="hint article-translating">{move || t_string!(i18n, writing.translating)}</p>
         })}
-        <article class="article-sheet" lang=language.clone()>
+        <article class="article-sheet" lang=language.code()>
             <header class="article-head">
                 <PlainField
                     value=version.title

@@ -8,6 +8,7 @@ use leptos::task::spawn_local;
 
 use crate::features::blog::{Standing, save_article};
 use crate::features::document::editor::Editing;
+use crate::i18n::Locale;
 use crate::shared::i18n::Moment;
 
 /// How long the editor waits after the last change before saving.
@@ -29,7 +30,7 @@ pub(super) enum Saving {
 #[derive(Debug, Clone, Copy)]
 pub(super) struct Version {
     pub(super) id: StoredValue<String>,
-    pub(super) language: StoredValue<String>,
+    pub(super) language: StoredValue<Locale>,
     pub(super) title: RwSignal<String>,
     pub(super) summary: RwSignal<String>,
     pub(super) slug: RwSignal<String>,
@@ -45,7 +46,7 @@ pub(super) struct Version {
 impl Version {
     pub(super) fn new(
         id: String,
-        language: String,
+        language: Locale,
         (title, summary, slug): (String, String, String),
         standing: Standing,
         saved: bool,

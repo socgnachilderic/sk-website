@@ -8,6 +8,7 @@
 use leptos::prelude::*;
 
 use super::TrafficView;
+use crate::i18n::Locale;
 
 /// A public page was read. The page sends only its address, whether the
 /// reader came from another page of the site, and the referrer's host,
@@ -67,7 +68,7 @@ pub(crate) async fn count_page_view(
 /// before, to compare. Anyone but the owner is sent to the sign-in page.
 #[server]
 pub(crate) async fn fetch_traffic(
-    language: String,
+    language: Locale,
     days: u16,
 ) -> Result<TrafficView, ServerFnError> {
     use audience_application::GetTraffic;
@@ -76,7 +77,7 @@ pub(crate) async fn fetch_traffic(
 
     use crate::server::session::{app_state, owner_or_sign_in};
 
-    let actor = owner_or_sign_in(&language).await?;
+    let actor = owner_or_sign_in(language).await?;
     let days = u64::from(days.clamp(1, 180));
     let to = Utc::now().date_naive();
     let from = to - Days::new(days - 1);

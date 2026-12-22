@@ -19,7 +19,7 @@ pub(super) fn FooterQuote() -> impl IntoView {
     let i18n = use_i18n();
     let passage = RwSignal::new(None::<BookView>);
     Effect::new(move |_| {
-        let lang = i18n.get_locale().code().to_owned();
+        let lang = i18n.get_locale();
         spawn_local(async move {
             if let Ok(found) = fetch_footer_quote(lang).await {
                 // The page may be gone by then.

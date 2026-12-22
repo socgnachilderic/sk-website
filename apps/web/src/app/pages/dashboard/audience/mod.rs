@@ -40,7 +40,7 @@ impl TrafficReading {
         let days = RwSignal::new(RANGES[1]);
         let traffic = Resource::new(
             move || (i18n.get_locale(), days.get()),
-            |(lang, days)| fetch_traffic(lang.code().to_owned(), days),
+            |(lang, days)| fetch_traffic(lang, days),
         );
         Self { days, traffic }
     }

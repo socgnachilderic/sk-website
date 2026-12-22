@@ -9,12 +9,13 @@
 use leptos::prelude::*;
 
 use super::{CityView, CountryView};
+use crate::i18n::Locale;
 
 /// The countries whose name, code or dial code starts with `text`, named in
-/// `language` (`fr`, `en`); every country when `text` is empty.
+/// `language`; every country when `text` is empty.
 #[server]
 pub(crate) async fn search_countries(
-    language: String,
+    language: Locale,
     text: String,
 ) -> Result<Vec<CountryView>, ServerFnError> {
     use geography_application::queries::SearchCountries;
@@ -22,7 +23,7 @@ pub(crate) async fn search_countries(
 
     use crate::server::session::app_state;
 
-    let language = language.parse::<Language>().unwrap_or(Language::French);
+    let language = Language::from(language);
     let countries = app_state()?
         .search_countries
         .handle(SearchCountries {

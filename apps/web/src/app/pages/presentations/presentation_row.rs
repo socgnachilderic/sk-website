@@ -63,7 +63,7 @@ pub(super) fn PresentationRow(
                 {hook}
             </td>
             <td class="hide-sm">
-                <span class="t-mono">{language.to_uppercase()}</span>
+                <span class="t-mono">{language.code().to_uppercase()}</span>
             </td>
             <td class="num hide-sm">
                 <span class="t-mono">{count}</span>

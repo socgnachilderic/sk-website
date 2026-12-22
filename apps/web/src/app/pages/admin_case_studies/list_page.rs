@@ -12,10 +12,7 @@ use crate::shared::components::{EmptyState, PageHead, Skeleton};
 #[component]
 pub(crate) fn AdminCaseStudiesPage() -> impl IntoView {
     let i18n = use_i18n();
-    let lines = Resource::new(
-        move || i18n.get_locale(),
-        |lang| list_owner_case_studies(lang.code().to_owned()),
-    );
+    let lines = Resource::new(move || i18n.get_locale(), list_owner_case_studies);
 
     view! {
         <Workshop

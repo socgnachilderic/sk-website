@@ -14,10 +14,7 @@ use crate::shared::hydration::use_hydrated;
 #[component]
 pub(crate) fn AdminAvailabilityPage() -> impl IntoView {
     let i18n = use_i18n();
-    let availabilities = Resource::new(
-        move || i18n.get_locale(),
-        |lang| fetch_admin_availabilities(lang.code().to_owned()),
-    );
+    let availabilities = Resource::new(move || i18n.get_locale(), fetch_admin_availabilities);
 
     view! {
         <Workshop

@@ -6,16 +6,11 @@
 use leptos::prelude::*;
 
 use super::{ArticleAnswer, ArticleCardView, ArticlesView};
+use crate::i18n::Locale;
 
 /// How many articles the home page puts forward at most.
 #[cfg(feature = "ssr")]
 const FEATURED: usize = 3;
-
-#[cfg(feature = "ssr")]
-fn language(code: &str) -> Result<sk_kernel::Language, ServerFnError> {
-    code.parse()
-        .map_err(|error: sk_kernel::UnknownLanguage| ServerFnError::new(error.to_string()))
-}
 
 #[cfg(feature = "ssr")]
 fn failed(error: &blog_application::BlogError) -> ServerFnError {
@@ -23,12 +18,12 @@ fn failed(error: &blog_application::BlogError) -> ServerFnError {
     ServerFnError::new("cannot read the articles")
 }
 
-/// The articles for a reader of a language of the site (`fr`, `en`), filed
+/// The articles for a reader of a language of the site, filed
 /// under a topic when one is given. A topic that names nothing matches
 /// nothing.
 #[server]
 pub(crate) async fn fetch_articles(
-    language: String,
+    language: Locale,
     topic: Option<String>,
 ) -> Result<ArticlesView, ServerFnError> {
     use blog_application::queries::ListArticles;
@@ -42,7 +37,7 @@ pub(crate) async fn fetch_articles(
         .blog
         .handle(ListArticles {
             actor: actor().await?,
-            language: self::language(&language)?,
+            language: language.into(),
             topic: topic.ok().flatten(),
         })
         .await
@@ -56,7 +51,7 @@ pub(crate) async fn fetch_articles(
 /// The article at `slug` for a reader of `language`.
 #[server]
 pub(crate) async fn fetch_article(
-    language: String,
+    language: Locale,
     slug: String,
 ) -> Result<ArticleAnswer, ServerFnError> {
     use blog_application::queries::GetArticle;
@@ -71,7 +66,7 @@ pub(crate) async fn fetch_article(
         .blog
         .handle(GetArticle {
             actor: actor().await?,
-            language: self::language(&language)?,
+            language: language.into(),
             slug,
         })
         .await
@@ -82,7 +77,7 @@ pub(crate) async fn fetch_article(
 /// The published articles the owner put forward, for the home page.
 #[server]
 pub(crate) async fn fetch_featured_articles(
-    language: String,
+    language: Locale,
 ) -> Result<Vec<ArticleCardView>, ServerFnError> {
     use blog_application::queries::FeaturedArticles;
     use sk_kernel::QueryHandler;
@@ -92,7 +87,7 @@ pub(crate) async fn fetch_featured_articles(
     let cards = app_state()?
         .blog
         .handle(FeaturedArticles {
-            language: self::language(&language)?,
+            language: language.into(),
             limit: FEATURED,
         })
         .await

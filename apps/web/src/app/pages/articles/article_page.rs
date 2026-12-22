@@ -22,7 +22,7 @@ pub(crate) fn ArticlePage() -> impl IntoView {
                 params.read().get("slug").unwrap_or_default(),
             )
         },
-        |(lang, slug)| fetch_article(lang.code().to_owned(), slug),
+        |(lang, slug)| fetch_article(lang, slug),
     );
 
     view! {
@@ -30,15 +30,12 @@ pub(crate) fn ArticlePage() -> impl IntoView {
             {move || Suspend::new(async move {
                 match article.await {
                     Ok(ArticleAnswer::Found(article)) => view! { <ArticleSheet article=*article /> }.into_any(),
+                    // Told in the reader's language, at its own address.
+                    Ok(ArticleAnswer::Elsewhere { language, slug, .. }) if language == i18n.get_locale_untracked() => {
+                        view! { <Redirect path=Detail::Article.path(language, &slug) /> }.into_any()
+                    }
                     Ok(ArticleAnswer::Elsewhere { language, slug, title }) => {
-                        match language.parse::<Locale>().ok() {
-                            // Told in the reader's language, at its own address.
-                            Some(lang) if lang == i18n.get_locale_untracked() => {
-                                view! { <Redirect path=Detail::Article.path(lang, &slug) /> }.into_any()
-                            }
-                            Some(lang) => view! { <Untranslated lang slug title /> }.into_any(),
-                            None => view! { <NotFoundPage /> }.into_any(),
-                        }
+                        view! { <Untranslated lang=language slug title /> }.into_any()
                     }
                     Ok(ArticleAnswer::Missing) => view! { <NotFoundPage /> }.into_any(),
                     Err(_) => view! { <UnavailablePage /> }.into_any(),
@@ -50,19 +47,14 @@ pub(crate) fn ArticlePage() -> impl IntoView {
 
 /// The article's address in each language it is told in, its own first.
 fn addresses(article: &ArticleView) -> Vec<(Locale, String)> {
-    std::iter::once((article.language.as_str(), article.slug.as_str()))
+    std::iter::once((article.language, &article.slug))
         .chain(
             article
                 .translations
                 .iter()
-                .map(|(language, slug)| (language.as_str(), slug.as_str())),
+                .map(|(language, slug)| (*language, slug)),
         )
-        .filter_map(|(language, slug)| {
-            language
-                .parse::<Locale>()
-                .ok()
-                .map(|lang| (lang, Detail::Article.path(lang, slug)))
-        })
+        .map(|(language, slug)| (language, Detail::Article.path(language, slug)))
         .collect()
 }
 

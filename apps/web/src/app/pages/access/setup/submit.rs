@@ -51,7 +51,7 @@ pub(super) fn advance(sheet: &Sheet, locale: Locale) {
     sheet.pending.set(true);
     sheet.failure.set(None);
     spawn_local(async move {
-        let answer = set_up_owner(setup, locale.code().to_owned())
+        let answer = set_up_owner(setup, locale)
             .await
             .unwrap_or(Err(AccessFailure::Unexpected));
         sheet.pending.set(false);

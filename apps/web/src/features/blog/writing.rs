@@ -13,6 +13,7 @@ use sk_document::Document;
 
 use crate::features::listing::{ListQuery, Listing};
 use crate::features::shelf::ShelfPlace;
+use crate::i18n::Locale;
 use crate::shared::i18n::{Date, Moment};
 
 /// Where one language of an article stands.
@@ -33,7 +34,7 @@ pub(crate) struct ArticleLineView {
     /// Its title in the language asked, else in the other one.
     pub(crate) title: String,
     /// `(language, standing)` of each language it is told in.
-    pub(crate) languages: Vec<(String, Standing)>,
+    pub(crate) languages: Vec<(Locale, Standing)>,
     pub(crate) written: Moment,
     pub(crate) featured: bool,
     /// The names of its topics, in the language asked.
@@ -46,7 +47,7 @@ pub(crate) struct ArticleLineView {
 /// One language of an article, as the editor opens it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub(crate) struct VersionView {
-    pub(crate) language: String,
+    pub(crate) language: Locale,
     pub(crate) slug: String,
     pub(crate) title: String,
     pub(crate) summary: String,
@@ -108,12 +109,6 @@ pub(super) fn failure(error: blog_application::BlogError, doing: &'static str) -
 }
 
 #[cfg(feature = "ssr")]
-pub(super) fn language(code: &str) -> Result<sk_kernel::Language, ServerFnError> {
-    code.parse()
-        .map_err(|error: sk_kernel::UnknownLanguage| ServerFnError::new(error.to_string()))
-}
-
-#[cfg(feature = "ssr")]
 pub(super) fn article_id(id: &str) -> Result<uuid::Uuid, ServerFnError> {
     id.parse()
         .map_err(|_| ServerFnError::new("not an article's identifier"))
@@ -133,7 +128,7 @@ pub(super) fn forget() -> Result<(), ServerFnError> {
 // JSON carries the query as one value.
 #[server(input = leptos::server_fn::codec::Json)]
 pub(crate) async fn list_article_lines(
-    language: String,
+    language: Locale,
     query: ListQuery,
 ) -> Result<Listing<ArticleLineView>, ServerFnError> {
     use blog_application::queries::{OwnerArticles, OwnerTopics};
@@ -142,7 +137,7 @@ pub(crate) async fn list_article_lines(
     use super::listing::RULES;
     use crate::server::session::{actor, app_state};
 
-    let language = self::language(&language)?;
+    let language = language.into();
     let (state, actor) = (app_state()?, actor().await?);
     let lines = state
         .blog_desk
@@ -174,7 +169,7 @@ pub(crate) async fn list_article_lines(
                     .iter()
                     .map(|version| {
                         (
-                            version.language.code().to_owned(),
+                            version.language.into(),
                             standing(version.published.is_some(), version.changed),
                         )
                     })
@@ -199,7 +194,7 @@ pub(crate) async fn list_article_lines(
 #[server]
 pub(crate) async fn create_article(
     title: String,
-    language: String,
+    language: Locale,
 ) -> Result<String, ServerFnError> {
     use blog_application::commands::CreateArticle;
     use sk_kernel::CommandHandler;
@@ -210,7 +205,7 @@ pub(crate) async fn create_article(
         .blog_writer
         .handle(CreateArticle {
             actor: actor().await?,
-            language: self::language(&language)?,
+            language: language.into(),
             title,
         })
         .await
@@ -249,7 +244,7 @@ pub(crate) async fn fetch_article_editor(
             .versions
             .into_iter()
             .map(|version| VersionView {
-                language: version.language.code().to_owned(),
+                language: version.language.into(),
                 slug: version.slug.to_string(),
                 title: version.title,
                 summary: version.summary,
@@ -266,7 +261,7 @@ pub(crate) async fn fetch_article_editor(
 #[server(input = leptos::server_fn::codec::Json)]
 pub(crate) async fn save_article(
     id: String,
-    language: String,
+    language: Locale,
     title: String,
     summary: String,
     body: Document,
@@ -284,7 +279,7 @@ pub(crate) async fn save_article(
         .handle(WriteDraft {
             actor: actor().await?,
             id: article_id(&id)?,
-            language: self::language(&language)?,
+            language: language.into(),
             slug: None,
             title,
             summary,
@@ -303,7 +298,7 @@ pub(crate) async fn save_article(
 #[server]
 pub(crate) async fn publish_article(
     id: String,
-    language: String,
+    language: Locale,
     published: bool,
 ) -> Result<(), ServerFnError> {
     use blog_application::commands::{PublishVersion, UnpublishVersion};
@@ -311,7 +306,7 @@ pub(crate) async fn publish_article(
 
     use crate::server::session::{actor, app_state};
 
-    let (actor, id, language) = (actor().await?, article_id(&id)?, self::language(&language)?);
+    let (actor, id, language) = (actor().await?, article_id(&id)?, language.into());
     let writer = app_state()?.blog_writer;
     if published {
         writer

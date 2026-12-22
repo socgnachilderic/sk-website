@@ -2,8 +2,7 @@ use leptos::prelude::*;
 
 use super::Draft;
 use super::autosave::Saving;
-use crate::app::pages::presentations::languages;
-use crate::i18n::{t_string, td_string, use_i18n};
+use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::components::Segmented;
 use crate::shared::hydration::use_hydrated;
 
@@ -32,7 +31,7 @@ pub(super) fn TitleFields(saving: RwSignal<Saving>) -> impl IntoView {
         <div class="meta">
             <Segmented
                 value=draft.language
-                options=languages(i18n)
+                options=Locale::choices(i18n)
                 label=move || t_string!(i18n, presentations.language_label).to_owned()
             />
             <SaveStatus saving />

@@ -1,13 +1,15 @@
 use leptos::prelude::*;
 
 use crate::features::presentations::{ChoiceView, EditorView, SelectionView, Telling};
+use crate::i18n::Locale;
 
 /// The presentation being edited, shared by the editor's parts.
 #[derive(Debug, Clone, Copy)]
 pub(super) struct Draft {
     pub(super) id: StoredValue<String>,
     /// The language last saved: the choices are named in it.
-    pub(super) saved_language: StoredValue<String>,
+    pub(super) saved_language: StoredValue<Locale>,
+    /// The code chosen in the language control.
     pub(super) language: RwSignal<String>,
     pub(super) title: RwSignal<String>,
     pub(super) hook: RwSignal<String>,
@@ -23,8 +25,8 @@ impl Draft {
         let presentation = editor.presentation;
         Self {
             id: StoredValue::new(presentation.id),
-            saved_language: StoredValue::new(presentation.language.clone()),
-            language: RwSignal::new(presentation.language),
+            saved_language: StoredValue::new(presentation.language),
+            language: RwSignal::new(presentation.language.code().to_owned()),
             title: RwSignal::new(presentation.title),
             hook: RwSignal::new(presentation.hook.unwrap_or_default()),
             selections: RwSignal::new(presentation.selections),
@@ -35,6 +37,11 @@ impl Draft {
 
     pub(super) fn use_draft() -> Self {
         expect_context()
+    }
+
+    /// The language chosen: the control offers the site's languages only.
+    pub(super) fn chosen_language(self) -> Locale {
+        self.language.get_untracked().parse().unwrap_or_default()
     }
 
     /// Names a selection among the others.
