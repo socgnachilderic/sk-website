@@ -1,0 +1,19 @@
+{
+  "title": "{{ project }} · {{ name }}",
+  "sheet": "SKC · sheet 02 / case study",
+  "role": "Role",
+  "period": "Period",
+  "team": "Team",
+  "solo": "Solo",
+  "team_of": "{{ count }} people",
+  "until_now": "{{ start }} – today",
+  "from_to": "{{ start }} – {{ end }}",
+  "figures": "Key figures",
+  "technologies": "Technologies",
+  "all_technologies": "All the technologies",
+  "story": "The story in depth",
+  "contents": "On this page",
+  "back": "All the projects",
+  "draft_note": "Draft: only the site's owner sees it.",
+  "restricted_note": "For signed-in recruiters only: the public does not see it."
+}

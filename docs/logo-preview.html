@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>skc · planche du logo</title>
+<style>
+  @font-face { font-family: "Familjen Grotesk"; font-weight: 400 700; src: url("../apps/web/public/fonts/familjen-grotesk-latin.woff2") format("woff2"); }
+  @font-face { font-family: "Albert Sans"; font-weight: 100 900; src: url("../apps/web/public/fonts/albert-sans-latin.woff2") format("woff2"); }
+  body { margin: 0; font: 500 15px/1.5 "Albert Sans", sans-serif; }
+  .board { display: grid; grid-template-columns: 1fr 1fr; }
+  .cell { padding: 56px; display: flex; flex-direction: column; gap: 28px; justify-content: center; min-height: 300px; }
+  .light { background: #F7F7F4; color: #111110; --accent: #D7261E; }
+  .dark { background: #0D0D0C; color: #EFEBE3; --accent: #F0402F; }
+  .mark { height: 150px; }
+  .lockup { display: flex; align-items: center; gap: 16px; }
+  .lockup svg { height: 44px; }
+  .lockup > span + span { font: 700 22px/1.3 "Familjen Grotesk", sans-serif; padding-left: 16px; border-left: 1px solid currentColor; }
+  .lockup small { display: block; font: 500 15px/1.35 "Albert Sans", sans-serif; opacity: .7; }
+  .row { display: flex; align-items: flex-end; gap: 22px; }
+  .cap { font: 700 13px/1 "Familjen Grotesk", sans-serif; letter-spacing: .04em; opacity: .6; }
+  .anatomy { grid-column: 1 / -1; background: #F7F7F4; color: #111110; padding: 56px; display: flex; gap: 56px; align-items: center; }
+  .anatomy p { max-width: 52ch; margin: 0; color: #55534E; }
+  .anatomy b { color: #111110; font-family: "Familjen Grotesk", sans-serif; font-size: 20px; display: block; margin-bottom: 8px; }
+</style></head><body>
+<template id="word"><svg viewBox="0 3 141 85" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M26.06 40.42A11.5 11.5 0 0 0 5.5 47.5C5.5 61.5 28.5 56.5 28.5 70.5A11.5 11.5 0 0 1 7.94 77.58"/><path d="M46.5 9V82"/><path d="M58 60 77 36M58 60l22 22"/><path d="M134.85 42.55A22.5 22.5 0 1 0 134.85 75.46"/></g><circle cx="58" cy="60" r="8" fill="var(--accent)"/></svg></template>
+<template id="tile"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12.5" fill="currentColor"/><g transform="translate(2.9 8.9) scale(.333)" fill="none" stroke="var(--tile-ink)" stroke-width="15" stroke-linecap="round"><path d="M46.5 9V82M58 60 77 36M58 60l22 22"/></g><circle cx="22.2" cy="28.9" r="3.9" fill="var(--accent)"/></svg></template>
+<div class="board">
+  <div class="cell light" style="--tile-ink:#F7F7F4"><span class="cap">LOGOTYPE</span><div data-use="word" class="mark"></div></div>
+  <div class="cell dark" style="--tile-ink:#0D0D0C"><span class="cap">LOGOTYPE · THÈME SOMBRE</span><div data-use="word" class="mark"></div></div>
+  <div class="cell light" style="--tile-ink:#F7F7F4"><span class="cap">ASSOCIÉ AU NOM</span><div class="lockup"><span data-use="word"></span><span>SOCGNA KOUYEM Childéric<small>Ingénieur logiciel et architecte</small></span></div>
+    <span class="cap">SYMBOLE · 96, 48, 32, 16 PX</span><div class="row"><span data-use="tile" data-size="96"></span><span data-use="tile" data-size="48"></span><span data-use="tile" data-size="32"></span><span data-use="tile" data-size="16"></span></div></div>
+  <div class="cell dark" style="--tile-ink:#0D0D0C"><span class="cap">ASSOCIÉ AU NOM</span><div class="lockup"><span data-use="word"></span><span>SOCGNA KOUYEM Childéric<small>Ingénieur logiciel et architecte</small></span></div>
+    <span class="cap">SYMBOLE · 96, 48, 32, 16 PX</span><div class="row"><span data-use="tile" data-size="96"></span><span data-use="tile" data-size="48"></span><span data-use="tile" data-size="32"></span><span data-use="tile" data-size="16"></span></div></div>
+  <div class="anatomy"><div data-use="word" class="mark" style="--accent:#D7261E"></div><p><b>L'articulation</b>Le k porte une bille vermillon à l'endroit exact où ses branches rejoignent la tige. C'est la bille du voyage d'une requête, posée là où les composants s'assemblent : l'architecture se joue dans les articulations. Seul, ce k articulé devient le symbole de l'onglet et des réseaux.</p></div>
+</div>
+<script>
+  document.querySelectorAll("[data-use]").forEach((el) => {
+    el.innerHTML = document.getElementById(el.dataset.use).innerHTML;
+    const svg = el.querySelector("svg");
+    if (el.dataset.size) { svg.setAttribute("width", el.dataset.size); svg.setAttribute("height", el.dataset.size); }
+    else if (el.classList.contains("mark")) svg.style.height = "150px";
+  });
+</script>
+</body></html>

@@ -1,0 +1,44 @@
+/* The owner's availability on the home page: a line on the first screen,
+   a board in the contact card (`home.css`), and the status dots they share
+   with the administration. */
+
+@layer components {
+  .availability-line {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 5px;
+    color: var(--ink);
+    font: 600 1rem/1.35 var(--font-sans);
+    text-decoration: none;
+    background: var(--pencil) 0 100% / 0 7px no-repeat;
+    transition: background-size .45s var(--ease);
+  }
+  .availability-line:hover {
+    background-size: 100% 7px;
+  }
+  .availability ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The status dot: green, hollow green, grey. Shared with the
+     administration. */
+  [data-status] > i {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--ink-2);
+    border-radius: 50%;
+    transform: translateY(-1px);
+  }
+  [data-status="available"] > i {
+    border-color: var(--ok);
+    background: var(--ok);
+  }
+  [data-status="listening"] > i {
+    border-color: var(--ok);
+  }
+}

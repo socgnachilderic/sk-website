@@ -1,0 +1,8 @@
+<svg viewBox="0 0 480 120" xmlns="http://www.w3.org/2000/svg">
+  <rect class="d-paper d-line" x="20" y="35" width="120" height="50" rx="8"/>
+  <text class="d-note" x="80" y="65" text-anchor="middle">Service</text>
+  <path class="d-accent" d="M140 60h190M322 54l8 6-8 6"/>
+  <text class="d-label" x="235" y="50" text-anchor="middle">INSERT … ON CONFLICT</text>
+  <rect class="d-paper d-line" x="340" y="35" width="120" height="50" rx="8"/>
+  <text class="d-note" x="400" y="65" text-anchor="middle">PostgreSQL</text>
+</svg>

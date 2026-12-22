@@ -1,0 +1,219 @@
+/* The workshop's side panel: a form sliding in from the right over a
+   scrim, and the notifications at the foot of the window, with the fuse
+   of an action that can still be taken back. */
+
+@layer components {
+  :where(.workshop) .side-panel-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgb(13 13 12 / .42);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s var(--ease);
+  }
+  :where(.workshop) .side-panel-scrim.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  :where(.workshop) .side-panel {
+    position: fixed;
+    inset: 10px 10px 10px auto;
+    z-index: 41;
+    display: flex;
+    flex-direction: column;
+    width: min(480px, calc(100vw - 20px));
+    border-radius: 22px;
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+    background: var(--surface);
+    box-shadow: 0 30px 60px -30px var(--shadow-color);
+    visibility: hidden;
+    transform: translateX(calc(100% + 24px));
+    transition: transform .45s var(--ease), visibility 0s .45s;
+  }
+  :where(.workshop) .side-panel.open {
+    visibility: visible;
+    transform: none;
+    transition: transform .45s var(--ease), visibility 0s;
+  }
+  :where(.workshop) .side-panel > header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 22px 22px 18px;
+  }
+  :where(.workshop) .side-panel > header div {
+    flex: 1;
+  }
+  :where(.workshop) .side-panel h2 {
+    font: 700 22px/1.2 var(--font-display);
+    letter-spacing: -.02em;
+  }
+  :where(.workshop) .side-panel > header p {
+    margin-top: 6px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  :where(.workshop) .side-panel-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 22px 22px;
+  }
+  :where(.workshop) .side-panel form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  :where(.workshop) .side-panel .field {
+    display: grid;
+    gap: 6px;
+  }
+  :where(.workshop) .side-panel label {
+    font-weight: 600;
+    font-size: 13px;
+  }
+  :where(.workshop) .side-panel :where(input:not([type="radio"], [type="checkbox"]), select) {
+    width: 100%;
+    height: 42px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+  }
+  :where(.workshop) .side-panel :where(input, select):focus {
+    border-color: var(--ink);
+    outline: 0;
+  }
+  :where(.workshop) .side-panel .hint {
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  :where(.workshop) .side-panel .two {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+  }
+  :where(.workshop) .side-panel .failure:empty {
+    display: none;
+  }
+  :where(.workshop) .side-panel-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin: 4px -22px -22px;
+    padding: 16px 22px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* ---------- Notifications ---------- */
+
+  :where(.workshop) .toasts {
+    position: fixed;
+    bottom: 24px;
+    left: calc(50% + var(--sidebar, 0px) / 2);
+    z-index: 80;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  :where(.workshop) .toast {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: min(520px, calc(100vw - 32px));
+    padding: 11px 10px 11px 16px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--ink);
+    box-shadow: 0 18px 40px -16px rgb(0 0 0 / .45);
+    font: 600 14px/1.35 var(--font-sans);
+    color: var(--bg);
+    pointer-events: auto;
+    animation: toast-rise .4s var(--ease);
+  }
+  :where(.workshop) .toasts > div {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+  }
+  :where(.workshop) .toast > span {
+    display: inline-flex;
+    color: var(--ok-on-ink);
+  }
+  /* A failure stays until it is closed, with the accent's warning ring. */
+  :where(.workshop) .toast[data-tone="error"] {
+    box-shadow: inset 0 0 0 1.5px var(--accent), 0 18px 40px -16px rgb(0 0 0 / .45);
+  }
+  :where(.workshop) .toast[data-tone="error"] > span {
+    color: var(--accent);
+  }
+  :where(.workshop) .toast svg {
+    width: 17px;
+    height: 17px;
+  }
+  :where(.workshop) .toast button {
+    flex: none;
+    padding: 7px 11px;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--bg) 16%, transparent);
+    font: 700 13px/1 var(--font-display);
+    color: inherit;
+    cursor: pointer;
+    transition: background-color .2s;
+  }
+  :where(.workshop) .toast button:hover {
+    background: color-mix(in oklab, var(--bg) 26%, transparent);
+  }
+  :where(.workshop) .toast .toast-close {
+    display: inline-flex;
+    padding: 6px;
+    background: none;
+  }
+  /* The fuse of an action that can still be taken back. */
+  :where(.workshop) .toast.deferred::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: left;
+    animation: toast-fuse 5s linear forwards;
+  }
+  @keyframes toast-rise {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+  @keyframes toast-fuse {
+    to { transform: scaleX(0); }
+  }
+
+  @media (max-width: 760px) {
+    :where(.workshop) .toasts {
+      left: 50%;
+      bottom: 16px;
+    }
+  }
+  @media (max-width: 520px) {
+    :where(.workshop) .side-panel .two {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.workshop) :is(.side-panel, .side-panel.open, .side-panel-scrim) {
+      transition: none;
+    }
+    :where(.workshop) .toast {
+      animation: none;
+    }
+    :where(.workshop) .toast.deferred::after {
+      animation-duration: 5s;
+    }
+  }
+}

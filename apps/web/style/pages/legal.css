@@ -1,0 +1,32 @@
+/* The legal notice and the privacy page: a narrow column of clauses. */
+
+@layer components {
+  .notice {
+    padding-block: 48px 96px;
+  }
+  .notice .projects-intro {
+    max-width: 720px;
+  }
+  .clause {
+    max-width: 720px;
+    padding-block: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .notice .projects-intro + .clause {
+    margin-top: 40px;
+  }
+  .clause h2 {
+    margin-bottom: 12px;
+    font-size: 1.25rem;
+  }
+  .clause p {
+    max-width: 64ch;
+    color: var(--ink-2);
+  }
+  .clause p + p {
+    margin-top: 10px;
+  }
+  .clause a {
+    color: var(--ink);
+  }
+}

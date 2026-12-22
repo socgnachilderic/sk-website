@@ -1,0 +1,9 @@
+{
+  "title": "{{ technology }} · Projects · {{ name }}",
+  "kicker": "Technology",
+  "heading": "Projects using {{ technology }}",
+  "lede": "The projects where I used {{ technology }}.",
+  "empty": "No published project uses this technology yet.",
+  "all": "See all the projects",
+  "skill": "See it in the résumé"
+}

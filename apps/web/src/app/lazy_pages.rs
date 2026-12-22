@@ -1,0 +1,130 @@
+//! Pages whose code the browser downloads only when it opens them: the
+//! sign-in, the account, the administration and the recruiter's
+//! presentation, and the public pages read less often (articles, method,
+//! reading notebook, legal notice, privacy, technology). The home page, the résumé
+//! and the projects stay in the main bundle, so their first visit never
+//! waits for a chunk. Each becomes its own WebAssembly chunk: every build of
+//! the browser side needs `cargo leptos … --split`, in development too, since
+//! without it the bundle keeps the chunks' placeholder imports and never
+//! starts.
+
+use leptos::prelude::*;
+use leptos_router::{LazyRoute, lazy_route};
+
+use super::pages::{
+    AccountPage, AdminArticlesPage, AdminAvailabilityPage, AdminCaseStudiesPage, AdminJournalPage,
+    AdminTopicsPage, ArticleEditorPage, ArticlePage, ArticlesPage, CaseStudyEditorPage,
+    DashboardPage, InvitationsPage, LegalPage, MethodPage, PresentationEditorPage,
+    PresentationPage, PresentationsPage, PrivacyPage, ReadingPage, SetUpPage, SignInPage,
+    TechnologyPage,
+};
+
+/// A route that loads `$page` on demand. The page fetches its own data.
+macro_rules! lazy_page {
+    ($(#[$doc:meta])* $route:ident => $page:ident) => {
+        $(#[$doc])*
+        #[derive(Debug)]
+        pub(crate) struct $route;
+
+        #[lazy_route]
+        impl LazyRoute for $route {
+            fn data() -> Self {
+                Self
+            }
+
+            fn view(_this: Self) -> AnyView {
+                view! { <$page /> }.into_any()
+            }
+        }
+    };
+}
+
+lazy_page!(
+    /// `/{lang}/admin/auth/sign-in`.
+    SignInRoute => SignInPage
+);
+lazy_page!(
+    /// `/{lang}/admin/auth/setup`.
+    SetUpRoute => SetUpPage
+);
+lazy_page!(
+    /// `/{lang}/admin`, the owner's dashboard.
+    DashboardRoute => DashboardPage
+);
+lazy_page!(
+    /// `/{lang}/admin/account`.
+    AccountRoute => AccountPage
+);
+lazy_page!(
+    /// `/{lang}/admin/availability`.
+    AvailabilityRoute => AdminAvailabilityPage
+);
+lazy_page!(
+    /// `/{lang}/admin/presentations`.
+    PresentationsRoute => PresentationsPage
+);
+lazy_page!(
+    /// `/{lang}/admin/invitations`.
+    InvitationsRoute => InvitationsPage
+);
+lazy_page!(
+    /// `/{lang}/admin/presentations/{id}`.
+    PresentationEditorRoute => PresentationEditorPage
+);
+lazy_page!(
+    /// `/{lang}/admin/articles`.
+    AdminArticlesRoute => AdminArticlesPage
+);
+lazy_page!(
+    /// `/{lang}/admin/case-studies`.
+    AdminCaseStudiesRoute => AdminCaseStudiesPage
+);
+lazy_page!(
+    /// `/{lang}/admin/case-studies/{slug}`, the text of a case study in the
+    /// block editor.
+    CaseStudyEditorRoute => CaseStudyEditorPage
+);
+lazy_page!(
+    /// `/{lang}/admin/journal`, who changed what, and when.
+    AdminJournalRoute => AdminJournalPage
+);
+lazy_page!(
+    /// `/{lang}/admin/topics`.
+    AdminTopicsRoute => AdminTopicsPage
+);
+lazy_page!(
+    /// `/{lang}/admin/articles/{id}`, the block editor.
+    ArticleEditorRoute => ArticleEditorPage
+);
+lazy_page!(
+    /// `/{lang}/presentation/{id}`, read by an invited recruiter.
+    PresentationRoute => PresentationPage
+);
+lazy_page!(
+    /// `/{lang}/articles`, filtered by `?topic=…`.
+    ArticlesRoute => ArticlesPage
+);
+lazy_page!(
+    /// `/{lang}/articles/{slug}`.
+    ArticleRoute => ArticlePage
+);
+lazy_page!(
+    /// `/{lang}/method`.
+    MethodRoute => MethodPage
+);
+lazy_page!(
+    /// `/{lang}/reading`.
+    ReadingRoute => ReadingPage
+);
+lazy_page!(
+    /// `/{lang}/legal`.
+    LegalRoute => LegalPage
+);
+lazy_page!(
+    /// `/{lang}/privacy`.
+    PrivacyRoute => PrivacyPage
+);
+lazy_page!(
+    /// `/{lang}/technologies/{slug}`.
+    TechnologyRoute => TechnologyPage
+);

@@ -1,28 +1,215 @@
 [workspace]
-resolver = "2"
-
+resolver = "3"
 members = [
-    "sk_website_domain",
-    "sk_website_application",
-    "sk_website_infrastructure",
-    
-    "sk_website_presentation/cli",
-    "sk_website_presentation/web",
-]
+    # Shared kernel: conventions common to every bounded context
+    "packages/shared/kernel",
+    # Documents: rich text as typed blocks, shared by the server and the editor
+    "packages/shared/document",
+    # Typesetting: a Typst template over JSON data, into a PDF
+    "packages/shared/pdf",
+    # Search: the search port's adapters (PostgreSQL now, Meilisearch later)
+    "packages/shared/search",
+    # Media: the documents' images, made fit for the web and kept in object storage
+    "packages/shared/media",
+    # Audit: the journal of the owner's changes
+    "packages/shared/audit",
 
-default-members = [
-    "sk_website_presentation/web"
+    # Identity bounded context
+    "packages/bc/identity/domain",
+    "packages/bc/identity/application",
+    "packages/bc/identity/infrastructure",
+
+    # Site bounded context
+    "packages/bc/site/domain",
+    "packages/bc/site/application",
+    "packages/bc/site/infrastructure",
+
+    # Resume bounded context
+    "packages/bc/resume/domain",
+    "packages/bc/resume/application",
+    "packages/bc/resume/infrastructure",
+    "packages/bc/geography/domain",
+    "packages/bc/geography/application",
+    "packages/bc/geography/infrastructure",
+    "packages/bc/portfolio/domain",
+    "packages/bc/portfolio/application",
+    "packages/bc/portfolio/infrastructure",
+    "packages/bc/audience/domain",
+    "packages/bc/audience/application",
+    "packages/bc/audience/infrastructure",
+    "packages/bc/blog/domain",
+    "packages/bc/blog/application",
+    "packages/bc/blog/infrastructure",
+
+    # Applications (presentation layer)
+    "apps/web",
+    "apps/cli",
 ]
 
 [workspace.package]
-edition = "2021"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93"
 authors = ["SOCGNA Childéric <socgnachilderic@proton.me>"]
-description = "My personal Website"
-readme = "./README.md"
+license-file = "LICENSE"
+publish = false
 
 [workspace.dependencies]
-async-trait = "0.1.79"
-chrono = { version = "0.4.37", features = ["serde"] }
-dotenv = "0.15.0"
-serde = { version = "1.0.197", features = ["derive"] }
-uuid = { version = "1.8.0", features = ["serde", "v4"] }
+# Internal crates
+sk_kernel = { path = "packages/shared/kernel" }
+sk_document = { path = "packages/shared/document" }
+sk_pdf = { path = "packages/shared/pdf" }
+sk_search = { path = "packages/shared/search" }
+sk_media = { path = "packages/shared/media" }
+sk_audit = { path = "packages/shared/audit" }
+identity_domain = { path = "packages/bc/identity/domain" }
+identity_application = { path = "packages/bc/identity/application" }
+identity_infrastructure = { path = "packages/bc/identity/infrastructure" }
+site_domain = { path = "packages/bc/site/domain" }
+site_application = { path = "packages/bc/site/application" }
+site_infrastructure = { path = "packages/bc/site/infrastructure" }
+resume_domain = { path = "packages/bc/resume/domain" }
+resume_application = { path = "packages/bc/resume/application" }
+resume_infrastructure = { path = "packages/bc/resume/infrastructure" }
+geography_domain = { path = "packages/bc/geography/domain" }
+geography_application = { path = "packages/bc/geography/application" }
+geography_infrastructure = { path = "packages/bc/geography/infrastructure" }
+portfolio_domain = { path = "packages/bc/portfolio/domain" }
+blog_domain = { path = "packages/bc/blog/domain" }
+blog_application = { path = "packages/bc/blog/application" }
+blog_infrastructure = { path = "packages/bc/blog/infrastructure" }
+portfolio_application = { path = "packages/bc/portfolio/application" }
+portfolio_infrastructure = { path = "packages/bc/portfolio/infrastructure" }
+audience_domain = { path = "packages/bc/audience/domain" }
+audience_application = { path = "packages/bc/audience/application" }
+audience_infrastructure = { path = "packages/bc/audience/infrastructure" }
+
+# Domain & application
+argon2 = "0.6.0"
+base64 = "0.22.1"
+chrono = { version = "0.4.46", default-features = false, features = ["std", "clock"] }
+getrandom = "0.3.4"
+lettre = { version = "0.11.26", default-features = false, features = ["builder", "hostname", "smtp-transport", "tokio1", "tokio1-rustls", "ring", "webpki-roots"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "json", "form", "query"] }
+rustls = { version = "0.23.48", default-features = false, features = ["aws_lc_rs", "std"] }
+serde = { version = "1.0.228", features = ["derive"] }
+sha2 = "0.10.9"
+thiserror = "2.0.21"
+uuid = { version = "1.29.3", features = ["v4"] }
+validator = "0.21.0"
+
+# Infrastructure
+sqlx = { version = "0.9.1", default-features = false, features = [
+    "chrono",
+    "derive",
+    "macros",
+    "migrate",
+    "postgres",
+    "runtime-tokio",
+    "tls-rustls",
+    "uuid",
+] }
+webauthn-rs = "0.6.3"
+webpki-roots = "1.0.12"
+keshvar = { version = "0.7.0", features = ["emojis", "translations"] }
+phonenumber = "0.3.10"
+unicode-normalization = "0.1.26"
+# The documents' images: decoded, turned upright, resized and encoded again
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
+# S3 requests signed without an SDK, sent with reqwest (RustFS)
+rusty-s3 = { version = "0.12.0", default-features = false, features = ["rustcrypto"] }
+pulldown-cmark = { version = "0.13", default-features = false }
+syntect = { version = "5.3", default-features = false, features = ["default-fancy"] }
+# Typesetting of the presentations as PDF, on the server
+moka = { version = "0.12.16", features = ["future"] }
+typst = "0.15.1"
+typst-layout = "0.15.1"
+typst-pdf = "0.15.1"
+leptos-use = { version = "0.19.3", default-features = false, features = [
+    "on_click_outside",
+    "signal_debounced",
+    "use_cookie",
+    "use_document_visibility",
+    "use_intersection_observer",
+] }
+
+# Applications
+anyhow = "1.0.105"
+axum = "0.8.9"
+clap = { version = "4.6.10", features = ["derive", "env"] }
+console_error_panic_hook = "0.1.7"
+dotenvy = "0.15.7"
+icondata_core = "0.1.0"
+icondata_lu = "0.1.0"
+leptos = "0.8"
+leptos_axum = "0.8"
+leptos_i18n = { version = "0.6.4", default-features = false, features = ["cookie"] }
+leptos_i18n_build = "0.6.4"
+leptos_icons = "0.7.1"
+leptos_meta = "0.8"
+leptos_router = "0.8"
+serde_json = "1.0.149"
+serde_norway = "0.9.42"
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
+tower-http = { version = "0.6.11", features = ["compression-br", "compression-gzip", "request-id"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
+js-sys = "0.3.107"
+wasm-bindgen = "0.2.130"
+wasm-bindgen-futures = "0.4.80"
+web-sys = "0.3.107"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Leptos components are called through the `view!` macro, never directly.
+must_use_candidate = "allow"
+# Crate names already carry the bounded context (`identity_domain::User`).
+module_name_repetitions = "allow"
+unwrap_used = "deny"
+dbg_macro = "deny"
+todo = "deny"
+print_stdout = "warn"
+
+# One debug level for every command (dev server, clippy, tests: `test`
+# inherits `dev`), so they share their build artifacts. Debuginfo made a
+# single rustc of `sk-web` exceed 6 GB, and even line tables do not let
+# its library and its tests build side by side within 8 GB: panics still
+# name their file and line, which is what a backtrace needs here.
+[profile.dev]
+debug = false
+# Incremental caches piled up hundreds of gigabytes across the server,
+# browser, test and split builds; sccache keeps rebuilds quick without them.
+incremental = false
+
+# Size-optimised profile for the WebAssembly bundle (used by cargo-leptos).
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[[workspace.metadata.leptos]]
+name = "sk-website"
+bin-package = "sk-web"
+lib-package = "sk-web"
+site-root = "target/site"
+site-pkg-dir = "pkg"
+tailwind-input-file = "apps/web/style/main.css"
+assets-dir = "apps/web/public"
+site-addr = "127.0.0.1:3100"
+reload-port = 3101
+browserquery = "defaults"
+env = "DEV"
+bin-features = ["ssr"]
+bin-default-features = false
+lib-features = ["hydrate"]
+lib-default-features = false
+lib-profile-release = "wasm-release"
+# Bundle names carry a hash of their content, so browsers may cache them forever.
+hash-files = true

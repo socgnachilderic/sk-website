@@ -1,0 +1,305 @@
+/* The calendar sheet: a tear-off tile with the day in hand, a caption that
+   switches between the days, the months and the years, a week from Monday,
+   Sundays in vermilion and today underlined in pencil. */
+
+@layer components {
+  .date-picker {
+    position: relative;
+    width: 100%;
+  }
+  .date-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 10px 8px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+  }
+  .date-field.empty span {
+    color: var(--ink-2);
+  }
+  .date-field:hover {
+    border-color: var(--ink-2);
+  }
+  .date-field:focus-visible,
+  .date-picker.open .date-field {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 4px var(--tint);
+    outline: none;
+  }
+  .date-field[aria-invalid="true"] {
+    border-color: var(--accent-ink);
+  }
+
+  .calendar-tile {
+    width: 34px;
+    height: 34px;
+    flex: none;
+  }
+  .calendar-tile.large {
+    width: 64px;
+    height: 64px;
+  }
+  .calendar-page {
+    fill: var(--surface);
+    stroke: var(--ink);
+    stroke-width: 1.6;
+  }
+  .calendar-head {
+    fill: var(--accent);
+  }
+  .calendar-ring {
+    stroke: var(--ink);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+  .calendar-tile text {
+    font: 700 14px/1 var(--font-display);
+    fill: var(--ink);
+    text-anchor: middle;
+  }
+
+  .date-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+  }
+  .date-panel {
+    position: absolute;
+    z-index: 31;
+    top: calc(100% + 8px);
+    left: 0;
+    display: grid;
+    gap: 16px;
+    width: min(360px, calc(100vw - 32px));
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--surface);
+    box-shadow: 0 40px 70px -30px var(--shadow-color);
+    animation: unroll .24s var(--ease) both;
+  }
+  .date-panel.above {
+    top: auto;
+    bottom: calc(100% + 8px);
+  }
+  .date-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .date-panel-title {
+    font: 700 1.55rem/1.05 var(--font-display);
+    letter-spacing: -.02em;
+  }
+  .date-panel-head .calendar-tile {
+    margin: -6px 0 -10px;
+    rotate: 4deg;
+  }
+
+  /* The caption: what the sheet shows, between the arrows that turn it. */
+  .date-caption {
+    display: grid;
+    grid-template-columns: 36px 1fr 36px;
+    align-items: center;
+    gap: 6px;
+  }
+  .date-turn,
+  .date-switch {
+    display: grid;
+    place-items: center;
+    height: 36px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color .15s;
+  }
+  .date-turn:hover,
+  .date-switch:hover {
+    background: var(--tint);
+  }
+  .date-turn svg {
+    width: 18px;
+    height: 18px;
+  }
+  .date-switch {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    font: 600 15px/1 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .date-switch:first-letter {
+    text-transform: uppercase;
+  }
+  .date-switch svg {
+    width: 15px;
+    height: 15px;
+    color: var(--ink-2);
+    transition: rotate .2s var(--ease);
+  }
+  .date-switch.open svg {
+    rotate: 180deg;
+  }
+  .date-turn:focus-visible,
+  .date-switch:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  /* The cells of the view shown: days, months or years. */
+  .date-view {
+    min-height: 282px;
+  }
+  .date-view > * {
+    animation: view-in .2s var(--ease) both;
+  }
+  .date-cells {
+    display: grid;
+    gap: 6px;
+  }
+  .date-cells.years {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .date-cells.months {
+    grid-template-columns: repeat(3, 1fr);
+    padding-top: 4px;
+  }
+  .date-cell {
+    position: relative;
+    height: 50px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--ink);
+    font: 500 14px/1 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+  }
+  .date-cells.years .date-cell {
+    height: 48px;
+  }
+  .date-cells.months .date-cell {
+    height: 64px;
+  }
+  .date-cell:hover {
+    background: var(--tint);
+  }
+  .date-cell.today::after {
+    content: "";
+    position: absolute;
+    left: 30%;
+    right: 30%;
+    bottom: 9px;
+    height: 5px;
+    background: var(--pencil) center / 100% 100% no-repeat;
+  }
+  .date-cell.in-hand {
+    background: var(--ink);
+    color: var(--surface);
+    font-weight: 600;
+  }
+  .date-cell:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .date-cell:disabled {
+    opacity: .25;
+    cursor: not-allowed;
+  }
+  @keyframes view-in {
+    from { opacity: 0; transform: scale(.97); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .date-grid {
+    display: grid;
+    gap: 2px;
+  }
+  .date-week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  .date-week [role="columnheader"] {
+    padding-bottom: 6px;
+    font: 600 10px/1 var(--font-mono);
+    letter-spacing: .04em;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .date-week [role="columnheader"].sunday {
+    color: var(--accent-ink);
+  }
+  .date-day {
+    position: relative;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--ink);
+    font: 500 14px/1 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+  }
+  .date-day:hover {
+    background: var(--tint);
+  }
+  .date-day.sunday {
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  .date-day.outside {
+    opacity: .35;
+  }
+  .date-day.today::after {
+    content: "";
+    position: absolute;
+    left: 25%;
+    right: 25%;
+    bottom: 6px;
+    height: 5px;
+    background: var(--pencil) center / 100% 100% no-repeat;
+  }
+  .date-day[aria-selected="true"] {
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+  .date-day.in-hand {
+    background: var(--ink);
+    color: var(--surface);
+  }
+  .date-day:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .date-day:disabled {
+    opacity: .2;
+    cursor: not-allowed;
+  }
+  .date-panel-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .date-panel,
+    .date-view > * {
+      animation: none;
+    }
+  }
+}

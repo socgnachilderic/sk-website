@@ -1,0 +1,82 @@
+# Every push to `main` is checked, then delivered: there is one production and
+# no version to tag, so `main` is what runs.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    # Nothing built or tested reads these.
+    paths-ignore: ["docs/**", "README.md", "DESIGN.md", "LICENSE"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # Smaller builds, so smaller caches; CI never builds the same tree twice.
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  quality:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      # Installs the toolchain, clippy, rustfmt and the wasm32 target of
+      # rust-toolchain.toml.
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- --deny warnings
+      - run: cargo clippy -p sk-web --all-targets --features ssr -- --deny warnings
+      - run: cargo clippy -p sk-web --lib --features hydrate --target wasm32-unknown-unknown -- --deny warnings
+
+  tests:
+    name: Test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:14-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v6
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace
+      - run: cargo test -p sk-web --features ssr
+      - name: PostgreSQL integration tests
+        run: cargo test --workspace -- --ignored
+
+  bundle:
+    name: Check sk-deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: ./sk-deploy/tests/bundle.sh
+
+  delivery:
+    name: Deliver
+    needs: [quality, tests, bundle]
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/delivery.yml

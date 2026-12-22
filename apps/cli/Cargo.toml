@@ -1,0 +1,49 @@
+[package]
+name = "sk-cli"
+description = "Administration command line: database migrations, seeding and content imports"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "sk-cli"
+path = "src/main.rs"
+
+[dependencies]
+blog_application.workspace = true
+blog_domain.workspace = true
+blog_infrastructure.workspace = true
+geography_application.workspace = true
+geography_infrastructure.workspace = true
+identity_application.workspace = true
+identity_domain.workspace = true
+identity_infrastructure.workspace = true
+portfolio_application.workspace = true
+portfolio_domain.workspace = true
+portfolio_infrastructure.workspace = true
+resume_application.workspace = true
+resume_domain.workspace = true
+resume_infrastructure.workspace = true
+site_application.workspace = true
+site_domain.workspace = true
+site_infrastructure.workspace = true
+sk_document = { workspace = true, features = ["markdown"] }
+sk_kernel.workspace = true
+sk_search.workspace = true
+
+anyhow.workspace = true
+chrono.workspace = true
+clap.workspace = true
+dotenvy.workspace = true
+serde.workspace = true
+serde_norway.workspace = true
+sqlx.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

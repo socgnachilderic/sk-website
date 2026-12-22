@@ -1,0 +1,25 @@
+[package]
+name = "identity_application"
+description = "Identity use cases: accounts, passkeys, recovery codes, sessions"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+identity_domain.workspace = true
+sk_kernel.workspace = true
+
+chrono.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints]
+workspace = true

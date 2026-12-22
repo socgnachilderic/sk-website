@@ -1,0 +1,41 @@
+/* The line along the top of the window while the next page loads. It shows
+   only past a short wait, so a quick navigation draws nothing. */
+
+@layer components {
+  .route-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    height: 3px;
+    pointer-events: none;
+  }
+  .route-progress i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    box-shadow: 0 0 10px color-mix(in oklab, var(--accent) 55%, transparent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    opacity: 0;
+  }
+  .route-progress[data-phase="loading"] i {
+    transform: scaleX(.92);
+    opacity: 1;
+    transition: transform 12s cubic-bezier(.06, .75, .2, 1), opacity .2s .12s;
+  }
+  .route-progress[data-phase="done"] i {
+    transform: scaleX(1);
+    opacity: 0;
+    transition: transform .2s var(--ease), opacity .3s .2s;
+  }
+  html:has(.route-progress[data-phase="loading"]) {
+    cursor: progress;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .route-progress[data-phase="loading"] i {
+      transform: scaleX(.5);
+      transition: opacity .2s .12s;
+    }
+  }
+}

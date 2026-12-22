@@ -1,0 +1,390 @@
+//! The route table: every page and its address in each language.
+//!
+//! An address is the language, the router's `:lang` parameter, followed by
+//! the same English segments in every language: `/fr/admin/account`,
+//! `/en/admin/account`. Components never write a path by hand, they ask this
+//! table. The router in [`super::root`] declares each page once under
+//! `:lang`; a test checks that it serves every address of the table.
+
+use crate::i18n::Locale;
+
+/// A section of the home page, reached by its anchor. Like the segments of
+/// the addresses, anchors are the same in both languages.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum HomeSection {
+    Work,
+    Path,
+    Method,
+    Contact,
+}
+
+impl HomeSection {
+    pub(crate) fn anchor(self) -> &'static str {
+        match self {
+            Self::Work => "projects",
+            Self::Path => "path",
+            Self::Method => "method",
+            Self::Contact => "contact",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Page {
+    Home,
+    /// The list of projects, filtered by `?technology=…&kind=…`.
+    Projects,
+    /// The résumé, told from an angle by `?angle=…`.
+    Resume,
+    /// The articles, filtered by `?topic=…`.
+    Articles,
+    /// How the owner leads a project, from the need to production.
+    Method,
+    /// The reading notebook: books and the passage kept from each.
+    Reading,
+    /// Who publishes the site, who hosts it, and the rights on its work.
+    Legal,
+    /// What the site keeps about its visitors, and for how long.
+    Privacy,
+    /// `/admin`, the way in: it leads to the account, or to signing in.
+    Admin,
+    SignIn,
+    SetUp,
+    Account,
+    AdminAvailability,
+    /// The presentations the owner prepares for applications.
+    AdminPresentations,
+    /// The owner's articles, drafts included.
+    AdminArticles,
+    /// The topics articles are filed under.
+    AdminTopics,
+    AdminInvitations,
+    /// The case studies, whose text the owner rewrites.
+    AdminCaseStudies,
+    /// The journal of the owner's changes.
+    AdminJournal,
+}
+
+impl Page {
+    #[cfg(any(test, feature = "ssr"))]
+    pub(crate) const ALL: [Self; 19] = [
+        Self::Home,
+        Self::Projects,
+        Self::Resume,
+        Self::Articles,
+        Self::Method,
+        Self::Reading,
+        Self::Legal,
+        Self::Privacy,
+        Self::Admin,
+        Self::SignIn,
+        Self::SetUp,
+        Self::Account,
+        Self::AdminAvailability,
+        Self::AdminPresentations,
+        Self::AdminArticles,
+        Self::AdminTopics,
+        Self::AdminInvitations,
+        Self::AdminCaseStudies,
+        Self::AdminJournal,
+    ];
+
+    /// The address within a language, as the router declares it under
+    /// `:lang`: `""` for the home page.
+    pub(crate) const fn segments(self) -> &'static str {
+        match self {
+            Self::Home => "",
+            Self::Projects => "projects",
+            Self::Resume => "resume",
+            Self::Articles => "articles",
+            Self::Method => "method",
+            Self::Reading => "reading",
+            Self::Legal => "legal",
+            Self::Privacy => "privacy",
+            Self::Admin => "admin",
+            Self::SignIn => "admin/auth/sign-in",
+            Self::SetUp => "admin/auth/setup",
+            Self::Account => "admin/account",
+            Self::AdminAvailability => "admin/availability",
+            Self::AdminPresentations => "admin/presentations",
+            Self::AdminArticles => "admin/articles",
+            Self::AdminTopics => "admin/topics",
+            Self::AdminInvitations => "admin/invitations",
+            Self::AdminCaseStudies => "admin/case-studies",
+            Self::AdminJournal => "admin/journal",
+        }
+    }
+
+    /// The page's address in a language.
+    pub(crate) fn path(self, lang: Locale) -> String {
+        localized(lang, self.segments())
+    }
+
+    /// Whether search engines may list the page: the public ones only, not
+    /// signing in nor what lies behind it.
+    #[cfg(any(test, feature = "ssr"))]
+    pub(crate) fn is_public(self) -> bool {
+        matches!(
+            self,
+            Self::Home
+                | Self::Projects
+                | Self::Resume
+                | Self::Articles
+                | Self::Method
+                | Self::Reading
+                | Self::Legal
+                | Self::Privacy
+        )
+    }
+
+    /// The page at an address within its language, if the table knows it.
+    #[cfg(any(test, feature = "ssr"))]
+    fn at(segments: &str) -> Option<Self> {
+        Self::ALL
+            .into_iter()
+            .find(|page| page.segments() == segments)
+    }
+}
+
+/// A page about one thing named by its slug or its identifier: a case
+/// study, a technology, an article, a presentation being prepared.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Detail {
+    CaseStudy,
+    Technology,
+    /// An article in one language: its slug differs from one language to
+    /// the other.
+    Article,
+    AdminPresentation,
+    /// An article in the editor, by its identifier.
+    AdminArticle,
+    /// The text of a case study in the editor.
+    AdminCaseStudy,
+    /// A presentation as it was sent, read by the recruiter invited to it.
+    Presentation,
+}
+
+impl Detail {
+    #[cfg(all(test, feature = "ssr"))]
+    pub(crate) const ALL: [Self; 7] = [
+        Self::CaseStudy,
+        Self::Technology,
+        Self::Article,
+        Self::AdminPresentation,
+        Self::AdminArticle,
+        Self::AdminCaseStudy,
+        Self::Presentation,
+    ];
+
+    /// The section the slug follows, as the router declares it under `:lang`.
+    pub(crate) const fn section(self) -> &'static str {
+        match self {
+            Self::CaseStudy => "projects",
+            Self::Technology => "technologies",
+            Self::Article => "articles",
+            Self::AdminPresentation => "admin/presentations",
+            Self::AdminArticle => "admin/articles",
+            Self::AdminCaseStudy => "admin/case-studies",
+            Self::Presentation => "presentation",
+        }
+    }
+
+    pub(crate) fn path(self, lang: Locale, slug: &str) -> String {
+        localized(lang, &format!("{}/{slug}", self.section()))
+    }
+
+    /// An editor's address, open at the text in one language.
+    pub(crate) fn path_in_text(self, lang: Locale, slug: &str, text: Locale) -> String {
+        format!("{}?language={text}", self.path(lang, slug))
+    }
+}
+
+/// An address in a language: the language, then the segments, the same in
+/// every language.
+fn localized(lang: Locale, segments: &str) -> String {
+    if segments.is_empty() {
+        format!("/{lang}")
+    } else {
+        format!("/{lang}/{segments}")
+    }
+}
+
+/// The language an address starts with, and the segments after it, without
+/// their trailing slash.
+pub(crate) fn split_language(path: &str) -> Option<(Locale, &str)> {
+    let path = path.strip_prefix('/')?;
+    let (lang, segments) = path.split_once('/').unwrap_or((path, ""));
+    Some((lang.parse().ok()?, segments.trim_end_matches('/')))
+}
+
+/// The address of the page on screen in another language: the same segments
+/// under the other language.
+pub(crate) fn in_language(path: &str, lang: Locale) -> String {
+    let segments = split_language(path).map_or_else(|| path.trim_matches('/'), |(_, rest)| rest);
+    localized(lang, segments)
+}
+
+/// The list of projects filtered by a technology, a kind, or both.
+pub(crate) fn projects_filtered(
+    lang: Locale,
+    technology: Option<&str>,
+    kind: Option<&str>,
+) -> String {
+    let mut path = Page::Projects.path(lang);
+    let mut separator = '?';
+    for (name, value) in [("technology", technology), ("kind", kind)] {
+        if let Some(value) = value {
+            path.push(separator);
+            path.push_str(name);
+            path.push('=');
+            path.push_str(value);
+            separator = '&';
+        }
+    }
+    path
+}
+
+/// The articles filed under a topic, or all of them.
+pub(crate) fn articles_filtered(lang: Locale, topic: Option<&str>) -> String {
+    match topic {
+        Some(topic) => format!("{}?topic={topic}", Page::Articles.path(lang)),
+        None => Page::Articles.path(lang),
+    }
+}
+
+/// The résumé, at the skill that leads to a technology.
+pub(crate) fn resume_skill(lang: Locale, skill: &str) -> String {
+    format!("{}#skill-{skill}", Page::Resume.path(lang))
+}
+
+/// The notebook, at one book.
+pub(crate) fn reading_book(lang: Locale, anchor: &str) -> String {
+    format!("{}#{anchor}", Page::Reading.path(lang))
+}
+
+/// The page a public address shows, without its language, as the traffic
+/// counts it: `/` for the home page, `/projects/sk-website` for a case
+/// study. `None` for a private page or an address the site does not serve.
+#[cfg(any(test, feature = "ssr"))]
+pub(crate) fn counted_page(path: &str) -> Option<String> {
+    let (_, segments) = split_language(path)?;
+    if let Some(page) = Page::at(segments) {
+        return page.is_public().then(|| format!("/{segments}"));
+    }
+    let (section, slug) = segments.split_once('/')?;
+    let slug_like = !slug.is_empty()
+        && slug
+            .bytes()
+            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-');
+    (matches!(section, "projects" | "technologies" | "articles") && slug_like)
+        .then(|| format!("/{segments}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_public_pages_are_indexed() {
+        let public: Vec<Page> = Page::ALL
+            .into_iter()
+            .filter(|page| page.is_public())
+            .collect();
+        assert_eq!(
+            public,
+            [
+                Page::Home,
+                Page::Projects,
+                Page::Resume,
+                Page::Articles,
+                Page::Method,
+                Page::Reading,
+                Page::Legal,
+                Page::Privacy,
+            ]
+        );
+    }
+
+    #[test]
+    fn an_address_starts_with_its_language() {
+        for page in Page::ALL {
+            for lang in Locale::ALL {
+                assert_eq!(
+                    split_language(&page.path(lang)),
+                    Some((lang, page.segments())),
+                    "{page:?}"
+                );
+            }
+        }
+        assert_eq!(
+            Detail::CaseStudy.path(Locale::fr, "sk-website"),
+            "/fr/projects/sk-website"
+        );
+        assert_eq!(split_language("/fr/"), Some((Locale::fr, "")));
+        assert_eq!(split_language("/french/projects"), None);
+        assert_eq!(split_language("/"), None);
+    }
+
+    #[test]
+    fn another_language_keeps_the_page() {
+        assert_eq!(in_language("/fr", Locale::en), "/en");
+        assert_eq!(in_language("/en/", Locale::fr), "/fr");
+        assert_eq!(
+            in_language("/fr/projects/sk-website", Locale::en),
+            "/en/projects/sk-website"
+        );
+        assert_eq!(in_language("/nowhere/", Locale::fr), "/fr/nowhere");
+        assert_eq!(in_language("/", Locale::fr), "/fr");
+    }
+
+    #[test]
+    fn a_filter_goes_in_the_query() {
+        assert_eq!(projects_filtered(Locale::fr, None, None), "/fr/projects");
+        assert_eq!(
+            projects_filtered(Locale::en, Some("rust"), Some("personal")),
+            "/en/projects?technology=rust&kind=personal"
+        );
+        assert_eq!(
+            projects_filtered(Locale::fr, None, Some("client")),
+            "/fr/projects?kind=client"
+        );
+    }
+
+    #[test]
+    fn the_article_list_keeps_its_topic() {
+        assert_eq!(articles_filtered(Locale::fr, None), "/fr/articles");
+        assert_eq!(
+            articles_filtered(Locale::en, Some("rust")),
+            "/en/articles?topic=rust"
+        );
+    }
+
+    #[test]
+    fn the_traffic_counts_public_pages_without_their_language() {
+        assert_eq!(counted_page("/fr").as_deref(), Some("/"));
+        assert_eq!(counted_page("/en/projects/").as_deref(), Some("/projects"));
+        assert_eq!(
+            counted_page("/fr/projects/sk-website").as_deref(),
+            Some("/projects/sk-website")
+        );
+        assert_eq!(
+            counted_page("/en/technologies/rust").as_deref(),
+            Some("/technologies/rust")
+        );
+        assert_eq!(
+            counted_page("/en/articles/bounded-contexts-as-crates").as_deref(),
+            Some("/articles/bounded-contexts-as-crates")
+        );
+        for private in [
+            "/fr/admin",
+            "/fr/admin/presentations/abc",
+            "/en/presentation/abc",
+            "/fr/projects/a/b",
+            "/fr/projects/Bad",
+            "/nowhere",
+            "/de/projects",
+        ] {
+            assert_eq!(counted_page(private), None, "{private}");
+        }
+    }
+}

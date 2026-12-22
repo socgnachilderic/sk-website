@@ -1,0 +1,309 @@
+/* The résumé: a sheet on the drawing table, read on screen and printed on
+   A4 as it is. Its angle chips reuse the projects' filter chips. On paper
+   only the sheet remains, black on white, and no entry is cut across two
+   pages. */
+
+@layer components {
+  .resume {
+    padding-top: 40px;
+    padding-bottom: 96px;
+  }
+  .resume-note {
+    margin: 48px 0;
+    font-size: 1.1rem;
+    color: var(--ink-2);
+  }
+  .resume-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    margin-bottom: 28px;
+    border-block: 1px solid var(--line);
+  }
+  .resume-tools .btn span {
+    display: inline-flex;
+  }
+
+  .resume-sheet {
+    max-width: 920px;
+    margin-inline: auto;
+    padding: clamp(24px, 5vw, 64px);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .resume-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 20px 40px;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .resume-identity h1 {
+    font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+    line-height: 1.05;
+  }
+  .resume-title {
+    margin-top: 8px;
+    font: 600 1.15rem/1.3 var(--font-display);
+    color: var(--accent-ink);
+  }
+  .resume-tagline {
+    margin-top: 6px;
+    color: var(--ink-2);
+  }
+  .resume-contacts {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    font: 500 12px/1.4 var(--font-mono);
+    color: var(--ink-2);
+  }
+  .resume-contacts a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .resume-contacts a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  .resume-section {
+    margin-top: 32px;
+  }
+  .resume-section h2 {
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+    /* Room for the accents (« COMPÉTENCES »): a line height of 1 lets them
+       spill over the box, and onto the previous page when printed. */
+    font: 500 12px/1.4 var(--font-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+  }
+  .resume-section p,
+  .resume-section li {
+    line-height: 1.55;
+  }
+  .resume-highlights,
+  .resume-entry-what > ul:not(.resume-tags) {
+    display: grid;
+    gap: 6px;
+    margin-top: 12px;
+    padding-left: 1.1em;
+    list-style: square;
+  }
+  .resume-highlights li::marker,
+  .resume-entry-what > ul:not(.resume-tags) li::marker {
+    color: var(--accent);
+  }
+
+  .resume-entries {
+    display: grid;
+    gap: 26px;
+  }
+  .resume-entry {
+    display: grid;
+    grid-template-columns: 11.5rem 1fr;
+    gap: 6px 28px;
+    break-inside: avoid;
+  }
+  .resume-entry-when {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    font: 500 11.5px/1.45 var(--font-mono);
+    color: var(--ink-2);
+  }
+  .resume-entry-what h3 {
+    font: 700 1.08rem/1.3 var(--font-display);
+  }
+  .resume-entry-where {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    margin-top: 2px;
+    font-weight: 600;
+  }
+  .resume-entry-what > p:not(.resume-entry-where) {
+    margin-top: 8px;
+  }
+  .resume-entry-where a {
+    color: inherit;
+  }
+  .resume-entry-where span {
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  .resume-entry-where span::before {
+    content: "· ";
+  }
+  .resume-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .resume-tags li {
+    padding: 3px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font: 500 11px/1.4 var(--font-mono);
+    color: var(--ink-2);
+  }
+  .resume-tags a,
+  .resume-skills a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 3px;
+  }
+
+  .resume-skills {
+    display: grid;
+    gap: 14px;
+  }
+  .resume-skill-group {
+    display: grid;
+    grid-template-columns: 11.5rem 1fr;
+    gap: 4px 28px;
+    break-inside: avoid;
+  }
+  .resume-skill-group dt {
+    font: 600 .95rem/1.5 var(--font-display);
+  }
+  .resume-skill-group ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 0;
+  }
+  .resume-skill-group li:not(:last-child)::after {
+    content: "·";
+    margin-inline: 8px;
+    color: var(--ink-2);
+  }
+  .resume-skill-group li:target {
+    background: var(--tint-strong);
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .resume-skill-group small {
+    margin-left: 6px;
+    color: var(--ink-2);
+  }
+
+  .projects-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  @media (max-width: 640px) {
+    .resume-entry,
+    .resume-skill-group {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* On paper: the sheet alone, in black on white, whatever the theme (the
+     colours are redefined below, outside the layer). */
+  @page {
+    size: A4;
+    margin: 14mm 14mm 16mm;
+  }
+  @media print {
+    body:has(.resume-sheet) {
+      background: #fff;
+      font-size: 9.5pt;
+    }
+    body:has(.resume-sheet) :is(.nav, .topline, .sheet, .skip-link, .site-footer, .resume-tools, .coords, .construct-tag) {
+      display: none !important;
+    }
+    /* Nor any mark the page draws around the sheet. */
+    body:has(.resume-sheet) * {
+      visibility: hidden;
+    }
+    /* As specific as the rule above, or the sheet stays hidden. */
+    body:has(.resume-sheet) .resume-sheet,
+    body:has(.resume-sheet) .resume-sheet * {
+      visibility: visible;
+    }
+    .resume {
+      padding: 0;
+      max-width: none;
+    }
+    .resume-sheet {
+      max-width: none;
+      padding: 0;
+      border: 0;
+    }
+    .resume-head {
+      flex-wrap: nowrap;
+      padding-bottom: 14px;
+    }
+    .resume-identity h1 {
+      font-size: 22pt;
+    }
+    .resume-section {
+      margin-top: 16px;
+    }
+    .resume-section h2 {
+      margin-bottom: 10px;
+      break-after: avoid;
+    }
+    /* Grids do not split across pages: blocks do, between entries. */
+    .resume-entries,
+    .resume-skills {
+      display: block;
+    }
+    .resume-entry + .resume-entry,
+    .resume-skill-group + .resume-skill-group {
+      margin-top: 12px;
+    }
+    .resume-highlights,
+    .resume-entry-what > ul:not(.resume-tags) {
+      gap: 3px;
+      margin-top: 6px;
+    }
+    .resume-tags {
+      margin-top: 6px;
+    }
+    .resume-tags li {
+      padding: 1px 7px;
+      font-size: 7.5pt;
+    }
+    .resume-entry,
+    .resume-skill-group {
+      grid-template-columns: 34mm 1fr;
+    }
+    .resume-tags a,
+    .resume-skills a,
+    .resume-contacts a {
+      text-decoration: none;
+      color: inherit;
+    }
+  }
+}
+
+/* The paper's colours, outside `@layer components`: the theme's tokens are
+   not layered, and a layered rule would lose to them in the dark theme. */
+@media print {
+  :root:has(.resume-sheet),
+  :root[data-theme="dark"]:has(.resume-sheet) {
+    color-scheme: light;
+    --surface: #fff;
+    --bg: #fff;
+    --ink: #000;
+    --ink-2: #3d3c39;
+    --line: #c9c7c1;
+    --accent: #b81f17;
+    --accent-ink: #b81f17;
+    background: #fff;
+  }
+}

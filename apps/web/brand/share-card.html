@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- Link preview card (1200 × 630), one per language: share-card.html#fr or
+     #en. Rendered to public/og/ by render.sh. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Familjen Grotesk"; font-weight: 400 700; src: url("../public/fonts/familjen-grotesk-latin.woff2") format("woff2"); }
+  @font-face { font-family: "Albert Sans"; font-weight: 100 900; src: url("../public/fonts/albert-sans-latin.woff2") format("woff2"); }
+  @font-face { font-family: "Martian Mono"; font-weight: 100 800; src: url("../public/fonts/martian-mono-latin.woff2") format("woff2"); }
+  :root { --bg: #F7F7F4; --ink: #111110; --ink-2: #55534E; --line: #D8D6D0; --accent: #D7261E; --surface: #FFFFFF; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body { background: var(--bg); color: var(--ink); font-family: "Albert Sans", sans-serif; -webkit-font-smoothing: antialiased;
+    background-image: linear-gradient(rgba(17,17,16,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(17,17,16,.09) 1px, transparent 1px), linear-gradient(rgba(17,17,16,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(17,17,16,.05) 1px, transparent 1px);
+    background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px; }
+  .sheet { position: absolute; inset: 28px; border: 1.5px solid var(--ink); display: grid; grid-template-rows: 1fr 84px; }
+  .main { display: grid; grid-template-columns: 1.15fr 1fr; padding: 48px 56px 0; gap: 24px; }
+  .layer { font: 500 15px/1 "Martian Mono", monospace; text-transform: uppercase; letter-spacing: .03em; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+  .layer::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+  h1 { font: 700 66px/1.02 "Familjen Grotesk", sans-serif; margin-top: 26px; letter-spacing: -.01em; }
+  p { font-size: 25px; line-height: 1.4; color: var(--ink-2); margin-top: 20px; max-width: 26ch; }
+  .foot { display: grid; grid-template-columns: auto 1fr auto; border-top: 1.5px solid var(--ink); background: var(--bg); }
+  .foot > * { display: flex; align-items: center; padding: 0 28px; }
+  .foot > * + * { border-left: 1px solid var(--line); }
+  .foot svg { height: 34px; }
+  .title { font: 700 21px/1 "Familjen Grotesk", sans-serif; letter-spacing: -.01em; }
+  .note { font: 500 14px/1.6 "Martian Mono", monospace; text-transform: uppercase; letter-spacing: .03em; color: var(--ink-2); }
+  .art { width: 100%; height: 100%; overflow: visible; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="main">
+    <div>
+      <span class="layer" data-text="layer"></span>
+      <h1>SOCGNA KOUYEM Childéric</h1>
+      <p data-text="summary"></p>
+    </div>
+    <svg class="art" viewBox="0 0 460 420" aria-hidden="true">
+      <path d="M40 40H330a60 60 0 0 1 60 60V330a60 60 0 0 1-60 60H120" fill="none" stroke="#D8D6D0" stroke-width="16" stroke-linecap="round"/>
+      <path d="M40 40H330a60 60 0 0 1 60 60V210" fill="none" stroke="#D7261E" stroke-width="4" stroke-linecap="round"/>
+      <g fill="#FFFFFF" stroke="#111110" stroke-width="3">
+        <rect x="70" y="80" width="220" height="104" rx="14"/>
+        <rect x="70" y="214" width="220" height="80" rx="14"/>
+      </g>
+      <g fill="#111110"><circle cx="92" cy="102" r="5"/><circle cx="108" cy="102" r="5"/><circle cx="124" cy="102" r="5"/></g>
+      <rect x="92" y="148" width="96" height="18" rx="9" fill="#D7261E"/>
+      <g fill="none" stroke="#111110" stroke-width="2" stroke-dasharray="5 5"><rect x="88" y="240" width="56" height="38" rx="6"/><rect x="152" y="240" width="56" height="38" rx="6"/><rect x="216" y="240" width="56" height="38" rx="6"/></g>
+      <text x="88" y="232" font-family="Martian Mono, monospace" font-size="12" fill="#55534E" data-text="domain"></text>
+      <path d="M70 330h220M70 323v14M290 323v14" stroke="#D7261E" stroke-width="2" fill="none"/>
+      <text x="180" y="356" text-anchor="middle" font-family="Martian Mono, monospace" font-size="13" fill="#B81F17" data-text="dimension"></text>
+      <ellipse cx="390" cy="236" rx="16" ry="5" fill="#111110" opacity=".12"/>
+      <circle cx="390" cy="210" r="17" fill="#D7261E" stroke="#111110" stroke-width="3"/>
+      <circle cx="384" cy="204" r="5" fill="#FFFFFF" opacity=".85"/>
+    </svg>
+  </div>
+  <div class="foot">
+    <span><svg viewBox="0 3 141 85" aria-hidden="true"><g fill="none" stroke="#111110" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M26.06 40.42A11.5 11.5 0 0 0 5.5 47.5C5.5 61.5 28.5 56.5 28.5 70.5A11.5 11.5 0 0 1 7.94 77.58"/><path d="M46.5 9V82"/><path d="M58 60 77 36M58 60l22 22"/><path d="M134.85 42.55A22.5 22.5 0 1 0 134.85 75.46"/></g><circle cx="58" cy="60" r="8" fill="#D7261E"/></svg></span>
+    <span class="title" data-text="title"></span>
+    <span class="note" data-text="note"></span>
+  </div>
+</div>
+<script>
+  // The same words as the site (apps/web/src/shared/i18n/messages).
+  const texts = {
+    fr: { layer: "Planche 01 · Accueil", summary: "Des systèmes métier conçus avec leurs utilisateurs, codés et suivis en production.", domain: "domaine", dimension: "sur mesure", title: "Ingénieur logiciel et architecte", note: "Dessiné sur papier<br>forgé en Rust" },
+    en: { layer: "Drawing 01 · Home", summary: "Business systems designed with their users, built and run in production.", domain: "domain", dimension: "made to measure", title: "Software engineer and architect", note: "Drawn on paper<br>forged in Rust" },
+  };
+  const lang = location.hash.slice(1) === "en" ? "en" : "fr";
+  document.documentElement.lang = lang;
+  for (const node of document.querySelectorAll("[data-text]")) node.innerHTML = texts[lang][node.dataset.text];
+</script>
+</body>
+</html>

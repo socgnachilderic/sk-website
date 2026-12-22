@@ -1,0 +1,74 @@
+/* Drafting aids: the readout that follows the pointer, and the construction
+   layer that the D key lays over the page. */
+
+@layer components {
+  .coords {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 72;
+    padding: 4px 6px;
+    border-radius: 5px;
+    background: color-mix(in oklab, var(--bg) 88%, transparent);
+    color: var(--ink-2);
+    font: 500 10.5px/1 var(--font-mono);
+    white-space: pre;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .coords.show {
+    opacity: 1;
+  }
+  .coords.dark {
+    background: color-mix(in oklab, var(--schema-bg) 88%, transparent);
+    color: var(--schema-ink-2);
+  }
+
+  /* The construction layer: the grid, and every box of the layout. */
+  html.construct body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(215, 38, 30, .16) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(215, 38, 30, .16) 1px, transparent 1px),
+      linear-gradient(rgba(215, 38, 30, .07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(215, 38, 30, .07) 1px, transparent 1px);
+    background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+  }
+  html.construct :is(section, .copy, .contact-card, .btn, h1, h2, h3, p, .chips, .figures, .log, .nav nav, .tools, .logo, .foot) {
+    outline: 1px dashed rgba(215, 38, 30, .55);
+    outline-offset: -1px;
+  }
+  html.construct .measured {
+    outline: 1.5px solid var(--accent) !important;
+  }
+
+  .construct-tag {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: 71;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .25s var(--ease), transform .25s var(--ease);
+  }
+  html.construct .construct-tag {
+    opacity: 1;
+    transform: none;
+  }
+  .construct-tag:empty {
+    padding: 0;
+  }
+}

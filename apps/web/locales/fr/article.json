@@ -1,0 +1,12 @@
+{
+  "title": "{{ article }} · {{ name }}",
+  "back": "Tous les articles",
+  "topics": "Thèmes",
+  "draft_note": "Brouillon\u00a0: cette version n'est pas publiée, vous seul la voyez.",
+  "read_fr": "Lire en français",
+  "read_en": "Read in English",
+  "untranslated_title": "Article non traduit · {{ name }}",
+  "untranslated_heading": "Cet article n'existe pas en français.",
+  "untranslated_body_fr": "Il n'est écrit qu'en français.",
+  "untranslated_body_en": "Il n'est écrit qu'en anglais\u202f; vous pouvez le lire dans cette langue."
+}

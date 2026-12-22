@@ -1,0 +1,24 @@
+[package]
+name = "resume_infrastructure"
+description = "Resume adapters: PostgreSQL persistence"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+resume_domain.workspace = true
+sk_kernel.workspace = true
+
+chrono.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints]
+workspace = true

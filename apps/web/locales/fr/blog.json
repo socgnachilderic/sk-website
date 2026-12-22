@@ -1,0 +1,20 @@
+{
+  "title": "Articles · {{ name }}",
+  "kicker": "Carnet d'atelier",
+  "heading": "Articles",
+  "lede": "Ce que j'apprends en concevant et en codant\u00a0: les décisions, leurs raisons et ce qu'elles ont donné.",
+  "filter_label": "Filtrer les articles",
+  "topic": "Thème",
+  "all": "Tous",
+  "shown": "Articles affichés\u00a0: {{ count }}",
+  "empty_heading": "Aucun article dans ce thème.",
+  "empty_body": "La liste n'est pas en panne\u00a0: ce thème ne retient aucun article pour l'instant.",
+  "clear": "Voir tous les articles",
+  "none_yet": "Les premiers articles arrivent bientôt.",
+  "unavailable": "Les articles ne peuvent pas être lus pour l'instant. Réessayez dans un moment.",
+  "draft": "Brouillon",
+  "in_fr": "En français",
+  "in_en": "En anglais",
+  "published_on": "Publié le {{ date }}",
+  "revised_on": "revu le {{ date }}"
+}

@@ -1,0 +1,14 @@
+# Only the sources needed to build the site go into the image.
+/target/
+/.git/
+/.brain/
+/.claude/
+/.impeccable/
+/.idea/
+/.vscode/
+/docs/
+/apps/web/character/tools/
+/apps/web/character/build/
+/sk-deploy/
+.env
+sk-config.yaml

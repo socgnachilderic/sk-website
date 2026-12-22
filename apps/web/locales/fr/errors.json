@@ -1,0 +1,10 @@
+{
+  "forbidden": "Vous n'avez pas le droit de faire cela.",
+  "not_found": "Il n'y a rien ici.",
+  "invalid_email": "Ce n'est pas une adresse e-mail.",
+  "owner_invited": "Vous ne pouvez pas vous inviter vous-même.",
+  "refused": "Refusé\u00a0: {{ rule }}",
+  "undelivered": "L'e-mail n'a pas pu partir. Réessayez dans un instant.",
+  "failed": "Le serveur a rencontré un problème. Réessayez dans un instant.",
+  "unreachable": "Le serveur ne répond pas. Vérifiez la connexion et réessayez."
+}

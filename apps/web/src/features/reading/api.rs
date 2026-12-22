@@ -1,0 +1,58 @@
+#![allow(
+    clippy::unused_async_trait_impl,
+    reason = "`#[server]` generates a browser-side stub with nothing to await"
+)]
+
+use leptos::prelude::*;
+
+use super::BookView;
+use crate::i18n::Locale;
+use crate::shared::error::AppError;
+
+#[cfg(feature = "ssr")]
+#[expect(clippy::needless_pass_by_value, reason = "used with `map_err`")]
+fn failed(error: site_application::SiteError) -> AppError {
+    AppError::failed(&error, "read the reading notebook")
+}
+
+/// The notebook in a language of the site, in its order.
+#[server]
+pub(crate) async fn fetch_reading_notebook(language: Locale) -> Result<Vec<BookView>, AppError> {
+    use site_application::queries::GetReadingNotebook;
+    use sk_kernel::QueryHandler;
+
+    use crate::server::session::app_state;
+
+    let books = app_state()?
+        .get_reading_notebook
+        .handle(GetReadingNotebook {
+            language: language.into(),
+        })
+        .await
+        .map_err(failed)?;
+    Ok(books.into_iter().map(BookView::from).collect())
+}
+
+/// A book of the notebook drawn at random, whose passage closes the page;
+/// `None` while the notebook is empty.
+#[server]
+pub(crate) async fn fetch_footer_quote(language: Locale) -> Result<Option<BookView>, AppError> {
+    use std::hash::{BuildHasher, RandomState};
+
+    use site_application::queries::GetFooterQuote;
+    use sk_kernel::QueryHandler;
+
+    use crate::server::session::app_state;
+
+    // Each `RandomState` hashes with new random keys: a good enough draw.
+    let draw = RandomState::new().hash_one(0_u8);
+    let book = app_state()?
+        .get_footer_quote
+        .handle(GetFooterQuote {
+            language: language.into(),
+            draw,
+        })
+        .await
+        .map_err(failed)?;
+    Ok(book.map(BookView::from))
+}

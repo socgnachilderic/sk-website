@@ -1,0 +1,355 @@
+use std::sync::Arc;
+
+use audience_application::{CountPageViewHandler, GetTrafficHandler};
+use audience_infrastructure::postgres::PgTrafficRepository;
+use blog_application::commands::BlogCommandHandler;
+use blog_application::queries::BlogQueryHandler;
+use blog_infrastructure::postgres::PgBlogRepository;
+use geography_application::queries::{
+    ResolvePlaceHandler, SearchCitiesHandler, SearchCountriesHandler,
+};
+use geography_infrastructure::KeshvarCountries;
+use geography_infrastructure::postgres::PgCityRepository;
+use identity_application::commands::{
+    CredentialsHandler, PasskeyEnrolmentHandler, RenewRecoveryCodesHandler, SessionHandler,
+    SetPasswordHandler, SetUpHandler, SignInHandler, Throttled,
+};
+use identity_application::directory::{DirectoryCommandHandler, DirectoryQueryHandler};
+use identity_application::invitations::{InvitationCommandHandler, InvitationQueryHandler};
+use identity_application::queries::{
+    AccessQueryHandler, GetAccessOverviewHandler, GetOwnerProfileHandler,
+};
+use identity_infrastructure::delivery::{CodeDelivery, LinkDelivery};
+use identity_infrastructure::identity_provider::ConfiguredProvider;
+use identity_infrastructure::postgres::{
+    PgAccessRepository, PgAccountRepository, PgInvitationRepository, PgThrottleRepository,
+};
+use identity_infrastructure::webauthn::{InvalidRelyingParty, WebauthnCeremony};
+use portfolio_application::commands::PortfolioCommandHandler;
+use portfolio_application::queries::PortfolioQueryHandler;
+
+use super::read_cache::{Cached, ReadCache};
+use portfolio_infrastructure::postgres::PgPortfolioRepository;
+use resume_application::catalogue::{GetProfileHandler, GetResumeHandler};
+use resume_application::presentation::{PresentationCommandHandler, PresentationQueryHandler};
+use resume_application::sent::{
+    FreezePresentationHandler, PreviewPresentationHandler, ReadSentPresentationHandler,
+    RecordReadingHandler,
+};
+use resume_application::{GetAvailabilitiesHandler, StateAvailabilityHandler};
+use resume_infrastructure::postgres::{
+    PgAvailabilityRepository, PgCatalogueRepository, PgPresentationRepository, PgSnapshotRepository,
+};
+use site_application::queries::{
+    GetFooterQuoteHandler, GetJourneyQuotesHandler, GetNotablePostsHandler,
+    GetReadingNotebookHandler,
+};
+use site_infrastructure::postgres::{
+    PgNotablePostRepository, PgQuoteRepository, PgReadingRepository,
+};
+use sk_audit::{JournalHandler, PgAuditTrail};
+use sk_kernel::Recorded;
+use sk_media::s3::S3Store;
+use sk_search::PgSearchIndex;
+use sqlx::PgPool;
+
+use super::media::Media;
+use super::projects::PortfolioProjects;
+use super::readers::InvitedReaders;
+use super::{Deliveries, SiteConfig};
+
+type Accounts = PgAccountRepository;
+type Access = PgAccessRepository;
+type Provider = ConfiguredProvider;
+type Credentials = CredentialsHandler<Accounts, Access, CodeDelivery, Provider>;
+type Throttle = PgThrottleRepository;
+type Presentations = PgPresentationRepository;
+type Catalogue = PgCatalogueRepository;
+type Invitations = PgInvitationRepository;
+type Snapshots = PgSnapshotRepository;
+
+/// The case studies, answered from memory when they can be.
+pub(crate) type Portfolio = Cached<PortfolioQueryHandler<PgPortfolioRepository>>;
+pub(crate) type Blog = Cached<BlogQueryHandler<PgBlogRepository>>;
+
+/// `handler`, answering from `cache` what it already read.
+fn cached<H>(handler: H, cache: &ReadCache) -> Arc<Cached<H>> {
+    Arc::new(Cached::new(Arc::new(handler), cache.clone()))
+}
+
+/// Dependency container, cloned into every request: the use case handlers,
+/// built once at start-up, and the site settings.
+#[derive(Debug, Clone)]
+pub struct AppState {
+    pub(crate) get_owner_profile: Arc<Cached<GetOwnerProfileHandler<Accounts>>>,
+    pub(crate) get_journey_quotes: Arc<Cached<GetJourneyQuotesHandler<PgQuoteRepository>>>,
+    pub(crate) get_reading_notebook: Arc<Cached<GetReadingNotebookHandler<PgReadingRepository>>>,
+    pub(crate) get_footer_quote: Arc<GetFooterQuoteHandler<PgReadingRepository>>,
+    pub(crate) get_notable_posts: Arc<Cached<GetNotablePostsHandler<PgNotablePostRepository>>>,
+    pub(crate) access: Arc<AccessQueryHandler<Accounts, Access>>,
+    pub(crate) access_overview: Arc<GetAccessOverviewHandler<Access>>,
+    pub(crate) enrolment: Arc<PasskeyEnrolmentHandler<Accounts, Access, WebauthnCeremony>>,
+    pub(crate) sign_in: Arc<SignInHandler<Accounts, Access, WebauthnCeremony>>,
+    pub(crate) sessions: Arc<SessionHandler<Access>>,
+    /// Signing in with a recovery code, slowed down for whoever keeps failing.
+    pub(crate) recovery: Arc<Throttled<SessionHandler<Access>, Throttle>>,
+    /// Signing in with a password or a one-time code, slowed down for
+    /// whoever keeps failing.
+    pub(crate) credentials: Arc<Throttled<Credentials, Throttle>>,
+    /// Sending one-time codes.
+    pub(crate) sign_in_codes: Arc<Credentials>,
+    pub(crate) set_password: Arc<SetPasswordHandler<Access, Provider>>,
+    pub(crate) set_up: Arc<SetUpHandler<Accounts, Access, Provider>>,
+    pub(crate) renew_recovery_codes: Arc<RenewRecoveryCodesHandler<Access>>,
+    pub(crate) get_availabilities: Arc<GetAvailabilitiesHandler<PgAvailabilityRepository>>,
+    pub(crate) state_availability: Arc<StateAvailabilityHandler<PgAvailabilityRepository>>,
+    pub(crate) get_profile: Arc<Cached<GetProfileHandler<PgCatalogueRepository>>>,
+    pub(crate) get_resume: Arc<Cached<GetResumeHandler<PgCatalogueRepository>>>,
+    pub(crate) search_countries: Arc<SearchCountriesHandler<KeshvarCountries>>,
+    pub(crate) search_cities: Arc<SearchCitiesHandler<PgCityRepository>>,
+    pub(crate) resolve_place: Arc<ResolvePlaceHandler<KeshvarCountries, PgCityRepository>>,
+    pub(crate) portfolio: Arc<Portfolio>,
+    /// The owner's reads of the case studies, every section: never cached.
+    pub(crate) portfolio_desk: Arc<PortfolioQueryHandler<PgPortfolioRepository>>,
+    pub(crate) portfolio_writer:
+        Arc<Recorded<PortfolioCommandHandler<PgPortfolioRepository>, PgAuditTrail>>,
+    pub(crate) blog: Arc<Blog>,
+    /// The owner's reads of the articles, drafts included: never cached.
+    pub(crate) blog_desk: Arc<BlogQueryHandler<PgBlogRepository>>,
+    pub(crate) blog_writer: Arc<Recorded<BlogCommandHandler<PgBlogRepository>, PgAuditTrail>>,
+    /// The journal of the owner's changes, which the writers above fill.
+    pub(crate) journal: Arc<JournalHandler<PgAuditTrail>>,
+    pub(crate) presentations:
+        Arc<PresentationQueryHandler<Presentations, Catalogue, PortfolioProjects>>,
+    pub(crate) compose_presentation: Arc<
+        Recorded<
+            PresentationCommandHandler<Presentations, Catalogue, PortfolioProjects>,
+            PgAuditTrail,
+        >,
+    >,
+    pub(crate) freeze_presentation:
+        Arc<FreezePresentationHandler<Presentations, Catalogue, PortfolioProjects, Snapshots>>,
+    pub(crate) preview_presentation: Arc<PreviewPresentationHandler<Catalogue, PortfolioProjects>>,
+    pub(crate) read_sent_presentation: Arc<ReadSentPresentationHandler<Snapshots, InvitedReaders>>,
+    pub(crate) record_reading: Arc<RecordReadingHandler<Snapshots, InvitedReaders>>,
+    /// What a download of a sent presentation is checked and recorded with;
+    /// its typesetter is made per request, in the owner's name.
+    pub(crate) snapshots: Arc<Snapshots>,
+    pub(crate) readers: Arc<InvitedReaders>,
+    pub(crate) count_page_view: Arc<CountPageViewHandler<PgTrafficRepository>>,
+    pub(crate) get_traffic: Arc<GetTrafficHandler<PgTrafficRepository>>,
+    pub(crate) invitations: Arc<InvitationQueryHandler<Accounts, Access, Invitations>>,
+    pub(crate) invite: Arc<InvitationCommandHandler<Accounts, Access, Invitations, LinkDelivery>>,
+    /// The recruiters and companies the invitation form suggests.
+    pub(crate) directory: Arc<DirectoryQueryHandler<Accounts, Invitations, PgSearchIndex>>,
+    pub(crate) file_recruiter: Arc<DirectoryCommandHandler<Accounts, Invitations, PgSearchIndex>>,
+    /// The documents' images, when a media store is set.
+    pub(crate) media: Option<Arc<Media>>,
+    /// What the public pages read again and again, kept between requests.
+    pub(crate) cache: ReadCache,
+    site: SiteConfig,
+}
+
+impl AppState {
+    /// # Errors
+    ///
+    /// [`InvalidRelyingParty`] when the site's origin cannot identify it to
+    /// passkeys (an IP address).
+    #[allow(
+        clippy::too_many_lines,
+        reason = "the composition root wires every use case in one place"
+    )]
+    pub fn new(
+        pool: PgPool,
+        site: SiteConfig,
+        deliveries: Deliveries,
+        provider: ConfiguredProvider,
+        media: Option<S3Store>,
+    ) -> Result<Self, InvalidRelyingParty> {
+        let Deliveries { codes, links } = deliveries;
+        let accounts = Arc::new(PgAccountRepository::new(pool.clone()));
+        let access = Arc::new(PgAccessRepository::new(pool.clone()));
+        let throttle = Arc::new(PgThrottleRepository::new(pool.clone()));
+        let quotes = Arc::new(PgQuoteRepository::new(pool.clone()));
+        let reading = Arc::new(PgReadingRepository::new(pool.clone()));
+        let posts = Arc::new(PgNotablePostRepository::new(pool.clone()));
+        let availabilities = Arc::new(PgAvailabilityRepository::new(pool.clone()));
+        let cities = Arc::new(PgCityRepository::new(pool.clone()));
+        let catalogue = Arc::new(PgCatalogueRepository::new(pool.clone()));
+        let presentations = Arc::new(PgPresentationRepository::new(pool.clone()));
+        let snapshots = Arc::new(PgSnapshotRepository::new(pool.clone()));
+        let invitations = Arc::new(PgInvitationRepository::new(pool.clone()));
+        let traffic = Arc::new(PgTrafficRepository::new(pool.clone()));
+        let search = Arc::new(PgSearchIndex::new(pool.clone()));
+        let invitation_queries = Arc::new(InvitationQueryHandler::new(
+            accounts.clone(),
+            access.clone(),
+            invitations.clone(),
+        ));
+        let cache = ReadCache::default();
+        let articles = Arc::new(PgBlogRepository::new(pool.clone()));
+        let blog = cached(BlogQueryHandler::new(articles.clone()), &cache);
+        let blog_desk = Arc::new(BlogQueryHandler::new(articles.clone()));
+        let trail = Arc::new(PgAuditTrail::new(pool.clone()));
+        let blog_writer = Arc::new(Recorded::new(
+            BlogCommandHandler::new(articles),
+            trail.clone(),
+        ));
+        let case_studies = Arc::new(PgPortfolioRepository::new(pool));
+        let portfolio_desk = Arc::new(PortfolioQueryHandler::new(case_studies.clone()));
+        let portfolio_writer = Arc::new(Recorded::new(
+            PortfolioCommandHandler::new(case_studies),
+            trail.clone(),
+        ));
+        let portfolio = Arc::new(Cached::new(portfolio_desk.clone(), cache.clone()));
+        let projects = Arc::new(PortfolioProjects::new(portfolio.clone()));
+        let readers = Arc::new(InvitedReaders::new(invitation_queries.clone()));
+        let countries = Arc::new(KeshvarCountries);
+        let ceremony = Arc::new(WebauthnCeremony::new(site.origin(), "skc")?);
+        let provider = Arc::new(provider);
+        let credentials = Arc::new(CredentialsHandler::new(
+            accounts.clone(),
+            access.clone(),
+            Arc::new(codes),
+            provider.clone(),
+        ));
+        let sessions = Arc::new(SessionHandler::new(access.clone()));
+        Ok(Self {
+            get_owner_profile: cached(GetOwnerProfileHandler::new(accounts.clone()), &cache),
+            get_journey_quotes: cached(GetJourneyQuotesHandler::new(quotes), &cache),
+            get_reading_notebook: cached(GetReadingNotebookHandler::new(reading.clone()), &cache),
+            get_footer_quote: Arc::new(GetFooterQuoteHandler::new(reading)),
+            get_notable_posts: cached(GetNotablePostsHandler::new(posts), &cache),
+            access: Arc::new(AccessQueryHandler::new(accounts.clone(), access.clone())),
+            access_overview: Arc::new(GetAccessOverviewHandler::new(access.clone())),
+            enrolment: Arc::new(PasskeyEnrolmentHandler::new(
+                accounts.clone(),
+                access.clone(),
+                ceremony.clone(),
+            )),
+            sign_in: Arc::new(SignInHandler::new(
+                accounts.clone(),
+                access.clone(),
+                ceremony,
+            )),
+            set_up: Arc::new(SetUpHandler::new(
+                accounts.clone(),
+                access.clone(),
+                provider.clone(),
+            )),
+            credentials: Arc::new(Throttled::new(credentials.clone(), throttle.clone())),
+            sign_in_codes: credentials,
+            set_password: Arc::new(SetPasswordHandler::new(access.clone(), provider)),
+            recovery: Arc::new(Throttled::new(sessions.clone(), throttle)),
+            sessions,
+            renew_recovery_codes: Arc::new(RenewRecoveryCodesHandler::new(access.clone())),
+            get_availabilities: Arc::new(GetAvailabilitiesHandler::new(availabilities.clone())),
+            state_availability: Arc::new(StateAvailabilityHandler::new(availabilities)),
+            get_profile: cached(GetProfileHandler::new(catalogue.clone()), &cache),
+            get_resume: cached(GetResumeHandler::new(catalogue.clone()), &cache),
+            presentations: Arc::new(PresentationQueryHandler::new(
+                presentations.clone(),
+                catalogue.clone(),
+                projects.clone(),
+            )),
+            compose_presentation: Arc::new(Recorded::new(
+                PresentationCommandHandler::new(
+                    presentations.clone(),
+                    catalogue.clone(),
+                    projects.clone(),
+                ),
+                trail.clone(),
+            )),
+            preview_presentation: Arc::new(PreviewPresentationHandler::new(
+                catalogue.clone(),
+                projects.clone(),
+            )),
+            freeze_presentation: Arc::new(FreezePresentationHandler::new(
+                presentations,
+                catalogue,
+                projects,
+                snapshots.clone(),
+            )),
+            read_sent_presentation: Arc::new(ReadSentPresentationHandler::new(
+                snapshots.clone(),
+                readers.clone(),
+            )),
+            record_reading: Arc::new(RecordReadingHandler::new(
+                snapshots.clone(),
+                readers.clone(),
+            )),
+            snapshots,
+            readers,
+            count_page_view: Arc::new(CountPageViewHandler::new(traffic.clone())),
+            get_traffic: Arc::new(GetTrafficHandler::new(traffic)),
+            invite: Arc::new(InvitationCommandHandler::new(
+                accounts.clone(),
+                access.clone(),
+                invitations.clone(),
+                Arc::new(links),
+            )),
+            directory: Arc::new(DirectoryQueryHandler::new(
+                accounts.clone(),
+                invitations.clone(),
+                search.clone(),
+            )),
+            file_recruiter: Arc::new(DirectoryCommandHandler::new(
+                accounts.clone(),
+                invitations,
+                search,
+            )),
+            invitations: invitation_queries,
+            search_countries: Arc::new(SearchCountriesHandler::new(countries.clone())),
+            search_cities: Arc::new(SearchCitiesHandler::new(cities.clone())),
+            resolve_place: Arc::new(ResolvePlaceHandler::new(countries, cities)),
+            portfolio,
+            portfolio_desk,
+            portfolio_writer,
+            blog,
+            blog_desk,
+            blog_writer,
+            journal: Arc::new(JournalHandler::new(trail)),
+            media: media.map(|store| Arc::new(Media::new(store))),
+            cache,
+            site,
+        })
+    }
+
+    /// The memory of what the public pages read, for the listener that
+    /// empties it.
+    pub fn cache(&self) -> ReadCache {
+        self.cache.clone()
+    }
+
+    /// Deletes for good what has waited long enough in the trash; a failure
+    /// is logged, and the next round tries again.
+    pub(crate) async fn purge_trash(&self) {
+        use blog_application::commands::PurgeTrash;
+        use resume_application::presentation::PurgePresentationTrash;
+        use sk_kernel::CommandHandler;
+
+        let now = chrono::Utc::now();
+        match self.blog_writer.handle(PurgeTrash { now }).await {
+            Ok(titles) if !titles.is_empty() => {
+                tracing::info!(count = titles.len(), "articles deleted from the trash");
+            }
+            Ok(_) => {}
+            Err(error) => tracing::error!(%error, "cannot empty the trash of articles"),
+        }
+        match self
+            .compose_presentation
+            .handle(PurgePresentationTrash { now })
+            .await
+        {
+            Ok(titles) if !titles.is_empty() => {
+                tracing::info!(count = titles.len(), "presentations deleted from the trash");
+            }
+            Ok(_) => {}
+            Err(error) => tracing::error!(%error, "cannot empty the trash of presentations"),
+        }
+    }
+
+    pub fn site(&self) -> &SiteConfig {
+        &self.site
+    }
+}

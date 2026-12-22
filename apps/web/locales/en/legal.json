@@ -1,0 +1,26 @@
+{
+  "title": "Legal notice · {{ name }}",
+  "kicker": "The site",
+  "heading": "Legal notice",
+  "contact": "Contact:",
+  "publisher": {
+    "heading": "Publisher",
+    "body": "This site is published in a personal capacity by {{ name }}, who is also its director of publication."
+  },
+  "hosting": {
+    "heading": "Hosting",
+    "pending": "The host will be named when the site goes live."
+  },
+  "rights": {
+    "heading": "Intellectual property",
+    "body": "All rights reserved. The source code is public to be read, by recruiters among others, but it is not free. Copying, running, modifying or reusing any part of it (code, design, texts, drawings, 3D character) needs my written permission.",
+    "licence": "Read the repository's licence"
+  },
+  "credits": {
+    "heading": "Credits",
+    "head": "Head of the 3D character:",
+    "head_author": "by Ncubate Studios, under",
+    "head_changes": ", changed for this site.",
+    "fonts": "Fonts Familjen Grotesk, Albert Sans, Martian Mono and Mrs Saint Delafield, under the SIL Open Font License, served by the site itself."
+  }
+}

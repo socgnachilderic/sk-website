@@ -1,0 +1,48 @@
+# One folder per case study; the folder's name is its slug, and its address
+# (`/en/projects/example-booking`). Beside this file:
+#   fr.md, en.md       the story, in Markdown: `##` and `###` headings,
+#                      paragraphs, lists, quotes, code with its language,
+#                      links; a drawing alone in a paragraph is a figure:
+#                      ![What it shows](layers.svg "Its caption")
+#   visual.svg         the drawing shown first
+#   diagrams/*.svg     the drawings the story shows, by file name
+# Drawings follow the site's theme: draw with `currentColor` and the classes
+# d-line, d-soft, d-accent, d-dot, d-paper, d-label and d-note. Scripts,
+# event attributes and outside links are refused.
+
+# personal, client or employer. A client's or an employer's name is only
+# published with their consent.
+kind: personal
+started: 2025-03
+# Leave `ended` out while the project goes on.
+ended: 2025-09
+team_size: 3
+# public, restricted (signed-in recruiters only) or private (the owner
+# alone, signed in: a draft).
+visibility: private
+technologies:
+  # Three to five, shown first.
+  main: [rust, axum, postgresql]
+  others: [docker]
+# Every language of the site, each with one to four figures, as many in each.
+texts:
+  fr:
+    title: Réservations sans double vente
+    tagline: Un service de réservation qui tient la charge des soirs d'ouverture.
+    role: Architecte et développeur principal
+    visual_alt: Un calendrier dont deux cases se disputent la même place
+    figures:
+      - value: "0"
+        label: double réservation en production
+      - value: "120 ms"
+        label: au 95e centile
+  en:
+    title: Bookings without double sales
+    tagline: A booking service that holds up when tickets open.
+    role: Architect and lead developer
+    visual_alt: A calendar where two cells fight over one seat
+    figures:
+      - value: "0"
+        label: double bookings in production
+      - value: "120 ms"
+        label: at the 95th percentile

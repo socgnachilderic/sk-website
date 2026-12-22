@@ -1,0 +1,6 @@
+{
+  "home_title": "{{ name }} · Ingénieur logiciel et architecte",
+  "description": "Ingénieur logiciel et architecte. Je conçois des systèmes métier avec ceux qui les utilisent, je les code, puis je les fais vivre en production.",
+  "share_description": "Des systèmes métier conçus avec leurs utilisateurs, codés et suivis en production.",
+  "share_image_alt": "Planche d'architecte\u00a0: le nom, le titre et une bille qui parcourt un rail."
+}

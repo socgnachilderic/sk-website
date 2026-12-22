@@ -1,0 +1,65 @@
+#![allow(
+    clippy::unused_async_trait_impl,
+    reason = "`#[server]` generates a browser-side stub with nothing to await"
+)]
+
+//! Server functions of the places. Their arguments are what was typed: a
+//! search is never refused, it finds nothing.
+
+use leptos::prelude::*;
+
+use super::{CityView, CountryView};
+use crate::i18n::Locale;
+use crate::shared::error::AppError;
+
+/// The countries whose name, code or dial code starts with `text`, named in
+/// `language`; every country when `text` is empty.
+#[server]
+pub(crate) async fn search_countries(
+    language: Locale,
+    text: String,
+) -> Result<Vec<CountryView>, AppError> {
+    use geography_application::queries::SearchCountries;
+    use sk_kernel::{Language, QueryHandler};
+
+    use crate::server::session::app_state;
+
+    let language = Language::from(language);
+    let countries = app_state()?
+        .search_countries
+        .handle(SearchCountries {
+            text,
+            language,
+            limit: usize::MAX,
+        })
+        .await
+        .map_err(|error| AppError::failed(&error, "search the countries"))?;
+    Ok(countries.into_iter().map(CountryView::from).collect())
+}
+
+/// The largest cities of `country` whose name starts with `text`.
+#[server]
+pub(crate) async fn search_cities(
+    country: String,
+    text: String,
+) -> Result<Vec<CityView>, AppError> {
+    use geography_application::GeographyError;
+    use geography_application::queries::SearchCities;
+    use sk_kernel::QueryHandler;
+
+    use crate::server::session::app_state;
+
+    let found = app_state()?
+        .search_cities
+        .handle(SearchCities {
+            country,
+            text,
+            limit: 8,
+        })
+        .await;
+    match found {
+        Ok(cities) => Ok(cities.into_iter().map(CityView::from).collect()),
+        Err(GeographyError::Validation(_)) => Ok(Vec::new()),
+        Err(error) => Err(AppError::failed(&error, "search the cities")),
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "skip_link": "Skip to content",
+  "home_link": "{{ name }}, home",
+  "navigation": "Main navigation",
+  "work": "Projects",
+  "path": "Career",
+  "method": "Method",
+  "contact": "Contact me",
+  "open_menu": "Open the menu",
+  "close_menu": "Close the menu",
+  "sheet": "SKC · sheet 01 / 08",
+  "resume": "Résumé",
+  "articles": "Articles",
+  "home": "Home",
+  "loading": "Loading the page…"
+}

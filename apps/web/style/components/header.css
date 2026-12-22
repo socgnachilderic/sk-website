@@ -1,0 +1,281 @@
+/* The bar of every page: 72px, tightening to 60px with a ruler once the page
+   scrolls. On the home page of wide screens, it first rests at the foot of
+   the first screen like the title block of a drawing (the cartouche). */
+
+@layer components {
+  .nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 40;
+    height: var(--nav-height);
+    background: color-mix(in oklab, var(--bg) 86%, transparent);
+    backdrop-filter: saturate(1.2) blur(12px);
+    border-bottom: 1px solid transparent;
+    transition: height .3s var(--ease), border-color .3s var(--ease), background-color .35s var(--ease);
+  }
+  .nav.scrolled {
+    height: 60px;
+    border-bottom-color: var(--line);
+  }
+  .nav:not(.cartouche) ~ main {
+    padding-top: var(--nav-height);
+  }
+
+  /* How far the reader is, marked on a ruler along the bar. */
+  .nav-ruler {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 7px;
+    pointer-events: none;
+    opacity: 0;
+    background:
+      repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 8px) bottom / 100% 4px no-repeat,
+      repeating-linear-gradient(90deg, var(--ink-2) 0 1px, transparent 1px 40px) bottom / 100% 7px no-repeat;
+    transition: opacity .3s var(--ease);
+  }
+  .nav.scrolled .nav-ruler {
+    opacity: 1;
+  }
+  .nav-ruler i {
+    position: absolute;
+    bottom: 0;
+    width: 2px;
+    height: 11px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: var(--accent);
+  }
+  .nav-ruler i::after {
+    content: "";
+    position: absolute;
+    left: -2.5px;
+    top: -5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .nav-row {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .nav .logo span {
+    padding-left: 12px;
+    border-left: 1px solid var(--line);
+    font: 700 15px/1.3 var(--font-display);
+    letter-spacing: -.01em;
+  }
+  .nav .logo small {
+    display: block;
+    font: 500 12px/1.35 var(--font-sans);
+    letter-spacing: 0;
+    color: var(--ink-2);
+  }
+
+  .links {
+    display: flex;
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 15.5px;
+    font-weight: 700;
+  }
+  .links a {
+    padding: 6px 0 8px;
+    text-decoration: none;
+    background: var(--pencil) 0 100% / 0 7px no-repeat;
+    transition: background-size .45s var(--ease), color .2s;
+  }
+  /* The page being read keeps its pencil stroke. */
+  .links a:hover,
+  .links a[aria-current="page"] {
+    background-size: 100% 7px;
+  }
+
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav .icon-btn {
+    width: 38px;
+    height: 38px;
+    background: var(--tint);
+  }
+  .nav .icon-btn:hover {
+    background: var(--tint-strong);
+  }
+  .menu-btn svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+
+  .topline,
+  .menu-btn,
+  .sheet {
+    display: none;
+  }
+
+  @media (min-width: 921px) {
+    .nav.cartouche {
+      --cartouche: 100px;
+      height: var(--cartouche);
+      border-top: 1.5px solid transparent;
+      transition: height .3s var(--ease), border-color .3s var(--ease), background-color .35s var(--ease), transform .42s var(--ease), opacity .3s var(--ease);
+    }
+    .nav.cartouche.sheet-foot {
+      inset: auto 0 0;
+      border-top-color: var(--ink);
+      border-bottom-color: transparent;
+      background: var(--bg);
+      backdrop-filter: none;
+    }
+    .nav.cartouche.scrolled {
+      --cartouche: 60px;
+    }
+    .nav.cartouche.sheet-foot:is(.leaving, .entering) {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+    .nav.cartouche.scrolled:is(.leaving, .entering) {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+    .nav.cartouche.no-anim {
+      transition: none;
+    }
+    .nav.cartouche .nav-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 0;
+    }
+    .nav.cartouche .nav-row > * {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding-inline: 24px;
+    }
+    .nav.cartouche nav {
+      justify-content: center;
+    }
+    .nav.cartouche.sheet-foot .nav-row > * {
+      padding-inline: 48px;
+    }
+    .nav.cartouche .nav-row > :first-child {
+      padding-left: 0;
+    }
+    .nav.cartouche .nav-row > :last-child {
+      padding-right: 0;
+    }
+    .nav.cartouche.sheet-foot .nav-row > * + * {
+      border-left: 1px solid var(--line);
+    }
+    .nav.cartouche.sheet-foot .logo span {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .nav.cartouche.sheet-foot .logo svg {
+      display: none;
+    }
+    .nav.cartouche.sheet-foot .links {
+      gap: 40px;
+    }
+    .nav.cartouche.sheet-foot .tools {
+      gap: 14px;
+    }
+
+    /* While the bar rests at the foot, the logo and the sheet number sit at
+       the top of the drawing. */
+    .topline {
+      position: absolute;
+      z-index: 41;
+      inset: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: min(1240px, 100% - 2 * clamp(20px, 5vw, 56px));
+      height: 72px;
+      margin-inline: auto;
+      transition: opacity .3s var(--ease);
+    }
+    .topline.gone {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .cart-sheet {
+      font: 500 10.5px/1 var(--font-mono);
+      letter-spacing: .03em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+  }
+
+  @media (max-width: 1080px) {
+    .links {
+      gap: 20px;
+      font-size: 15px;
+    }
+    .nav .logo span {
+      display: none;
+    }
+  }
+
+  @media (max-width: 920px) {
+    .links,
+    .tools .btn-sm,
+    .tools .lang {
+      display: none;
+    }
+    .menu-btn {
+      display: grid;
+    }
+    .sheet[data-open="true"] {
+      position: fixed;
+      inset: var(--nav-height) 0 0;
+      z-index: 39;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding: 24px clamp(20px, 5vw, 56px) 32px;
+      overflow-y: auto;
+      background: var(--bg);
+    }
+    .sheet ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .sheet > ul > li > a {
+      display: block;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+      font: 700 1.8rem/1.15 var(--font-display);
+      text-decoration: none;
+    }
+    .sheet > ul > li > a[aria-current="page"] {
+      color: var(--accent-ink);
+    }
+    .sheet .lang {
+      align-self: flex-start;
+    }
+    .sheet .lang-menu {
+      right: auto;
+      left: 0;
+      transform-origin: top left;
+    }
+    .sheet .lang-menu::before {
+      right: auto;
+      left: 24px;
+    }
+  }
+}

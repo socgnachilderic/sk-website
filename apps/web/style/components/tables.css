@@ -1,0 +1,292 @@
+/* The workshop's tables: the toolbar that filters them (search, chips), the
+   headings that sort them, the pills and beads their cells draw, and what
+   a page shows while it has nothing to list. Scoped to the desk: the home
+   page owns generic names such as `.chip`. */
+
+@layer components {
+  :where(.desk) .table-card {
+    padding: 0;
+  }
+  :where(.desk) .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* ---------- Search ---------- */
+
+  :where(.desk) .field-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(300px, 100%);
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--ink-2);
+    transition: box-shadow .2s;
+  }
+  :where(.desk) .field-search:focus-within {
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  :where(.desk) .field-search svg {
+    width: 16px;
+    height: 16px;
+  }
+  :where(.desk) .field-search input {
+    flex: 1;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  :where(.desk) .field-search input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  /* ---------- Chips ---------- */
+
+  :where(.desk) .filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  :where(.desk) .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--bg-2);
+    font: 600 13px/1 var(--font-sans);
+    white-space: nowrap;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background-color .25s var(--ease), color .2s;
+  }
+  :where(.desk) .filter-chip:hover {
+    background: var(--tint-strong);
+    color: var(--ink);
+  }
+  :where(.desk) .filter-chip[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  /* Inherits the chip's ink, also inside a card (whose small print is grey). */
+  :where(.desk) .filter-chip small {
+    font: 500 11px/1 var(--font-mono);
+    color: inherit;
+    opacity: .7;
+  }
+  :where(.desk) .filter-chip:focus-visible,
+  :where(.desk) .sort-header:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Sorting ---------- */
+
+  :where(.desk) .schedule th[aria-sort] {
+    padding-block: 8px;
+  }
+  :where(.desk) .sort-header {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: -8px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  :where(.desk) .sort-header:hover {
+    background: var(--tint);
+    color: var(--ink);
+  }
+  :where(.desk) th[aria-sort="ascending"] .sort-header,
+  :where(.desk) th[aria-sort="descending"] .sort-header {
+    color: var(--ink);
+  }
+  :where(.desk) .sort-header span {
+    display: inline-flex;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  :where(.desk) .sort-header:hover span,
+  :where(.desk) .sort-header span.on {
+    opacity: 1;
+  }
+  :where(.desk) .sort-header svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  /* ---------- Cells ---------- */
+
+  :where(.desk) .schedule .nw {
+    white-space: nowrap;
+  }
+  :where(.desk) .t-mono.strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  :where(.desk) .t-block {
+    display: block;
+    margin-top: 5px;
+  }
+  :where(.desk) .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--bg-2);
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ink-2);
+  }
+  :where(.desk) .pill::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px currentColor;
+  }
+  :where(.desk) .pill.read {
+    background: color-mix(in oklab, var(--ok) 14%, transparent);
+    color: var(--ok);
+  }
+  :where(.desk) .pill.warn {
+    background: color-mix(in oklab, var(--accent) 12%, transparent);
+    color: var(--accent-ink);
+  }
+  :where(.desk) :is(.pill.read, .pill.warn)::before {
+    background: currentColor;
+    box-shadow: none;
+  }
+  :where(.desk) :is(.pill.ended, .pill.draft) {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  :where(.desk) .pill.ended::before {
+    border-radius: 0;
+    background:
+      linear-gradient(45deg, transparent 42%, currentColor 42% 58%, transparent 58%),
+      linear-gradient(-45deg, transparent 42%, currentColor 42% 58%, transparent 58%);
+    box-shadow: none;
+  }
+  :where(.desk) .beads {
+    display: inline-flex;
+    gap: 4px;
+    margin-right: 10px;
+    vertical-align: -1px;
+  }
+  :where(.desk) .beads i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  :where(.desk) .beads i.ring {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--ink-2);
+  }
+  :where(.desk) .empty-row td {
+    padding: 28px 22px;
+    text-align: center;
+    color: var(--ink-2);
+  }
+  :where(.desk) :is(.empty-row, tbody).hidden {
+    display: none;
+  }
+
+  /* ---------- Nothing to list ---------- */
+
+  :where(.desk) .empty-state {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 48px 24px 52px;
+    border: 1px dashed var(--line);
+    border-radius: 22px;
+    background-color: var(--surface);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    text-align: center;
+  }
+  :where(.desk) .empty-state svg {
+    width: min(260px, 70%);
+    height: auto;
+    margin-bottom: 8px;
+    fill: none;
+    stroke-linecap: round;
+  }
+  :where(.desk) .empty-state .drawn {
+    stroke: var(--ink);
+    stroke-width: 8;
+  }
+  :where(.desk) .empty-state .dotted {
+    stroke: var(--ink-2);
+    stroke-width: 8;
+    stroke-dasharray: 0 14;
+  }
+  :where(.desk) .empty-state .faint {
+    stroke: var(--line);
+    stroke-width: 8;
+  }
+  :where(.desk) .empty-state .measure {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+  :where(.desk) .empty-state .bead {
+    fill: var(--accent);
+  }
+  :where(.desk) .empty-state h2 {
+    font: 700 22px/1.2 var(--font-display);
+    letter-spacing: -.02em;
+  }
+  :where(.desk) .empty-state p {
+    max-width: 52ch;
+    color: var(--ink-2);
+  }
+  :where(.desk) .empty-state .btn {
+    margin-top: 8px;
+  }
+
+  @media (max-width: 760px) {
+    :where(.desk) .toolbar {
+      padding-inline: 16px;
+    }
+    :where(.desk) .field-search {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.desk) :is(.filter-chip, .field-search, .sort-header span) {
+      transition: none;
+    }
+  }
+}

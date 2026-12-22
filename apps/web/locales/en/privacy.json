@@ -1,0 +1,38 @@
+{
+  "title": "Privacy · {{ name }}",
+  "kicker": "The site",
+  "heading": "Privacy",
+  "lede": "This site follows no one. It counts the pages read without identifying anyone, and has no advertising, and no script, font or cookie from a third party.",
+  "browser": {
+    "heading": "In your browser",
+    "body": "The site keeps your theme in local storage and, in a one-year “lang” cookie, the language of the last pages read, to open the site in that language again. For the session, it also notes that the home page's introduction was played. None of these identifies you."
+  },
+  "audience": {
+    "heading": "Audience measurement",
+    "body": "When a public page opens, the server adds one to a counter of the day: the page (without its language), the hour, and the family it came from (search engine, social network, direct link, another site, or another page of this one). The referring address is never kept: only its domain name serves for a moment to pick the family. There is no cookie, IP address, identifier, fingerprint or row per visitor: no one can be recognised from one page to the next. Robots, private pages and my own visits are not counted."
+  },
+  "accounts": {
+    "heading": "Accounts",
+    "body": "Only the owner and invited recruiters have an account. Signing in sets a strictly necessary “sk_session” cookie, removed on signing out. A single-use sign-in link sets “sk_link” for fifteen minutes. An account's data (name, email address, phone, passkeys) serves only to sign in, and sign-in codes are sent by email."
+  },
+  "security": {
+    "heading": "Security",
+    "body": "To slow down repeated attempts, the site keeps a one-way fingerprint of the identifier typed and of the IP address of failed sign-ins. It is forgotten after twenty-four hours without a new failure."
+  },
+  "journal": {
+    "heading": "Server logs",
+    "body": "To diagnose failures, the server writes down for each request the date, the page asked for without its parameters, the answer and how long it took, as well as accepted and refused sign-ins. It writes no IP address and no identifier, and these logs rotate within 50 MB."
+  },
+  "mail": {
+    "heading": "Emails",
+    "body": "If you write to me, your message stays in my mailbox and serves only to answer you."
+  },
+  "rights": {
+    "heading": "Your rights",
+    "body": "For any question, or to see, correct or erase your data:"
+  },
+  "invitations": {
+    "heading": "Recruiters' invitations",
+    "body": "An invited recruiter gets an email with a link that opens the presentation prepared for them: their account keeps their name, email address and language, the invitation their company's name. Each visit of the presentation is recorded (its time only), as well as the time spent on each of its parts and the projects opened from it, as totals per part, and each download of its PDF (its time only), to know what to go deeper into and when to follow up; the invitation email and the presentation say so. Access lasts sixty days by default and can be withdrawn at any time. The opened link waits for your click in an “sk_entry” cookie for one hour."
+  }
+}

@@ -1,0 +1,204 @@
+/* Page-wide rules: paper and ink, the three typographic voices, links drawn
+   in pencil, focus, selection, cursors and scrollbar. */
+
+@utility layout-container {
+  width: min(1240px, 100% - 2 * clamp(20px, 5vw, 56px));
+  margin-inline: auto;
+}
+
+/* Tracing paper: the alternate bands carry a faint grid, minor 24px, major 120px. */
+@utility tracing-paper {
+  background-color: var(--bg-alt);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* An ink arrow with a vermilion tip. */
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M4 3v16.5l4.6-4.2 3.4 7.2 3.2-1.5-3.3-7h6.4Z' fill='%23111110' stroke='%23F7F7F4' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='4' cy='3' r='1.9' fill='%23D7261E'/%3E%3C/svg%3E") 4 3, auto;
+  }
+
+  /* A vermilion arrow over what can be clicked. */
+  a, button, [role="button"] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M4 3v16.5l4.6-4.2 3.4 7.2 3.2-1.5-3.3-7h6.4Z' fill='%23D7261E' stroke='%23F7F7F4' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='4' cy='3' r='1.9' fill='%23111110'/%3E%3C/svg%3E") 4 3, pointer;
+  }
+
+  p, h1, h2, h3, blockquote, li {
+    cursor: text;
+  }
+
+  a :is(p, h2, h3, li, span, small) {
+    cursor: inherit;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 500 17px/1.6 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .35s var(--ease), color .35s var(--ease);
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: clamp(2.8rem, 5.6vw, 5.2rem);
+    line-height: 1.02;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  /* Selecting text annotates it: a pale wash and a vermilion pencil line. */
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 16%, transparent);
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--accent-ink);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  /* Scrollbar: a thin graphite rule on the paper, vermilion when held. */
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg);
+    border-left: 1px solid var(--line);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--ink) 55%, var(--bg));
+    border-radius: 999px;
+    border: 3px solid var(--bg);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--ink);
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background: var(--accent);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in oklab, var(--ink) 55%, var(--bg)) var(--bg);
+    }
+  }
+
+  /* The theme changes through an ink wave (`theme_toggle.js`): keep the
+     snapshots still and opaque. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+    backface-visibility: hidden;
+  }
+
+  @media (max-width: 560px) {
+    body {
+      font-size: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Links drawn in pencil: no underline, a hand-drawn vermilion stroke
+     unrolls under the word on hover. */
+  .pencil {
+    text-decoration: none;
+    background: var(--pencil) 0 100% / 0 7px no-repeat;
+    padding-bottom: 5px;
+    transition: background-size .45s var(--ease), color .2s;
+  }
+  .pencil:hover,
+  .pencil[aria-current="page"] {
+    background-size: 100% 7px;
+  }
+
+  .skip-link {
+    position: fixed;
+    left: 16px;
+    top: -60px;
+    z-index: 60;
+    background: var(--ink);
+    color: var(--bg);
+    font: 700 14px/1 var(--font-display);
+    padding: 12px 16px;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: top .2s var(--ease);
+  }
+  .skip-link:focus {
+    top: 12px;
+  }
+
+  /* Numbered drawing annotations, in mono capitals. */
+  .layer {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 500 11.5px/1 var(--font-mono);
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-ink);
+  }
+  .layer::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* The logo, alone or with the owner's name. */
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .logo-mark {
+    display: block;
+    height: 28px;
+    width: auto;
+    overflow: visible;
+  }
+}

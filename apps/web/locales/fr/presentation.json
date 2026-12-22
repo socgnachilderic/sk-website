@@ -1,0 +1,31 @@
+{
+  "title": "{{ title }} · {{ name }}",
+  "fallback_title": "Présentation · {{ name }}",
+  "sent_on": "Envoyée le {{ date }}",
+  "parts_heading": "Choisi pour ce poste",
+  "tracking_note": "Vos visites de cette page sont enregistrées (le moment de chacune, le temps passé sur chaque partie et les projets ouverts, en totaux, ainsi que les téléchargements du PDF), pour que {{ name }} sache quoi approfondir et quand vous relancer. Rien d'autre n'est collecté.",
+  "sign_in_heading": "Cette présentation vous attend",
+  "sign_in_body": "Connectez-vous pour la lire\u00a0: demandez un lien de connexion à l'adresse qui a reçu l'invitation. Aucun mot de passe n'est nécessaire.",
+  "sign_in_link": "Recevoir un lien de connexion",
+  "entry_heading": "Bonjour {{ name }},",
+  "entry_invitation": "{{ name }} vous a préparé une présentation. Ouvrez-la d'un clic\u00a0: aucun mot de passe n'est nécessaire.",
+  "entry_sign_in": "Votre lien de connexion est prêt. Continuez pour retrouver vos présentations.",
+  "entry_open": "Ouvrir la présentation",
+  "entry_continue": "Continuer",
+  "entry_failed": "Ce lien ne fonctionne plus. Demandez-en un nouveau depuis la page de connexion.",
+  "expired_heading": "Cet accès a pris fin",
+  "expired_body": "La période prévue pour lire cette présentation est passée. Écrivez à {{ name }} pour en obtenir un nouvel accès.",
+  "revoked_heading": "Cet accès a été retiré",
+  "revoked_body": "{{ name }} a retiré l'accès à cette présentation. Pour en reparler, écrivez-lui.",
+  "not_found_heading": "Aucune présentation ici",
+  "not_found_body": "Cette adresse ne mène à aucune présentation ouverte à votre compte. Vérifiez le lien reçu, ou écrivez à {{ name }}.",
+  "contact": "Écrire à {{ name }}",
+  "part": {
+    "experience": "Expérience",
+    "education": "Formation",
+    "skill": "Compétence",
+    "certification": "Certification",
+    "project": "Projet"
+  },
+  "download": "Télécharger en PDF"
+}

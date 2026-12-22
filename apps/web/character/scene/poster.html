@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- Draws one still frame of the character, for render_posters.py. -->
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    html, body { margin: 0; background: transparent; }
+    canvas { display: block; width: 160px; height: 240px; }
+  </style>
+</head>
+<body>
+  <canvas></canvas>
+  <script type="module">
+    const variant = new URLSearchParams(location.search).get("variant");
+    document.documentElement.dataset.theme = variant === "night" ? "dark" : "light";
+    const { mount } = await import(new URLSearchParams(location.search).get("scene"));
+    await mount(document.querySelector("canvas"), { schema: variant === "schema", still: true });
+    window.ready = true;
+  </script>
+</body>
+</html>

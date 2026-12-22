@@ -1,0 +1,13 @@
+{
+  "title": "Résumé · {{ name }}",
+  "angles": "Reading",
+  "plain": "General",
+  "print": "Print or save as PDF",
+  "profile": "Profile",
+  "experiences": "Experience",
+  "skills": "Skills",
+  "education": "Education",
+  "certifications": "Certifications",
+  "empty": "The résumé is not published yet.",
+  "unavailable": "The résumé is unavailable for a moment. Try again shortly."
+}

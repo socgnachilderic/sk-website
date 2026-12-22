@@ -1,0 +1,23 @@
+[package]
+name = "blog_application"
+description = "Blog use cases: read articles by language and topic, import them"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+blog_domain.workspace = true
+sk_kernel.workspace = true
+
+chrono.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints]
+workspace = true

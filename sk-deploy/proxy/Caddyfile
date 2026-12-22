@@ -1,0 +1,10 @@
+# HTTPS certificates are obtained and renewed by Caddy. The site compresses
+# its own responses and sets their security headers.
+{$SITE_DOMAIN} {
+	header -Server
+	reverse_proxy web:8080
+}
+
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}

@@ -1,0 +1,235 @@
+/* The private pages: signing in, the account and the administration. A
+   narrow column of sheets on the drafting paper. */
+
+@layer components {
+  .desk-top .desk-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* On a phone the logo and the tools fill the bar: the label goes. */
+  @media (max-width: 600px) {
+    .desk-top > span {
+      display: none;
+    }
+  }
+
+  .desk {
+    display: grid;
+    gap: 20px;
+    max-width: 640px;
+    padding-top: 24px;
+    padding-bottom: 96px;
+  }
+
+  .panel {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+    padding: clamp(20px, 4vw, 32px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+  }
+  .panel h1 {
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+    line-height: 1.08;
+  }
+  .panel h2 {
+    font-size: 1.35rem;
+  }
+  .panel p {
+    max-width: 52ch;
+    color: var(--ink-2);
+  }
+  .panel .hint {
+    font-size: .92rem;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  .btn-ghost:hover {
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  .btn:disabled {
+    opacity: .55;
+    cursor: progress;
+    transform: none;
+  }
+
+  .panel form,
+  .recovery form {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    width: 100%;
+  }
+  .panel label:not(.choice) {
+    font: 500 10.5px/1 var(--font-mono);
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .panel input:not([type="radio"]) {
+    width: min(100%, 22rem);
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+  }
+  #recovery-code {
+    font-family: var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .panel small {
+    font-size: .88rem;
+    color: var(--ink-2);
+  }
+
+  .link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .failure,
+  p.done {
+    margin: 0;
+    font-size: .95rem;
+  }
+  .failure {
+    color: var(--accent-ink) !important;
+  }
+  p.done {
+    color: var(--ok) !important;
+  }
+  .failure:empty,
+  p.done:empty {
+    display: none;
+  }
+
+  .recovery {
+    width: 100%;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+  }
+  .recovery summary {
+    cursor: pointer;
+    color: var(--ink-2);
+  }
+  .recovery[open] summary {
+    margin-bottom: 14px;
+  }
+
+  .passkeys {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .passkeys li {
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--bg);
+  }
+  .passkeys span {
+    font-size: .9rem;
+    color: var(--ink-2);
+  }
+
+  .codes ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 8px 24px;
+    width: 100%;
+    margin: 0;
+    padding-left: 1.6em;
+    font: 500 15px/1.6 var(--font-mono);
+  }
+
+  .back {
+    color: var(--ink-2);
+  }
+  .sign-out {
+    justify-self: start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .availability-form fieldset {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .availability-form legend {
+    margin-bottom: 10px;
+    font: 700 1.35rem/1.2 var(--font-display);
+  }
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .choice:has(input:checked) {
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  .choice input {
+    position: absolute;
+    opacity: 0;
+  }
+  .choice:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Printing the recovery codes: the codes alone, in black on white. */
+  @media print {
+    body:has(.codes) * {
+      visibility: hidden;
+    }
+    .codes,
+    .codes * {
+      visibility: visible;
+    }
+    .codes {
+      position: absolute;
+      inset: 0 0 auto;
+      border: 0;
+      color: #000;
+      background: #fff;
+    }
+    .codes p {
+      color: #000;
+    }
+    .codes button {
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,41 @@
+/* Entry point compiled by cargo-leptos with Tailwind CSS 4. The design system
+   is described in DESIGN.md: drafting paper, ink, a single vermilion. */
+
+@import "tailwindcss" source("../src");
+
+@import "./tokens.css";
+@import "./base.css";
+@import "./components/buttons.css";
+@import "./components/sheets.css";
+@import "./components/header.css";
+@import "./components/language-menu.css";
+@import "./components/footer.css";
+@import "./components/drawing.css";
+@import "./components/drafting.css";
+@import "./components/route-progress.css";
+@import "./components/availability.css";
+@import "./components/combobox.css";
+@import "./components/date-picker.css";
+@import "./components/search-menu.css";
+@import "./components/tables.css";
+@import "./components/prose.css";
+@import "./components/editor.css";
+@import "./components/side-panel.css";
+@import "./components/controls.css";
+@import "./components/palette.css";
+@import "./pages/desk.css";
+@import "./pages/workshop.css";
+@import "./pages/dashboard.css";
+@import "./pages/audience.css";
+@import "./pages/presentations.css";
+@import "./pages/invitations.css";
+@import "./pages/sign-in.css";
+@import "./pages/setup.css";
+@import "./pages/home.css";
+@import "./pages/projects.css";
+@import "./pages/articles.css";
+@import "./pages/resume.css";
+@import "./pages/method.css";
+@import "./pages/legal.css";
+@import "./pages/not-found.css";
+@import "./pages/unavailable.css";

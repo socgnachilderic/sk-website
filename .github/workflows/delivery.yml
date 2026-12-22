@@ -1,0 +1,81 @@
+# Publishes what CI checked: the site's image on the GitHub registry, as
+# `latest` and under its commit. The older images are deleted, so the registry
+# does not grow.
+name: Delivery
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  publish:
+    name: Publish the image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-leptos@0.3.7
+
+      # Built here rather than in the Dockerfile, whose layers would compile
+      # every dependency again at each push.
+      - name: Build the site and the CLI
+        run: |
+          cargo leptos build --release --precompress --split
+          cargo build --release --locked -p sk-cli
+          mkdir -p "$RUNNER_TEMP/build/out"
+          cp -r target/release/sk-web target/release/hash.txt target/release/sk-cli target/site "$RUNNER_TEMP/build/out/"
+
+      - name: Name the image after its commit
+        run: echo "COMMIT_TAG=sha-${GITHUB_SHA::12}" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          build-contexts: build=${{ runner.temp }}/build
+          load: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ env.COMMIT_TAG }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          # An attestation is an untagged version of its own in the registry:
+          # the clean-up below would delete it and break the image.
+          provenance: false
+          sbom: false
+      # The binaries come from another system than the image's: they must run
+      # there before anyone gets them.
+      - name: Check the image
+        run: |
+          docker run --rm "$IMAGE:latest" sk-cli --help
+          docker run --rm --entrypoint sh "$IMAGE:latest" -c '! ldd /app/sk-web 2>&1 | grep "not found"'
+      - name: Publish the image
+        run: |
+          docker push "$IMAGE:$COMMIT_TAG"
+          docker push "$IMAGE:latest"
+
+      # This image and the three before it stay, to go back to.
+      - name: Delete the older images
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: ${{ github.event.repository.name }}
+          package-type: container
+          min-versions-to-keep: 4

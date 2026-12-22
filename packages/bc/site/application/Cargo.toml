@@ -1,0 +1,22 @@
+[package]
+name = "site_application"
+description = "Site use cases: import quotes, read the journey of the home page"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+site_domain.workspace = true
+sk_kernel.workspace = true
+
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints]
+workspace = true

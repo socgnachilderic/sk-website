@@ -1,0 +1,123 @@
+//! Server-only wiring: the dependency container, the site settings and the
+//! Axum router around the Leptos application.
+
+pub(crate) mod applications;
+mod auth_link;
+mod caching;
+mod config;
+mod delivery;
+mod entry_link;
+pub(crate) mod highlight;
+mod identity_provider;
+mod language;
+pub mod logging;
+mod media;
+pub(crate) mod owner;
+mod pdf;
+mod projects;
+mod protection;
+mod read_cache;
+mod readers;
+mod seo;
+pub(crate) mod session;
+mod shutdown;
+mod state;
+mod trash;
+
+use axum::Router;
+use axum::extract::DefaultBodyLimit;
+use axum::middleware;
+use axum::routing::{get, post};
+use leptos::prelude::*;
+use leptos_axum::{LeptosRoutes, file_and_error_handler_with_context, generate_route_list};
+use tower_http::compression::CompressionLayer;
+use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer};
+
+use crate::app::{App, shell};
+use crate::features::document::editor::upload::UPLOAD_PATH;
+use caching::CachePolicy;
+pub use config::{InvalidOrigin, SiteConfig};
+pub use delivery::{Deliveries, InvalidDelivery, deliveries_from_env};
+pub use identity_provider::{InvalidProvider, identity_provider_from_env};
+pub use media::{InvalidMedia, media_from_env};
+pub use read_cache::{ReadCache, listen as listen_for_content_changes};
+pub use shutdown::asked_to_stop;
+pub use state::AppState;
+pub use trash::empty_trash_on_time;
+
+/// The whole site: pages, server functions, static files and the answers for
+/// crawlers, with compression and cache headers; each request is named
+/// (`x-request-id`, sent back too) and logged.
+pub fn router(state: AppState, options: LeptosOptions) -> Router {
+    let provide_state = {
+        let state = state.clone();
+        move || provide_context(state.clone())
+    };
+    let link_state = state.clone();
+    let entry_state = state.clone();
+    let pdf_state = state.clone();
+    let image_state = state.clone();
+    let upload_state = state.clone();
+    let origin = state.site().origin().to_owned();
+    let secure = state.site().is_secure();
+    let sitemap_state = state.clone();
+    let policy = CachePolicy {
+        hashed_bundle: options.hash_files,
+    };
+    let page = |options: LeptosOptions| {
+        protection::guard_page(&options);
+        shell(options)
+    };
+
+    Router::new()
+        .route("/", get(seo::language_redirect))
+        .route(
+            "/robots.txt",
+            get(move || async move { seo::robots(&origin) }),
+        )
+        .route(
+            "/sitemap.xml",
+            get(move || seo::sitemap(sitemap_state.clone())),
+        )
+        .route(
+            "/admin/auth/link/{secret}",
+            get(move |secret, headers| auth_link::open(link_state.clone(), secret, headers)),
+        )
+        .route(
+            "/presentation/{id}/pdf",
+            get(move |id, headers| pdf::download(pdf_state.clone(), id, headers)),
+        )
+        .route(
+            "/media/{name}",
+            get(move |name| media::serve(image_state.clone(), name)),
+        )
+        .route(
+            UPLOAD_PATH,
+            post(move |headers, body| media::upload(upload_state.clone(), headers, body))
+                .layer(DefaultBodyLimit::max(media::UPLOAD_LIMIT)),
+        )
+        .route(
+            "/auth/link/{secret}",
+            get(move |secret, headers| entry_link::open(entry_state.clone(), secret, headers)),
+        )
+        .leptos_routes_with_context(
+            &options,
+            language::in_each_language(generate_route_list(App)),
+            provide_state.clone(),
+            {
+                let options = options.clone();
+                move || page(options.clone())
+            },
+        )
+        .fallback(file_and_error_handler_with_context(provide_state, page))
+        .layer(middleware::from_fn_with_state(
+            policy,
+            caching::cache_control,
+        ))
+        .layer(middleware::from_fn_with_state(secure, protection::protect))
+        .layer(CompressionLayer::new())
+        .layer(middleware::from_fn(logging::log_request))
+        .layer(PropagateRequestIdLayer::new(logging::REQUEST_ID))
+        .layer(SetRequestIdLayer::new(logging::REQUEST_ID, MakeRequestUuid))
+        .with_state(options)
+}

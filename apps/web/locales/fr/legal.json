@@ -1,0 +1,26 @@
+{
+  "title": "Mentions légales · {{ name }}",
+  "kicker": "Le site",
+  "heading": "Mentions légales",
+  "contact": "Contact\u00a0:",
+  "publisher": {
+    "heading": "Éditeur",
+    "body": "Ce site est édité à titre personnel par {{ name }}, qui en est aussi le directeur de la publication."
+  },
+  "hosting": {
+    "heading": "Hébergement",
+    "pending": "L'hébergeur sera indiqué à la mise en ligne."
+  },
+  "rights": {
+    "heading": "Propriété intellectuelle",
+    "body": "Tous droits réservés. Le code source est public pour être lu, notamment par les recruteurs, mais il n'est pas libre. Le copier, l'exécuter, le modifier ou en réutiliser une partie (code, design, textes, dessins, personnage 3D) demande mon accord écrit.",
+    "licence": "Lire la licence du dépôt"
+  },
+  "credits": {
+    "heading": "Crédits",
+    "head": "Tête du personnage 3D\u00a0:",
+    "head_author": "de Ncubate Studios, sous licence",
+    "head_changes": ", modifiée pour ce site.",
+    "fonts": "Polices Familjen Grotesk, Albert Sans, Martian Mono et Mrs Saint Delafield, sous SIL Open Font License, servies par le site lui-même."
+  }
+}

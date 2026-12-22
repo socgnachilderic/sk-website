@@ -1,0 +1,389 @@
+/* Recruiters: the invitations page, the presentation as they read it, and
+   the notices of a link or an access that no longer works. */
+
+@layer components {
+  /* ---------- The invitations page ---------- */
+
+  :where(.desk) .narrowed {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 10px 0 14px;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--accent) 12%, transparent);
+    font-weight: 600;
+    font-size: 13px;
+    text-decoration: none;
+    color: var(--accent-ink);
+  }
+  :where(.desk) .narrowed svg {
+    width: 14px;
+    height: 14px;
+  }
+  :where(.desk) .invitations-table .expand-cell {
+    width: 52px;
+  }
+  :where(.desk) .invitations-table .expand svg {
+    transition: transform .3s var(--ease);
+  }
+  :where(.desk) .invitation-group.open .expand svg {
+    transform: rotate(90deg);
+  }
+  :where(.desk) .invitations-table .as-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+  }
+  :where(.desk) .invitations-table .as-link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  :where(.desk) .invitation-group.recent .invitation-row td:first-child {
+    box-shadow: inset 3px 0 0 var(--ink);
+  }
+  :where(.desk) .invitation-group.open .invitation-row td {
+    border-bottom-color: transparent;
+  }
+  :where(.desk) .sent-title {
+    font-weight: 600;
+    font-size: 14px;
+  }
+  :where(.desk) .access-cell {
+    display: grid;
+    gap: 7px;
+    width: 180px;
+  }
+  :where(.desk) .access-cell .t-mono {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  :where(.desk) .access-cell b {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  :where(.desk) .access-cell b.warn {
+    color: var(--accent-ink);
+  }
+  :where(.desk) .access-rule {
+    width: 180px;
+    height: 22px;
+    overflow: visible;
+    fill: none;
+  }
+  :where(.desk) .access-rule .rule-tick {
+    stroke: var(--ink-2);
+    stroke-opacity: .45;
+  }
+  :where(.desk) .access-rule .rule-base {
+    stroke: var(--line);
+    stroke-width: 2;
+    stroke-dasharray: 2 4;
+  }
+  :where(.desk) .access-rule.live .rule-base {
+    stroke-dasharray: none;
+  }
+  :where(.desk) .access-rule .rule-run {
+    stroke: var(--ink-2);
+    stroke-width: 2;
+  }
+  :where(.desk) .access-rule.live .rule-run {
+    stroke: var(--ink);
+  }
+  :where(.desk) .access-rule.ending .rule-run {
+    stroke: var(--accent-ink);
+  }
+  :where(.desk) .access-rule .rule-stop {
+    stroke: var(--ink-2);
+    stroke-width: 1.5;
+  }
+  :where(.desk) .access-rule .rule-now {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-dasharray: 2 2;
+  }
+  :where(.desk) .access-rule .rule-cut {
+    stroke: var(--accent-ink);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  :where(.desk) .access-rule .rule-visit {
+    fill: var(--ink);
+    stroke: var(--surface);
+    stroke-width: 1.5;
+  }
+  :where(.desk) .access-rule.live .rule-visit.latest {
+    fill: var(--accent);
+  }
+
+  /* The detail, unfolding on its own height. */
+  :where(.desk) .invitation-detail td {
+    padding-block: 0;
+    background: color-mix(in oklab, var(--bg) 70%, transparent);
+  }
+  :where(.desk) .invitation-detail .fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows .4s var(--ease), visibility 0s .4s;
+  }
+  :where(.desk) .invitation-group.open .fold {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: grid-template-rows .4s var(--ease), visibility 0s;
+  }
+  :where(.desk) .invitation-detail .fold > div {
+    min-height: 0;
+    overflow: hidden;
+  }
+  :where(.desk) .invitation-detail .inner {
+    display: grid;
+    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+    gap: 18px 32px;
+    padding: 16px 0 20px;
+    border-top: 1px dashed var(--line);
+  }
+  :where(.desk) .invitation-group:not(.open) .invitation-detail td {
+    border-bottom: 0;
+  }
+  :where(.desk) .visits-block .caps {
+    font: 500 11px/1.3 var(--font-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  :where(.desk) .visits {
+    display: grid;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  :where(.desk) .visits li {
+    position: relative;
+    padding-left: 16px;
+    font: 500 12px/1.4 var(--font-mono);
+  }
+  :where(.desk) .visits li::before {
+    content: "";
+    position: absolute;
+    top: .45em;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  :where(.desk) .visits li:first-child::before {
+    background: var(--accent);
+  }
+  :where(.desk) .visits-block .hint {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  :where(.desk) .detail-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  :where(.desk) .detail-actions .danger {
+    color: var(--accent-ink);
+  }
+
+  @media (max-width: 1180px) {
+    :where(.desk) .invitation-detail .inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 760px) {
+    :where(.desk) .access-cell,
+    :where(.desk) .access-rule {
+      width: 140px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.desk) .invitation-detail .fold,
+    :where(.desk) .invitation-group.open .fold,
+    :where(.desk) .invitations-table .expand svg {
+      transition: none;
+    }
+  }
+
+  /* The recruiter's account. */
+  .my-presentations {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .my-presentations li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: baseline;
+  }
+  .my-presentations li.ended span:first-child {
+    color: var(--ink-2);
+  }
+
+  /* A notice instead of the presentation. */
+  .access-notice {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+    max-width: 36rem;
+    margin: clamp(32px, 8vw, 96px) auto;
+    padding: clamp(22px, 4vw, 36px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+  }
+  .access-notice h1 {
+    margin: 0;
+    font: 700 clamp(1.7rem, 4vw, 2.3rem)/1.15 var(--font-display);
+  }
+  .access-notice p {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .access-notice .hint {
+    font-size: .9rem;
+  }
+  .access-notice-address {
+    font: 500 12px/1.4 var(--font-mono);
+  }
+  .access .entry-panel {
+    margin: 0;
+  }
+
+  /* The presentation as it was sent. */
+  .sent-label {
+    margin: 0 0 6px;
+    font: 600 11px/1.4 var(--font-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+  }
+  .sent-hook {
+    margin: 0 0 8px;
+    padding-left: 16px;
+    border-left: 3px solid var(--accent);
+    font: 500 1.15rem/1.5 var(--font-display);
+  }
+  .sent-kind {
+    font: 600 11px/1.4 var(--font-mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .sent-note {
+    margin: 24px 0 0;
+    font-size: .85rem;
+    color: var(--ink-2);
+  }
+
+  .sent-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 16px;
+  }
+  .sent-actions .btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @media print {
+    body:has(.sent-sheet) :is(.sent-note, .sent-actions) {
+      display: none;
+    }
+  }
+
+  /* What the recruiter read, part by part. */
+  .invitation-reading,
+  .invitation-reading-none {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .invitation-reading-none {
+    font: 500 11px/1.5 var(--font-mono);
+    color: var(--ink-2);
+  }
+  .invitation-reading summary {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .invitation-reading summary span {
+    font: 500 11px/1.5 var(--font-mono);
+    color: var(--ink-2);
+  }
+  .invitation-reading ol {
+    display: grid;
+    gap: 6px;
+    margin: 10px 0 2px;
+    padding: 0;
+    list-style: none;
+  }
+  .invitation-reading li {
+    display: grid;
+    grid-template-columns: minmax(120px, 34%) minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+    font-size: 13.5px;
+  }
+  .invitation-reading .part {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .invitation-reading .bar {
+    width: calc(var(--w) * 100%);
+    min-width: 2px;
+    height: 8px;
+    border-radius: 0 3px 3px 0;
+    background: var(--ink);
+  }
+  .invitation-reading li.longest .bar {
+    background: var(--accent);
+  }
+  .invitation-reading li.unread .part,
+  .invitation-reading li.unread .time {
+    color: var(--ink-2);
+  }
+  .invitation-reading .time {
+    font: 500 11.5px/1.3 var(--font-mono);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .invitation-reading .time small {
+    display: block;
+    color: var(--ink-2);
+  }
+
+  /* The reading unfolds on its real height where the browser can say it. */
+  .invitation-reading {
+    interpolate-size: allow-keywords;
+  }
+  .invitation-reading::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size .3s var(--ease), content-visibility .3s allow-discrete;
+  }
+  .invitation-reading[open]::details-content {
+    block-size: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .invitation-reading::details-content {
+      transition: none;
+    }
+  }
+}

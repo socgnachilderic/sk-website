@@ -1,0 +1,253 @@
+/* The articles: the list as an index (the day in the margin, then the title,
+   the summary and the topics), each article on a reading column, and the
+   cards the home page puts forward. The filter chips, `.back-link`,
+   `.draft-tag` and `.draft-note` are the projects' (projects.css); the body
+   is `.prose` (components/prose.css), as in the editor. */
+
+@layer components {
+  .articles {
+    padding-top: 48px;
+    padding-bottom: 96px;
+  }
+  .articles-intro {
+    max-width: 62ch;
+    margin-bottom: 40px;
+  }
+  .articles-intro h1 {
+    margin: 16px 0 14px;
+    font-size: clamp(2.4rem, 4.6vw, 4rem);
+    line-height: 1.04;
+  }
+  .articles-intro p,
+  .articles-note {
+    font-size: 1.1rem;
+    color: var(--ink-2);
+  }
+  .articles-note {
+    margin: 32px 0;
+  }
+  .articles-count {
+    margin: 20px 0 8px;
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .articles-empty {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    max-width: 52ch;
+    padding: 40px 0;
+  }
+  .articles-empty h2 {
+    font-size: 1.6rem;
+  }
+  .articles-empty p {
+    color: var(--ink-2);
+  }
+
+  /* The index: one row per article, the whole row leads to it. */
+  .article-list {
+    display: grid;
+  }
+  .article-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 8px 32px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .article-day {
+    padding-top: .55em;
+    font: 500 11.5px/1.4 var(--font-mono);
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .article-text {
+    display: grid;
+    gap: 10px;
+    max-width: 68ch;
+  }
+  .article-row h2 {
+    font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+    line-height: 1.15;
+  }
+  .article-row h2 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .article-row h2 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .article-row:hover h2 a {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+  .article-summary {
+    font-size: 1.06rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  /* Above the row's link, so each leads to its own list. */
+  .topic-tag {
+    position: relative;
+    z-index: 1;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: .02em;
+    text-decoration: none;
+  }
+  .topic-tag:hover {
+    border-color: var(--ink-2);
+  }
+  .language-mark {
+    padding: 4px 9px;
+    border: 1px dashed var(--accent);
+    border-radius: 999px;
+    color: var(--accent-ink);
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: .02em;
+    text-transform: uppercase;
+  }
+
+  /* An article: a reading column. */
+  .article-page {
+    padding-top: 48px;
+    padding-bottom: 96px;
+  }
+  .article {
+    max-width: 72ch;
+  }
+  .article-head {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--line);
+  }
+  .article-head h1 {
+    font-size: clamp(2.3rem, 5vw, 3.8rem);
+    line-height: 1.04;
+  }
+  .article-lede {
+    font-size: 1.25rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .article-dates {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    font: 500 11.5px/1.4 var(--font-mono);
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .article-translation {
+    padding: 5px 10px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    color: var(--accent-ink);
+    text-decoration: none;
+  }
+  .article-translation:hover {
+    background: color-mix(in oklab, var(--accent) 10%, transparent);
+  }
+  .article-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .article-foot .chip-row-label {
+    min-width: 0;
+    margin-right: 4px;
+  }
+
+  /* Not told in the reader's language: where to read it. */
+  .article-untranslated {
+    display: grid;
+    justify-items: start;
+    gap: 18px;
+    padding-block: 32px;
+  }
+  .article-untranslated h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.08;
+  }
+  .article-untranslated > p {
+    font-size: 1.1rem;
+    color: var(--ink-2);
+  }
+  .untranslated-link {
+    display: grid;
+    gap: 10px;
+    padding: 20px 24px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color .2s;
+  }
+  .untranslated-link strong {
+    font: 700 1.35rem/1.2 var(--font-display);
+  }
+  .untranslated-link:hover {
+    border-color: var(--accent);
+  }
+
+  /* The home page's articles: cards, like the posts after them. */
+  .featured-articles {
+    padding-top: 96px;
+    padding-bottom: 24px;
+  }
+  .featured-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin: 14px 0 28px;
+  }
+  .featured-head h2 {
+    font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  }
+  .featured-articles ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  @media (max-width: 720px) {
+    .article-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    .article-day {
+      padding-top: 0;
+    }
+  }
+}

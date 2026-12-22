@@ -1,0 +1,554 @@
+/* The workshop's own controls, drawn rather than left to the browser: the
+   select and its list (the language menu's module and marble), the
+   segmented choice, the tooltip, the skeleton of a list that loads, the
+   alert inside a form and the modal dialog. */
+
+@layer components {
+  /* ---------- Select ---------- */
+
+  :where(.desk) .select {
+    position: relative;
+    width: min(100%, 26rem);
+  }
+  :where(.desk) .field .select {
+    width: 100%;
+  }
+  :where(.desk) .select-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    font: 500 15px/1.4 var(--font-sans);
+    letter-spacing: normal;
+    text-transform: none;
+    text-align: left;
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: box-shadow .2s;
+  }
+  :where(.desk) .select-btn > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :where(.desk) .select-btn svg {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    color: var(--ink-2);
+    transition: transform .3s var(--ease);
+  }
+  :where(.desk) .select-btn:focus-visible,
+  :where(.desk) .select[data-open="true"] .select-btn {
+    outline: 0;
+    box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 4px var(--tint);
+  }
+  :where(.desk) .select[data-open="true"] .select-btn svg {
+    transform: rotate(180deg);
+  }
+  :where(.desk) .select-list {
+    position: absolute;
+    inset: calc(100% + 6px) 0 auto;
+    z-index: 60;
+    display: grid;
+    gap: 2px;
+    max-height: 280px;
+    padding: 6px;
+    overflow: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgb(17 17 16 / .06), 0 12px 32px -12px var(--shadow-color);
+    outline: 0;
+    transform-origin: top;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px) scale(.98);
+    transition: opacity .16s var(--ease), transform .26s var(--ease), visibility 0s .26s;
+  }
+  :where(.desk) .select[data-open="true"] .select-list {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity .16s var(--ease), transform .26s var(--ease);
+  }
+  :where(.desk) .select-list li {
+    display: grid;
+    grid-template-columns: 10px 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font: 500 14.5px/1.3 var(--font-sans);
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  /* An empty ring for each option, the marble for the chosen one. */
+  :where(.desk) .select-list li::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 2px var(--line);
+  }
+  :where(.desk) .select-list li[data-active="true"] {
+    background: var(--bg-2);
+    color: var(--ink);
+  }
+  :where(.desk) .select-list li[aria-selected="true"] {
+    color: var(--ink);
+  }
+  :where(.desk) .select-list li[aria-selected="true"]::before {
+    background: var(--accent);
+    box-shadow: none;
+  }
+
+  /* ---------- Segmented choice ---------- */
+
+  :where(.desk) .segmented {
+    display: inline-flex;
+    justify-self: start;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--bg-2);
+  }
+  :where(.desk) .segmented button {
+    min-width: 0;
+    height: 36px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--ink-2);
+    font: 600 14px/1 var(--font-sans);
+    transition: background-color .2s var(--ease), color .2s var(--ease), box-shadow .2s;
+  }
+  :where(.desk) .segmented button:hover {
+    color: var(--ink);
+  }
+  :where(.desk) .segmented button[aria-checked="true"] {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgb(17 17 16 / .08), 0 0 0 1px var(--line);
+  }
+  :where(.desk) .segmented button:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+  }
+
+  /* ---------- Tooltip ---------- */
+
+  :where(.desk) .tip {
+    position: relative;
+    display: inline-flex;
+  }
+  :where(.desk) .tip-bubble {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    z-index: 70;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--bg);
+    font: 600 12px/1.2 var(--font-sans);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 3px);
+    transition: opacity .14s var(--ease), transform .2s var(--ease);
+  }
+  /* It waits a moment on hover, so passing over a row does not flash it. */
+  :where(.desk) .tip:hover .tip-bubble {
+    transition-delay: .35s;
+  }
+  :where(.desk) .tip:is(:hover, :has(:focus-visible)):not([data-dismissed="true"]) .tip-bubble {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* ---------- Skeleton ---------- */
+
+  :where(.desk) .skeleton {
+    display: grid;
+    gap: 14px;
+    padding: 22px 0;
+    animation: skeleton-show .2s .15s both;
+  }
+  :where(.desk) .skeleton-line {
+    height: 14px;
+    border-radius: 7px;
+    background: linear-gradient(90deg, var(--bg-2) 30%, var(--tint) 50%, var(--bg-2) 70%) 0 0 / 300% 100%;
+    animation: skeleton-sheen 1.4s linear infinite;
+  }
+  :where(.desk) .skeleton-line:nth-child(3n) { width: 72%; }
+  :where(.desk) .skeleton-line:nth-child(3n + 1) { width: 88%; }
+  @keyframes skeleton-show {
+    from { opacity: 0; }
+  }
+  @keyframes skeleton-sheen {
+    from { background-position: 100% 0; }
+    to { background-position: 0 0; }
+  }
+
+  /* ---------- Alert ---------- */
+
+  :where(.desk) .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  :where(.desk) .alert:empty {
+    display: none;
+  }
+  :where(.desk) .alert > span {
+    display: inline-flex;
+    margin-top: 1px;
+  }
+  :where(.desk) .alert svg {
+    width: 16px;
+    height: 16px;
+  }
+  :where(.desk) .alert[data-tone="info"] {
+    background: var(--bg-2);
+    color: var(--ink-2);
+  }
+  :where(.desk) .alert[data-tone="error"] {
+    background: color-mix(in oklab, var(--accent) 9%, transparent);
+    color: var(--accent-ink);
+  }
+  :where(.desk) .alert[data-tone="success"] {
+    background: color-mix(in oklab, var(--ok) 10%, transparent);
+    color: var(--ok);
+  }
+
+  /* ---------- Tabs ---------- */
+
+  :where(.desk) .tabs {
+    display: flex;
+    gap: 28px;
+    margin: -8px 0 24px;
+    border-bottom: 1px solid var(--line);
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+  :where(.desk) .tabs a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 0 14px;
+    font: 700 14.5px/1 var(--font-display);
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--ink-2);
+    transition: color .2s;
+  }
+  :where(.desk) .tabs a:hover,
+  :where(.desk) .tabs a[aria-current="page"] {
+    color: var(--ink);
+  }
+  :where(.desk) .tabs a[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--ink);
+  }
+  :where(.desk) .tabs small.hidden {
+    display: none;
+  }
+  :where(.desk) .tabs small {
+    padding: 4px 7px;
+    border-radius: 999px;
+    background: var(--bg-2);
+    font: 500 11px/1 var(--font-mono);
+    color: var(--ink-2);
+  }
+
+  :where(.desk) .tabs a:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* ---------- Modal dialog ---------- */
+
+  :where(.desk) .modal {
+    width: min(520px, calc(100vw - 24px));
+    max-height: calc(100dvh - 48px);
+    margin: auto;
+    padding: 0;
+    /* A date picker opened inside it may hang past its edge. */
+    overflow: visible;
+    border: 0;
+    border-radius: 22px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--line), 0 30px 60px -30px var(--shadow-color);
+  }
+  :where(.desk) .modal[open] {
+    animation: modal-rise .35s var(--ease);
+  }
+  :where(.desk) .modal::backdrop {
+    background: rgb(13 13 12 / .42);
+    animation: modal-fade .3s var(--ease);
+  }
+  :where(.desk) .modal-box > header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 22px 22px 16px;
+  }
+  :where(.desk) .modal-box > header div {
+    flex: 1;
+  }
+  :where(.desk) .modal h2 {
+    font: 700 22px/1.2 var(--font-display);
+    letter-spacing: -.02em;
+  }
+  :where(.desk) .modal-box > header p {
+    margin-top: 6px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  /* Its own layout, also when opened from inside a card (whose forms
+     line up to the start): two classes outweigh `.card form`. */
+  :where(.desk) .modal-box .modal-form {
+    display: grid;
+    justify-items: stretch;
+    gap: 16px;
+    padding: 0 22px 22px;
+  }
+  :where(.desk) .modal-form .field {
+    display: grid;
+    gap: 6px;
+  }
+  :where(.desk) .modal-form :is(label, .field-label) {
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  :where(.desk) .modal-form input:not([type="radio"], [type="checkbox"]) {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    font: 500 15px/1.4 var(--font-sans);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  :where(.desk) .modal-form input:focus {
+    outline: 0;
+    box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 4px var(--tint);
+  }
+  :where(.desk) .modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin: 4px -22px -22px;
+    padding: 16px 22px;
+    border-top: 1px solid var(--line);
+  }
+  @keyframes modal-rise {
+    from { opacity: 0; transform: translateY(14px) scale(.98); }
+  }
+  @keyframes modal-fade {
+    from { opacity: 0; }
+  }
+
+  /* ---------- Checkbox ---------- */
+
+  /* Native underneath; the home page has a `.check` of its own, hence the longer name. */
+  :where(.desk) input.checkbox {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    border-radius: 5px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--line);
+    cursor: pointer;
+    transition: background .15s, box-shadow .15s;
+  }
+  :where(.desk) input.checkbox:hover {
+    box-shadow: inset 0 0 0 1.5px var(--ink-2);
+  }
+  :where(.desk) input.checkbox::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    background: var(--bg);
+    transform: scale(0);
+    transition: transform .15s var(--ease);
+  }
+  :where(.desk) input.checkbox:checked::before {
+    clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 22%, 86% 8%, 37% 70%);
+    transform: scale(1);
+  }
+  :where(.desk) input.checkbox:indeterminate::before {
+    height: 2px;
+    border-radius: 2px;
+    transform: scale(1);
+  }
+  :where(.desk) input.checkbox:is(:checked, :indeterminate) {
+    background: var(--ink);
+    box-shadow: none;
+  }
+  :where(.desk) input.checkbox:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+  :where(.desk) .pick {
+    width: 1%;
+    padding-inline-end: 0;
+  }
+
+  /* ---------- Selection bar ---------- */
+
+  /* Takes the toolbar's place while rows are ticked. */
+  :where(.desk) .selection-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    font: 600 13px/1 var(--font-sans);
+  }
+  :where(.desk) .selection-bar .count {
+    margin-inline-end: auto;
+  }
+  :where(.desk) .toolbar:has(.selection-bar) > :not(.selection-bar) {
+    display: none;
+  }
+  /* Nothing to filter while there is nothing at all. */
+  :where(.desk) .table-card:has(.empty-state) .toolbar {
+    display: none;
+  }
+
+  /* An outlined button whose action takes something away. */
+  :where(.desk) .btn-line.danger {
+    color: var(--accent-ink);
+  }
+  /* The button that confirms it, filled. */
+  :where(.desk) .btn.danger:not(.btn-line) {
+    background: var(--accent-ink);
+    color: var(--bg);
+  }
+  :where(.desk) .btn.danger:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  /* ---------- Confirmation ---------- */
+
+  /* What must be typed before a deletion for good, set apart. */
+  :where(.desk) .modal-form .confirm-expected {
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--tint);
+    color: var(--ink);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+
+  /* ---------- Archive and trash ---------- */
+
+  /* Above a list's trash: how long it keeps things, and the button that empties it. */
+  :where(.desk) .toolbar.trash-bar {
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+  }
+  :where(.desk) .trash-bar .hint {
+    margin: 0;
+  }
+  /* Above an editor: where the piece stands, and the way back. */
+  :where(.desk) .shelf-notice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  :where(.desk) .shelf-notice .alert {
+    flex: 1;
+  }
+
+  /* ---------- Pagination ---------- */
+
+  :where(.desk) .pagination {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  :where(.desk) .pagination.hidden {
+    display: none;
+  }
+  :where(.desk) .pagination button {
+    display: inline-grid;
+    place-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    font: 500 12px/1 var(--font-mono);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  :where(.desk) .pagination button:hover:not(:disabled) {
+    background: var(--tint);
+    color: var(--ink);
+  }
+  :where(.desk) .pagination button[aria-current="page"] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  :where(.desk) .pagination button:disabled {
+    opacity: .35;
+    cursor: default;
+  }
+  :where(.desk) .pagination button:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+  :where(.desk) .pagination svg {
+    width: 16px;
+    height: 16px;
+  }
+  :where(.desk) .pagination .gap {
+    min-width: 20px;
+    text-align: center;
+    color: var(--ink-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.desk) :is(.select-list, .tip-bubble, .segmented button, .tabs a, input.checkbox, input.checkbox::before, .pagination button) {
+      transition: none;
+    }
+    :where(.desk) :is(.modal[open], .modal::backdrop, .skeleton-line) {
+      animation: none;
+    }
+  }
+}

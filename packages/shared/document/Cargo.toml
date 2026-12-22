@@ -1,0 +1,27 @@
+[package]
+name = "sk_document"
+description = "Rich text as a typed, versioned document of blocks, shared by every context that publishes writing; compiles for the browser too"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[features]
+# Reads Markdown into a document (imports only: the server and the CLI).
+markdown = ["dep:pulldown-cmark"]
+
+[dependencies]
+sk_kernel.workspace = true
+
+pulldown-cmark = { workspace = true, optional = true }
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+uuid.workspace = true
+
+[lints]
+workspace = true

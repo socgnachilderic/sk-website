@@ -1,0 +1,170 @@
+[package]
+name = "sk-web"
+description = "Website: Leptos server-side rendering with hydration"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "sk-web"
+path = "src/main.rs"
+required-features = ["ssr"]
+
+[dependencies]
+leptos.workspace = true
+leptos_i18n.workspace = true
+leptos_icons.workspace = true
+leptos-use.workspace = true
+icondata_core.workspace = true
+icondata_lu.workspace = true
+leptos_meta.workspace = true
+leptos_router.workspace = true
+serde.workspace = true
+sk_document.workspace = true
+sk_kernel.workspace = true
+uuid.workspace = true
+
+# Browser only
+console_error_panic_hook = { workspace = true, optional = true }
+js-sys = { workspace = true, optional = true }
+wasm-bindgen = { workspace = true, optional = true }
+wasm-bindgen-futures = { workspace = true, optional = true }
+web-sys = { workspace = true, optional = true, features = [
+    "Document",
+    "DomRect",
+    "HtmlElement",
+    "HtmlDocument",
+    "HtmlTextAreaElement",
+    "InputEvent",
+    "IntersectionObserver",
+    "IntersectionObserverEntry",
+    "IntersectionObserverInit",
+    "MediaQueryList",
+    "KeyboardEvent",
+    "Navigator",
+    "Node",
+    "NodeList",
+    "Range",
+    "Selection",
+    "Storage",
+    "SvgGeometryElement",
+    "SvgPoint",
+    "UrlSearchParams",
+    "VisibilityState",
+] }
+unicode-normalization.workspace = true
+
+# Server only
+anyhow = { workspace = true, optional = true }
+audience_application = { workspace = true, optional = true }
+audience_infrastructure = { workspace = true, optional = true }
+blog_application = { workspace = true, optional = true }
+blog_infrastructure = { workspace = true, optional = true }
+axum = { workspace = true, optional = true }
+base64 = { workspace = true, optional = true }
+dotenvy = { workspace = true, optional = true }
+chrono = { workspace = true, optional = true }
+geography_application = { workspace = true, optional = true }
+geography_infrastructure = { workspace = true, optional = true }
+identity_application = { workspace = true, optional = true }
+identity_domain = { workspace = true, optional = true }
+identity_infrastructure = { workspace = true, optional = true }
+leptos_axum = { workspace = true, optional = true }
+portfolio_application = { workspace = true, optional = true }
+portfolio_domain = { workspace = true, optional = true }
+portfolio_infrastructure = { workspace = true, optional = true }
+resume_application = { workspace = true, optional = true }
+resume_domain = { workspace = true, optional = true }
+resume_infrastructure = { workspace = true, optional = true }
+thiserror = { workspace = true, optional = true }
+site_application = { workspace = true, optional = true }
+site_infrastructure = { workspace = true, optional = true }
+sk_search = { workspace = true, optional = true }
+sk_audit = { workspace = true, optional = true }
+sk_media = { workspace = true, optional = true, features = ["s3"] }
+sk_pdf = { workspace = true, optional = true }
+moka = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+sqlx = { workspace = true, optional = true }
+syntect = { workspace = true, optional = true }
+sha2 = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true, features = ["signal", "time"] }
+tower-http = { workspace = true, optional = true }
+tracing = { workspace = true, optional = true }
+tracing-subscriber = { workspace = true, optional = true }
+
+[build-dependencies]
+leptos_i18n_build.workspace = true
+
+[features]
+hydrate = [
+    "leptos/hydrate",
+    "leptos_i18n/hydrate",
+    "leptos_i18n_build/hydrate",
+    "dep:console_error_panic_hook",
+    "dep:js-sys",
+    "dep:serde_json",
+    "dep:wasm-bindgen",
+    "dep:wasm-bindgen-futures",
+    "dep:web-sys",
+    "uuid/js",
+]
+ssr = [
+    "leptos/ssr",
+    "leptos_i18n/axum",
+    "leptos_i18n_build/ssr",
+    "leptos_meta/ssr",
+    "leptos_router/ssr",
+    "leptos-use/ssr",
+    "dep:anyhow",
+    "dep:audience_application",
+    "dep:audience_infrastructure",
+    "dep:blog_application",
+    "dep:blog_infrastructure",
+    "dep:axum",
+    "dep:base64",
+    "dep:sha2",
+    "dep:dotenvy",
+    "dep:chrono",
+    "dep:geography_application",
+    "dep:geography_infrastructure",
+    "dep:identity_application",
+    "dep:identity_domain",
+    "dep:identity_infrastructure",
+    "dep:portfolio_application",
+    "dep:portfolio_domain",
+    "dep:portfolio_infrastructure",
+    "dep:leptos_axum",
+    "dep:resume_application",
+    "dep:resume_domain",
+    "dep:resume_infrastructure",
+    "dep:site_application",
+    "dep:thiserror",
+    "dep:site_infrastructure",
+    "dep:sk_search",
+    "dep:sk_audit",
+    "dep:sk_media",
+    "dep:sk_pdf",
+    "dep:moka",
+    "dep:serde_json",
+    "dep:syntect",
+    "dep:sqlx",
+    "dep:tokio",
+    "dep:tower-http",
+    "dep:tracing",
+    "dep:tracing-subscriber",
+]
+
+[dev-dependencies]
+sk_document = { workspace = true, features = ["markdown"] }
+serde_json.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true
