@@ -1,8 +1,6 @@
 //! The editor saves by itself: shortly after the owner stops typing, the
 //! draft is saved as it stands. Readers keep what was published.
 
-use std::time::Duration;
-
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 
@@ -11,21 +9,7 @@ use crate::features::document::editor::Editing;
 use crate::i18n::Locale;
 use crate::shared::error::{AppError, Refusal};
 use crate::shared::i18n::Moment;
-
-/// How long the editor waits after the last change before saving.
-const QUIET: Duration = Duration::from_millis(900);
-
-/// Where saving stands.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) enum Saving {
-    /// Nothing changed since the editor opened.
-    Idle,
-    /// A change waits to be saved, or is being saved.
-    Pending,
-    Saved(Moment),
-    /// Why the last save failed.
-    Failed(AppError),
-}
+use crate::shared::saving::{Quiet, Saving};
 
 /// One language of an article being written.
 #[derive(Debug, Clone, Copy)]
@@ -41,7 +25,7 @@ pub(super) struct Version {
     /// The text's blocks, kept aside: the version stays small to copy.
     editing: StoredValue<Editing>,
     pub(super) status: RwSignal<Saving>,
-    generation: StoredValue<u32>,
+    quiet: Quiet,
 }
 
 impl Version {
@@ -62,14 +46,14 @@ impl Version {
             standing: RwSignal::new(standing),
             saved: RwSignal::new(saved),
             editing: StoredValue::new(editing),
-            status: RwSignal::new(Saving::Idle),
-            generation: StoredValue::new(0),
+            status: RwSignal::new(Saving::Clean),
+            quiet: Quiet::new(),
         }
     }
 
     /// Saves the draft as it stands; answers whether it was saved.
     pub(super) async fn save(self) -> bool {
-        self.generation.update_value(|generation| *generation += 1);
+        self.quiet.cancel();
         self.status.set(Saving::Pending);
         let body = match self.editing().document() {
             Ok(body) => body,
@@ -110,36 +94,20 @@ impl Version {
 
     /// Whether a change waits to be saved.
     pub(super) fn dirty(self) -> bool {
-        matches!(
-            self.status.get_untracked(),
-            Saving::Pending | Saving::Failed(_)
-        )
+        self.status.with_untracked(Saving::unsaved)
     }
 }
 
 /// Saves `version` once it has been left alone for a moment.
 pub(super) fn autosave(version: Version) {
-    Effect::new(move |opened: Option<()>| {
+    let watch = move || {
         version.title.track();
         version.summary.track();
         version.editing().edits.track();
-        if opened.is_none() {
-            return;
-        }
-        version
-            .generation
-            .update_value(|generation| *generation += 1);
-        let mine = version.generation.get_value();
-        version.status.set(Saving::Pending);
-        set_timeout(
-            move || {
-                if version.generation.get_value() == mine {
-                    spawn_local(async move {
-                        version.save().await;
-                    });
-                }
-            },
-            QUIET,
-        );
+    };
+    version.quiet.save_after(watch, version.status, move || {
+        spawn_local(async move {
+            version.save().await;
+        });
     });
 }

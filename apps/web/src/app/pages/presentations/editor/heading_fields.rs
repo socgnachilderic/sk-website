@@ -1,10 +1,10 @@
 use leptos::prelude::*;
 
 use super::Draft;
-use super::autosave::Saving;
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::components::Segmented;
 use crate::shared::hydration::use_hydrated;
+use crate::shared::saving::Saving;
 
 /// The title, written straight in the page's heading, and under it the
 /// recruiter's language and where saving stands. Both fields belong to
@@ -48,18 +48,20 @@ fn SaveStatus(saving: RwSignal<Saving>) -> impl IntoView {
         <span
             class="saved"
             class:busy=move || saving.get() == Saving::Pending
-            class:failed=move || saving.get() == Saving::Failed
+            class:failed=move || matches!(saving.get(), Saving::Failed(_))
             role="status"
         >
             <i aria-hidden="true"></i>
             <span>
                 {move || match saving.get() {
-                    Saving::Idle => t_string!(i18n, presentations.autosave_idle).to_owned(),
+                    Saving::Clean | Saving::Changed => {
+                        t_string!(i18n, presentations.autosave_idle).to_owned()
+                    }
                     Saving::Pending => t_string!(i18n, presentations.saving).to_owned(),
                     Saving::Saved(at) => {
                         td_string!(i18n.get_locale(), presentations.saved_at, time = at.shown(hydrated.get()).time()).to_string()
                     }
-                    Saving::Failed => t_string!(i18n, presentations.failed).to_owned(),
+                    Saving::Failed(_) => t_string!(i18n, presentations.failed).to_owned(),
                 }}
             </span>
         </span>

@@ -11,18 +11,7 @@ use crate::shared::error::{AppError, Refusal};
 use crate::shared::hydration::use_hydrated;
 use crate::shared::i18n::Moment;
 use crate::shared::leave_guard::{LeaveConfirm, LeaveGuard};
-
-/// Where saving stands.
-#[derive(Debug, Clone, PartialEq, Eq)]
-enum Saving {
-    /// Nothing written since it was opened or saved.
-    Clean,
-    /// Changes readers do not have yet.
-    Changed,
-    Pending,
-    Saved(Moment),
-    Failed(AppError),
-}
+use crate::shared::saving::Saving;
 
 /// A tab per language of the case study, each with its own text.
 fn language_tabs(
@@ -119,7 +108,7 @@ pub(super) fn CaseStudyDesk(
 
     let tabs = language_tabs(i18n, slug, language);
     let page = slug.with_value(|slug| Detail::CaseStudy.path(language, slug));
-    let changed = move || matches!(status.get(), Saving::Changed | Saving::Failed(_));
+    let changed = move || status.with(Saving::unsaved);
     // Another language, the list or any page of the site: asked first.
     let guard = LeaveGuard::new(Signal::derive(changed));
 

@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 
-use super::autosave::{Saving, Version, autosave};
+use super::autosave::{Version, autosave};
 use super::filing::Filing;
 use super::publish_bar::PublishBar;
 use crate::app::routes::{Detail, Page};
@@ -9,6 +9,7 @@ use crate::features::document::editor::{BlockEditor, Editing};
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::components::{Tab, Tabs};
 use crate::shared::error::AppError;
+use crate::shared::saving::Saving;
 
 /// A field of plain text written in place: the title or the summary.
 #[component]
@@ -216,7 +217,7 @@ fn SaveStatus(version: Version) -> impl IntoView {
     let text = move || {
         let locale = i18n.get_locale();
         match version.status.get() {
-            Saving::Idle => String::new(),
+            Saving::Clean | Saving::Changed => String::new(),
             Saving::Pending => td_string!(locale, writing.saving).to_owned(),
             Saving::Saved(at) => {
                 td_string!(locale, writing.saved, time = at.local().time()).to_string()
