@@ -1,31 +1,23 @@
 use leptos::prelude::*;
 
 use crate::app::routes::Detail;
-use crate::features::invitations::{MyInvitationView, fetch_my_invitations};
+use crate::features::invitations::MyInvitationView;
 use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::components::Card;
 
 /// What a recruiter was invited to read, on their account page.
 #[component]
-pub(crate) fn MyPresentations() -> impl IntoView {
+pub(super) fn MyPresentations(invitations: Vec<MyInvitationView>) -> impl IntoView {
     let i18n = use_i18n();
-    let invitations = Resource::new(|| (), |()| fetch_my_invitations());
 
-    view! {
-        <Transition>
-            {move || Suspend::new(async move {
-                let found = invitations.await.unwrap_or_default();
-                (!found.is_empty()).then(|| view! {
-                    <Card heading=|locale| td_string!(locale, account.my_presentations)>
-                        <p class="hint">{move || t_string!(i18n, account.my_presentations_body)}</p>
-                        <ul class="my-presentations">
-                            {found.into_iter().map(|invitation| view! { <MyPresentation invitation /> }).collect_view()}
-                        </ul>
-                    </Card>
-                })
-            })}
-        </Transition>
-    }
+    (!invitations.is_empty()).then(|| view! {
+        <Card heading=|locale| td_string!(locale, account.my_presentations)>
+            <p class="hint">{move || t_string!(i18n, account.my_presentations_body)}</p>
+            <ul class="my-presentations">
+                {invitations.into_iter().map(|invitation| view! { <MyPresentation invitation /> }).collect_view()}
+            </ul>
+        </Card>
+    })
 }
 
 #[component]
