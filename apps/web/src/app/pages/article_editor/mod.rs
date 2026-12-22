@@ -17,7 +17,7 @@ use self::desk::ArticleDesk;
 use self::shelf_notice::ShelfNotice;
 use crate::app::layout::{Section, Workshop};
 use crate::app::routes::Page;
-use crate::features::blog::fetch_article_editor;
+use crate::features::blog::{fetch_article_editor, list_owner_topics};
 use crate::features::shelf::ShelfPlace;
 use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::components::PageHead;
@@ -37,6 +37,7 @@ pub(crate) fn ArticleEditorPage() -> impl IntoView {
         },
         |(id, _)| fetch_article_editor(id),
     );
+    let topics = Resource::new(|| (), |()| list_owner_topics());
     let leaf = RwSignal::new(String::new());
     let changed = Callback::new(move |()| editor.refetch());
 
@@ -50,6 +51,7 @@ pub(crate) fn ArticleEditorPage() -> impl IntoView {
             <Transition>
                 {move || Suspend::new(async move {
                     let language = query.read_untracked().get("language").and_then(|code| code.parse().ok());
+                    let topics = topics.await;
                     let view = match editor.await {
                         Ok(Some(article)) if article.place == ShelfPlace::Trashed => {
                             let title = article.versions.first().map(|version| version.title.clone()).unwrap_or_default();
@@ -64,7 +66,7 @@ pub(crate) fn ArticleEditorPage() -> impl IntoView {
                         }
                         Ok(Some(article)) => view! {
                             <ShelfNotice id=article.id.clone() place=article.place changed />
-                            <ArticleDesk article language leaf />
+                            <ArticleDesk article topics language leaf />
                         }
                             .into_any(),
                         Ok(None) => view! {

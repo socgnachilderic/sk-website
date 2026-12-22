@@ -3,9 +3,10 @@ use leptos::task::spawn_local;
 use leptos_icons::Icon;
 
 use crate::app::routes::Page;
-use crate::features::blog::{OwnerTopicView, feature_article, file_article, list_owner_topics};
+use crate::features::blog::{OwnerTopicView, feature_article, file_article};
 use crate::i18n::{t_string, td_string, use_i18n};
-use crate::shared::components::{Checkbox, Drawer, Skeleton, Toaster};
+use crate::shared::components::{Checkbox, Drawer, Toaster};
+use crate::shared::error::AppError;
 use crate::shared::hydration::use_hydrated;
 
 /// How the article is filed, the same in every language: its topics and
@@ -17,6 +18,9 @@ pub(super) fn Filing(
     /// The slugs of its topics, in its order.
     topics: Vec<String>,
     featured: bool,
+    /// Every topic, in the owner's order. Read by the page with the article:
+    /// a resource waited for here, below the page's own, broke hydration.
+    known: Result<Vec<OwnerTopicView>, AppError>,
 ) -> impl IntoView {
     let i18n = use_i18n();
     let hydrated = use_hydrated();
@@ -24,7 +28,16 @@ pub(super) fn Filing(
     let chosen = RwSignal::new(topics);
     let featured = RwSignal::new(featured);
     let id = StoredValue::new(id);
-    let known = Resource::new(|| (), |()| list_owner_topics());
+    let choices = match known {
+        Ok(topics) if !topics.is_empty() => view! { <TopicChoices id topics chosen /> }.into_any(),
+        Ok(_) => {
+            view! { <p class="hint">{move || t_string!(i18n, filing.no_topics)}</p> }.into_any()
+        }
+        Err(_) => view! {
+            <p class="hint" role="alert">{move || t_string!(i18n, writing.unavailable)}</p>
+        }
+        .into_any(),
+    };
 
     view! {
         <button
@@ -46,20 +59,7 @@ pub(super) fn Filing(
         >
             <fieldset class="filing-group">
                 <legend>{move || t_string!(i18n, filing.topics_label)}</legend>
-                <Transition fallback=move || view! { <Skeleton label=move || t_string!(i18n, admin.loading).to_owned() /> }>
-                    {move || Suspend::new(async move {
-                        match known.await {
-                            Ok(topics) if !topics.is_empty() => {
-                                view! { <TopicChoices id topics chosen /> }.into_any()
-                            }
-                            Ok(_) => view! { <p class="hint">{move || t_string!(i18n, filing.no_topics)}</p> }.into_any(),
-                            Err(_) => view! {
-                                <p class="hint" role="alert">{move || t_string!(i18n, writing.unavailable)}</p>
-                            }
-                            .into_any(),
-                        }
-                    })}
-                </Transition>
+                {choices}
                 <a class="more-link" href=move || Page::AdminTopics.path(i18n.get_locale())>
                     {move || t_string!(i18n, filing.manage_topics)}
                 </a>

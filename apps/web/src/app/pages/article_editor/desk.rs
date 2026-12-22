@@ -4,10 +4,11 @@ use super::autosave::{Saving, Version, autosave};
 use super::filing::Filing;
 use super::publish_bar::PublishBar;
 use crate::app::routes::{Detail, Page};
-use crate::features::blog::{ArticleEditorView, Standing, VersionView};
+use crate::features::blog::{ArticleEditorView, OwnerTopicView, Standing, VersionView};
 use crate::features::document::editor::{BlockEditor, Editing};
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::components::{Tab, Tabs};
+use crate::shared::error::AppError;
 
 /// A field of plain text written in place: the title or the summary.
 #[component]
@@ -124,6 +125,8 @@ fn language_tabs(
 #[component]
 pub(super) fn ArticleDesk(
     article: ArticleEditorView,
+    /// Every topic an article may be filed under.
+    topics: Result<Vec<OwnerTopicView>, AppError>,
     /// The language asked by the address; the first told one otherwise.
     language: Option<Locale>,
     /// The end of the breadcrumb.
@@ -164,7 +167,7 @@ pub(super) fn ArticleDesk(
         <header class="page-head article-editor-head">
             <Tabs label=move || t_string!(i18n, writing.languages).to_owned() tabs />
             <div class="article-editor-actions">
-                <Filing id=article.id.clone() topics=article.topics.clone() featured=article.featured />
+                <Filing id=article.id.clone() topics=article.topics.clone() featured=article.featured known=topics />
                 <PublishBar version published=opened.published />
             </div>
         </header>
