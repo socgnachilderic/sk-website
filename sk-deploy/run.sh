@@ -9,8 +9,18 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 echo "Pulling the images..."
 docker compose pull --ignore-buildable
 
+# Compose stops the site before it waits for what the new one needs: what can
+# fail comes first, so that a failure leaves the site in place running. An
+# older image does not undo a migration, hence the backup.
+echo "Backing up..."
+docker compose build --quiet backup
+docker compose run --rm backup backup.sh
+
+echo "Applying the migrations..."
+docker compose run --rm migrate
+
 echo "Starting..."
-docker compose up --detach --build --remove-orphans
+docker compose up --detach --remove-orphans
 
 echo "Waiting for the site..."
 for _ in {1..30}; do

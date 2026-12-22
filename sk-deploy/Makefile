@@ -13,7 +13,7 @@ help:
 	@echo
 	@echo "  make init                  Create .env and draw its secrets"
 	@echo "  make doctor                Check the server and the settings"
-	@echo "  make start                 Start, or update to the latest published image"
+	@echo "  make start                 Start, or back up and update to the latest image"
 	@echo "  make stop                  Stop everything (the data stays)"
 	@echo "  make restart               Stop, then start"
 	@echo
@@ -24,7 +24,7 @@ help:
 	@echo "  make seed                  Register the accounts of sk-config.yaml"
 	@echo "  make import                Import content/ (quotes, reading, posts, résumé, portfolio, articles)"
 	@echo
-	@echo "  make backup                Send a backup off site now (one leaves every night)"
+	@echo "  make backup                Send a backup off site now (one leaves every night and before each update)"
 	@echo "  make backups               List the backups kept off site"
 	@echo "  make restore [FILE=name]   Replace the data with a backup, the latest by default"
 

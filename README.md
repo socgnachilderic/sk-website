@@ -120,12 +120,14 @@ sur `main` est ce qui tourne. Chaque push sur `main` lance deux étapes :
 - **intégration** (`.github/workflows/ci.yml`) : lints, tests, tests
   PostgreSQL, contrôle du dossier `sk-deploy` ;
 - **livraison** (`.github/workflows/delivery.yml`), si tout est vert : l'image
-  `ghcr.io/socgnachilderic/sk-website:latest` et la release GitHub `latest`,
-  qui porte `sk-deploy.tar.gz`. Les deux sont remplacées à chaque fois ; seules
-  les trois images précédentes restent, pour revenir en arrière.
+  `ghcr.io/socgnachilderic/sk-website` est publiée sous `latest` et sous son
+  commit (`sha-0123456789ab`). Seules les trois images précédentes restent,
+  pour revenir en arrière.
 
 Le déploiement automatique (Dokploy) viendra ensuite. En attendant, une
-commande sur le serveur met le site à jour : `make start`.
+commande sur le serveur met le site à jour : `make start` (précédée de
+`git pull` si `sk-deploy` a changé). Elle envoie d'abord une sauvegarde ; si
+celle-ci échoue, la mise à jour s'arrête et le site en place continue.
 
 Mise en place, une seule fois :
 
@@ -136,8 +138,8 @@ Mise en place, une seule fois :
 3. Sur le serveur :
 
    ```bash
-   curl -LO https://github.com/socgnachilderic/sk-website/releases/latest/download/sk-deploy.tar.gz
-   tar -xzf sk-deploy.tar.gz && cd sk-deploy
+   git clone --depth 1 https://github.com/socgnachilderic/sk-website.git
+   cd sk-website/sk-deploy
    make init     # crée .env et tire les mots de passe au hasard
    nano .env     # domaine, hébergeur, stockage S3 des sauvegardes, e-mails
    make doctor   # vérifie ce qui manque
@@ -149,19 +151,20 @@ Mise en place, une seule fois :
    (format de `content-example/`) puis `make import` importe citations, carnet
    de lecture, publications, CV, études de cas et articles.
 
-Pour prendre une nouvelle version de `sk-deploy`, extraire l'archive par-dessus
-le dossier : `.env`, `sk-config.yaml` et `content/` n'y sont pas, ils restent.
+`.env`, `sk-config.yaml` et `content/` sont ignorés par Git : un `git pull` n'y
+touche jamais.
 
 Caddy obtient le certificat HTTPS. Sur un serveur qui a déjà son proxy (celui
 de Dokploy, par exemple), vider `COMPOSE_PROFILES` dans `.env` : Caddy ne
 démarre pas et le site répond sur `127.0.0.1:SITE_PORT`.
 
-Revenir en arrière : donner à `WEB_IMAGE`, dans `.env`, l'empreinte d'une image
-précédente (`ghcr.io/socgnachilderic/sk-website@sha256:…`, lue sur la page du
-paquet ou par `make version`), puis `make start`. Les migrations déjà
-appliquées ne sont pas défaites.
+Revenir en arrière : dans `.env`, donner à `WEB_IMAGE` le commit d'une image
+précédente (`ghcr.io/socgnachilderic/sk-website:sha-0123456789ab`), puis
+`make start`. Les migrations déjà appliquées ne sont pas défaites : si l'ancienne
+image ne s'en accommode pas, `make restore FILE=<nom>.dump` remet la sauvegarde
+prise juste avant la mise à jour.
 
-Sauvegardes : chaque nuit à 2 h 30 UTC, un export de la base part sur le
+Sauvegardes : chaque nuit à 2 h 30 UTC et avant chaque mise à jour, un export de la base part sur le
 stockage S3, qui garde 30 jours d'historique, avec les images qui n'y sont pas
 encore (nommées d'après leur contenu, elles ne changent jamais).
 `make backup` en envoie une tout de suite, `make backups` les liste,

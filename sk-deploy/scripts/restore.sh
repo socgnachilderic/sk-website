@@ -11,5 +11,5 @@ read -rp "This replaces the current data with ${1:-the latest backup}. Type 'res
 docker compose stop web
 docker compose exec backup restore.sh "$@"
 # A backup older than the image needs the migrations written since.
-docker compose run --rm migrate
+docker compose run --rm --no-deps migrate
 docker compose start web

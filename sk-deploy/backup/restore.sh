@@ -3,6 +3,7 @@
 # by default. Objects are dropped and recreated: stop the web service first.
 # The images copied off site go back to the media store.
 set -eu
+set -o pipefail
 
 source="offsite:${BACKUP_BUCKET}/sk-website"
 name="${1:-$(rclone lsf "$source" | sort | tail -n 1)}"

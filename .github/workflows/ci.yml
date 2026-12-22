@@ -77,6 +77,6 @@ jobs:
     needs: [quality, tests, bundle]
     if: github.ref == 'refs/heads/main'
     permissions:
-      contents: write
+      contents: read
       packages: write
     uses: ./.github/workflows/delivery.yml
