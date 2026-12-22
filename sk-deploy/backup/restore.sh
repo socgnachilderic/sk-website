@@ -3,6 +3,8 @@
 # by default. Objects are dropped and recreated: stop the web service first.
 # The images copied off site go back to the media store.
 set -eu
+# The image's shell is BusyBox, which knows it.
+# shellcheck disable=SC3040
 set -o pipefail
 
 source="offsite:${BACKUP_BUCKET}/sk-website"
