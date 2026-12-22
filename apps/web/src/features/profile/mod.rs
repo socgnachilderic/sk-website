@@ -3,6 +3,7 @@
 mod api;
 mod model;
 
+use crate::shared::error::AppError;
 use leptos::prelude::*;
 
 pub(crate) use api::fetch_owner_identity;
@@ -10,7 +11,7 @@ pub(crate) use model::OwnerIdentity;
 
 /// The owner's identity, read once per page load and shared by the header,
 /// the footer and the pages.
-pub(crate) type OwnerResource = OnceResource<Result<Option<OwnerIdentity>, ServerFnError>>;
+pub(crate) type OwnerResource = OnceResource<Result<Option<OwnerIdentity>, AppError>>;
 
 /// Starts reading the owner's identity. The resource is blocking: the server
 /// waits for it before sending the page, so the title and the link previews

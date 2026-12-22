@@ -11,6 +11,7 @@ use leptos::prelude::*;
 use sk_kernel::{Actor, Grant, QueryHandler};
 
 use super::AppState;
+use crate::shared::error::AppError;
 
 /// The session of a signed-in browser.
 pub(crate) const SESSION: &str = "sk_session";
@@ -55,9 +56,9 @@ pub(crate) fn clear(name: &str, secure: bool) -> String {
 /// # Errors
 ///
 /// When the state was not provided, which is a wiring mistake.
-pub(crate) fn app_state() -> Result<AppState, ServerFnError> {
+pub(crate) fn app_state() -> Result<AppState, AppError> {
     use_context::<AppState>()
-        .ok_or_else(|| ServerFnError::new("application state is not configured"))
+        .ok_or_else(|| AppError::failed(&"no application state", "read the application state"))
 }
 
 /// The secret of a cookie of the current request.
@@ -65,7 +66,7 @@ pub(crate) fn app_state() -> Result<AppState, ServerFnError> {
 /// # Errors
 ///
 /// When the request cannot be read.
-pub(crate) async fn cookie(name: &str) -> Result<Option<Secret>, ServerFnError> {
+pub(crate) async fn cookie(name: &str) -> Result<Option<Secret>, AppError> {
     let headers: HeaderMap = leptos_axum::extract().await?;
     Ok(read(&headers, name))
 }
@@ -115,17 +116,10 @@ pub(crate) fn send(cookie: &str) {
 /// # Errors
 ///
 /// When the state was not provided, which is a wiring mistake.
-pub(crate) fn open(issued: &identity_application::IssuedSecret) -> Result<(), ServerFnError> {
+pub(crate) fn open(issued: &identity_application::IssuedSecret) -> Result<(), AppError> {
     let secure = app_state()?.site().is_secure();
     send(&set(SESSION, &issued.secret, issued.expires_at, secure));
     Ok(())
-}
-
-/// Answers `403 Forbidden`: the request lacks the rights it needs.
-pub(crate) fn forbid() {
-    if let Some(response) = use_context::<leptos_axum::ResponseOptions>() {
-        response.set_status(axum::http::StatusCode::FORBIDDEN);
-    }
 }
 
 /// The owner sending the current request, for a private page being read.
@@ -135,18 +129,16 @@ pub(crate) fn forbid() {
 /// # Errors
 ///
 /// When the caller is not the owner, or the session cannot be read.
-pub(crate) async fn owner_or_sign_in(
-    language: crate::i18n::Locale,
-) -> Result<Actor, ServerFnError> {
+pub(crate) async fn owner_or_sign_in(language: crate::i18n::Locale) -> Result<Actor, AppError> {
     use crate::app::routes::Page;
 
     let actor = actor().await?;
     if actor.holds(Grant::Owner) {
         return Ok(actor);
     }
-    forbid();
+    let refused = AppError::forbidden();
     leptos_axum::redirect(&Page::SignIn.path(language));
-    Err(ServerFnError::new("the owner's session is required"))
+    Err(refused)
 }
 
 /// Who sends the current request.
@@ -154,17 +146,14 @@ pub(crate) async fn owner_or_sign_in(
 /// # Errors
 ///
 /// When the session cannot be read from storage.
-pub(crate) async fn actor() -> Result<Actor, ServerFnError> {
+pub(crate) async fn actor() -> Result<Actor, AppError> {
     let state = app_state()?;
     let session = cookie(SESSION).await?;
     state
         .access
         .handle(Authenticate { session })
         .await
-        .map_err(|error| {
-            tracing::error!(?error, "cannot read the session");
-            ServerFnError::new("cannot read the session")
-        })
+        .map_err(|error| AppError::failed(&error, "read the session"))
 }
 
 #[cfg(test)]

@@ -5,12 +5,13 @@ use leptos_icons::Icon;
 use crate::features::blog::{OwnerTopicView, remove_topic};
 use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::components::{Assurance, ConfirmDialog, EmptyState, Skeleton, Toaster, Tooltip};
+use crate::shared::error::AppError;
 use crate::shared::hydration::use_hydrated;
 
 /// The topics in a table, in the order readers' filters show them.
 #[component]
 pub(super) fn TopicTable(
-    topics: Resource<Result<Vec<OwnerTopicView>, ServerFnError>>,
+    topics: Resource<Result<Vec<OwnerTopicView>, AppError>>,
     /// Opens the form, for a topic to rename or (`None`) a new one.
     start: Callback<Option<OwnerTopicView>>,
     /// Called once the topics have changed.

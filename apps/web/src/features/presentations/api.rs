@@ -12,29 +12,18 @@ use super::{EditorView, PresentationLine, PresentationView, SelectionView};
 use crate::features::invitations::SentPresentationView;
 use crate::features::listing::{ListQuery, Listing};
 use crate::i18n::Locale;
+use crate::shared::error::AppError;
 
 /// Maps a refused or failed use case to the answer the browser gets.
 #[cfg(feature = "ssr")]
-fn failure(error: resume_application::ResumeError, doing: &'static str) -> ServerFnError {
+fn failure(error: resume_application::ResumeError, doing: &'static str) -> AppError {
     use resume_application::ResumeError;
 
-    use crate::server::session;
-
     match error {
-        ResumeError::AccessDenied(_) => {
-            session::forbid();
-            ServerFnError::new("only the owner prepares presentations")
-        }
-        ResumeError::Repository(error) => {
-            tracing::error!(?error, "cannot {doing}");
-            ServerFnError::new(format!("cannot {doing}"))
-        }
-        refused => {
-            if let Some(response) = use_context::<leptos_axum::ResponseOptions>() {
-                response.set_status(axum::http::StatusCode::UNPROCESSABLE_ENTITY);
-            }
-            ServerFnError::new(refused.to_string())
-        }
+        ResumeError::AccessDenied(_) => AppError::forbidden(),
+        ResumeError::PresentationNotFound => AppError::not_found(),
+        ResumeError::Repository(error) => AppError::failed(&error, doing),
+        refused => AppError::rule(&refused),
     }
 }
 
@@ -43,7 +32,7 @@ fn failure(error: resume_application::ResumeError, doing: &'static str) -> Serve
 #[server]
 pub(crate) async fn fetch_presentations(
     language: Locale,
-) -> Result<Vec<PresentationView>, ServerFnError> {
+) -> Result<Vec<PresentationView>, AppError> {
     use resume_application::presentation::ListPresentations;
     use sk_kernel::QueryHandler;
 
@@ -68,7 +57,7 @@ pub(crate) async fn fetch_presentations(
 pub(crate) async fn list_presentation_lines(
     language: Locale,
     query: ListQuery,
-) -> Result<Listing<PresentationLine>, ServerFnError> {
+) -> Result<Listing<PresentationLine>, AppError> {
     use sk_kernel::PageRequest;
 
     use super::listing::RULES;
@@ -76,10 +65,9 @@ pub(crate) async fn list_presentation_lines(
     use crate::server::session::owner_or_sign_in;
 
     let actor = owner_or_sign_in(language).await?;
-    let (presentations, sent, invitations) = applications(actor).await.map_err(|error| {
-        tracing::error!(?error, "cannot list the presentations");
-        ServerFnError::new("cannot list the presentations")
-    })?;
+    let (presentations, sent, invitations) = applications(actor)
+        .await
+        .map_err(|error| AppError::failed(&error, "list the presentations"))?;
     let lines = PresentationLine::lines(presentations, &sent, &invitations);
     Ok(query.serve(lines, &RULES, PageRequest::DEFAULT_SIZE))
 }
@@ -93,7 +81,7 @@ pub(crate) async fn preview_presentation(
     title: String,
     hook: Option<String>,
     selections: Vec<SelectionView>,
-) -> Result<SentPresentationView, ServerFnError> {
+) -> Result<SentPresentationView, AppError> {
     use resume_application::sent::PreviewPresentation;
     use sk_kernel::QueryHandler;
 
@@ -125,7 +113,7 @@ pub(crate) async fn preview_presentation(
 pub(crate) async fn fetch_presentation_editor(
     language: Locale,
     id: String,
-) -> Result<Option<EditorView>, ServerFnError> {
+) -> Result<Option<EditorView>, AppError> {
     use resume_application::presentation::{GetComposer, GetPresentation};
     use sk_kernel::QueryHandler;
 
@@ -164,7 +152,7 @@ pub(crate) async fn fetch_presentation_editor(
 pub(crate) async fn create_presentation(
     title: String,
     language: Locale,
-) -> Result<String, ServerFnError> {
+) -> Result<String, AppError> {
     use resume_application::presentation::SavePresentation;
     use sk_kernel::CommandHandler;
 
@@ -194,7 +182,7 @@ pub(crate) async fn save_presentation(
     title: String,
     hook: Option<String>,
     selections: Vec<SelectionView>,
-) -> Result<PresentationView, ServerFnError> {
+) -> Result<PresentationView, AppError> {
     use resume_application::presentation::SavePresentation;
     use sk_kernel::CommandHandler;
 
@@ -217,10 +205,7 @@ pub(crate) async fn save_presentation(
 
 /// Copies a presentation under a new title; answers the copy's identifier.
 #[server]
-pub(crate) async fn duplicate_presentation(
-    id: String,
-    title: String,
-) -> Result<String, ServerFnError> {
+pub(crate) async fn duplicate_presentation(id: String, title: String) -> Result<String, AppError> {
     use resume_application::presentation::DuplicatePresentation;
     use sk_kernel::CommandHandler;
 
@@ -244,7 +229,7 @@ pub(crate) async fn duplicate_presentation(
 pub(crate) async fn shelve_presentation(
     id: String,
     motion: crate::features::shelf::ShelfMove,
-) -> Result<(), ServerFnError> {
+) -> Result<(), AppError> {
     use resume_application::presentation::{
         ArchivePresentation, DeletePresentation, RestorePresentation, TrashPresentation,
         UnarchivePresentation,
@@ -268,7 +253,7 @@ pub(crate) async fn shelve_presentation(
 
 /// Deletes for good every presentation in the trash; answers how many.
 #[server]
-pub(crate) async fn empty_presentation_trash() -> Result<usize, ServerFnError> {
+pub(crate) async fn empty_presentation_trash() -> Result<usize, AppError> {
     use resume_application::presentation::EmptyPresentationTrash;
     use sk_kernel::CommandHandler;
 

@@ -34,9 +34,10 @@ use crate::features::profile::OwnerIdentity;
 use crate::features::quotes::{QuoteView, fetch_journey_quotes};
 use crate::i18n::{scope_locale, t_string, td_string, use_i18n};
 use crate::shared::browser::{self, Point, bounds};
+use crate::shared::error::AppError;
 
 /// The quotes of the journey, in the page's language.
-type JourneyQuotes = Resource<Result<Vec<QuoteView>, ServerFnError>>;
+type JourneyQuotes = Resource<Result<Vec<QuoteView>, AppError>>;
 
 /// Spacing of the samples taken along the rail, in drawing units.
 const SAMPLE_SPACING: f64 = 2.0;

@@ -8,6 +8,7 @@
 )]
 
 use crate::i18n::Locale;
+use crate::shared::error::AppError;
 use leptos::prelude::*;
 use serde::{Deserialize, Serialize};
 use sk_document::Document;
@@ -37,26 +38,14 @@ pub(crate) struct CaseStudyEditorView {
 
 /// Maps a refused or failed use case to the answer the browser gets.
 #[cfg(feature = "ssr")]
-fn failure(error: portfolio_application::PortfolioError, doing: &'static str) -> ServerFnError {
+fn failure(error: portfolio_application::PortfolioError, doing: &'static str) -> AppError {
     use portfolio_application::PortfolioError;
 
-    use crate::server::session;
-
     match error {
-        PortfolioError::Denied(_) => {
-            session::forbid();
-            ServerFnError::new("only the owner edits case studies")
-        }
-        PortfolioError::Repository(error) => {
-            tracing::error!(?error, "cannot {doing}");
-            ServerFnError::new(format!("cannot {doing}"))
-        }
-        refused => {
-            if let Some(response) = use_context::<leptos_axum::ResponseOptions>() {
-                response.set_status(axum::http::StatusCode::UNPROCESSABLE_ENTITY);
-            }
-            ServerFnError::new(refused.to_string())
-        }
+        PortfolioError::Denied(_) => AppError::forbidden(),
+        PortfolioError::UnknownCaseStudy(_) => AppError::not_found(),
+        PortfolioError::Repository(error) => AppError::failed(&error, doing),
+        refused => AppError::rule(&refused),
     }
 }
 
@@ -65,7 +54,7 @@ fn failure(error: portfolio_application::PortfolioError, doing: &'static str) ->
 #[server]
 pub(crate) async fn list_owner_case_studies(
     language: Locale,
-) -> Result<Vec<CaseStudyLineView>, ServerFnError> {
+) -> Result<Vec<CaseStudyLineView>, AppError> {
     use portfolio_application::queries::OwnerCaseStudies;
     use sk_kernel::QueryHandler;
 
@@ -102,7 +91,7 @@ pub(crate) async fn list_owner_case_studies(
 pub(crate) async fn fetch_case_study_editor(
     slug: String,
     language: Locale,
-) -> Result<Option<CaseStudyEditorView>, ServerFnError> {
+) -> Result<Option<CaseStudyEditorView>, AppError> {
     use portfolio_application::queries::EditCaseStudy;
     use sk_kernel::QueryHandler;
 
@@ -136,18 +125,14 @@ pub(crate) async fn save_case_study(
     slug: String,
     language: Locale,
     body: Document,
-) -> Result<(), ServerFnError> {
+) -> Result<(), AppError> {
     use portfolio_application::commands::RewriteCaseStudy;
     use sk_kernel::{CommandHandler, ContentTopic};
 
     use crate::server::session::{actor, app_state};
 
-    let body = body
-        .checked()
-        .map_err(|error| ServerFnError::new(error.to_string()))?;
-    let slug = slug
-        .parse()
-        .map_err(|_| ServerFnError::new("not a case study's slug"))?;
+    let body = body.checked().map_err(|error| AppError::rule(&error))?;
+    let slug = slug.parse().map_err(|_| AppError::not_found())?;
     let state = app_state()?;
     state
         .portfolio_writer

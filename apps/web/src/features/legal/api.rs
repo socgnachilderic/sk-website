@@ -3,6 +3,7 @@
     reason = "`#[server]` generates a browser-side stub with nothing to await"
 )]
 
+use crate::shared::error::AppError;
 use leptos::prelude::*;
 
 /// The host of the site (name, address, contact), or `None` while it is not
@@ -12,7 +13,7 @@ use leptos::prelude::*;
     reason = "server functions are async, even those that read only settings"
 )]
 #[server]
-pub(crate) async fn fetch_hosting() -> Result<Option<String>, ServerFnError> {
+pub(crate) async fn fetch_hosting() -> Result<Option<String>, AppError> {
     use crate::server::session::app_state;
 
     Ok(app_state()?.site().hosting().map(ToOwned::to_owned))

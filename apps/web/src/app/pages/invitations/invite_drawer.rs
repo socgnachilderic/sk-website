@@ -8,6 +8,7 @@ use super::text_field::TextField;
 use crate::features::invitations::{RecruiterChoice, invite_recruiter};
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::components::{Alert, Drawer, Options, Select, Toaster, Tone};
+use crate::shared::error::{self, AppError};
 use crate::shared::hydration::use_hydrated;
 use crate::shared::i18n::Date;
 
@@ -20,13 +21,11 @@ enum Refusal {
 
 /// What the owner is told once an invitation was sent: a recorded
 /// invitation is told even when its email did not leave.
-fn told(result: &Result<(), ServerFnError>, locale: Locale, name: &str) -> Result<String, Refusal> {
+fn told(result: &Result<(), AppError>, locale: Locale, name: &str) -> Result<String, Refusal> {
     match result {
         Ok(()) => Ok(td_string!(locale, invitations.invited, name = name).to_string()),
-        Err(error) if error.to_string().ends_with("delivery") => {
-            Ok(td_string!(locale, invitations.delivery).to_owned())
-        }
-        Err(error) if error.to_string().ends_with("owner") => Err(Refusal::Owner),
+        Err(AppError::Undelivered) => Ok(td_string!(locale, invitations.delivery).to_owned()),
+        Err(AppError::Refused(error::Refusal::OwnerInvited)) => Err(Refusal::Owner),
         Err(_) => Err(Refusal::Failed),
     }
 }
@@ -170,7 +169,7 @@ impl Invitee {
     }
 
     /// Asks the server to invite them to read `presentation`.
-    fn invite(self, presentation: String) -> impl Future<Output = Result<(), ServerFnError>> {
+    fn invite(self, presentation: String) -> impl Future<Output = Result<(), AppError>> {
         let company = self.company.get_untracked();
         invite_recruiter(
             presentation,

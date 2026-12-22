@@ -4,18 +4,19 @@
 )]
 
 //! Server functions of the account. A failure the visitor can act on (a used
-//! link, a wrong code) is a value, [`AccessFailure`]; `ServerFnError` is kept
+//! link, a wrong code) is a value, [`AccessFailure`]; an [`AppError`] is kept
 //! for what they cannot.
 
 use leptos::prelude::*;
 
 use super::model::{AccessFailure, AccountView, ChallengeView, DeskAccess, OwnerSetup, PhoneShape};
 use crate::i18n::Locale;
+use crate::shared::error::AppError;
 
 /// What the account page shows. Sends a visitor without a session or a
 /// sign-in link to the sign-in page.
 #[server]
-pub(crate) async fn fetch_account(language: Locale) -> Result<AccountView, ServerFnError> {
+pub(crate) async fn fetch_account(language: Locale) -> Result<AccountView, AppError> {
     use identity_application::queries::{CheckLoginLink, GetAccessOverview};
     use sk_kernel::{Grant, QueryHandler};
 
@@ -32,10 +33,7 @@ pub(crate) async fn fetch_account(language: Locale) -> Result<AccountView, Serve
             .access_overview
             .handle(GetAccessOverview { actor })
             .await
-            .map_err(|error| {
-                tracing::error!(?error, "cannot read the account's access");
-                ServerFnError::new("cannot read the account")
-            })?;
+            .map_err(|error| AppError::failed(&error, "read the account's access"))?;
         return Ok(AccountView::SignedIn {
             is_owner,
             has_password: overview.has_password,
@@ -63,7 +61,7 @@ pub(crate) async fn fetch_account(language: Locale) -> Result<AccountView, Serve
 pub(crate) async fn fetch_desk_access(
     language: Locale,
     lead: bool,
-) -> Result<DeskAccess, ServerFnError> {
+) -> Result<DeskAccess, AppError> {
     use sk_kernel::{Actor, Grant};
 
     use crate::app::routes::Page;
@@ -90,8 +88,7 @@ pub(crate) async fn fetch_desk_access(
 /// Starts registering a passkey, for the session's account, else for the
 /// sign-in link's.
 #[server]
-pub(crate) async fn start_enrolment() -> Result<Result<ChallengeView, AccessFailure>, ServerFnError>
-{
+pub(crate) async fn start_enrolment() -> Result<Result<ChallengeView, AccessFailure>, AppError> {
     use identity_application::commands::StartPasskeyEnrolment;
     use sk_kernel::CommandHandler;
 
@@ -115,7 +112,7 @@ pub(crate) async fn finish_enrolment(
     ceremony: String,
     response: String,
     name: String,
-) -> Result<Result<Option<Vec<String>>, AccessFailure>, ServerFnError> {
+) -> Result<Result<Option<Vec<String>>, AccessFailure>, AppError> {
     use identity_application::commands::FinishPasskeyEnrolment;
     use sk_kernel::CommandHandler;
 
@@ -151,7 +148,7 @@ pub(crate) async fn finish_enrolment(
 /// The session's account if one is signed in, else the sign-in link's.
 #[cfg(feature = "ssr")]
 async fn enrolment_access()
--> Result<Option<identity_application::commands::EnrolmentAccess>, ServerFnError> {
+-> Result<Option<identity_application::commands::EnrolmentAccess>, AppError> {
     use identity_application::commands::EnrolmentAccess;
 
     use crate::server::session;
@@ -173,7 +170,7 @@ async fn enrolment_access()
 fn signed_in(
     by: &'static str,
     result: Result<identity_application::IssuedSecret, identity_application::IdentityError>,
-) -> Result<Result<(), AccessFailure>, ServerFnError> {
+) -> Result<Result<(), AccessFailure>, AppError> {
     use crate::server::session;
 
     match result {
@@ -195,7 +192,7 @@ fn signed_in(
 pub(crate) async fn sign_in_with_password(
     identifier: String,
     password: String,
-) -> Result<Result<(), AccessFailure>, ServerFnError> {
+) -> Result<Result<(), AccessFailure>, AppError> {
     use identity_application::commands::SignInWithPassword;
     use sk_kernel::CommandHandler;
 
@@ -219,7 +216,7 @@ pub(crate) async fn sign_in_with_password(
 #[server]
 pub(crate) async fn request_sign_in_code(
     identifier: String,
-) -> Result<Result<(), AccessFailure>, ServerFnError> {
+) -> Result<Result<(), AccessFailure>, AppError> {
     use identity_application::commands::RequestSignInCode;
     use sk_kernel::CommandHandler;
 
@@ -237,7 +234,7 @@ pub(crate) async fn request_sign_in_code(
 pub(crate) async fn sign_in_with_one_time_code(
     identifier: String,
     code: String,
-) -> Result<Result<(), AccessFailure>, ServerFnError> {
+) -> Result<Result<(), AccessFailure>, AppError> {
     use identity_application::commands::SignInWithCode;
     use sk_kernel::CommandHandler;
 
@@ -260,7 +257,7 @@ pub(crate) async fn sign_in_with_one_time_code(
 #[server]
 pub(crate) async fn start_sign_in(
     identifier: String,
-) -> Result<Result<ChallengeView, AccessFailure>, ServerFnError> {
+) -> Result<Result<ChallengeView, AccessFailure>, AppError> {
     use identity_application::commands::StartSignIn;
     use sk_kernel::CommandHandler;
 
@@ -280,7 +277,7 @@ pub(crate) async fn finish_sign_in(
     identifier: String,
     ceremony: String,
     response: String,
-) -> Result<Result<(), AccessFailure>, ServerFnError> {
+) -> Result<Result<(), AccessFailure>, AppError> {
     use identity_application::commands::FinishSignIn;
     use sk_kernel::CommandHandler;
 
@@ -306,7 +303,7 @@ pub(crate) async fn finish_sign_in(
 #[server]
 pub(crate) async fn sign_in_with_recovery_code(
     code: String,
-) -> Result<Result<(), AccessFailure>, ServerFnError> {
+) -> Result<Result<(), AccessFailure>, AppError> {
     use identity_application::commands::SignInWithRecoveryCode;
     use sk_kernel::CommandHandler;
 
@@ -326,9 +323,7 @@ pub(crate) async fn sign_in_with_recovery_code(
 
 /// Sets the password of the account signed in.
 #[server]
-pub(crate) async fn set_password(
-    password: String,
-) -> Result<Result<(), AccessFailure>, ServerFnError> {
+pub(crate) async fn set_password(password: String) -> Result<Result<(), AccessFailure>, AppError> {
     use identity_application::commands::SetPassword;
     use sk_kernel::CommandHandler;
 
@@ -341,15 +336,14 @@ pub(crate) async fn set_password(
         .await
         .map_err(AccessFailure::from);
     if result == Err(AccessFailure::SessionEnded) {
-        session::forbid();
+        crate::shared::error::status(axum::http::StatusCode::FORBIDDEN);
     }
     Ok(result)
 }
 
 /// Prints a new set of recovery codes; the previous ones stop working.
 #[server]
-pub(crate) async fn renew_recovery_codes()
--> Result<Result<Vec<String>, AccessFailure>, ServerFnError> {
+pub(crate) async fn renew_recovery_codes() -> Result<Result<Vec<String>, AccessFailure>, AppError> {
     use identity_application::commands::RenewRecoveryCodes;
     use sk_kernel::CommandHandler;
 
@@ -362,14 +356,14 @@ pub(crate) async fn renew_recovery_codes()
         .await
         .map_err(AccessFailure::from);
     if renewed == Err(AccessFailure::SessionEnded) {
-        session::forbid();
+        crate::shared::error::status(axum::http::StatusCode::FORBIDDEN);
     }
     Ok(renewed)
 }
 
 /// Ends the session of this browser.
 #[server]
-pub(crate) async fn sign_out() -> Result<(), ServerFnError> {
+pub(crate) async fn sign_out() -> Result<(), AppError> {
     use identity_application::commands::SignOut;
     use sk_kernel::CommandHandler;
 
@@ -381,10 +375,7 @@ pub(crate) async fn sign_out() -> Result<(), ServerFnError> {
             .sessions
             .handle(SignOut { session: secret })
             .await
-            .map_err(|error| {
-                tracing::error!(?error, "cannot end a session");
-                ServerFnError::new("cannot sign out")
-            })?;
+            .map_err(|error| AppError::failed(&error, "end a session"))?;
         tracing::info!("signed out");
     }
     session::send(&session::clear(session::SESSION, state.site().is_secure()));
@@ -398,7 +389,7 @@ pub(crate) async fn sign_out() -> Result<(), ServerFnError> {
 pub(crate) async fn set_up_owner(
     setup: OwnerSetup,
     language: Locale,
-) -> Result<Result<(), AccessFailure>, ServerFnError> {
+) -> Result<Result<(), AccessFailure>, AppError> {
     use geography_application::GeographyError;
     use geography_application::queries::ResolvePlace;
     use identity_application::commands::SetUpOwner;
@@ -466,10 +457,7 @@ pub(crate) async fn set_up_owner(
     reason = "a server function is asynchronous; laying a number out needs no I/O"
 )]
 #[server]
-pub(crate) async fn shape_phone(
-    region: String,
-    typed: String,
-) -> Result<PhoneShape, ServerFnError> {
+pub(crate) async fn shape_phone(region: String, typed: String) -> Result<PhoneShape, AppError> {
     use identity_domain::value_objects::PhoneNumber;
 
     Ok(PhoneShape {
@@ -483,7 +471,7 @@ pub(crate) async fn shape_phone(
 /// in until they sign out: a page rendered on the server is sent to the
 /// administration, which leads a recruiter on to their account.
 #[server]
-pub(crate) async fn signed_in_already(language: Locale) -> Result<bool, ServerFnError> {
+pub(crate) async fn signed_in_already(language: Locale) -> Result<bool, AppError> {
     use crate::app::routes::Page;
 
     use crate::server::session;

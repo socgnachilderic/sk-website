@@ -11,6 +11,7 @@ use leptos::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::features::listing::{ListQuery, ListShape, Listing};
+use crate::shared::error::AppError;
 use crate::shared::i18n::Moment;
 
 /// Every line, or those about one kind of thing; newest first, always.
@@ -47,13 +48,11 @@ pub(crate) struct JournalLineView {
 /// A page of the journal.
 // JSON carries the query as one value.
 #[server(input = leptos::server_fn::codec::Json)]
-pub(crate) async fn read_journal(
-    query: ListQuery,
-) -> Result<Listing<JournalLineView>, ServerFnError> {
+pub(crate) async fn read_journal(query: ListQuery) -> Result<Listing<JournalLineView>, AppError> {
     use sk_audit::{JournalError, ReadJournal};
     use sk_kernel::{JournalQuery, PageRequest, QueryHandler};
 
-    use crate::server::session::{self, actor, app_state};
+    use crate::server::session::{actor, app_state};
 
     let actor = actor().await?;
     let reader = actor.signed_in().ok();
@@ -74,14 +73,8 @@ pub(crate) async fn read_journal(
     };
     let journal = app_state()?.journal;
     let failure = |error: JournalError| match error {
-        JournalError::Denied(_) => {
-            session::forbid();
-            ServerFnError::new("only the owner reads the journal")
-        }
-        JournalError::Storage(error) => {
-            tracing::error!(?error, "cannot read the journal");
-            ServerFnError::new("cannot read the journal")
-        }
+        JournalError::Denied(_) => AppError::forbidden(),
+        JournalError::Storage(error) => AppError::failed(&error, "read the journal"),
     };
     let mut page = journal
         .handle(read(query.page.max(1)))

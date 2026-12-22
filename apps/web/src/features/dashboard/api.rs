@@ -10,19 +10,19 @@ use leptos::prelude::*;
 
 use super::DashboardView;
 use crate::i18n::Locale;
+use crate::shared::error::AppError;
 
 /// Logs a failed use case where it is mapped, and answers without detail.
 #[cfg(feature = "ssr")]
-fn failed(error: impl std::fmt::Debug, reading: &'static str) -> ServerFnError {
-    tracing::error!(?error, "cannot read {reading} for the dashboard");
-    ServerFnError::new(format!("cannot read {reading}"))
+fn failed(error: impl std::fmt::Debug, reading: &'static str) -> AppError {
+    AppError::failed(&error, &format!("read {reading} for the dashboard"))
 }
 
 /// The dashboard as it stands now, in `language` for what is told in one
 /// language (the résumé's catalogue, the reading notebook). Anyone but the
 /// owner is sent to the sign-in page.
 #[server]
-pub(crate) async fn fetch_dashboard(language: Locale) -> Result<DashboardView, ServerFnError> {
+pub(crate) async fn fetch_dashboard(language: Locale) -> Result<DashboardView, AppError> {
     use super::board::{Ledger, draw};
     use crate::server::applications::applications;
     use crate::server::session::owner_or_sign_in;
@@ -46,7 +46,7 @@ pub(crate) async fn fetch_dashboard(language: Locale) -> Result<DashboardView, S
 async fn site(
     actor: sk_kernel::Actor,
     language: sk_kernel::Language,
-) -> Result<super::model::SiteView, ServerFnError> {
+) -> Result<super::model::SiteView, AppError> {
     use portfolio_application::queries::ListCaseStudies;
     use resume_application::GetAvailabilities;
     use resume_application::catalogue::GetResume;

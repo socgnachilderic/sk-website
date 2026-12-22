@@ -14,6 +14,7 @@ use sk_document::Document;
 use crate::features::listing::{ListQuery, Listing};
 use crate::features::shelf::ShelfPlace;
 use crate::i18n::Locale;
+use crate::shared::error::AppError;
 use crate::shared::i18n::{Date, Moment};
 
 /// Where one language of an article stands.
@@ -85,38 +86,25 @@ fn standing(published: bool, changed: bool) -> Standing {
 
 /// Maps a refused or failed use case to the answer the browser gets.
 #[cfg(feature = "ssr")]
-pub(super) fn failure(error: blog_application::BlogError, doing: &'static str) -> ServerFnError {
+pub(super) fn failure(error: blog_application::BlogError, doing: &'static str) -> AppError {
     use blog_application::BlogError;
 
-    use crate::server::session;
-
     match error {
-        BlogError::Denied(_) => {
-            session::forbid();
-            ServerFnError::new("only the owner writes articles")
-        }
-        BlogError::Repository(error) => {
-            tracing::error!(?error, "cannot {doing}");
-            ServerFnError::new(format!("cannot {doing}"))
-        }
-        refused => {
-            if let Some(response) = use_context::<leptos_axum::ResponseOptions>() {
-                response.set_status(axum::http::StatusCode::UNPROCESSABLE_ENTITY);
-            }
-            ServerFnError::new(refused.to_string())
-        }
+        BlogError::Denied(_) => AppError::forbidden(),
+        BlogError::UnknownArticle(_) => AppError::not_found(),
+        BlogError::Repository(error) => AppError::failed(&error, doing),
+        refused => AppError::rule(&refused),
     }
 }
 
 #[cfg(feature = "ssr")]
-pub(super) fn article_id(id: &str) -> Result<uuid::Uuid, ServerFnError> {
-    id.parse()
-        .map_err(|_| ServerFnError::new("not an article's identifier"))
+pub(super) fn article_id(id: &str) -> Result<uuid::Uuid, AppError> {
+    id.parse().map_err(|_| AppError::not_found())
 }
 
 /// Readers' pages and the owner's previews forget what they kept.
 #[cfg(feature = "ssr")]
-pub(super) fn forget() -> Result<(), ServerFnError> {
+pub(super) fn forget() -> Result<(), AppError> {
     crate::server::session::app_state()?
         .cache
         .forget(sk_kernel::ContentTopic::Blog);
@@ -130,7 +118,7 @@ pub(super) fn forget() -> Result<(), ServerFnError> {
 pub(crate) async fn list_article_lines(
     language: Locale,
     query: ListQuery,
-) -> Result<Listing<ArticleLineView>, ServerFnError> {
+) -> Result<Listing<ArticleLineView>, AppError> {
     use blog_application::queries::{OwnerArticles, OwnerTopics};
     use sk_kernel::{PageRequest, QueryHandler};
 
@@ -192,10 +180,7 @@ pub(crate) async fn list_article_lines(
 
 /// Starts an article in `language`, then answers its identifier.
 #[server]
-pub(crate) async fn create_article(
-    title: String,
-    language: Locale,
-) -> Result<String, ServerFnError> {
+pub(crate) async fn create_article(title: String, language: Locale) -> Result<String, AppError> {
     use blog_application::commands::CreateArticle;
     use sk_kernel::CommandHandler;
 
@@ -218,7 +203,7 @@ pub(crate) async fn create_article(
 #[server]
 pub(crate) async fn fetch_article_editor(
     id: String,
-) -> Result<Option<ArticleEditorView>, ServerFnError> {
+) -> Result<Option<ArticleEditorView>, AppError> {
     use blog_application::queries::EditArticle;
     use sk_kernel::QueryHandler;
 
@@ -265,15 +250,13 @@ pub(crate) async fn save_article(
     title: String,
     summary: String,
     body: Document,
-) -> Result<SavedView, ServerFnError> {
+) -> Result<SavedView, AppError> {
     use blog_application::commands::WriteDraft;
     use sk_kernel::CommandHandler;
 
     use crate::server::session::{actor, app_state};
 
-    let body = body
-        .checked()
-        .map_err(|error| ServerFnError::new(error.to_string()))?;
+    let body = body.checked().map_err(|error| AppError::rule(&error))?;
     let written = app_state()?
         .blog_writer
         .handle(WriteDraft {
@@ -300,7 +283,7 @@ pub(crate) async fn publish_article(
     id: String,
     language: Locale,
     published: bool,
-) -> Result<(), ServerFnError> {
+) -> Result<(), AppError> {
     use blog_application::commands::{PublishVersion, UnpublishVersion};
     use sk_kernel::CommandHandler;
 

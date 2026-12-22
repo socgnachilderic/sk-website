@@ -7,15 +7,15 @@ use leptos::prelude::*;
 
 use super::{ArticleAnswer, ArticleCardView, ArticlesView};
 use crate::i18n::Locale;
+use crate::shared::error::AppError;
 
 /// How many articles the home page puts forward at most.
 #[cfg(feature = "ssr")]
 const FEATURED: usize = 3;
 
 #[cfg(feature = "ssr")]
-fn failed(error: &blog_application::BlogError) -> ServerFnError {
-    tracing::error!(?error, "cannot read the articles");
-    ServerFnError::new("cannot read the articles")
+fn failed(error: &blog_application::BlogError) -> AppError {
+    AppError::failed(error, "read the articles")
 }
 
 /// The articles for a reader of a language of the site, filed
@@ -25,7 +25,7 @@ fn failed(error: &blog_application::BlogError) -> ServerFnError {
 pub(crate) async fn fetch_articles(
     language: Locale,
     topic: Option<String>,
-) -> Result<ArticlesView, ServerFnError> {
+) -> Result<ArticlesView, AppError> {
     use blog_application::queries::ListArticles;
     use sk_kernel::QueryHandler;
 
@@ -53,7 +53,7 @@ pub(crate) async fn fetch_articles(
 pub(crate) async fn fetch_article(
     language: Locale,
     slug: String,
-) -> Result<ArticleAnswer, ServerFnError> {
+) -> Result<ArticleAnswer, AppError> {
     use blog_application::queries::GetArticle;
     use sk_kernel::QueryHandler;
 
@@ -78,7 +78,7 @@ pub(crate) async fn fetch_article(
 #[server]
 pub(crate) async fn fetch_featured_articles(
     language: Locale,
-) -> Result<Vec<ArticleCardView>, ServerFnError> {
+) -> Result<Vec<ArticleCardView>, AppError> {
     use blog_application::queries::FeaturedArticles;
     use sk_kernel::QueryHandler;
 

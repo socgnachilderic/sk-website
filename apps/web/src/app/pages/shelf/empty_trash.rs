@@ -7,6 +7,7 @@ use leptos_icons::Icon;
 use super::{ShelfKind, words};
 use crate::i18n::{t_string, use_i18n};
 use crate::shared::components::{Assurance, ConfirmDialog, Toaster};
+use crate::shared::error::AppError;
 use crate::shared::hydration::use_hydrated;
 
 /// Empties a list's trash at once, once the owner typed the word that says
@@ -23,7 +24,7 @@ pub(crate) fn EmptyTrashButton<F, Fut>(
 ) -> impl IntoView
 where
     F: Fn() -> Fut + Copy + Send + Sync + 'static,
-    Fut: Future<Output = Result<usize, ServerFnError>> + 'static,
+    Fut: Future<Output = Result<usize, AppError>> + 'static,
 {
     let i18n = use_i18n();
     let hydrated = use_hydrated();

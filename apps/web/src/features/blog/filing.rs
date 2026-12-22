@@ -10,6 +10,7 @@ use leptos::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::i18n::Locale;
+use crate::shared::error::AppError;
 
 /// A topic as the owner manages it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -32,14 +33,13 @@ impl OwnerTopicView {
 }
 
 #[cfg(feature = "ssr")]
-fn topic_slug(slug: &str) -> Result<sk_kernel::Slug, ServerFnError> {
-    slug.parse()
-        .map_err(|_| ServerFnError::new("not a topic's slug"))
+fn topic_slug(slug: &str) -> Result<sk_kernel::Slug, AppError> {
+    slug.parse().map_err(|_| AppError::not_found())
 }
 
 /// Every topic, in the owner's order, with how many articles each holds.
 #[server]
-pub(crate) async fn list_owner_topics() -> Result<Vec<OwnerTopicView>, ServerFnError> {
+pub(crate) async fn list_owner_topics() -> Result<Vec<OwnerTopicView>, AppError> {
     use blog_application::queries::OwnerTopics;
     use sk_kernel::{Language, QueryHandler};
 
@@ -71,7 +71,7 @@ pub(crate) async fn name_topic(
     slug: Option<String>,
     french: String,
     english: String,
-) -> Result<String, ServerFnError> {
+) -> Result<String, AppError> {
     use blog_application::commands::NameTopic;
     use sk_kernel::{CommandHandler, Language};
 
@@ -94,7 +94,7 @@ pub(crate) async fn name_topic(
 
 /// Forgets a topic; the articles filed under it keep their others.
 #[server]
-pub(crate) async fn remove_topic(slug: String) -> Result<(), ServerFnError> {
+pub(crate) async fn remove_topic(slug: String) -> Result<(), AppError> {
     use blog_application::commands::RemoveTopic;
     use sk_kernel::CommandHandler;
 
@@ -115,7 +115,7 @@ pub(crate) async fn remove_topic(slug: String) -> Result<(), ServerFnError> {
 /// Files the article under `topics`, in that order.
 // JSON keeps an empty list of topics, which a form body drops.
 #[server(input = leptos::server_fn::codec::Json)]
-pub(crate) async fn file_article(id: String, topics: Vec<String>) -> Result<(), ServerFnError> {
+pub(crate) async fn file_article(id: String, topics: Vec<String>) -> Result<(), AppError> {
     use blog_application::commands::FileArticle;
     use sk_kernel::CommandHandler;
 
@@ -140,7 +140,7 @@ pub(crate) async fn file_article(id: String, topics: Vec<String>) -> Result<(), 
 
 /// Puts the article forward on the home page, or stops doing so.
 #[server]
-pub(crate) async fn feature_article(id: String, featured: bool) -> Result<(), ServerFnError> {
+pub(crate) async fn feature_article(id: String, featured: bool) -> Result<(), AppError> {
     use blog_application::commands::FeatureArticle;
     use sk_kernel::CommandHandler;
 

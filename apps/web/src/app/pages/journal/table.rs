@@ -7,9 +7,10 @@ use crate::features::journal::{JOURNAL, JournalLineView};
 use crate::features::listing::Listing;
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::components::{Chip, EmptyState, FilterChips, Pagination, SearchField, Skeleton};
+use crate::shared::error::AppError;
 use crate::shared::i18n::Moment;
 
-type Lines = Resource<Result<Listing<JournalLineView>, ServerFnError>>;
+type Lines = Resource<Result<Listing<JournalLineView>, AppError>>;
 
 fn text(i18n: leptos_i18n::I18nContext<Locale>, of: fn(Locale) -> &'static str) -> Signal<String> {
     Signal::derive(move || of(i18n.get_locale()).to_owned())

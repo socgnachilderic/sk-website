@@ -10,17 +10,18 @@
 use leptos::prelude::*;
 
 use super::{EntryView, MyInvitationView};
+use crate::shared::error::AppError;
 
 /// The link opened in this browser and not used yet, if it still works.
 #[server]
-pub(crate) async fn pending_entry() -> Result<Option<EntryView>, ServerFnError> {
+pub(crate) async fn pending_entry() -> Result<Option<EntryView>, AppError> {
     super::sent::pending().await
 }
 
 /// Uses the link opened in this browser: signs its account in, and answers
 /// where to go next.
 #[server]
-pub(crate) async fn use_entry() -> Result<String, ServerFnError> {
+pub(crate) async fn use_entry() -> Result<String, AppError> {
     use identity_application::invitations::OpenLink;
     use sk_kernel::{CommandHandler, Language};
 
@@ -30,7 +31,7 @@ pub(crate) async fn use_entry() -> Result<String, ServerFnError> {
 
     let state = app_state()?;
     let Some(link) = session::cookie(session::ENTRY).await? else {
-        return Err(ServerFnError::new("no link was opened"));
+        return Err(AppError::not_found());
     };
     let opened = state
         .invite
@@ -38,7 +39,7 @@ pub(crate) async fn use_entry() -> Result<String, ServerFnError> {
         .await
         .map_err(|error| {
             tracing::warn!(?error, "sign-in link refused");
-            ServerFnError::new("the link no longer works")
+            AppError::not_found()
         })?;
     session::open(&opened.session)?;
     session::send(&session::clear(session::ENTRY, state.site().is_secure()));
@@ -56,26 +57,25 @@ pub(crate) async fn use_entry() -> Result<String, ServerFnError> {
 /// Emails a sign-in link to a recruiter. The answer never tells whether
 /// the address is known.
 #[server]
-pub(crate) async fn send_sign_in_link(email: String) -> Result<(), ServerFnError> {
+pub(crate) async fn send_sign_in_link(email: String) -> Result<(), AppError> {
     use identity_application::IdentityError;
     use identity_application::invitations::SendSignInLink;
+
+    use crate::shared::error::Refusal;
     use sk_kernel::CommandHandler;
 
     use crate::server::session::app_state;
 
     match app_state()?.invite.handle(SendSignInLink { email }).await {
         Ok(()) => Ok(()),
-        Err(IdentityError::Validation(_)) => Err(ServerFnError::new("invalid email")),
-        Err(error) => {
-            tracing::error!(?error, "cannot send a sign-in link");
-            Err(ServerFnError::new("delivery"))
-        }
+        Err(IdentityError::Validation(_)) => Err(AppError::refused(Refusal::InvalidEmail)),
+        Err(error) => Err(AppError::undelivered(&error, "send a sign-in link")),
     }
 }
 
 /// What the account signed in was invited to, the latest first.
 #[server]
-pub(crate) async fn fetch_my_invitations() -> Result<Vec<MyInvitationView>, ServerFnError> {
+pub(crate) async fn fetch_my_invitations() -> Result<Vec<MyInvitationView>, AppError> {
     use identity_application::invitations::MyInvitations;
     use sk_kernel::QueryHandler;
 

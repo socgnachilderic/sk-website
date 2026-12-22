@@ -7,19 +7,17 @@ use leptos::prelude::*;
 
 use super::BookView;
 use crate::i18n::Locale;
+use crate::shared::error::AppError;
 
 #[cfg(feature = "ssr")]
 #[expect(clippy::needless_pass_by_value, reason = "used with `map_err`")]
-fn failed(error: site_application::SiteError) -> ServerFnError {
-    tracing::error!(?error, "cannot read the reading notebook");
-    ServerFnError::new("cannot read the reading notebook")
+fn failed(error: site_application::SiteError) -> AppError {
+    AppError::failed(&error, "read the reading notebook")
 }
 
 /// The notebook in a language of the site, in its order.
 #[server]
-pub(crate) async fn fetch_reading_notebook(
-    language: Locale,
-) -> Result<Vec<BookView>, ServerFnError> {
+pub(crate) async fn fetch_reading_notebook(language: Locale) -> Result<Vec<BookView>, AppError> {
     use site_application::queries::GetReadingNotebook;
     use sk_kernel::QueryHandler;
 
@@ -38,9 +36,7 @@ pub(crate) async fn fetch_reading_notebook(
 /// A book of the notebook drawn at random, whose passage closes the page;
 /// `None` while the notebook is empty.
 #[server]
-pub(crate) async fn fetch_footer_quote(
-    language: Locale,
-) -> Result<Option<BookView>, ServerFnError> {
+pub(crate) async fn fetch_footer_quote(language: Locale) -> Result<Option<BookView>, AppError> {
     use std::hash::{BuildHasher, RandomState};
 
     use site_application::queries::GetFooterQuote;

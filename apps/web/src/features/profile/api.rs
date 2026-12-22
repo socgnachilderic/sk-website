@@ -6,19 +6,15 @@
 use leptos::prelude::*;
 
 use super::OwnerIdentity;
+use crate::shared::error::AppError;
 
 /// Reads the owner's public identity, with the job titles of the résumé;
 /// `None` until the owner is registered.
 #[server]
-pub(crate) async fn fetch_owner_identity() -> Result<Option<OwnerIdentity>, ServerFnError> {
-    use crate::server::AppState;
+pub(crate) async fn fetch_owner_identity() -> Result<Option<OwnerIdentity>, AppError> {
+    use crate::server::session::app_state;
 
-    let state = use_context::<AppState>()
-        .ok_or_else(|| ServerFnError::new("application state is not configured"))?;
-    crate::server::owner::identity(&state)
+    crate::server::owner::identity(&app_state()?)
         .await
-        .map_err(|error| {
-            tracing::error!(%error, "cannot read the owner profile");
-            ServerFnError::new("cannot read the owner profile")
-        })
+        .map_err(|error| AppError::failed(&error, "read the owner profile"))
 }

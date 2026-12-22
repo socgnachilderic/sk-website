@@ -12,9 +12,10 @@ use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::components::{
     Chip, EmptyState, FilterChips, Pagination, SearchField, Skeleton, SortHeader,
 };
+use crate::shared::error::AppError;
 
 /// The list the server answers with.
-pub(super) type Lines = Resource<Result<Listing<InvitationView>, ServerFnError>>;
+pub(super) type Lines = Resource<Result<Listing<InvitationView>, AppError>>;
 
 fn shown_label(locale: Locale, shown: &str) -> &'static str {
     match shown {

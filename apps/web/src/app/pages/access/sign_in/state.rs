@@ -12,6 +12,7 @@ use crate::app::routes::Page;
 use crate::features::account::AccessFailure;
 use crate::i18n::Locale;
 use crate::shared::browser;
+use crate::shared::error::AppError;
 
 /// What the form and the drawing share.
 #[derive(Debug, Clone, Copy)]
@@ -79,7 +80,7 @@ pub(in crate::app::pages::access) fn value(input: NodeRef<Input>) -> String {
 
 /// A server function's answer, its transport failure counted as unexpected.
 pub(in crate::app::pages::access) fn flatten(
-    result: Result<Result<(), AccessFailure>, ServerFnError>,
+    result: Result<Result<(), AccessFailure>, AppError>,
 ) -> Result<(), AccessFailure> {
     result.unwrap_or(Err(AccessFailure::Unexpected))
 }

@@ -7,10 +7,11 @@ use leptos::prelude::*;
 
 use super::PostView;
 use crate::i18n::Locale;
+use crate::shared::error::AppError;
 
 /// The publications put forward, in a language of the site.
 #[server]
-pub(crate) async fn fetch_notable_posts(language: Locale) -> Result<Vec<PostView>, ServerFnError> {
+pub(crate) async fn fetch_notable_posts(language: Locale) -> Result<Vec<PostView>, AppError> {
     use site_application::queries::GetNotablePosts;
     use sk_kernel::QueryHandler;
 
@@ -21,9 +22,6 @@ pub(crate) async fn fetch_notable_posts(language: Locale) -> Result<Vec<PostView
         .get_notable_posts
         .handle(GetNotablePosts { language })
         .await
-        .map_err(|error| {
-            tracing::error!(?error, "cannot read the notable posts");
-            ServerFnError::new("cannot read the notable posts")
-        })?;
+        .map_err(|error| AppError::failed(&error, "read the notable posts"))?;
     Ok(posts.into_iter().map(PostView::from).collect())
 }

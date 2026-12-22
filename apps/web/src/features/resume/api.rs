@@ -7,6 +7,7 @@ use leptos::prelude::*;
 
 use super::ResumeView;
 use crate::i18n::Locale;
+use crate::shared::error::AppError;
 
 /// The résumé in a language of the site, told from `angle`
 /// when an item was written for it. Its technologies lead to the projects
@@ -15,7 +16,7 @@ use crate::i18n::Locale;
 pub(crate) async fn fetch_resume(
     language: Locale,
     angle: Option<String>,
-) -> Result<ResumeView, ServerFnError> {
+) -> Result<ResumeView, AppError> {
     use std::collections::HashMap;
 
     use portfolio_application::queries::ListCaseStudies;
@@ -35,10 +36,7 @@ pub(crate) async fn fetch_resume(
             angle: angle.as_deref().and_then(|angle| angle.parse().ok()),
         })
         .await
-        .map_err(|error| {
-            tracing::error!(?error, "cannot read the résumé");
-            ServerFnError::new("cannot read the résumé")
-        })?;
+        .map_err(|error| AppError::failed(&error, "read the résumé"))?;
     // Without the portfolio the résumé still reads, unlinked.
     let projects = state
         .portfolio

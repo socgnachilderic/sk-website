@@ -9,6 +9,7 @@ use leptos::task::spawn_local;
 use crate::features::blog::{Standing, save_article};
 use crate::features::document::editor::Editing;
 use crate::i18n::Locale;
+use crate::shared::error::{AppError, Refusal};
 use crate::shared::i18n::Moment;
 
 /// How long the editor waits after the last change before saving.
@@ -23,7 +24,7 @@ pub(super) enum Saving {
     Pending,
     Saved(Moment),
     /// Why the last save failed.
-    Failed(String),
+    Failed(AppError),
 }
 
 /// One language of an article being written.
@@ -73,7 +74,8 @@ impl Version {
         let body = match self.editing().document() {
             Ok(body) => body,
             Err(error) => {
-                self.status.set(Saving::Failed(error.to_string()));
+                let refused = AppError::Refused(Refusal::Rule(error.to_string()));
+                self.status.set(Saving::Failed(refused));
                 return false;
             }
         };
@@ -96,7 +98,7 @@ impl Version {
                 true
             }
             Err(error) => {
-                self.status.set(Saving::Failed(error.to_string()));
+                self.status.set(Saving::Failed(error));
                 false
             }
         }

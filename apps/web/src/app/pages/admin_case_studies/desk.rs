@@ -7,6 +7,7 @@ use crate::features::document::editor::{BlockEditor, Editing};
 use crate::features::portfolio::{CaseStudyEditorView, save_case_study};
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::components::{Tab, Tabs, Toaster};
+use crate::shared::error::{AppError, Refusal};
 use crate::shared::hydration::use_hydrated;
 use crate::shared::i18n::Moment;
 use crate::shared::leave_guard::{LeaveConfirm, LeaveGuard};
@@ -20,7 +21,7 @@ enum Saving {
     Changed,
     Pending,
     Saved(Moment),
-    Failed(String),
+    Failed(AppError),
 }
 
 /// A tab per language of the case study, each with its own text.
@@ -82,7 +83,8 @@ pub(super) fn CaseStudyDesk(
         let body = match editing.document() {
             Ok(body) => body,
             Err(error) => {
-                status.set(Saving::Failed(error.to_string()));
+                let refused = AppError::Refused(Refusal::Rule(error.to_string()));
+                status.set(Saving::Failed(refused));
                 return;
             }
         };
@@ -102,7 +104,7 @@ pub(super) fn CaseStudyDesk(
                         td_string!(i18n.get_locale_untracked(), studies.saved_toast).to_owned(),
                     );
                 }
-                Err(error) => status.set(Saving::Failed(error.to_string())),
+                Err(error) => status.set(Saving::Failed(error)),
             }
         });
     };
@@ -168,8 +170,8 @@ fn SaveStatus(status: RwSignal<Saving>) -> impl IntoView {
             Saving::Saved(at) => {
                 td_string!(locale, studies.saved, time = at.local().time()).to_string()
             }
-            Saving::Failed(reason) => {
-                td_string!(locale, writing.save_failed, reason = reason).to_string()
+            Saving::Failed(error) => {
+                td_string!(locale, writing.save_failed, reason = error.message(locale)).to_string()
             }
         }
     };

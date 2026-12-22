@@ -7,10 +7,11 @@ use leptos::prelude::*;
 
 use super::AvailabilityView;
 use crate::i18n::Locale;
+use crate::shared::error::AppError;
 
 /// The availabilities the owner stated, for every visitor.
 #[server]
-pub(crate) async fn fetch_availabilities() -> Result<Vec<AvailabilityView>, ServerFnError> {
+pub(crate) async fn fetch_availabilities() -> Result<Vec<AvailabilityView>, AppError> {
     use resume_application::GetAvailabilities;
     use sk_kernel::QueryHandler;
 
@@ -20,10 +21,7 @@ pub(crate) async fn fetch_availabilities() -> Result<Vec<AvailabilityView>, Serv
         .get_availabilities
         .handle(GetAvailabilities)
         .await
-        .map_err(|error| {
-            tracing::error!(?error, "cannot read the availability");
-            ServerFnError::new("cannot read the availability")
-        })?;
+        .map_err(|error| AppError::failed(&error, "read the availability"))?;
     Ok(stated
         .iter()
         .filter_map(AvailabilityView::from_dto)
@@ -35,7 +33,7 @@ pub(crate) async fn fetch_availabilities() -> Result<Vec<AvailabilityView>, Serv
 #[server]
 pub(crate) async fn fetch_admin_availabilities(
     language: Locale,
-) -> Result<Vec<AvailabilityView>, ServerFnError> {
+) -> Result<Vec<AvailabilityView>, AppError> {
     use resume_application::GetAvailabilities;
     use sk_kernel::QueryHandler;
 
@@ -46,10 +44,7 @@ pub(crate) async fn fetch_admin_availabilities(
         .get_availabilities
         .handle(GetAvailabilities)
         .await
-        .map_err(|error| {
-            tracing::error!(?error, "cannot read the availability");
-            ServerFnError::new("cannot read the availability")
-        })?;
+        .map_err(|error| AppError::failed(&error, "read the availability"))?;
     Ok(AvailabilityView::both(stated))
 }
 
@@ -59,7 +54,7 @@ pub(crate) async fn fetch_admin_availabilities(
 pub(crate) async fn state_availability(
     kind: String,
     status: String,
-) -> Result<AvailabilityView, ServerFnError> {
+) -> Result<AvailabilityView, AppError> {
     use resume_application::{ResumeError, StateAvailability};
     use sk_kernel::CommandHandler;
 
@@ -76,20 +71,9 @@ pub(crate) async fn state_availability(
         .await
     {
         Ok(stated) => AvailabilityView::from_dto(&stated)
-            .ok_or_else(|| ServerFnError::new("unknown availability")),
-        Err(ResumeError::AccessDenied(_)) => {
-            session::forbid();
-            Err(ServerFnError::new("only the owner states the availability"))
-        }
-        Err(ResumeError::Invalid(error)) => {
-            if let Some(response) = use_context::<leptos_axum::ResponseOptions>() {
-                response.set_status(axum::http::StatusCode::BAD_REQUEST);
-            }
-            Err(ServerFnError::new(error.to_string()))
-        }
-        Err(error) => {
-            tracing::error!(?error, "cannot state the availability");
-            Err(ServerFnError::new("cannot state the availability"))
-        }
+            .ok_or_else(|| AppError::failed(&stated.kind, "show the availability stated")),
+        Err(ResumeError::AccessDenied(_)) => Err(AppError::forbidden()),
+        Err(ResumeError::Invalid(error)) => Err(AppError::rule(&error)),
+        Err(error) => Err(AppError::failed(&error, "state the availability")),
     }
 }

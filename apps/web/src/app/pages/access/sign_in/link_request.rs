@@ -9,6 +9,7 @@ use leptos_icons::Icon;
 
 use crate::features::invitations::send_sign_in_link;
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
+use crate::shared::error::{AppError, Refusal};
 use crate::shared::hydration::use_hydrated;
 
 /// Why the sign-in page was opened from a recruiter's link, from its
@@ -73,7 +74,7 @@ pub(super) fn LinkRequestForm(entry: Option<Entry>) -> impl IntoView {
             pending.set(false);
             outcome.set(Some(match result {
                 Ok(()) => Outcome::Sent,
-                Err(error) if error.to_string().contains("invalid email") => Outcome::Invalid,
+                Err(AppError::Refused(Refusal::InvalidEmail)) => Outcome::Invalid,
                 Err(_) => Outcome::Failed,
             }));
         });

@@ -14,6 +14,7 @@ mod words;
 
 use std::future::Future;
 
+use crate::shared::error::AppError;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 
@@ -76,7 +77,7 @@ impl Shelving {
     ) -> Self
     where
         F: Fn(String, ShelfMove) -> Fut + Copy + Send + Sync + 'static,
-        Fut: Future<Output = Result<(), ServerFnError>> + 'static,
+        Fut: Future<Output = Result<(), AppError>> + 'static,
     {
         let i18n = use_i18n();
         let toaster = Toaster::use_toaster();

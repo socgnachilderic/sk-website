@@ -10,9 +10,10 @@ use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::components::{
     Chip, EmptyState, FilterChips, Pagination, SearchField, Skeleton, SortHeader,
 };
+use crate::shared::error::AppError;
 
 /// The list the server answers with.
-pub(super) type Lines = Resource<Result<Listing<ArticleLineView>, ServerFnError>>;
+pub(super) type Lines = Resource<Result<Listing<ArticleLineView>, AppError>>;
 
 fn text(i18n: leptos_i18n::I18nContext<Locale>, of: fn(Locale) -> &'static str) -> Signal<String> {
     Signal::derive(move || of(i18n.get_locale()).to_owned())

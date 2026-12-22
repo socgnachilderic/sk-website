@@ -218,8 +218,8 @@ fn SaveStatus(version: Version) -> impl IntoView {
             Saving::Saved(at) => {
                 td_string!(locale, writing.saved, time = at.local().time()).to_string()
             }
-            Saving::Failed(reason) => {
-                td_string!(locale, writing.save_failed, reason = reason).to_string()
+            Saving::Failed(error) => {
+                td_string!(locale, writing.save_failed, reason = error.message(locale)).to_string()
             }
         }
     };

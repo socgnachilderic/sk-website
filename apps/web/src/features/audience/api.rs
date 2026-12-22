@@ -9,6 +9,7 @@ use leptos::prelude::*;
 
 use super::TrafficView;
 use crate::i18n::Locale;
+use crate::shared::error::AppError;
 
 /// A public page was read. The page sends only its address, whether the
 /// reader came from another page of the site, and the referrer's host,
@@ -19,7 +20,7 @@ pub(crate) async fn count_page_view(
     path: String,
     within_site: bool,
     referrer_host: Option<String>,
-) -> Result<(), ServerFnError> {
+) -> Result<(), AppError> {
     use audience_application::CountPageView;
     use axum::http::{HeaderMap, header};
     use sk_kernel::CommandHandler;
@@ -58,19 +59,13 @@ pub(crate) async fn count_page_view(
         })
         .await
         .map(|_| ())
-        .map_err(|error| {
-            tracing::error!(?error, "cannot count a page read");
-            ServerFnError::new("cannot count a page read")
-        })
+        .map_err(|error| AppError::failed(&error, "count a page read"))
 }
 
 /// The traffic of the last `days` days, today included, and of the period
 /// before, to compare. Anyone but the owner is sent to the sign-in page.
 #[server]
-pub(crate) async fn fetch_traffic(
-    language: Locale,
-    days: u16,
-) -> Result<TrafficView, ServerFnError> {
+pub(crate) async fn fetch_traffic(language: Locale, days: u16) -> Result<TrafficView, AppError> {
     use audience_application::GetTraffic;
     use chrono::{Days, Utc};
     use sk_kernel::QueryHandler;
@@ -89,10 +84,7 @@ pub(crate) async fn fetch_traffic(
             to,
         })
     };
-    let failed = |error| {
-        tracing::error!(?error, "cannot read the traffic");
-        ServerFnError::new("cannot read the traffic")
-    };
+    let failed = |error| AppError::failed(&error, "read the traffic");
     // A day more on each side, so the browser can sort the hours into its
     // own days whatever its time zone.
     let around = report(from - Days::new(days + 1), to + Days::new(1))

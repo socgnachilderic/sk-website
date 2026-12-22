@@ -12,40 +12,33 @@ use leptos::prelude::*;
 use super::InvitationView;
 use crate::features::listing::{ListQuery, Listing};
 use crate::i18n::Locale;
+use crate::shared::error::AppError;
 
 /// Maps a refused or failed identity use case to the browser's answer.
 #[cfg(feature = "ssr")]
-pub(super) fn failure(error: identity_application::IdentityError, doing: &str) -> ServerFnError {
+pub(super) fn failure(error: identity_application::IdentityError, doing: &str) -> AppError {
     use identity_application::IdentityError;
 
-    use crate::server::session;
+    use crate::shared::error::Refusal;
 
     match error {
-        IdentityError::AccessDenied(_) => {
-            session::forbid();
-            ServerFnError::new("only the owner invites recruiters")
-        }
-        IdentityError::Validation(error) => ServerFnError::new(error.to_string()),
-        IdentityError::OwnerInvited => ServerFnError::new("owner"),
-        IdentityError::Delivery(error) => {
-            tracing::error!(?error, "cannot {doing}: the email did not leave");
-            ServerFnError::new("delivery")
-        }
-        error => {
-            tracing::error!(?error, "cannot {doing}");
-            ServerFnError::new(format!("cannot {doing}"))
-        }
+        IdentityError::AccessDenied(_) => AppError::forbidden(),
+        IdentityError::UnknownInvitation => AppError::not_found(),
+        IdentityError::Validation(_) => AppError::refused(Refusal::InvalidEmail),
+        IdentityError::OwnerInvited => AppError::refused(Refusal::OwnerInvited),
+        IdentityError::Delivery(error) => AppError::undelivered(&error, doing),
+        error => AppError::failed(&error, doing),
     }
 }
 
 /// A day sent by a form (`YYYY-MM-DD`), as the end of that day in UTC.
 #[cfg(feature = "ssr")]
-fn end_of(day: &str) -> Result<chrono::DateTime<chrono::Utc>, ServerFnError> {
+fn end_of(day: &str) -> Result<chrono::DateTime<chrono::Utc>, AppError> {
     chrono::NaiveDate::parse_from_str(day, "%Y-%m-%d")
         .ok()
         .and_then(|day| day.and_hms_opt(23, 59, 59))
         .map(|moment| moment.and_utc())
-        .ok_or_else(|| ServerFnError::new("a day is expected: YYYY-MM-DD"))
+        .ok_or_else(|| AppError::rule(&"a day is expected: YYYY-MM-DD"))
 }
 
 /// Every invitation, the latest first, or only those to what was sent
@@ -54,15 +47,14 @@ fn end_of(day: &str) -> Result<chrono::DateTime<chrono::Utc>, ServerFnError> {
 pub(crate) async fn fetch_invitations(
     language: Locale,
     presentation: Option<String>,
-) -> Result<Vec<InvitationView>, ServerFnError> {
+) -> Result<Vec<InvitationView>, AppError> {
     use crate::server::applications::applications;
     use crate::server::session::owner_or_sign_in;
 
     let actor = owner_or_sign_in(language).await?;
-    let (_, sent, invitations) = applications(actor).await.map_err(|error| {
-        tracing::error!(?error, "cannot list the invitations");
-        ServerFnError::new("cannot list the invitations")
-    })?;
+    let (_, sent, invitations) = applications(actor)
+        .await
+        .map_err(|error| AppError::failed(&error, "list the invitations"))?;
     let lines = InvitationView::lines(&sent, invitations, chrono::Utc::now());
     Ok(match presentation {
         Some(presentation) => lines
@@ -82,7 +74,7 @@ pub(crate) async fn list_invitations(
     language: Locale,
     presentation: Option<String>,
     query: ListQuery,
-) -> Result<Listing<InvitationView>, ServerFnError> {
+) -> Result<Listing<InvitationView>, AppError> {
     use sk_kernel::PageRequest;
 
     use super::listing::RULES;
@@ -101,14 +93,14 @@ pub(crate) async fn invite_recruiter(
     email: String,
     company: Option<String>,
     until: Option<String>,
-) -> Result<(), ServerFnError> {
+) -> Result<(), AppError> {
     use identity_application::directory::FileRecruiter;
     use identity_application::invitations::InviteRecruiter;
     use resume_application::ResumeError;
     use resume_application::sent::FreezePresentation;
     use sk_kernel::CommandHandler;
 
-    use crate::server::session::{self, actor, app_state};
+    use crate::server::session::{actor, app_state};
 
     let actor = actor().await?;
     let state = app_state()?;
@@ -125,20 +117,15 @@ pub(crate) async fn invite_recruiter(
         })
         .await
         .map_err(|error| match error {
-            ResumeError::AccessDenied(_) => {
-                session::forbid();
-                ServerFnError::new("only the owner sends presentations")
-            }
-            ResumeError::Repository(error) => {
-                tracing::error!(?error, "cannot send the presentation");
-                ServerFnError::new("cannot send the presentation")
-            }
-            refused => ServerFnError::new(refused.to_string()),
+            ResumeError::AccessDenied(_) => AppError::forbidden(),
+            ResumeError::PresentationNotFound => AppError::not_found(),
+            ResumeError::Repository(error) => AppError::failed(&error, "send the presentation"),
+            refused => AppError::rule(&refused),
         })?;
     let resource = sent
         .id
         .parse()
-        .map_err(|_| ServerFnError::new("cannot send the presentation"))?;
+        .map_err(|error| AppError::failed(&error, "send the presentation"))?;
     let invited = state
         .invite
         .handle(InviteRecruiter {
@@ -172,7 +159,7 @@ pub(crate) async fn invite_recruiter(
 
 /// Cuts an access off, at once.
 #[server]
-pub(crate) async fn revoke_invitation(id: String) -> Result<(), ServerFnError> {
+pub(crate) async fn revoke_invitation(id: String) -> Result<(), AppError> {
     use identity_application::invitations::RevokeInvitation;
     use sk_kernel::CommandHandler;
 
@@ -190,7 +177,7 @@ pub(crate) async fn revoke_invitation(id: String) -> Result<(), ServerFnError> {
 
 /// Gives an access until the end of `until`, even after it was cut off.
 #[server]
-pub(crate) async fn extend_invitation(id: String, until: String) -> Result<(), ServerFnError> {
+pub(crate) async fn extend_invitation(id: String, until: String) -> Result<(), AppError> {
     use identity_application::invitations::ExtendInvitation;
     use sk_kernel::CommandHandler;
 
@@ -209,7 +196,7 @@ pub(crate) async fn extend_invitation(id: String, until: String) -> Result<(), S
 
 /// Sends an invitation again, with a new link.
 #[server]
-pub(crate) async fn resend_invitation(id: String) -> Result<(), ServerFnError> {
+pub(crate) async fn resend_invitation(id: String) -> Result<(), AppError> {
     use identity_application::invitations::ResendInvitation;
     use sk_kernel::CommandHandler;
 

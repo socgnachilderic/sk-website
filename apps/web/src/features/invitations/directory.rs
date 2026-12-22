@@ -6,6 +6,7 @@
 //! What the invitation form suggests as the owner types: recruiters
 //! already invited, and the companies they were invited for.
 
+use crate::shared::error::AppError;
 use leptos::prelude::*;
 use serde::{Deserialize, Serialize};
 
@@ -35,9 +36,7 @@ impl RecruiterChoice {
 
 /// The recruiters whose name, address or company begins with `text`.
 #[server]
-pub(crate) async fn suggest_recruiters(
-    text: String,
-) -> Result<Vec<RecruiterChoice>, ServerFnError> {
+pub(crate) async fn suggest_recruiters(text: String) -> Result<Vec<RecruiterChoice>, AppError> {
     use identity_application::directory::SuggestRecruiters;
     use sk_kernel::QueryHandler;
 
@@ -65,7 +64,7 @@ pub(crate) async fn suggest_recruiters(
 
 /// The companies whose name begins with `text`.
 #[server]
-pub(crate) async fn suggest_companies(text: String) -> Result<Vec<String>, ServerFnError> {
+pub(crate) async fn suggest_companies(text: String) -> Result<Vec<String>, AppError> {
     use identity_application::directory::SuggestCompanies;
     use sk_kernel::QueryHandler;
 

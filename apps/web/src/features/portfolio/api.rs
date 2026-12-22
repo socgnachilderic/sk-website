@@ -7,11 +7,11 @@ use leptos::prelude::*;
 
 use super::{CaseStudiesView, CaseStudyView, TechnologyView};
 use crate::i18n::Locale;
+use crate::shared::error::AppError;
 
 #[cfg(feature = "ssr")]
-fn failed(error: &portfolio_application::PortfolioError) -> ServerFnError {
-    tracing::error!(?error, "cannot read the portfolio");
-    ServerFnError::new("cannot read the portfolio")
+fn failed(error: &portfolio_application::PortfolioError) -> AppError {
+    AppError::failed(error, "read the portfolio")
 }
 
 /// The projects in a language of the site, filtered by the
@@ -22,7 +22,7 @@ pub(crate) async fn fetch_case_studies(
     language: Locale,
     technology: Option<String>,
     kind: Option<String>,
-) -> Result<CaseStudiesView, ServerFnError> {
+) -> Result<CaseStudiesView, AppError> {
     use portfolio_application::queries::ListCaseStudies;
     use portfolio_domain::{ProjectKind, Slug};
     use sk_kernel::QueryHandler;
@@ -54,7 +54,7 @@ pub(crate) async fn fetch_case_studies(
 pub(crate) async fn fetch_case_study(
     language: Locale,
     slug: String,
-) -> Result<Option<CaseStudyView>, ServerFnError> {
+) -> Result<Option<CaseStudyView>, AppError> {
     use portfolio_application::queries::GetCaseStudy;
     use sk_kernel::QueryHandler;
 
@@ -81,7 +81,7 @@ pub(crate) async fn fetch_case_study(
 pub(crate) async fn fetch_technology(
     language: Locale,
     slug: String,
-) -> Result<Option<TechnologyView>, ServerFnError> {
+) -> Result<Option<TechnologyView>, AppError> {
     use portfolio_application::queries::GetTechnology;
     use resume_application::catalogue::GetResume;
     use sk_kernel::QueryHandler;

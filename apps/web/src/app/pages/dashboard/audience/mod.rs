@@ -19,6 +19,7 @@ use self::range::RangeRow;
 use self::traffic::Traffic;
 use crate::features::audience::{Series, TrafficView, fetch_traffic};
 use crate::i18n::{t_string, use_i18n};
+use crate::shared::error::AppError;
 use crate::shared::hydration::use_hydrated;
 use crate::shared::i18n::Moment;
 
@@ -31,7 +32,7 @@ const RANGES: [u16; 3] = [7, 30, 90];
 #[derive(Clone, Copy)]
 pub(super) struct TrafficReading {
     days: RwSignal<u16>,
-    traffic: Resource<Result<TrafficView, ServerFnError>>,
+    traffic: Resource<Result<TrafficView, AppError>>,
 }
 
 impl TrafficReading {

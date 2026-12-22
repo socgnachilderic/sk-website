@@ -8,11 +8,12 @@
 use leptos::prelude::*;
 
 use crate::features::shelf::ShelfMove;
+use crate::shared::error::AppError;
 
 /// Moves an article on its shelf: into the archive or out of it, into the
 /// trash or out of it, or out of the trash for good.
 #[server]
-pub(crate) async fn shelve_article(id: String, motion: ShelfMove) -> Result<(), ServerFnError> {
+pub(crate) async fn shelve_article(id: String, motion: ShelfMove) -> Result<(), AppError> {
     use blog_application::commands::{
         ArchiveArticle, DeleteArticle, RestoreArticle, TrashArticle, UnarchiveArticle,
     };
@@ -35,7 +36,7 @@ pub(crate) async fn shelve_article(id: String, motion: ShelfMove) -> Result<(), 
 
 /// Deletes for good every article in the trash; answers how many.
 #[server]
-pub(crate) async fn empty_article_trash() -> Result<usize, ServerFnError> {
+pub(crate) async fn empty_article_trash() -> Result<usize, AppError> {
     use blog_application::commands::EmptyTrash;
     use sk_kernel::CommandHandler;
 

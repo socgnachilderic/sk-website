@@ -8,10 +8,11 @@
 use leptos::prelude::*;
 
 use super::SentView;
+use crate::shared::error::AppError;
 
 /// The link opened in this browser, if it still works.
 #[cfg(feature = "ssr")]
-pub(super) async fn pending() -> Result<Option<super::EntryView>, ServerFnError> {
+pub(super) async fn pending() -> Result<Option<super::EntryView>, AppError> {
     use identity_application::invitations::PreviewLink;
     use identity_domain::access::LinkPurpose;
     use sk_kernel::QueryHandler;
@@ -36,7 +37,7 @@ pub(super) async fn pending() -> Result<Option<super::EntryView>, ServerFnError>
 /// recruiter invited to it while their access lasts. Its visits are
 /// recorded.
 #[server]
-pub(crate) async fn fetch_sent_presentation(id: String) -> Result<SentView, ServerFnError> {
+pub(crate) async fn fetch_sent_presentation(id: String) -> Result<SentView, AppError> {
     use resume_application::sent::{ReadSentPresentation, Reading};
     use sk_kernel::QueryHandler;
 
@@ -52,10 +53,7 @@ pub(crate) async fn fetch_sent_presentation(id: String) -> Result<SentView, Serv
             id,
         })
         .await
-        .map_err(|error| {
-            tracing::error!(?error, "cannot read the presentation");
-            ServerFnError::new("cannot read the presentation")
-        })?;
+        .map_err(|error| AppError::failed(&error, "read the presentation"))?;
     Ok(match reading {
         Reading::Readable(presentation) => {
             let mut view = SentPresentationView::from(*presentation);
@@ -79,7 +77,7 @@ pub(crate) async fn record_reading(
     snapshot: String,
     stays: String,
     opened: Option<String>,
-) -> Result<(), ServerFnError> {
+) -> Result<(), AppError> {
     use resume_application::sent::RecordReading;
     use sk_kernel::CommandHandler;
 
@@ -95,10 +93,7 @@ pub(crate) async fn record_reading(
         })
         .await
         .map(|_| ())
-        .map_err(|error| {
-            tracing::error!(?error, "cannot record a reading");
-            ServerFnError::new("cannot record a reading")
-        })
+        .map_err(|error| AppError::failed(&error, "record a reading"))
 }
 
 /// `hook:5,section-2:12` as pairs; anything malformed is left out.

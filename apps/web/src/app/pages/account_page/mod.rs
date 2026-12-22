@@ -15,8 +15,9 @@ use crate::features::account::{AccountView, PasskeyView, fetch_account, sign_out
 use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::browser;
 use crate::shared::components::{Alert, PageHead, Tone};
+use crate::shared::error::AppError;
 
-type AccountResource = Resource<Result<AccountView, ServerFnError>>;
+type AccountResource = Resource<Result<AccountView, AppError>>;
 
 /// The account signed in: its passkeys; for the owner, also the password,
 /// the recovery codes and the way to the administration; for a recruiter,

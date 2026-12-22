@@ -1,0 +1,200 @@
+//! What a server function answers when it does not succeed.
+//!
+//! Every server function returns `Result<T, AppError>`: the browser gets a
+//! typed reason it can match and tell in the reader's language, never a
+//! message to search. The server side builds it with the constructors below,
+//! which also set the HTTP status and log what the visitor never sees.
+
+use std::fmt;
+
+use leptos::server_fn::ServerFnError;
+use leptos::server_fn::codec::JsonEncoding;
+use leptos::server_fn::error::{FromServerFnError, ServerFnErrorErr};
+use serde::{Deserialize, Serialize};
+
+use crate::i18n::{Locale, td_string};
+
+/// Why a server function did not succeed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) enum AppError {
+    /// The caller lacks the rights it needs (`403`).
+    Forbidden,
+    /// Nothing is there, or nothing the caller may see (`404`).
+    NotFound,
+    /// What was sent breaks a rule (`422`).
+    Refused(Refusal),
+    /// An email could not be sent (`502`).
+    Undelivered,
+    /// The server failed; the details are in its log (`500`).
+    Failed,
+    /// The server could not be reached, or its answer was unreadable.
+    Unreachable,
+}
+
+/// A rule broken by what was sent.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) enum Refusal {
+    /// The address is not an email address.
+    InvalidEmail,
+    /// The owner cannot be invited as a recruiter.
+    OwnerInvited,
+    /// Another rule, as the domain states it. Only the owner's workshop
+    /// shows it.
+    Rule(String),
+}
+
+impl AppError {
+    /// What the page tells the reader, in `locale`.
+    pub(crate) fn message(&self, locale: Locale) -> String {
+        match self {
+            Self::Forbidden => td_string!(locale, errors.forbidden).to_owned(),
+            Self::NotFound => td_string!(locale, errors.not_found).to_owned(),
+            Self::Refused(Refusal::InvalidEmail) => {
+                td_string!(locale, errors.invalid_email).to_owned()
+            }
+            Self::Refused(Refusal::OwnerInvited) => {
+                td_string!(locale, errors.owner_invited).to_owned()
+            }
+            Self::Refused(Refusal::Rule(rule)) => {
+                td_string!(locale, errors.refused, rule = rule).to_string()
+            }
+            Self::Undelivered => td_string!(locale, errors.undelivered).to_owned(),
+            Self::Failed => td_string!(locale, errors.failed).to_owned(),
+            Self::Unreachable => td_string!(locale, errors.unreachable).to_owned(),
+        }
+    }
+}
+
+impl fmt::Display for AppError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Forbidden => formatter.write_str("forbidden"),
+            Self::NotFound => formatter.write_str("not found"),
+            Self::Refused(Refusal::InvalidEmail) => formatter.write_str("invalid email"),
+            Self::Refused(Refusal::OwnerInvited) => formatter.write_str("the owner is invited"),
+            Self::Refused(Refusal::Rule(rule)) => write!(formatter, "refused: {rule}"),
+            Self::Undelivered => formatter.write_str("undelivered"),
+            Self::Failed => formatter.write_str("failed"),
+            Self::Unreachable => formatter.write_str("unreachable"),
+        }
+    }
+}
+
+impl std::error::Error for AppError {}
+
+impl FromServerFnError for AppError {
+    type Encoder = JsonEncoding;
+
+    fn from_server_fn_error(error: ServerFnErrorErr) -> Self {
+        match error {
+            ServerFnErrorErr::Request(_) | ServerFnErrorErr::Deserialization(_) => {
+                Self::Unreachable
+            }
+            other => {
+                #[cfg(feature = "ssr")]
+                tracing::error!(error = %other, "server function failed");
+                #[cfg(not(feature = "ssr"))]
+                let _ = other;
+                Self::Failed
+            }
+        }
+    }
+}
+
+/// An error of the framework (an extractor): logged, then `500`.
+impl From<ServerFnErrorErr> for AppError {
+    fn from(error: ServerFnErrorErr) -> Self {
+        Self::from_server_fn_error(error)
+    }
+}
+
+/// An error of the framework: logged, then `500`.
+impl From<ServerFnError> for AppError {
+    fn from(error: ServerFnError) -> Self {
+        #[cfg(feature = "ssr")]
+        tracing::error!(%error, "server function failed");
+        #[cfg(not(feature = "ssr"))]
+        let _ = error;
+        Self::Failed
+    }
+}
+
+#[cfg(feature = "ssr")]
+impl AppError {
+    /// `403`: the caller lacks the rights it needs.
+    pub(crate) fn forbidden() -> Self {
+        status(axum::http::StatusCode::FORBIDDEN);
+        Self::Forbidden
+    }
+
+    /// `404`: nothing the caller may see is there.
+    pub(crate) fn not_found() -> Self {
+        status(axum::http::StatusCode::NOT_FOUND);
+        Self::NotFound
+    }
+
+    /// `422`: what was sent breaks `refusal`.
+    pub(crate) fn refused(refusal: Refusal) -> Self {
+        status(axum::http::StatusCode::UNPROCESSABLE_ENTITY);
+        Self::Refused(refusal)
+    }
+
+    /// `422`: what was sent breaks the rule `error` states.
+    pub(crate) fn rule(error: &impl fmt::Display) -> Self {
+        Self::refused(Refusal::Rule(error.to_string()))
+    }
+
+    /// `502`: an email could not be sent while `doing`.
+    pub(crate) fn undelivered(error: &impl fmt::Debug, doing: &str) -> Self {
+        tracing::error!(?error, "cannot {doing}: the email was not sent");
+        status(axum::http::StatusCode::BAD_GATEWAY);
+        Self::Undelivered
+    }
+
+    /// `500`: the server failed while `doing`; `error` goes to the log.
+    pub(crate) fn failed(error: &impl fmt::Debug, doing: &str) -> Self {
+        tracing::error!(?error, "cannot {doing}");
+        status(axum::http::StatusCode::INTERNAL_SERVER_ERROR);
+        Self::Failed
+    }
+}
+
+/// Sets the status of the answer being built, for a server function that
+/// answers a value yet must not look like a success.
+#[cfg(feature = "ssr")]
+pub(crate) fn status(code: axum::http::StatusCode) {
+    if let Some(response) = leptos::prelude::use_context::<leptos_axum::ResponseOptions>() {
+        response.set_status(code);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_failure_of_the_network_reads_as_unreachable() {
+        let error = AppError::from_server_fn_error(ServerFnErrorErr::Request("offline".into()));
+
+        assert_eq!(error, AppError::Unreachable);
+    }
+
+    #[test]
+    fn the_error_travels_as_json_and_back() {
+        let error = AppError::Refused(Refusal::Rule("a title is needed".into()));
+
+        assert_eq!(AppError::de(error.ser()), error);
+    }
+
+    #[test]
+    fn every_error_is_told_in_both_languages() {
+        for locale in Locale::ALL {
+            assert_ne!(AppError::Failed.message(locale), "");
+            assert!(
+                AppError::Refused(Refusal::Rule("x".into()))
+                    .message(locale)
+                    .contains('x')
+            );
+        }
+    }
+}

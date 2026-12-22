@@ -102,7 +102,11 @@ docs/
   compilé deux fois : `ssr` pour le serveur, `hydrate` pour le navigateur.
 - **Server functions comme seule frontière.** Le navigateur n'appelle que des
   server functions, qui délèguent aux cas d'usage. Les composants ne voient que
-  des view models sérialisables, jamais des objets du domaine.
+  des view models sérialisables, jamais des objets du domaine. Un échec
+  revient typé (`AppError` : interdit, introuvable, refusé, e-mail non parti,
+  panne, serveur injoignable) avec son statut HTTP ; la page le reconnaît par
+  sa variante et le dit dans la langue du lecteur, le détail reste dans le
+  journal du serveur.
 - **Injection par le contexte Leptos.** `AppState` est construit une fois au
   démarrage et fourni à chaque requête ; les handlers sont génériques sur leur
   repository, ce qui permet de les tester avec des doublures en mémoire.

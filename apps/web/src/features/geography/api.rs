@@ -10,6 +10,7 @@ use leptos::prelude::*;
 
 use super::{CityView, CountryView};
 use crate::i18n::Locale;
+use crate::shared::error::AppError;
 
 /// The countries whose name, code or dial code starts with `text`, named in
 /// `language`; every country when `text` is empty.
@@ -17,7 +18,7 @@ use crate::i18n::Locale;
 pub(crate) async fn search_countries(
     language: Locale,
     text: String,
-) -> Result<Vec<CountryView>, ServerFnError> {
+) -> Result<Vec<CountryView>, AppError> {
     use geography_application::queries::SearchCountries;
     use sk_kernel::{Language, QueryHandler};
 
@@ -32,10 +33,7 @@ pub(crate) async fn search_countries(
             limit: usize::MAX,
         })
         .await
-        .map_err(|error| {
-            tracing::error!(?error, "cannot search the countries");
-            ServerFnError::new("cannot search the countries")
-        })?;
+        .map_err(|error| AppError::failed(&error, "search the countries"))?;
     Ok(countries.into_iter().map(CountryView::from).collect())
 }
 
@@ -44,7 +42,7 @@ pub(crate) async fn search_countries(
 pub(crate) async fn search_cities(
     country: String,
     text: String,
-) -> Result<Vec<CityView>, ServerFnError> {
+) -> Result<Vec<CityView>, AppError> {
     use geography_application::GeographyError;
     use geography_application::queries::SearchCities;
     use sk_kernel::QueryHandler;
@@ -62,9 +60,6 @@ pub(crate) async fn search_cities(
     match found {
         Ok(cities) => Ok(cities.into_iter().map(CityView::from).collect()),
         Err(GeographyError::Validation(_)) => Ok(Vec::new()),
-        Err(error) => {
-            tracing::error!(?error, "cannot search the cities");
-            Err(ServerFnError::new("cannot search the cities"))
-        }
+        Err(error) => Err(AppError::failed(&error, "search the cities")),
     }
 }
