@@ -1,4 +1,4 @@
-//! The two languages of the site. The strings live in `locales/<domain>/{en,fr}.json`,
+//! The two languages of the site. The strings live in `locales/<locale>/<namespace>.json`,
 //! which `leptos_i18n` compiles into the `crate::i18n` module (`Locale`,
 //! `use_i18n`, `I18nContextProvider`, `t!`, `td_string!`…); this module adds
 //! what the site says about each language and the written dates. The language

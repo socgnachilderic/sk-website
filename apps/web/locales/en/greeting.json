@@ -1,0 +1,7 @@
+{
+  "console_title": "Reading the code? So am I.",
+  "console_body": "The whole site is written in Rust, and its code can be read here: {{ source }}\nTip: press D to see the page's construction layer.\nA question, an idea, a job? Let's talk: {{ contact }}",
+  "tab_ready": "200 OK · {{ name }}",
+  "tab_waiting": "● Request pending · skc",
+  "tab_back": "200 OK · welcome back"
+}

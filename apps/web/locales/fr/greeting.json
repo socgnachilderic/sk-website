@@ -1,0 +1,7 @@
+{
+  "console_title": "Vous lisez le code\u202f? Moi aussi.",
+  "console_body": "Tout le site est en Rust, et son code se lit ici\u00a0: {{ source }}\nAstuce\u00a0: appuyez sur D pour voir le calque de construction de la page.\nUne question, une idée, un poste\u202f? Parlons-en\u00a0: {{ contact }}",
+  "tab_ready": "200 OK · {{ name }}",
+  "tab_waiting": "● Requête en attente · skc",
+  "tab_back": "200 OK · de retour"
+}

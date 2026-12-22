@@ -1,0 +1,20 @@
+{
+  "title": "Articles · {{ name }}",
+  "kicker": "Workshop notebook",
+  "heading": "Articles",
+  "lede": "What I learn while designing and coding: the decisions, why they were made and what came of them.",
+  "filter_label": "Filter the articles",
+  "topic": "Topic",
+  "all": "All",
+  "shown": "Articles shown: {{ count }}",
+  "empty_heading": "No article under this topic.",
+  "empty_body": "The list is not broken: this topic holds no article yet.",
+  "clear": "See every article",
+  "none_yet": "The first articles are on their way.",
+  "unavailable": "The articles cannot be read right now. Please try again in a moment.",
+  "draft": "Draft",
+  "in_fr": "In French",
+  "in_en": "In English",
+  "published_on": "Published on {{ date }}",
+  "revised_on": "revised on {{ date }}"
+}

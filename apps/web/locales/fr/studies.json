@@ -1,0 +1,21 @@
+{
+  "title": "Études de cas · {{ name }}",
+  "lead": "Le texte de chaque étude de cas, à reprendre dans l'éditeur. Il est en ligne dès qu'il est enregistré.",
+  "empty": "Aucune étude de cas pour l'instant. Elles arrivent par l'import (sk-cli import-portfolio).",
+  "unavailable": "Les études de cas ne peuvent pas être lues pour l'instant.",
+  "column_title": "Titre",
+  "column_readers": "Lecteurs",
+  "column_started": "Début",
+  "public": "Publique",
+  "restricted": "Recruteurs",
+  "private": "Brouillon",
+  "not_found": "Cette étude de cas n'existe pas.",
+  "back": "Toutes les études de cas",
+  "languages": "Langues de l'étude de cas",
+  "view": "Voir la page",
+  "save": "Enregistrer",
+  "import_note": "Seul le texte se modifie ici\u202f; chiffres, technologies et schémas viennent de l'import. Un nouvel import remplace aussi ce texte.",
+  "unsaved": "Modifications non enregistrées\u00a0: elles seront perdues si vous changez de langue ou quittez la page.",
+  "saved": "Enregistré et en ligne à {{ time }}",
+  "saved_toast": "Étude de cas enregistrée."
+}

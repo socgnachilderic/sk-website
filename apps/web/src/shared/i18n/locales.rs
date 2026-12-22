@@ -1,53 +1,57 @@
-//! Checks on `locales/<domain>/{en,fr}.json` that `leptos_i18n` does not
-//! make: each domain holds both languages with the same keys and
+//! Checks on `locales/<locale>/<namespace>.json` that `leptos_i18n` does not
+//! make: both languages hold the same namespaces with the same keys and
 //! placeholders, no string is empty, and French strings follow French
 //! typography.
 
 use std::collections::BTreeMap;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use serde_json::Value;
 
-/// Each domain's folder, by name.
-fn domains() -> BTreeMap<String, PathBuf> {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("locales");
-    fs::read_dir(&root)
-        .expect("the locales folder is readable")
+/// Each namespace's file in `locale`, by name.
+fn namespaces(locale: &str) -> BTreeMap<String, PathBuf> {
+    let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("locales")
+        .join(locale);
+    fs::read_dir(&folder)
+        .unwrap_or_else(|error| panic!("{}: {error}", folder.display()))
         .map(|entry| entry.expect("a readable entry").path())
-        .filter(|path| path.is_dir())
+        .filter(|path| {
+            path.extension()
+                .is_some_and(|extension| extension == "json")
+        })
         .map(|path| {
             let name = path
-                .file_name()
+                .file_stem()
                 .and_then(|name| name.to_str())
-                .expect("a domain is named in UTF-8")
+                .expect("a namespace is named in UTF-8")
                 .to_owned();
             (name, path)
         })
         .collect()
 }
 
-/// Every string of one domain in `locale`, keyed by its path (`home.lede`).
-fn strings(domain: &Path, locale: &str) -> BTreeMap<String, String> {
-    let file = domain.join(format!("{locale}.json"));
+/// Every string of one namespace file, keyed by its path (`home.lede`).
+fn strings(namespace: &str, file: &PathBuf) -> BTreeMap<String, String> {
     let text =
-        fs::read_to_string(&file).unwrap_or_else(|error| panic!("{}: {error}", file.display()));
-    flatten(&text)
+        fs::read_to_string(file).unwrap_or_else(|error| panic!("{}: {error}", file.display()));
+    flatten(namespace, &text)
 }
 
-/// Every string of `locale`, across the domains.
+/// Every string of `locale`, across the namespaces.
 fn all(locale: &str) -> BTreeMap<String, String> {
-    domains()
-        .values()
-        .flat_map(|domain| strings(domain, locale))
+    namespaces(locale)
+        .iter()
+        .flat_map(|(namespace, file)| strings(namespace, file))
         .collect()
 }
 
 const NO_BREAK_SPACE: char = '\u{a0}';
 const NARROW_NO_BREAK_SPACE: char = '\u{202f}';
 
-/// Every string of a locale file, keyed by its path (`home.lede`).
-fn flatten(file: &str) -> BTreeMap<String, String> {
+/// Every string of a namespace file, keyed by its path (`home.lede`).
+fn flatten(namespace: &str, file: &str) -> BTreeMap<String, String> {
     fn walk(prefix: &str, value: Value, into: &mut BTreeMap<String, String>) {
         match value {
             Value::Object(fields) => {
@@ -68,7 +72,7 @@ fn flatten(file: &str) -> BTreeMap<String, String> {
     }
     let mut into = BTreeMap::new();
     walk(
-        "",
+        namespace,
         serde_json::from_str(file).expect("locale files are JSON"),
         &mut into,
     );
@@ -84,13 +88,22 @@ fn placeholders(text: &str) -> Vec<&str> {
 }
 
 #[test]
-fn every_domain_holds_both_languages_with_the_same_keys() {
-    let domains = domains();
-    assert!(domains.contains_key("common"), "locales/common is missing");
-    for (name, domain) in &domains {
-        let french: Vec<String> = strings(domain, "fr").into_keys().collect();
-        let english: Vec<String> = strings(domain, "en").into_keys().collect();
-        assert_eq!(french, english, "locales/{name}");
+fn both_languages_hold_the_same_namespaces_with_the_same_keys() {
+    let (french_files, english_files) = (namespaces("fr"), namespaces("en"));
+    assert!(
+        french_files.contains_key("header"),
+        "locales/fr/header.json is missing"
+    );
+    assert_eq!(
+        french_files.keys().collect::<Vec<_>>(),
+        english_files.keys().collect::<Vec<_>>()
+    );
+    for (namespace, french_file) in &french_files {
+        let french: Vec<String> = strings(namespace, french_file).into_keys().collect();
+        let english: Vec<String> = strings(namespace, &english_files[namespace])
+            .into_keys()
+            .collect();
+        assert_eq!(french, english, "{namespace}");
     }
 }
 

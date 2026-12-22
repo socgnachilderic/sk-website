@@ -1,0 +1,12 @@
+{
+  "title": "{{ article }} · {{ name }}",
+  "back": "All articles",
+  "topics": "Topics",
+  "draft_note": "Draft: this version is not published, only you can see it.",
+  "read_fr": "Lire en français",
+  "read_en": "Read in English",
+  "untranslated_title": "Article not translated · {{ name }}",
+  "untranslated_heading": "This article is not available in English.",
+  "untranslated_body_fr": "It is written in French only; you can read it in that language.",
+  "untranslated_body_en": "It is written in English only."
+}

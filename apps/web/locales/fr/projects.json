@@ -1,0 +1,27 @@
+{
+  "title": "Projets · {{ name }}",
+  "sheet": "SKC · planche 02 / projets",
+  "kicker": "Études de cas",
+  "heading": "Projets",
+  "lede": "Chaque projet se lit d'abord en trente secondes, puis en détail\u00a0: le contexte, ma part, l'architecture, les décisions et ce qu'elles ont donné.",
+  "filter_label": "Filtrer les projets",
+  "technology": "Technologie",
+  "kind": "Type",
+  "all": "Tous",
+  "kinds": {
+    "personal": "Personnel",
+    "client": "Client",
+    "employer": "Employeur"
+  },
+  "shown": "Projets affichés\u00a0: {{ count }}",
+  "empty_heading": "Aucun projet ne correspond à ce filtre.",
+  "empty_body": "La liste n'est pas en panne\u00a0: ce filtre ne retient aucun projet pour l'instant.",
+  "clear": "Retirer le filtre",
+  "none_yet": "Les premières études de cas arrivent bientôt.",
+  "draft": "Brouillon",
+  "read": "Lire l'étude de cas",
+  "unavailable": "La liste ne peut pas être lue pour l'instant. Réessayez dans un moment.",
+  "more": "+ {{ count }} autres",
+  "less": "Moins",
+  "restricted": "Réservé"
+}

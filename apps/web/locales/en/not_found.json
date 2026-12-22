@@ -1,0 +1,11 @@
+{
+  "title": "Page not found · {{ name }}",
+  "sheet": "SKC · drawing 404 / not found",
+  "label": "Error 404 · drawing not found",
+  "heading": "The request got lost on the way.",
+  "body": "This page does not exist, or no longer does. The plan is still here: let's start again from the home page.",
+  "back_home": "Back to the home page",
+  "dimension": "404 · not found",
+  "broken_rail": "broken rail",
+  "marble": "the marble · the request"
+}

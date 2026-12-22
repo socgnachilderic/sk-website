@@ -1,0 +1,27 @@
+{
+  "title": "Projects · {{ name }}",
+  "sheet": "SKC · sheet 02 / projects",
+  "kicker": "Case studies",
+  "heading": "Projects",
+  "lede": "Each project reads in thirty seconds first, then in depth: the context, my part, the architecture, the decisions and what they led to.",
+  "filter_label": "Filter the projects",
+  "technology": "Technology",
+  "kind": "Kind",
+  "all": "All",
+  "kinds": {
+    "personal": "Personal",
+    "client": "Client",
+    "employer": "Employer"
+  },
+  "shown": "Projects shown: {{ count }}",
+  "empty_heading": "No project matches this filter.",
+  "empty_body": "The list is not broken: this filter simply keeps no project for now.",
+  "clear": "Clear the filter",
+  "none_yet": "The first case studies are coming soon.",
+  "draft": "Draft",
+  "read": "Read the case study",
+  "unavailable": "The list cannot be read right now. Please try again in a moment.",
+  "more": "+ {{ count }} more",
+  "less": "Fewer",
+  "restricted": "Restricted"
+}

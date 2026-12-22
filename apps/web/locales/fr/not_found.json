@@ -1,0 +1,11 @@
+{
+  "title": "Page introuvable · {{ name }}",
+  "sheet": "SKC · planche 404 / introuvable",
+  "label": "Erreur 404 · planche introuvable",
+  "heading": "La requête s'est perdue en chemin.",
+  "body": "Cette page n'existe pas, ou plus. Le plan, lui, est toujours là\u00a0: reprenons depuis l'accueil.",
+  "back_home": "Revenir à l'accueil",
+  "dimension": "404 · introuvable",
+  "broken_rail": "rail interrompu",
+  "marble": "la bille · requête"
+}

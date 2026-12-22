@@ -1,0 +1,19 @@
+{
+  "title": "{{ project }} · {{ name }}",
+  "sheet": "SKC · planche 02 / étude de cas",
+  "role": "Rôle",
+  "period": "Période",
+  "team": "Équipe",
+  "solo": "Seul",
+  "team_of": "{{ count }} personnes",
+  "until_now": "{{ start }} – aujourd'hui",
+  "from_to": "{{ start }} – {{ end }}",
+  "figures": "Chiffres clés",
+  "technologies": "Technologies",
+  "all_technologies": "Toutes les technologies",
+  "story": "L'histoire en détail",
+  "contents": "Sur cette page",
+  "back": "Tous les projets",
+  "draft_note": "Brouillon\u00a0: seul le propriétaire du site le voit.",
+  "restricted_note": "Réservée aux recruteurs connectés\u00a0: le public ne la voit pas."
+}

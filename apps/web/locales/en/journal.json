@@ -1,0 +1,54 @@
+{
+  "title": "Journal · {{ name }}",
+  "lead": "Who changed what, and when. Every change made in the workshop leaves a line, kept even once the item is gone.",
+  "filter": "Filter by name",
+  "kinds_label": "Items",
+  "empty": "Nothing has been changed from the workshop yet.",
+  "none_match": "No line matches.",
+  "unavailable": "The journal is unavailable for now.",
+  "total": "{{ count }} line(s)",
+  "column_when": "When",
+  "column_who": "Who",
+  "column_what": "Action",
+  "column_subject": "Item",
+  "authors": {
+    "you": "You",
+    "site": "The site",
+    "other": "Another account"
+  },
+  "kinds": {
+    "all": "All",
+    "article": "Articles",
+    "topic": "Topics",
+    "case_study": "Case studies",
+    "presentation": "Presentations"
+  },
+  "kind": {
+    "article": "Article",
+    "topic": "Topic",
+    "case_study": "Case study",
+    "presentation": "Presentation",
+    "other": "Item"
+  },
+  "actions": {
+    "created": "Created",
+    "written": "Changed",
+    "published": "Published",
+    "unpublished": "Taken from readers",
+    "filed": "Filed",
+    "featured": "Featured",
+    "unfeatured": "No longer featured",
+    "archived": "Archived",
+    "unarchived": "Out of the archive",
+    "trashed": "Moved to the trash",
+    "restored": "Restored",
+    "deleted": "Deleted for good",
+    "emptied": "Trash emptied",
+    "purged": "Trash emptied on time",
+    "renamed": "Renamed",
+    "removed": "Removed",
+    "rewritten": "Text rewritten",
+    "saved": "Saved",
+    "duplicated": "Duplicated"
+  }
+}

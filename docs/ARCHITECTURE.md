@@ -154,12 +154,13 @@ docs/
   routeur sert toutes les adresses de la table. Axum sert ces routes une fois
   par langue. `/` envoie le visiteur dans la langue retenue par le cookie,
   sinon dans celle de son navigateur. Les textes de
-  l'interface sont rangés par domaine, un fichier par langue
-  (`apps/web/locales/<domaine>/{fr,en}.json`) ; `build.rs`
-  les réunit et leptos_i18n les compile en un module typé : une clé inconnue ne compile pas,
-  et `t!`/`td_string!` lisent la langue du contexte.
-  Des tests vérifient que chaque domaine a ses deux fichiers, avec les mêmes clés et variables, et
-  la typographie française.
+  l'interface sont rangés dans les espaces de noms de leptos_i18n, un fichier
+  par langue et par espace (`apps/web/locales/<langue>/<espace>.json` : la clé
+  `resume.title` vit dans `fr/resume.json`) ; `build.rs` déclare chaque fichier
+  de la langue par défaut comme un espace et leptos_i18n les compile en un module typé :
+  une clé inconnue ne compile pas, et `t!`/`td_string!` lisent la langue du contexte.
+  Des tests vérifient que les deux langues ont les mêmes espaces, avec les mêmes clés et
+  variables, et la typographie française.
 - **Thème sans flash.** Un script de quelques octets, en tête du document, pose
   le thème choisi ou celui du système avant le premier affichage. La vague
   d'encre du changement de thème (View Transitions) vit dans un petit module

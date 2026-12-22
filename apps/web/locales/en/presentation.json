@@ -1,0 +1,31 @@
+{
+  "title": "{{ title }} · {{ name }}",
+  "fallback_title": "Presentation · {{ name }}",
+  "sent_on": "Sent on {{ date }}",
+  "parts_heading": "Chosen for this position",
+  "tracking_note": "Your visits to this page are recorded (when each one happened, the time spent on each part and the projects opened, as totals, and the downloads of the PDF), so that {{ name }} knows what to go deeper into and when to follow up. Nothing else is collected.",
+  "sign_in_heading": "This presentation is waiting for you",
+  "sign_in_body": "Sign in to read it: ask for a sign-in link at the address that received the invitation. No password is needed.",
+  "sign_in_link": "Get a sign-in link",
+  "entry_heading": "Hello {{ name }},",
+  "entry_invitation": "{{ name }} prepared a presentation for you. Open it in one click: no password is needed.",
+  "entry_sign_in": "Your sign-in link is ready. Continue to find your presentations.",
+  "entry_open": "Open the presentation",
+  "entry_continue": "Continue",
+  "entry_failed": "This link no longer works. Ask for a new one from the sign-in page.",
+  "expired_heading": "This access has ended",
+  "expired_body": "The time set to read this presentation is over. Write to {{ name }} for a new access.",
+  "revoked_heading": "This access was withdrawn",
+  "revoked_body": "{{ name }} withdrew the access to this presentation. To talk about it, write to them.",
+  "not_found_heading": "No presentation here",
+  "not_found_body": "This address leads to no presentation open to your account. Check the link you received, or write to {{ name }}.",
+  "contact": "Write to {{ name }}",
+  "part": {
+    "experience": "Experience",
+    "education": "Education",
+    "skill": "Skill",
+    "certification": "Certification",
+    "project": "Project"
+  },
+  "download": "Download as PDF"
+}

@@ -1,0 +1,38 @@
+{
+  "day": "{{ month }} {{ day }}, {{ year }}",
+  "months": {
+    "january": "January",
+    "february": "February",
+    "march": "March",
+    "april": "April",
+    "may": "May",
+    "june": "June",
+    "july": "July",
+    "august": "August",
+    "september": "September",
+    "october": "October",
+    "november": "November",
+    "december": "December"
+  },
+  "weekdays": {
+    "monday": "Mon",
+    "tuesday": "Tue",
+    "wednesday": "Wed",
+    "thursday": "Thu",
+    "friday": "Fri",
+    "saturday": "Sat",
+    "sunday": "Sun"
+  },
+  "picker": {
+    "placeholder": "Pick a date",
+    "title": "Pick a date",
+    "month": "Month",
+    "year": "Year",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "today": "Today",
+  "yesterday": "Yesterday"
+}

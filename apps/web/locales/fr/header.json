@@ -1,0 +1,16 @@
+{
+  "skip_link": "Aller au contenu",
+  "home_link": "{{ name }}, accueil",
+  "navigation": "Navigation principale",
+  "work": "Projets",
+  "path": "Parcours",
+  "method": "Méthode",
+  "contact": "Me contacter",
+  "open_menu": "Ouvrir le menu",
+  "close_menu": "Fermer le menu",
+  "sheet": "SKC · planche 01 / 08",
+  "resume": "CV",
+  "articles": "Articles",
+  "home": "Accueil",
+  "loading": "Chargement de la page…"
+}
