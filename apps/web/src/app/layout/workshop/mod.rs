@@ -10,7 +10,6 @@ mod nomenclature;
 mod palette;
 mod section;
 
-use leptos::ev;
 use leptos::prelude::*;
 use leptos_router::hooks::use_location;
 
@@ -20,7 +19,7 @@ use crate::features::account::{DeskAccess, fetch_desk_access};
 use crate::features::profile::OwnerIdentity;
 use crate::i18n::{Locale, t_string, use_i18n};
 use crate::shared::browser;
-use crate::shared::components::{ToastShelf, Toaster};
+use crate::shared::components::{ToastShelf, Toaster, close_on_escape};
 use cartouche::Cartouche;
 use nomenclature::Nomenclature;
 use palette::Palette;
@@ -127,12 +126,7 @@ fn Bench(
         location.pathname.track();
         drawer.set(false);
     });
-    let escape = window_event_listener(ev::keydown, move |event| {
-        if event.key() == "Escape" && drawer.get_untracked() {
-            drawer.set(false);
-        }
-    });
-    on_cleanup(move || escape.remove());
+    close_on_escape(drawer, || ());
     provide_context(owner.clone());
     Toaster::provide();
 

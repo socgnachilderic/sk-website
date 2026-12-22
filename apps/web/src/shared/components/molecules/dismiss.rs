@@ -7,12 +7,20 @@ use leptos_use::on_click_outside;
 /// gives the focus back to the button that opened it.
 pub(crate) fn use_dismiss(open: RwSignal<bool>, container: NodeRef<Div>, button: NodeRef<Button>) {
     let _ = on_click_outside(container, move |_| open.set(false));
+    close_on_escape(open, move || {
+        if let Some(button) = button.get_untracked() {
+            _ = button.focus();
+        }
+    });
+}
+
+/// Escape closes what `open` shows, wherever the focus is; `closed` runs
+/// once it has.
+pub(crate) fn close_on_escape(open: RwSignal<bool>, closed: impl Fn() + 'static) {
     let escape = window_event_listener(ev::keydown, move |event| {
         if event.key() == "Escape" && open.get_untracked() {
             open.set(false);
-            if let Some(button) = button.get_untracked() {
-                _ = button.focus();
-            }
+            closed();
         }
     });
     on_cleanup(move || escape.remove());

@@ -29,7 +29,7 @@ pub(crate) use combobox::{Choice, Combobox, TYPING_PAUSE_MS, kept_results, searc
 pub(crate) use confirm::{Assurance, ConfirmDialog};
 pub(crate) use date_picker::{DatePicker, today};
 pub(crate) use dialog::Dialog;
-pub(crate) use dismiss::use_dismiss;
+pub(crate) use dismiss::{close_on_escape, use_dismiss};
 pub(crate) use drawer::Drawer;
 pub(crate) use empty_state::EmptyState;
 pub(crate) use filter_chips::{Chip, FilterChips};

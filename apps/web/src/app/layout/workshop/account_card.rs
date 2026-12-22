@@ -1,9 +1,7 @@
-use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_icons::Icon;
-use leptos_use::on_click_outside;
 
 use super::section::{Group, Section};
 use crate::app::routes::Page;
@@ -11,6 +9,7 @@ use crate::features::account::sign_out;
 use crate::features::profile::OwnerIdentity;
 use crate::i18n::{t_string, use_i18n};
 use crate::shared::browser;
+use crate::shared::components::use_dismiss;
 
 /// The owner at the foot of the sidebar: their initials, name and role,
 /// opening a menu toward the settings (availability, account and security),
@@ -29,16 +28,7 @@ pub(crate) fn AccountCard(owner: OwnerIdentity, current: Section) -> impl IntoVi
         .collect();
     let name = format!("{} {}", owner.first_name, owner.last_name.to_uppercase());
 
-    let _ = on_click_outside(container, move |_| open.set(false));
-    let escape = window_event_listener(ev::keydown, move |event| {
-        if event.key() == "Escape" && open.get_untracked() {
-            open.set(false);
-            if let Some(button) = button.get_untracked() {
-                _ = button.focus();
-            }
-        }
-    });
-    on_cleanup(move || escape.remove());
+    use_dismiss(open, container, button);
     let leave = move |_| {
         spawn_local(async move {
             _ = sign_out().await;

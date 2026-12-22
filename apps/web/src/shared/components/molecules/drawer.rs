@@ -1,7 +1,8 @@
-use leptos::ev;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos_icons::Icon;
+
+use super::close_on_escape;
 
 /// A panel sliding in from the right, over a scrim: a form that belongs
 /// to the page without leaving it. Escape, the scrim and the close button
@@ -24,12 +25,7 @@ pub(crate) fn Drawer(
     let title_id = format!("{id}-title");
     let labelled_by = title_id.clone();
     let panel = NodeRef::<leptos::html::Aside>::new();
-    let escape = window_event_listener(ev::keydown, move |event| {
-        if event.key() == "Escape" && open.get_untracked() {
-            open.set(false);
-        }
-    });
-    on_cleanup(move || escape.remove());
+    close_on_escape(open, || ());
     // Opening moves the focus into the panel, on its first field.
     Effect::new(move |_| {
         if open.get()
