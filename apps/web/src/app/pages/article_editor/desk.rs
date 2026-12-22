@@ -136,7 +136,7 @@ pub(super) fn ArticleDesk(
 ) -> impl IntoView {
     let i18n = use_i18n();
     let language = language
-        .filter(|code| Locale::from_code(code).is_some())
+        .filter(|code| code.parse::<Locale>().is_ok())
         .unwrap_or_else(|| article.versions[0].language.clone());
     let (opened, saved) = version_of(&article, &language);
     let editing = Editing::new(&opened.body, Vec::new());
@@ -151,7 +151,7 @@ pub(super) fn ArticleDesk(
     autosave(version);
     Effect::new(move |_| leaf.set(version.title.get()));
     let tabs = language_tabs(i18n, &article, &language, version.saved);
-    let lang = Locale::from_code(&language).unwrap_or_default();
+    let lang = language.parse::<Locale>().unwrap_or_default();
     let address = move || {
         let slug = version.slug.get();
         (!slug.is_empty()).then(|| Detail::Article.path(lang, &slug))

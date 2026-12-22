@@ -31,7 +31,7 @@ pub(crate) fn ArticlePage() -> impl IntoView {
                 match article.await {
                     Ok(ArticleAnswer::Found(article)) => view! { <ArticleSheet article=*article /> }.into_any(),
                     Ok(ArticleAnswer::Elsewhere { language, slug, title }) => {
-                        match Locale::from_code(&language) {
+                        match language.parse::<Locale>().ok() {
                             // Told in the reader's language, at its own address.
                             Some(lang) if lang == i18n.get_locale_untracked() => {
                                 view! { <Redirect path=Detail::Article.path(lang, &slug) /> }.into_any()
@@ -58,7 +58,10 @@ fn addresses(article: &ArticleView) -> Vec<(Locale, String)> {
                 .map(|(language, slug)| (language.as_str(), slug.as_str())),
         )
         .filter_map(|(language, slug)| {
-            Locale::from_code(language).map(|lang| (lang, Detail::Article.path(lang, slug)))
+            language
+                .parse::<Locale>()
+                .ok()
+                .map(|lang| (lang, Detail::Article.path(lang, slug)))
         })
         .collect()
 }

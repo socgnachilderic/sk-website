@@ -12,7 +12,7 @@ use leptos_icons::Icon;
 use leptos_router::NavigateOptions;
 use leptos_router::hooks::use_location;
 
-use crate::app::routes::{Page, translate_path};
+use crate::app::routes::{Page, in_language};
 use crate::i18n::{Locale, t_string, use_i18n};
 use crate::shared::browser;
 use crate::shared::navigation::use_navigator;
@@ -187,15 +187,15 @@ fn runner(open: RwSignal<bool>) -> impl Fn(Command) + Copy + Send + Sync + 'stat
         match command {
             Command::Go(section) => {
                 if let Some(page) = section.page() {
-                    go(page.path(locale));
+                    go(&page.path(locale));
                 }
             }
-            Command::Invitations => go(Page::AdminInvitations.path(locale)),
+            Command::Invitations => go(&Page::AdminInvitations.path(locale)),
             Command::NewPresentation => {
                 go(&format!("{}?new=1", Page::AdminPresentations.path(locale)));
             }
             Command::Invite => go(&format!("{}?invite=1", Page::AdminInvitations.path(locale))),
-            Command::ViewSite => go(Page::Home.path(locale)),
+            Command::ViewSite => go(&Page::Home.path(locale)),
             Command::Theme => browser::click(".workshop .theme"),
             Command::Language => {
                 let other = if locale == Locale::fr {
@@ -203,7 +203,7 @@ fn runner(open: RwSignal<bool>) -> impl Fn(Command) + Copy + Send + Sync + 'stat
                 } else {
                     Locale::fr
                 };
-                go(&translate_path(&pathname.get_untracked(), other));
+                go(&in_language(&pathname.get_untracked(), other));
             }
             Command::Fold => browser::click(".workshop .side-fold"),
         }

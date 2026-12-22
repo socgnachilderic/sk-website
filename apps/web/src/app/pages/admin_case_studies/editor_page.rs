@@ -19,7 +19,7 @@ pub(crate) fn CaseStudyEditorPage() -> impl IntoView {
         query
             .read()
             .get("language")
-            .filter(|code| Locale::from_code(code).is_some())
+            .filter(|code| code.parse::<Locale>().is_ok())
             .unwrap_or_else(|| i18n.get_locale_untracked().code().to_owned())
     });
     let editor = Resource::new(

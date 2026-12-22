@@ -32,7 +32,7 @@
     "lede": "Ce site ne suit pas ses visiteurs. Il compte ses pages lues sans identifier personne, et n'a ni publicité, ni script, police ou cookie venu d'un tiers.",
     "browser": {
       "heading": "Dans votre navigateur",
-      "body": "Le site retient votre thème dans le stockage local et, si vous changez de langue, votre choix dans un cookie «\u202flang\u202f» d'un an, pour rouvrir le site dans cette langue. Il note aussi, le temps de la session, que l'introduction de l'accueil a été jouée. Aucun de ces choix ne vous identifie."
+      "body": "Le site retient votre thème dans le stockage local et, dans un cookie «\u202flang\u202f» d'un an, la langue des dernières pages lues, pour rouvrir le site dans cette langue. Il note aussi, le temps de la session, que l'introduction de l'accueil a été jouée. Aucun de ces choix ne vous identifie."
     },
     "audience": {
       "heading": "Mesure d'audience",

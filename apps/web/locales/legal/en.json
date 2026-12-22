@@ -32,7 +32,7 @@
     "lede": "This site follows no one. It counts the pages read without identifying anyone, and has no advertising, and no script, font or cookie from a third party.",
     "browser": {
       "heading": "In your browser",
-      "body": "The site keeps your theme in local storage and, if you change language, your choice in a one-year “lang” cookie, to open the site in that language again. For the session, it also notes that the home page's introduction was played. None of these identifies you."
+      "body": "The site keeps your theme in local storage and, in a one-year “lang” cookie, the language of the last pages read, to open the site in that language again. For the session, it also notes that the home page's introduction was played. None of these identifies you."
     },
     "audience": {
       "heading": "Audience measurement",

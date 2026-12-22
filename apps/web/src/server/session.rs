@@ -144,8 +144,8 @@ pub(crate) async fn owner_or_sign_in(language: &str) -> Result<Actor, ServerFnEr
         return Ok(actor);
     }
     forbid();
-    let lang = Locale::from_code(language).unwrap_or(Locale::FALLBACK);
-    leptos_axum::redirect(Page::SignIn.path(lang));
+    let lang = language.parse::<Locale>().unwrap_or_default();
+    leptos_axum::redirect(&Page::SignIn.path(lang));
     Err(ServerFnError::new("the owner's session is required"))
 }
 

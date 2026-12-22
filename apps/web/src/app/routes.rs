@@ -1,9 +1,10 @@
 //! The route table: every page and its address in each language.
 //!
-//! An address is the language followed by the same English segments in every
-//! language: `/fr/sign-in`, `/en/sign-in`. Components never write a path by
-//! hand, they ask this table, so changing an address is a one-line change. The router in [`super::root`] declares the
-//! same addresses; a test checks that both agree.
+//! An address is the language, the router's `:lang` parameter, followed by
+//! the same English segments in every language: `/fr/admin/account`,
+//! `/en/admin/account`. Components never write a path by hand, they ask this
+//! table. The router in [`super::root`] declares each page once under
+//! `:lang`; a test checks that it serves every address of the table.
 
 use crate::i18n::Locale;
 
@@ -65,6 +66,7 @@ pub(crate) enum Page {
 }
 
 impl Page {
+    #[cfg(any(test, feature = "ssr"))]
     pub(crate) const ALL: [Self; 19] = [
         Self::Home,
         Self::Projects,
@@ -87,47 +89,35 @@ impl Page {
         Self::AdminJournal,
     ];
 
-    pub(crate) fn path(self, lang: Locale) -> &'static str {
-        match (self, lang) {
-            (Self::Home, Locale::fr) => "/fr",
-            (Self::Home, Locale::en) => "/en",
-            (Self::Projects, Locale::fr) => "/fr/projects",
-            (Self::Projects, Locale::en) => "/en/projects",
-            (Self::Resume, Locale::fr) => "/fr/resume",
-            (Self::Resume, Locale::en) => "/en/resume",
-            (Self::Articles, Locale::fr) => "/fr/articles",
-            (Self::Articles, Locale::en) => "/en/articles",
-            (Self::Method, Locale::fr) => "/fr/method",
-            (Self::Method, Locale::en) => "/en/method",
-            (Self::Reading, Locale::fr) => "/fr/reading",
-            (Self::Reading, Locale::en) => "/en/reading",
-            (Self::Legal, Locale::fr) => "/fr/legal",
-            (Self::Legal, Locale::en) => "/en/legal",
-            (Self::Privacy, Locale::fr) => "/fr/privacy",
-            (Self::Privacy, Locale::en) => "/en/privacy",
-            (Self::Admin, Locale::fr) => "/fr/admin",
-            (Self::Admin, Locale::en) => "/en/admin",
-            (Self::SignIn, Locale::fr) => "/fr/admin/auth/sign-in",
-            (Self::SignIn, Locale::en) => "/en/admin/auth/sign-in",
-            (Self::SetUp, Locale::fr) => "/fr/admin/auth/setup",
-            (Self::SetUp, Locale::en) => "/en/admin/auth/setup",
-            (Self::Account, Locale::fr) => "/fr/admin/account",
-            (Self::Account, Locale::en) => "/en/admin/account",
-            (Self::AdminAvailability, Locale::fr) => "/fr/admin/availability",
-            (Self::AdminAvailability, Locale::en) => "/en/admin/availability",
-            (Self::AdminPresentations, Locale::fr) => "/fr/admin/presentations",
-            (Self::AdminPresentations, Locale::en) => "/en/admin/presentations",
-            (Self::AdminArticles, Locale::fr) => "/fr/admin/articles",
-            (Self::AdminArticles, Locale::en) => "/en/admin/articles",
-            (Self::AdminTopics, Locale::fr) => "/fr/admin/topics",
-            (Self::AdminTopics, Locale::en) => "/en/admin/topics",
-            (Self::AdminInvitations, Locale::fr) => "/fr/admin/invitations",
-            (Self::AdminInvitations, Locale::en) => "/en/admin/invitations",
-            (Self::AdminCaseStudies, Locale::fr) => "/fr/admin/case-studies",
-            (Self::AdminCaseStudies, Locale::en) => "/en/admin/case-studies",
-            (Self::AdminJournal, Locale::fr) => "/fr/admin/journal",
-            (Self::AdminJournal, Locale::en) => "/en/admin/journal",
+    /// The address within a language, as the router declares it under
+    /// `:lang`: `""` for the home page.
+    pub(crate) const fn segments(self) -> &'static str {
+        match self {
+            Self::Home => "",
+            Self::Projects => "projects",
+            Self::Resume => "resume",
+            Self::Articles => "articles",
+            Self::Method => "method",
+            Self::Reading => "reading",
+            Self::Legal => "legal",
+            Self::Privacy => "privacy",
+            Self::Admin => "admin",
+            Self::SignIn => "admin/auth/sign-in",
+            Self::SetUp => "admin/auth/setup",
+            Self::Account => "admin/account",
+            Self::AdminAvailability => "admin/availability",
+            Self::AdminPresentations => "admin/presentations",
+            Self::AdminArticles => "admin/articles",
+            Self::AdminTopics => "admin/topics",
+            Self::AdminInvitations => "admin/invitations",
+            Self::AdminCaseStudies => "admin/case-studies",
+            Self::AdminJournal => "admin/journal",
         }
+    }
+
+    /// The page's address in a language.
+    pub(crate) fn path(self, lang: Locale) -> String {
+        localized(lang, self.segments())
     }
 
     /// Whether search engines may list the page: the public ones only, not
@@ -147,16 +137,12 @@ impl Page {
         )
     }
 
-    /// The page and language an address leads to, if the table knows it.
-    pub(crate) fn locate(path: &str) -> Option<(Self, Locale)> {
-        let path = match path.trim_end_matches('/') {
-            "" => "/",
-            trimmed => trimmed,
-        };
+    /// The page at an address within its language, if the table knows it.
+    #[cfg(any(test, feature = "ssr"))]
+    fn at(segments: &str) -> Option<Self> {
         Self::ALL
             .into_iter()
-            .flat_map(|page| Locale::ALL.map(|lang| (page, lang)))
-            .find(|(page, lang)| page.path(*lang) == path)
+            .find(|page| page.segments() == segments)
     }
 }
 
@@ -179,7 +165,7 @@ pub(crate) enum Detail {
 }
 
 impl Detail {
-    #[cfg(test)]
+    #[cfg(all(test, feature = "ssr"))]
     pub(crate) const ALL: [Self; 7] = [
         Self::CaseStudy,
         Self::Technology,
@@ -190,29 +176,9 @@ impl Detail {
         Self::Presentation,
     ];
 
-    /// The address with the slug as a parameter, as the router declares it.
-    #[cfg(test)]
-    pub(crate) fn pattern(self, lang: Locale) -> &'static str {
-        match (self, lang) {
-            (Self::CaseStudy, Locale::fr) => "/fr/projects/{slug}",
-            (Self::CaseStudy, Locale::en) => "/en/projects/{slug}",
-            (Self::Technology, Locale::fr) => "/fr/technologies/{slug}",
-            (Self::Technology, Locale::en) => "/en/technologies/{slug}",
-            (Self::Article, Locale::fr) => "/fr/articles/{slug}",
-            (Self::Article, Locale::en) => "/en/articles/{slug}",
-            (Self::AdminPresentation, Locale::fr) => "/fr/admin/presentations/{slug}",
-            (Self::AdminPresentation, Locale::en) => "/en/admin/presentations/{slug}",
-            (Self::AdminArticle, Locale::fr) => "/fr/admin/articles/{slug}",
-            (Self::AdminArticle, Locale::en) => "/en/admin/articles/{slug}",
-            (Self::AdminCaseStudy, Locale::fr) => "/fr/admin/case-studies/{slug}",
-            (Self::AdminCaseStudy, Locale::en) => "/en/admin/case-studies/{slug}",
-            (Self::Presentation, Locale::fr) => "/fr/presentation/{slug}",
-            (Self::Presentation, Locale::en) => "/en/presentation/{slug}",
-        }
-    }
-
-    pub(crate) fn path(self, lang: Locale, slug: &str) -> String {
-        let section = match self {
+    /// The section the slug follows, as the router declares it under `:lang`.
+    pub(crate) const fn section(self) -> &'static str {
+        match self {
             Self::CaseStudy => "projects",
             Self::Technology => "technologies",
             Self::Article => "articles",
@@ -220,9 +186,37 @@ impl Detail {
             Self::AdminArticle => "admin/articles",
             Self::AdminCaseStudy => "admin/case-studies",
             Self::Presentation => "presentation",
-        };
-        format!("/{}/{section}/{slug}", lang.code())
+        }
     }
+
+    pub(crate) fn path(self, lang: Locale, slug: &str) -> String {
+        localized(lang, &format!("{}/{slug}", self.section()))
+    }
+}
+
+/// An address in a language: the language, then the segments, the same in
+/// every language.
+fn localized(lang: Locale, segments: &str) -> String {
+    if segments.is_empty() {
+        format!("/{lang}")
+    } else {
+        format!("/{lang}/{segments}")
+    }
+}
+
+/// The language an address starts with, and the segments after it, without
+/// their trailing slash.
+pub(crate) fn split_language(path: &str) -> Option<(Locale, &str)> {
+    let path = path.strip_prefix('/')?;
+    let (lang, segments) = path.split_once('/').unwrap_or((path, ""));
+    Some((lang.parse().ok()?, segments.trim_end_matches('/')))
+}
+
+/// The address of the page on screen in another language: the same segments
+/// under the other language.
+pub(crate) fn in_language(path: &str, lang: Locale) -> String {
+    let segments = split_language(path).map_or_else(|| path.trim_matches('/'), |(_, rest)| rest);
+    localized(lang, segments)
 }
 
 /// The list of projects filtered by a technology, a kind, or both.
@@ -231,7 +225,7 @@ pub(crate) fn projects_filtered(
     technology: Option<&str>,
     kind: Option<&str>,
 ) -> String {
-    let mut path = Page::Projects.path(lang).to_owned();
+    let mut path = Page::Projects.path(lang);
     let mut separator = '?';
     for (name, value) in [("technology", technology), ("kind", kind)] {
         if let Some(value) = value {
@@ -249,7 +243,7 @@ pub(crate) fn projects_filtered(
 pub(crate) fn articles_filtered(lang: Locale, topic: Option<&str>) -> String {
     match topic {
         Some(topic) => format!("{}?topic={topic}", Page::Articles.path(lang)),
-        None => Page::Articles.path(lang).to_owned(),
+        None => Page::Articles.path(lang),
     }
 }
 
@@ -268,65 +262,22 @@ pub(crate) fn reading_book(lang: Locale, anchor: &str) -> String {
 /// study. `None` for a private page or an address the site does not serve.
 #[cfg(any(test, feature = "ssr"))]
 pub(crate) fn counted_page(path: &str) -> Option<String> {
-    let lang = Locale::from_path(path)?;
-    let rest = path[1 + lang.code().len()..].trim_end_matches('/');
-    if let Some((page, _)) = Page::locate(path) {
-        return page.is_public().then(|| {
-            if rest.is_empty() {
-                "/".to_owned()
-            } else {
-                rest.to_owned()
-            }
-        });
+    let (_, segments) = split_language(path)?;
+    if let Some(page) = Page::at(segments) {
+        return page.is_public().then(|| format!("/{segments}"));
     }
-    let (section, slug) = rest.strip_prefix('/')?.split_once('/')?;
+    let (section, slug) = segments.split_once('/')?;
     let slug_like = !slug.is_empty()
         && slug
             .bytes()
             .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-');
     (matches!(section, "projects" | "technologies" | "articles") && slug_like)
-        .then(|| rest.to_owned())
-}
-
-/// The address of the page on screen in another language: the same page when
-/// the table knows it, otherwise the same address under the other language.
-pub(crate) fn translate_path(path: &str, to: Locale) -> String {
-    if let Some((page, _)) = Page::locate(path) {
-        return page.path(to).to_owned();
-    }
-    let rest = Locale::from_path(path).map_or(path, |from| &path[1 + from.code().len()..]);
-    format!("/{}{}", to.code(), rest.trim_end_matches('/'))
+        .then(|| format!("/{segments}"))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn addresses_differ_only_by_their_language() {
-        for page in Page::ALL {
-            let segments = |lang: Locale| page.path(lang)[1 + lang.code().len()..].to_owned();
-            assert_eq!(segments(Locale::fr), segments(Locale::en), "{page:?}");
-        }
-    }
-
-    #[test]
-    fn every_page_is_found_at_its_own_address() {
-        for page in Page::ALL {
-            for lang in Locale::ALL {
-                assert_eq!(Page::locate(page.path(lang)), Some((page, lang)));
-            }
-        }
-    }
-
-    #[test]
-    fn every_address_starts_with_its_language() {
-        for page in Page::ALL {
-            for lang in Locale::ALL {
-                assert_eq!(Locale::from_path(page.path(lang)), Some(lang), "{page:?}");
-            }
-        }
-    }
 
     #[test]
     fn only_public_pages_are_indexed() {
@@ -350,20 +301,35 @@ mod tests {
     }
 
     #[test]
-    fn a_detail_page_follows_its_pattern() {
-        for detail in Detail::ALL {
+    fn an_address_starts_with_its_language() {
+        for page in Page::ALL {
             for lang in Locale::ALL {
-                let pattern = detail.pattern(lang).replace("{slug}", "rust");
-                assert_eq!(detail.path(lang, "rust"), pattern);
+                assert_eq!(
+                    split_language(&page.path(lang)),
+                    Some((lang, page.segments())),
+                    "{page:?}"
+                );
             }
         }
         assert_eq!(
-            translate_path(
-                &Detail::CaseStudy.path(Locale::fr, "sk-website"),
-                Locale::en
-            ),
+            Detail::CaseStudy.path(Locale::fr, "sk-website"),
+            "/fr/projects/sk-website"
+        );
+        assert_eq!(split_language("/fr/"), Some((Locale::fr, "")));
+        assert_eq!(split_language("/french/projects"), None);
+        assert_eq!(split_language("/"), None);
+    }
+
+    #[test]
+    fn another_language_keeps_the_page() {
+        assert_eq!(in_language("/fr", Locale::en), "/en");
+        assert_eq!(in_language("/en/", Locale::fr), "/fr");
+        assert_eq!(
+            in_language("/fr/projects/sk-website", Locale::en),
             "/en/projects/sk-website"
         );
+        assert_eq!(in_language("/nowhere/", Locale::fr), "/fr/nowhere");
+        assert_eq!(in_language("/", Locale::fr), "/fr");
     }
 
     #[test]
@@ -377,13 +343,6 @@ mod tests {
             projects_filtered(Locale::fr, None, Some("client")),
             "/fr/projects?kind=client"
         );
-    }
-
-    #[test]
-    fn locate_ignores_a_trailing_slash() {
-        assert_eq!(Page::locate("/fr/"), Some((Page::Home, Locale::fr)));
-        assert_eq!(Page::locate("/"), None);
-        assert_eq!(Page::locate("/de"), None);
     }
 
     #[test]
@@ -422,18 +381,5 @@ mod tests {
         ] {
             assert_eq!(counted_page(private), None, "{private}");
         }
-    }
-
-    #[test]
-    fn translate_path_keeps_the_page() {
-        assert_eq!(translate_path("/fr", Locale::en), "/en");
-        assert_eq!(translate_path("/en/", Locale::fr), "/fr");
-    }
-
-    #[test]
-    fn translate_path_moves_an_unknown_address_to_the_other_language() {
-        assert_eq!(translate_path("/fr/nowhere", Locale::en), "/en/nowhere");
-        assert_eq!(translate_path("/nowhere/", Locale::fr), "/fr/nowhere");
-        assert_eq!(translate_path("/", Locale::fr), "/fr");
     }
 }

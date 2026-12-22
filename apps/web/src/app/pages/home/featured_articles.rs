@@ -51,7 +51,7 @@ fn FeaturedCard(card: ArticleCardView) -> impl IntoView {
     let href = {
         let language = language.clone();
         move || {
-            let lang = Locale::from_code(&language).unwrap_or(i18n.get_locale());
+            let lang = language.parse::<Locale>().unwrap_or(i18n.get_locale());
             Detail::Article.path(lang, &slug)
         }
     };

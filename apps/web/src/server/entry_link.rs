@@ -8,7 +8,7 @@
 
 use axum::extract::Path;
 use axum::http::HeaderMap;
-use axum::http::header::{ACCEPT_LANGUAGE, CACHE_CONTROL, COOKIE, REFERRER_POLICY, SET_COOKIE};
+use axum::http::header::{CACHE_CONTROL, REFERRER_POLICY, SET_COOKIE};
 use axum::response::{IntoResponse, Redirect, Response};
 use chrono::{TimeDelta, Utc};
 use identity_application::invitations::PreviewLink;
@@ -28,8 +28,7 @@ pub(super) async fn open(
     Path(secret): Path<String>,
     headers: HeaderMap,
 ) -> Response {
-    let header = |name| headers.get(name).and_then(|value| value.to_str().ok());
-    let visitor_lang = Locale::negotiate(header(COOKIE), header(ACCEPT_LANGUAGE));
+    let visitor_lang = crate::server::language::visitor_language(&headers);
     let refused = |reason: &str| {
         tracing::warn!(reason, "sign-in link refused");
         Redirect::to(&format!(

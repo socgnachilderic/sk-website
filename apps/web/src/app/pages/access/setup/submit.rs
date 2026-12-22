@@ -59,7 +59,7 @@ pub(super) fn advance(sheet: &Sheet, locale: Locale) {
             Ok(()) => {
                 sheet.granted.set(true);
                 let admin = Page::Admin.path(locale);
-                set_timeout(move || browser::go_to(admin), Duration::from_millis(900));
+                set_timeout(move || browser::go_to(&admin), Duration::from_millis(900));
             }
             Err(failure) => refuse(&sheet, failure),
         }

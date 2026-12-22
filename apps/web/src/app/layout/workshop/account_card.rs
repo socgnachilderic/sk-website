@@ -42,7 +42,7 @@ pub(crate) fn AccountCard(owner: OwnerIdentity, current: Section) -> impl IntoVi
     let leave = move |_| {
         spawn_local(async move {
             _ = sign_out().await;
-            browser::go_to(Page::SignIn.path(i18n.get_locale_untracked()));
+            browser::go_to(&Page::SignIn.path(i18n.get_locale_untracked()));
         });
     };
 

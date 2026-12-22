@@ -49,7 +49,7 @@ pub(crate) async fn use_entry() -> Result<String, ServerFnError> {
     };
     Ok(match opened.target {
         Some(target) => Detail::Presentation.path(lang, &target.to_string()),
-        None => Page::Account.path(lang).to_owned(),
+        None => Page::Account.path(lang),
     })
 }
 

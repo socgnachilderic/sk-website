@@ -40,7 +40,7 @@ pub(crate) fn ApplicationTabs(current: ApplicationTab) -> impl IntoView {
     let tabs = [ApplicationTab::Presentations, ApplicationTab::Invitations]
         .into_iter()
         .map(|tab| Tab {
-            href: Signal::derive(move || tab.page().path(i18n.get_locale()).to_owned()),
+            href: Signal::derive(move || tab.page().path(i18n.get_locale())),
             label: tab.label(),
             count: Signal::stored(None),
             current: tab == current,

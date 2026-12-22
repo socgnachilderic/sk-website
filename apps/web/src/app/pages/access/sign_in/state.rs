@@ -62,7 +62,7 @@ impl SignIn {
             Ok(()) => {
                 self.granted.set(true);
                 let admin = Page::Admin.path(locale);
-                set_timeout(move || browser::go_to(admin), Duration::from_millis(650));
+                set_timeout(move || browser::go_to(&admin), Duration::from_millis(650));
             }
             Err(error) => self.failure.set(Some(error)),
         }

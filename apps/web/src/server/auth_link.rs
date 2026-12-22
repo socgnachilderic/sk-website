@@ -6,7 +6,7 @@
 
 use axum::extract::Path;
 use axum::http::HeaderMap;
-use axum::http::header::{ACCEPT_LANGUAGE, CACHE_CONTROL, COOKIE, REFERRER_POLICY, SET_COOKIE};
+use axum::http::header::{CACHE_CONTROL, REFERRER_POLICY, SET_COOKIE};
 use axum::response::{IntoResponse, Redirect, Response};
 use chrono::Utc;
 use identity_application::Secret;
@@ -24,8 +24,7 @@ pub(super) async fn open(
     Path(secret): Path<String>,
     headers: HeaderMap,
 ) -> Response {
-    let header = |name| headers.get(name).and_then(|value| value.to_str().ok());
-    let visitor_lang = Locale::negotiate(header(COOKIE), header(ACCEPT_LANGUAGE));
+    let visitor_lang = crate::server::language::visitor_language(&headers);
     let refused = |failure: AccessFailure| {
         tracing::warn!(?failure, "sign-in link refused");
         let reason = failure.link_reason();
@@ -60,7 +59,7 @@ pub(super) async fn open(
                     );
                     (
                         [(SET_COOKIE, cookie)],
-                        Redirect::to(Page::Account.path(lang)),
+                        Redirect::to(&Page::Account.path(lang)),
                     )
                         .into_response()
                 }

@@ -161,7 +161,7 @@ fn action(item: TodoView) -> AnyView {
         }
         .into_any(),
         TodoView::Unstated => view! {
-            <TodoLink to=|locale| Page::AdminAvailability.path(locale).to_owned() label=|locale| {
+            <TodoLink to=|locale| Page::AdminAvailability.path(locale) label=|locale| {
                 td_string!(locale, admin.dashboard.todo.state)
             } />
         }

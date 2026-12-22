@@ -63,7 +63,7 @@ pub(crate) fn AccountPage() -> impl IntoView {
                         Ok(AccountView::Enrolling) => view! { <FirstPasskey account new_codes /> }.into_any(),
                         Ok(AccountView::Visitor) => {
                             // The server already redirected a page it rendered.
-                            Effect::new(move |_| browser::go_to(Page::SignIn.path(i18n.get_locale_untracked())));
+                            Effect::new(move |_| browser::go_to(&Page::SignIn.path(i18n.get_locale_untracked())));
                             ().into_any()
                         }
                         Err(_) => {
@@ -118,7 +118,7 @@ fn AccountDesk(
     let leave = move |_| {
         spawn_local(async move {
             _ = sign_out().await;
-            browser::go_to(Page::SignIn.path(i18n.get_locale_untracked()));
+            browser::go_to(&Page::SignIn.path(i18n.get_locale_untracked()));
         });
     };
 

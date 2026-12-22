@@ -80,7 +80,7 @@ apps/
   web/                        site Leptos (rendu serveur + hydratation WebAssembly)
     src/app/                  document HTML, routeur, table des routes, cadre des pages, pages
     src/features/<contexte>/  présentation d'un contexte : view models, server functions, composants
-    src/shared/i18n/          langues : langue de l'adresse, négociation, dates ; textes dans locales/ (leptos_i18n)
+    src/shared/i18n/          langues : ce que le site dit de chacune, dates ; textes dans locales/ (leptos_i18n)
     src/shared/components/    éléments réutilisables, en atomic design : atoms/ (logo, icônes, tuile de calendrier), molecules/ (combobox, menu de recherche, sélecteur de date) ; un composant par fichier
     src/shared/browser.rs     accès au navigateur (minuteries, défilement, SVG), inertes côté serveur
     src/server/               côté serveur : AppState, réglages, routeur Axum, cookies de session, lien de connexion, robots et plan du site, cache
@@ -141,19 +141,25 @@ docs/
 - **Deux langues, une adresse par langue.** Chaque page existe en français et en
   anglais, sous `/fr/…` et `/en/…` ; seul ce préfixe change, les segments
   sont en anglais dans les deux langues (`/fr/admin/account`, `/en/admin/account`), comme
-  les ancres de l'accueil (`#method`). Une table de
-  routes typée donne l'adresse de chaque page dans chaque langue : aucun
-  composant n'écrit de chemin à la main, et un test vérifie que le routeur sert
-  toutes les adresses de la table. `/` envoie le visiteur dans la langue qu'il a
-  choisie (cookie), sinon dans celle de son navigateur. Les textes de
+  les ancres de l'accueil (`#method`). Les deux langues ont la même place : pas
+  de langue sans préfixe, donc une seule adresse par page et par langue. Le
+  routeur déclare chaque page une seule fois sous un paramètre `:lang`
+  (`ParentRoute` de leptos_router) ; la vue de ce paramètre en fait la langue
+  de l'unique contexte leptos_i18n (`I18nContextProvider`), qui retient la
+  langue dans son cookie, lit `Accept-Language` et pose `<html lang>`.
+  `leptos_i18n_router` (`I18nRoute`) n'est pas utilisé : il impose une langue
+  par défaut sans préfixe et appelle la navigation du routeur côté serveur.
+  Une table de routes typée donne l'adresse de chaque page dans chaque langue :
+  aucun composant n'écrit de chemin à la main, et un test vérifie que le
+  routeur sert toutes les adresses de la table. Axum sert ces routes une fois
+  par langue. `/` envoie le visiteur dans la langue retenue par le cookie,
+  sinon dans celle de son navigateur. Les textes de
   l'interface sont rangés par domaine, un fichier par langue
   (`apps/web/locales/<domaine>/{fr,en}.json`) ; `build.rs`
   les réunit et leptos_i18n les compile en un module typé : une clé inconnue ne compile pas,
-  et `t!`/`td_string!` lisent la langue du contexte. Ce contexte suit l'adresse
-  (sous-contexte piloté par le préfixe, sans le cookie de la bibliothèque).
+  et `t!`/`td_string!` lisent la langue du contexte.
   Des tests vérifient que chaque domaine a ses deux fichiers, avec les mêmes clés et variables, et
-  la typographie française. Sans ses fonctionnalités par défaut (cookie,
-  données ICU), la bibliothèque ajoute 18 Kio (brotli) au WebAssembly.
+  la typographie française.
 - **Thème sans flash.** Un script de quelques octets, en tête du document, pose
   le thème choisi ou celui du système avant le premier affichage. La vague
   d'encre du changement de thème (View Transitions) vit dans un petit module

@@ -24,7 +24,7 @@ fn link(locale: Locale, line: &JournalLineView) -> Option<String> {
         "article" => Some(Detail::AdminArticle.path(locale, &line.id)),
         "case_study" => Some(Detail::AdminCaseStudy.path(locale, &line.id)),
         "presentation" => Some(Detail::AdminPresentation.path(locale, &line.id)),
-        "topic" => Some(Page::AdminTopics.path(locale).to_owned()),
+        "topic" => Some(Page::AdminTopics.path(locale)),
         _ => None,
     }
 }

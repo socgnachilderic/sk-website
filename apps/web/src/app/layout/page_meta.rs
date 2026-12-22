@@ -47,7 +47,7 @@ pub(crate) fn PageMeta(
         {match (addresses, page, detail) {
             (Some(paths), _, _) => view! { <Indexable paths title share /> }.into_any(),
             (None, Some(page), _) => {
-                let paths = Locale::ALL.map(|lang| (lang, page.path(lang).to_owned())).to_vec();
+                let paths = Locale::ALL.map(|lang| (lang, page.path(lang))).to_vec();
                 view! { <Indexable paths title share /> }.into_any()
             }
             (None, None, Some((detail, slug))) => {

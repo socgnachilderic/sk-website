@@ -128,6 +128,7 @@ typst-pdf = "0.15.1"
 leptos-use = { version = "0.19.3", default-features = false, features = [
     "on_click_outside",
     "signal_debounced",
+    "use_cookie",
     "use_document_visibility",
     "use_intersection_observer",
 ] }
@@ -142,7 +143,7 @@ icondata_core = "0.1.0"
 icondata_lu = "0.1.0"
 leptos = "0.8"
 leptos_axum = "0.8"
-leptos_i18n = { version = "0.6.4", default-features = false }
+leptos_i18n = { version = "0.6.4", default-features = false, features = ["cookie"] }
 leptos_i18n_build = "0.6.4"
 leptos_icons = "0.7.1"
 leptos_meta = "0.8"

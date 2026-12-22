@@ -8,7 +8,7 @@ use leptos_router::hooks::use_location;
 
 use super::early_dock::EARLY_DOCK;
 use super::{LanguageMenu, ThemeToggle};
-use crate::app::routes::{HomeSection, Page};
+use crate::app::routes::{HomeSection, Page, split_language};
 use crate::features::profile::OwnerIdentity;
 use crate::i18n::{t_string, use_i18n};
 use crate::shared::browser;
@@ -225,23 +225,31 @@ pub(crate) fn SiteHeader(owner: OwnerIdentity, #[prop(optional)] cartouche: bool
 fn SectionLinks() -> impl IntoView {
     let i18n = use_i18n();
     let location = use_location();
-    let here = move || location.pathname.get();
-    let link = move |page: Page| {
-        let current = move || here().trim_end_matches('/') == page.path(i18n.get_locale());
+    // Where the reader is, within the language.
+    let segments = Memo::new(move |_| {
+        split_language(&location.pathname.read())
+            .map(|(_, segments)| segments.to_owned())
+            .unwrap_or_default()
+    });
+    // A section holds its pages too: the projects the case studies, the
+    // articles each article.
+    let link = move |page: Page, holds_more: bool| {
+        let current = move || {
+            segments.with(|here| {
+                here == page.segments()
+                    || (holds_more && here.starts_with(&format!("{}/", page.segments())))
+            })
+        };
         (
             move || page.path(i18n.get_locale()),
             move || current().then_some("page"),
         )
     };
-    let (home, in_home) = link(Page::Home);
-    let (resume, in_resume) = link(Page::Resume);
-    let (method, in_method) = link(Page::Method);
-    let projects = move || Page::Projects.path(i18n.get_locale());
-    // The projects' pages are the case studies' too, and the articles'
-    // page each article's.
-    let in_projects = move || here().starts_with(projects()).then_some("page");
-    let articles = move || Page::Articles.path(i18n.get_locale());
-    let in_articles = move || here().starts_with(articles()).then_some("page");
+    let (home, in_home) = link(Page::Home, false);
+    let (resume, in_resume) = link(Page::Resume, false);
+    let (method, in_method) = link(Page::Method, false);
+    let (projects, in_projects) = link(Page::Projects, true);
+    let (articles, in_articles) = link(Page::Articles, true);
     view! {
         <li>
             <a href=home aria-current=in_home>

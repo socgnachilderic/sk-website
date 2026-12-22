@@ -9,6 +9,7 @@ mod delivery;
 mod entry_link;
 pub(crate) mod highlight;
 mod identity_provider;
+mod language;
 pub mod logging;
 mod media;
 pub(crate) mod owner;
@@ -91,10 +92,15 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
             "/auth/link/{secret}",
             get(move |secret, headers| entry_link::open(entry_state.clone(), secret, headers)),
         )
-        .leptos_routes_with_context(&options, generate_route_list(App), provide_state.clone(), {
-            let options = options.clone();
-            move || shell(options.clone())
-        })
+        .leptos_routes_with_context(
+            &options,
+            language::in_each_language(generate_route_list(App)),
+            provide_state.clone(),
+            {
+                let options = options.clone();
+                move || shell(options.clone())
+            },
+        )
         .fallback(file_and_error_handler_with_context(provide_state, shell))
         .layer(middleware::from_fn_with_state(
             policy,

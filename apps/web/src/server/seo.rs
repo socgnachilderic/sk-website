@@ -4,7 +4,7 @@
 use std::fmt::Write;
 
 use axum::http::HeaderMap;
-use axum::http::header::{ACCEPT_LANGUAGE, CONTENT_TYPE, COOKIE, VARY};
+use axum::http::header::{CONTENT_TYPE, VARY};
 use axum::response::{IntoResponse, Redirect, Response};
 
 use crate::app::routes::{Detail, Page};
@@ -14,11 +14,10 @@ use crate::server::AppState;
 /// `/` has no language: send the visitor to the home page in the language
 /// they chose before, else in their browser's language.
 pub(super) async fn language_redirect(headers: HeaderMap) -> Response {
-    let header = |name| headers.get(name).and_then(|value| value.to_str().ok());
-    let lang = Locale::negotiate(header(COOKIE), header(ACCEPT_LANGUAGE));
+    let lang = super::language::visitor_language(&headers);
     (
         [(VARY, "Accept-Language, Cookie")],
-        Redirect::temporary(Page::Home.path(lang)),
+        Redirect::temporary(&Page::Home.path(lang)),
     )
         .into_response()
 }
@@ -44,7 +43,7 @@ fn robots_txt(origin: &str) -> String {
     }
     // What recruiters are invited to read.
     for lang in Locale::ALL {
-        _ = writeln!(body, "Disallow: /{}/presentation/", lang.code());
+        _ = writeln!(body, "Disallow: {}", Detail::Presentation.path(lang, ""));
     }
     _ = write!(body, "\nSitemap: {origin}/sitemap.xml\n");
     body
@@ -130,7 +129,7 @@ async fn published_articles(
             card.addresses
                 .into_iter()
                 .filter_map(|(language, slug)| {
-                    let lang = Locale::from_code(language.code())?;
+                    let lang = language.code().parse::<Locale>().ok()?;
                     Some((lang, Detail::Article.path(lang, slug.as_str())))
                 })
                 .collect()
@@ -149,11 +148,7 @@ fn sitemap_xml(origin: &str, details: &[Addresses]) -> String {
     let pages = Page::ALL
         .into_iter()
         .filter(|page| page.is_public())
-        .map(|page| {
-            Locale::ALL
-                .map(|lang| (lang, page.path(lang).to_owned()))
-                .to_vec()
-        });
+        .map(|page| Locale::ALL.map(|lang| (lang, page.path(lang))).to_vec());
     for paths in pages.chain(details.iter().cloned()) {
         for (_, path) in &paths {
             _ = writeln!(xml, "  <url>\n    <loc>{origin}{path}</loc>");
@@ -226,7 +221,7 @@ mod tests {
     async fn the_root_redirects_to_the_negotiated_language() {
         let mut headers = HeaderMap::new();
         headers.insert(
-            ACCEPT_LANGUAGE,
+            axum::http::header::ACCEPT_LANGUAGE,
             "fr-FR,fr;q=0.9,en;q=0.8".parse().expect("valid header"),
         );
         let response = language_redirect(headers).await;

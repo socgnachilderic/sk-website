@@ -51,8 +51,8 @@ pub(crate) async fn fetch_account(language: String) -> Result<AccountView, Serve
     {
         return Ok(AccountView::Enrolling);
     }
-    let lang = Locale::from_code(&language).unwrap_or(Locale::FALLBACK);
-    leptos_axum::redirect(Page::SignIn.path(lang));
+    let lang = language.parse::<Locale>().unwrap_or_default();
+    leptos_axum::redirect(&Page::SignIn.path(lang));
     Ok(AccountView::Visitor)
 }
 
@@ -70,18 +70,18 @@ pub(crate) async fn fetch_desk_access(
     use crate::i18n::Locale;
     use crate::server::session;
 
-    let lang = Locale::from_code(&language).unwrap_or(Locale::FALLBACK);
+    let lang = language.parse::<Locale>().unwrap_or_default();
     Ok(match session::actor().await? {
         Actor::Visitor => {
             if lead {
-                leptos_axum::redirect(Page::SignIn.path(lang));
+                leptos_axum::redirect(&Page::SignIn.path(lang));
             }
             DeskAccess::Visitor
         }
         actor if actor.holds(Grant::Owner) => DeskAccess::Owner,
         Actor::Account { .. } => {
             if lead {
-                leptos_axum::redirect(Page::Account.path(lang));
+                leptos_axum::redirect(&Page::Account.path(lang));
             }
             DeskAccess::Elsewhere
         }
@@ -491,8 +491,8 @@ pub(crate) async fn signed_in_already(language: String) -> Result<bool, ServerFn
 
     let signed_in = !matches!(session::actor().await?, sk_kernel::Actor::Visitor);
     if signed_in {
-        let lang = Locale::from_code(&language).unwrap_or(Locale::FALLBACK);
-        leptos_axum::redirect(Page::Admin.path(lang));
+        let lang = language.parse::<Locale>().unwrap_or_default();
+        leptos_axum::redirect(&Page::Admin.path(lang));
     }
     Ok(signed_in)
 }

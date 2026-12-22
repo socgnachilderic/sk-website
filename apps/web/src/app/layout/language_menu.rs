@@ -2,7 +2,7 @@ use leptos::html::Div;
 use leptos::prelude::*;
 use leptos_router::hooks::use_location;
 
-use crate::app::routes::translate_path;
+use crate::app::routes::in_language;
 use crate::i18n::{Locale, t_string, use_i18n};
 use crate::shared::components::{ChevronIcon, use_dismiss};
 
@@ -17,7 +17,9 @@ pub(crate) struct PageTranslations(pub(crate) Vec<(Locale, String)>);
 /// names each language in its own language. The marble marks the current one.
 ///
 /// Opens on click, closes on a click elsewhere or with Escape (focus returns
-/// to the button). Choosing a language keeps the page and is remembered.
+/// to the button). Each language is a link to the same page in it, which
+/// crawlers follow too; the `leptos_i18n` context takes the language from
+/// the address and remembers it.
 #[component]
 pub(crate) fn LanguageMenu(
     /// Names the menu, so the button can point at it; unique in the page.
@@ -35,7 +37,7 @@ pub(crate) fn LanguageMenu(
                     .find(|(other, _)| *other == lang)
                     .map(|(_, path)| path.clone())
             })
-            .unwrap_or_else(|| translate_path(&location.pathname.get(), lang))
+            .unwrap_or_else(|| in_language(&location.pathname.get(), lang))
     };
     let open = RwSignal::new(false);
     let container = NodeRef::<Div>::new();
@@ -73,10 +75,7 @@ pub(crate) fn LanguageMenu(
                                         hreflang=lang.code()
                                         lang=lang.code()
                                         aria-current=move || (i18n.get_locale() == lang).then_some("true")
-                                        on:click=move |_| {
-                                            remember(lang);
-                                            open.set(false);
-                                        }
+                                        on:click=move |_| open.set(false)
                                     >
                                         <span>{lang.native_name()}</span>
                                         <small>{lang.code().to_uppercase()}</small>
@@ -89,25 +88,4 @@ pub(crate) fn LanguageMenu(
             </div>
         </div>
     }
-}
-
-/// Stores the chosen language in a cookie, so that `/` opens the site in it
-/// on the next visit.
-fn remember(lang: Locale) {
-    #[cfg(feature = "hydrate")]
-    {
-        use leptos::wasm_bindgen::JsCast;
-
-        const ONE_YEAR: u32 = 365 * 24 * 60 * 60;
-        let cookie = format!(
-            "{}={}; Path=/; Max-Age={ONE_YEAR}; SameSite=Lax",
-            Locale::COOKIE,
-            lang.code()
-        );
-        if let Ok(document) = document().dyn_into::<web_sys::HtmlDocument>() {
-            _ = document.set_cookie(&cookie);
-        }
-    }
-    #[cfg(not(feature = "hydrate"))]
-    let _ = lang;
 }

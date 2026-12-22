@@ -38,7 +38,7 @@ pub(crate) fn ArticleTabs(current: ArticleTab) -> impl IntoView {
     let tabs = [ArticleTab::Articles, ArticleTab::Topics]
         .into_iter()
         .map(|tab| Tab {
-            href: Signal::derive(move || tab.page().path(i18n.get_locale()).to_owned()),
+            href: Signal::derive(move || tab.page().path(i18n.get_locale())),
             label: tab.label(),
             count: Signal::stored(None),
             current: tab == current,

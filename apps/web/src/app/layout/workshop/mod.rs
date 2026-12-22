@@ -103,7 +103,7 @@ pub(crate) fn Workshop(
 /// redirected.
 fn leave(page: Page) -> impl IntoView {
     let i18n = use_i18n();
-    Effect::new(move |_| browser::go_to(page.path(i18n.get_locale_untracked())));
+    Effect::new(move |_| browser::go_to(&page.path(i18n.get_locale_untracked())));
 }
 
 /// The frame itself.

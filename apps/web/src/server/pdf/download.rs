@@ -4,9 +4,7 @@
 
 use axum::extract::Path;
 use axum::http::HeaderMap;
-use axum::http::header::{
-    ACCEPT_LANGUAGE, CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE, COOKIE,
-};
+use axum::http::header::{CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE};
 use axum::response::{IntoResponse, Redirect, Response};
 use identity_application::queries::Authenticate;
 use resume_application::sent::{
@@ -17,7 +15,6 @@ use sk_kernel::{Language, QueryHandler};
 use super::TypstPresentation;
 use crate::app::layout::PUBLIC_EMAIL;
 use crate::app::routes::Detail;
-use crate::i18n::Locale;
 use crate::server::{AppState, owner, session};
 
 pub(crate) async fn download(
@@ -25,8 +22,7 @@ pub(crate) async fn download(
     Path(id): Path<String>,
     headers: HeaderMap,
 ) -> Response {
-    let header = |name| headers.get(name).and_then(|value| value.to_str().ok());
-    let visitor_lang = Locale::negotiate(header(COOKIE), header(ACCEPT_LANGUAGE));
+    let visitor_lang = crate::server::language::visitor_language(&headers);
     let page = Redirect::to(&Detail::Presentation.path(visitor_lang, &id)).into_response();
     let actor = match state
         .access

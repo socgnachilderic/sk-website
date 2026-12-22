@@ -122,7 +122,7 @@ pub(super) fn CaseStudyDesk(
     on_cleanup(move || shortcut.remove());
 
     let tabs = language_tabs(i18n, slug, &language);
-    let lang = Locale::from_code(&language).unwrap_or_default();
+    let lang = language.parse::<Locale>().unwrap_or_default();
     let page = slug.with_value(|slug| Detail::CaseStudy.path(lang, slug));
     let changed = move || matches!(status.get(), Saving::Changed | Saving::Failed(_));
     // Another language, the list or any page of the site: asked first.

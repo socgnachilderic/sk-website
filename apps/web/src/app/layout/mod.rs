@@ -8,6 +8,7 @@ mod footer;
 mod footer_quote;
 mod header;
 mod language_menu;
+mod language_shell;
 mod links;
 mod page_meta;
 mod route_progress;
@@ -20,6 +21,7 @@ pub(crate) use drafting::{DraftingAids, use_readout};
 pub(crate) use footer::SiteFooter;
 pub(crate) use header::SiteHeader;
 pub(crate) use language_menu::{LanguageMenu, PageTranslations};
+pub(crate) use language_shell::LanguageShell;
 pub(crate) use links::{
     GITHUB_PROFILE, HEAD_LICENCE, HEAD_SOURCE, LINKEDIN_PROFILE, PUBLIC_EMAIL, SOURCE_LICENCE,
     SOURCE_REPOSITORY, mail_to, tel_to,
