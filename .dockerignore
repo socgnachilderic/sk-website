@@ -9,6 +9,6 @@
 /docs/
 /apps/web/character/tools/
 /apps/web/character/build/
-/deploy/
+/sk-deploy/
 .env
 sk-config.yaml

@@ -114,46 +114,55 @@ pull request et à chaque push sur `main`.
 
 ## Déployer
 
-Le site tourne sur un VPS avec Docker. Chaque push sur `main` qui passe les
-vérifications construit l'image, la publie sur le registre GitHub
-(`ghcr.io/socgnachilderic/sk-website`) puis la déploie.
+Il n'y a qu'un serveur, la production, et pas de numéro de version : ce qui est
+sur `main` est ce qui tourne. Chaque push sur `main` lance deux étapes :
+
+- **intégration** (`.github/workflows/ci.yml`) : lints, tests, tests
+  PostgreSQL, contrôle du dossier `sk-deploy` ;
+- **livraison** (`.github/workflows/delivery.yml`), si tout est vert : l'image
+  `ghcr.io/socgnachilderic/sk-website:latest` et la release GitHub `latest`,
+  qui porte `sk-deploy.tar.gz`. Les deux sont remplacées à chaque fois ; seules
+  les trois images précédentes restent, pour revenir en arrière.
+
+Le déploiement automatique (Dokploy) viendra ensuite. En attendant, une
+commande sur le serveur met le site à jour : `make start`.
 
 Mise en place, une seule fois :
 
-1. Faire pointer le domaine (et `www`) vers le VPS, ouvrir les ports 80 et 443.
-2. Sur le VPS, copier le dossier `deploy/` dans `/srv/sk-website/deploy`, puis
-   `cp .env.example .env` et le remplir : domaine, mots de passe PostgreSQL,
-   clés du stockage des images (RustFS, qui tourne sur le VPS ; le site crée
-   son bucket), stockage S3 des sauvegardes.
-3. `docker compose up -d` : Caddy obtient le certificat HTTPS, les migrations
-   s'appliquent, le site démarre. Enregistrer ensuite le propriétaire à partir
-   d'un `sk-config.yaml` (même format que `sk-config-example.yaml`) :
-   `docker compose run --rm -v ./sk-config.yaml:/app/sk-config.yaml:ro migrate sk-cli seed --config /app/sk-config.yaml`,
-   puis importer les citations de l'accueil de la même façon :
-   `docker compose run --rm -v ./quotes.yaml:/app/quotes.yaml:ro migrate sk-cli import-quotes --file /app/quotes.yaml`,
-   le carnet de lecture et les publications :
-   `docker compose run --rm -v ./reading.yaml:/app/reading.yaml:ro migrate sk-cli import-reading --file /app/reading.yaml`,
-   `docker compose run --rm -v ./posts.yaml:/app/posts.yaml:ro migrate sk-cli import-posts --file /app/posts.yaml`,
-   le CV :
-   `docker compose run --rm -v ./resume.yaml:/app/resume.yaml:ro migrate sk-cli import-resume --file /app/resume.yaml`,
-   les études de cas :
-   `docker compose run --rm -v ./portfolio:/app/portfolio:ro migrate sk-cli import-portfolio --folder /app/portfolio`,
-   et, s'il y en a hors de l'éditeur, les articles :
-   `docker compose run --rm -v ./articles:/app/articles:ro migrate sk-cli import-articles --folder /app/articles`.
-4. Dans GitHub, environnement `production`, ajouter les secrets
-   `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` (clé privée d'un utilisateur
-   du VPS membre du groupe `docker`) et `DEPLOY_KNOWN_HOSTS`
-   (`ssh-keyscan <hôte>`).
+1. Faire pointer le domaine (et `www`) vers le serveur, ouvrir les ports 80 et
+   443.
+2. Après la première livraison, rendre l'image publique dans les réglages du
+   paquet sur GitHub, ou connecter le serveur (`docker login ghcr.io`).
+3. Sur le serveur :
 
-Sauvegardes : le service `backup` envoie chaque nuit, à 2 h 30 UTC, un export
-de la base sur le stockage S3 et garde 30 jours d'historique ; il y copie aussi
-les images qui n'y sont pas encore (nommées d'après leur contenu, elles ne
-changent jamais). Restaurer remet la base, puis les images. Pour restaurer
-(le service `web` arrêté) :
+   ```bash
+   curl -LO https://github.com/socgnachilderic/sk-website/releases/latest/download/sk-deploy.tar.gz
+   tar -xzf sk-deploy.tar.gz && cd sk-deploy
+   make init     # crée .env et tire les mots de passe au hasard
+   nano .env     # domaine, hébergeur, stockage S3 des sauvegardes, e-mails
+   make doctor   # vérifie ce qui manque
+   make start    # télécharge l'image, applique les migrations, démarre
+   ```
 
-```bash
-docker compose stop web
-docker compose exec backup restore.sh            # la plus récente
-docker compose exec backup restore.sh <nom>.dump  # une sauvegarde précise
-docker compose start web
-```
+4. Déposer `sk-config.yaml` (format de `sk-config-example.yaml`) puis
+   `make seed` enregistre le propriétaire ; déposer le dossier `content/`
+   (format de `content-example/`) puis `make import` importe citations, carnet
+   de lecture, publications, CV, études de cas et articles.
+
+Pour prendre une nouvelle version de `sk-deploy`, extraire l'archive par-dessus
+le dossier : `.env`, `sk-config.yaml` et `content/` n'y sont pas, ils restent.
+
+Caddy obtient le certificat HTTPS. Sur un serveur qui a déjà son proxy (celui
+de Dokploy, par exemple), vider `COMPOSE_PROFILES` dans `.env` : Caddy ne
+démarre pas et le site répond sur `127.0.0.1:SITE_PORT`.
+
+Revenir en arrière : donner à `WEB_IMAGE`, dans `.env`, l'empreinte d'une image
+précédente (`ghcr.io/socgnachilderic/sk-website@sha256:…`, lue sur la page du
+paquet ou par `make version`), puis `make start`. Les migrations déjà
+appliquées ne sont pas défaites.
+
+Sauvegardes : chaque nuit à 2 h 30 UTC, un export de la base part sur le
+stockage S3, qui garde 30 jours d'historique, avec les images qui n'y sont pas
+encore (nommées d'après leur contenu, elles ne changent jamais).
+`make backup` en envoie une tout de suite, `make backups` les liste,
+`make restore` remet la dernière (`make restore FILE=<nom>.dump` une autre).

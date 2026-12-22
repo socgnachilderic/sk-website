@@ -1,7 +1,8 @@
-# Production on the VPS: Caddy (automatic HTTPS) in front of the site,
-# PostgreSQL, the media store (RustFS, the documents' images), migrations
+# Production on the server: the site, PostgreSQL, the media store (RustFS, the documents' images), migrations
 # before each start, and a daily off-site backup of the database and images.
-# Settings come from deploy/.env (see .env.example in this folder).
+# Caddy (automatic HTTPS) stands in front with the `https` profile; without
+# it, another proxy of the server reaches the site on SITE_PORT.
+# Settings come from .env, made by `make init` (see .env.example).
 name: sk-website
 
 # Every container's journal stays bounded on the VPS: 5 files of 10 MB.
@@ -14,6 +15,7 @@ x-logging: &logging
 services:
   caddy:
     image: caddy:2-alpine
+    profiles: [https]
     logging: *logging
     restart: unless-stopped
     ports:
@@ -23,7 +25,7 @@ services:
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN:?}
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
@@ -33,10 +35,13 @@ services:
     image: ${WEB_IMAGE:-ghcr.io/socgnachilderic/sk-website:latest}
     logging: *logging
     restart: unless-stopped
+    # Reached from the server only: visitors come through the proxy.
+    ports:
+      - "127.0.0.1:${SITE_PORT:-8080}:8080"
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@postgres:5432/${POSTGRES_DB:?}
       SITE_URL: https://${SITE_DOMAIN}
-      # Caddy forwards the requests and tells the visitor's address.
+      # The proxy forwards the requests and tells the visitor's address.
       BEHIND_PROXY: "true"
       # One JSON object per line, read with `docker compose logs web`.
       LOG_FORMAT: json
