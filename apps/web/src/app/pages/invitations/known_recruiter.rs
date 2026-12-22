@@ -47,13 +47,7 @@ pub(super) fn KnownRecruiter(
             }
         }
     });
-    // The last results stay while the next come, so the list never blinks.
-    let shown = RwSignal::new(Vec::<RecruiterChoice>::new());
-    Effect::new(move |_| {
-        if let Some(Some(recruiters)) = found.get() {
-            shown.set(recruiters);
-        }
-    });
+    let (shown, searching) = kept_results(found);
     Effect::new(move |_| {
         let Some(chosen) = picked.get() else {
             return;
@@ -83,7 +77,7 @@ pub(super) fn KnownRecruiter(
                 id="invite-known"
                 query
                 choices=Signal::derive(move || shown.with(|shown| shown.iter().map(choice).collect()))
-                searching=Signal::derive(move || found.get().is_none())
+                searching
                 picked
                 icon=icondata_lu::LuUserSearch
                 placeholder=Signal::derive(move || t_string!(i18n, invitations.known_placeholder).to_owned())

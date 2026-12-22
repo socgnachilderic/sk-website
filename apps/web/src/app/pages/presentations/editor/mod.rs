@@ -95,17 +95,17 @@ fn Editor(
     let inviting = RwSignal::new(false);
     let previewing = RwSignal::new(false);
     let id = draft.id.get_value();
-    // Counted in the browser only: the tab shows the same before and after
-    // hydration.
+    // Counted in the browser only, and told by an effect: read in the page, it
+    // could make the server give the page up.
     let invitations = LocalResource::new(move || {
         fetch_invitations(i18n.get_locale(), Some(draft.id.get_value()))
     });
-    let count = move || {
-        invitations
-            .get()
-            .and_then(Result::ok)
-            .map(|found| found.len())
-    };
+    let count = RwSignal::new(None::<usize>);
+    Effect::new(move |_| {
+        if let Some(found) = invitations.get() {
+            count.set(found.ok().map(|found| found.len()));
+        }
+    });
     let invited = Callback::new(move |()| invitations.refetch());
     let to_invitations = move || {
         format!(
@@ -139,7 +139,7 @@ fn Editor(
                 Tab {
                     href: Signal::derive(to_invitations),
                     label: Signal::derive(move || t_string!(i18n, invitations.heading).to_owned()),
-                    count: Signal::derive(count),
+                    count: count.into(),
                     current: false,
                 },
             ]

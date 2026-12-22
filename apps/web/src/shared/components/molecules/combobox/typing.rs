@@ -27,17 +27,20 @@ pub(crate) fn search_text(
 
 /// The results of a search, the last ones kept while the next are on their
 /// way; and whether a search is under way.
-pub(crate) fn kept_results(
-    results: LocalResource<Option<Vec<Choice>>>,
-) -> (Signal<Vec<Choice>>, Signal<bool>) {
+///
+/// Both are told by an effect, in the browser only: read in a page the server
+/// draws, a `LocalResource` sometimes made it give up the page around it.
+pub(crate) fn kept_results<T: Clone + Send + Sync + 'static>(
+    results: LocalResource<Option<Vec<T>>>,
+) -> (Signal<Vec<T>>, Signal<bool>) {
     let shown = RwSignal::new(Vec::new());
+    let searching = RwSignal::new(true);
     Effect::new(move |_| {
-        if let Some(Some(found)) = results.get() {
+        let found = results.get();
+        searching.set(found.is_none());
+        if let Some(Some(found)) = found {
             shown.set(found);
         }
     });
-    (
-        shown.into(),
-        Signal::derive(move || results.get().is_none()),
-    )
+    (shown.into(), searching.into())
 }
