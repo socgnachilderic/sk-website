@@ -3,8 +3,9 @@
     reason = "`#[server]` generates a browser-side stub with nothing to await"
 )]
 
-use crate::shared::error::AppError;
 use leptos::prelude::*;
+
+use crate::shared::error::AppError;
 
 /// The host of the site (name, address, contact), or `None` while it is not
 /// set (`HOSTING_PROVIDER`).

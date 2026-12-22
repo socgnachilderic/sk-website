@@ -3,8 +3,9 @@
 mod api;
 mod model;
 
-use crate::shared::error::AppError;
 use leptos::prelude::*;
+
+use crate::shared::error::AppError;
 
 pub(crate) use api::fetch_owner_identity;
 pub(crate) use model::OwnerIdentity;

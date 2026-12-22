@@ -7,12 +7,13 @@
     reason = "`#[server]` generates a browser-side stub with nothing to await"
 )]
 
-use crate::i18n::Locale;
-use crate::shared::error::AppError;
 use leptos::prelude::*;
 use serde::{Deserialize, Serialize};
 use sk_document::Document;
 use sk_kernel::Visibility;
+
+use crate::i18n::Locale;
+use crate::shared::error::AppError;
 
 /// A case study in the owner's list.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

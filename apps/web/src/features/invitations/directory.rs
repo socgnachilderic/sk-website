@@ -6,9 +6,10 @@
 //! What the invitation form suggests as the owner types: recruiters
 //! already invited, and the companies they were invited for.
 
-use crate::shared::error::AppError;
 use leptos::prelude::*;
 use serde::{Deserialize, Serialize};
+
+use crate::shared::error::AppError;
 
 /// A recruiter the form can fill itself with.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

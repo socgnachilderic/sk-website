@@ -14,9 +14,10 @@ mod words;
 
 use std::future::Future;
 
-use crate::shared::error::AppError;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
+
+use crate::shared::error::AppError;
 
 pub(crate) use buttons::ShelfButtons;
 pub(crate) use deleted_on::DeletedOn;

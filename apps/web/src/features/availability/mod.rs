@@ -7,10 +7,11 @@ mod board;
 mod headline;
 mod model;
 
-use crate::shared::error::AppError;
 use leptos::prelude::*;
 
-pub(crate) use api::{fetch_admin_availabilities, state_availability};
+use crate::shared::error::AppError;
+
+pub(crate) use api::{StateAvailability, fetch_admin_availabilities};
 pub(crate) use board::AvailabilityBoard;
 pub(crate) use headline::AvailabilityHeadline;
 pub(crate) use model::{AvailabilityView, Status, share_line};

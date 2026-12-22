@@ -2,15 +2,12 @@
 //! received their invitation: they never have a password.
 
 use icondata_lu::LuMail;
-use leptos::html::Input;
 use leptos::prelude::*;
-use leptos::task::spawn_local;
 use leptos_icons::Icon;
 
-use crate::features::invitations::send_sign_in_link;
+use crate::features::invitations::SendSignInLink;
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::error::{AppError, Refusal};
-use crate::shared::hydration::use_hydrated;
 
 /// Why the sign-in page was opened from a recruiter's link, from its
 /// `entry` parameter.
@@ -44,40 +41,25 @@ impl Entry {
     }
 }
 
-/// What came of a request.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Outcome {
-    Sent,
-    Invalid,
-    Failed,
-}
-
 /// The way back for a recruiter: a sign-in link by email. Open when the
 /// page was reached from a link that no longer works.
 #[component]
 pub(super) fn LinkRequestForm(entry: Option<Entry>) -> impl IntoView {
     let i18n = use_i18n();
-    let hydrated = use_hydrated();
-    let email = NodeRef::<Input>::new();
-    let pending = RwSignal::new(false);
-    let outcome = RwSignal::new(None::<Outcome>);
-    let submit = move |event: leptos::ev::SubmitEvent| {
-        event.prevent_default();
-        let typed = email
-            .get_untracked()
-            .map(|input| input.value())
-            .unwrap_or_default();
-        pending.set(true);
-        outcome.set(None);
-        spawn_local(async move {
-            let result = send_sign_in_link(typed).await;
-            pending.set(false);
-            outcome.set(Some(match result {
-                Ok(()) => Outcome::Sent,
-                Err(AppError::Refused(Refusal::InvalidEmail)) => Outcome::Invalid,
-                Err(_) => Outcome::Failed,
-            }));
-        });
+    let request = ServerAction::<SendSignInLink>::new();
+    let sent = move || {
+        request
+            .value()
+            .with(|result| matches!(result, Some(Ok(()))))
+    };
+    let failure = move || {
+        request.value().with(|result| match result {
+            Some(Err(AppError::Refused(Refusal::InvalidEmail))) => {
+                Some(t_string!(i18n, sign_in.link_request.invalid))
+            }
+            Some(Err(_)) => Some(t_string!(i18n, sign_in.link_request.failed)),
+            _ => None,
+        })
     };
 
     view! {
@@ -94,31 +76,24 @@ pub(super) fn LinkRequestForm(entry: Option<Entry>) -> impl IntoView {
                 </p>
             })}
             <p class="hint">{move || t_string!(i18n, sign_in.link_request.body)}</p>
-            <form on:submit=submit>
+            <ActionForm action=request>
                 <label for="link-email">{move || t_string!(i18n, sign_in.link_request.email)}</label>
                 <input
                     id="link-email"
                     name="email"
                     type="email"
-                    node_ref=email
                     required
                     autocomplete="email"
                     spellcheck="false"
                 />
-                <button class="btn btn-ghost" type="submit" disabled=move || pending.get() || !hydrated.get()>
+                <button class="btn btn-ghost" type="submit" disabled=move || request.pending().get()>
                     {move || t_string!(i18n, sign_in.link_request.send)}
                 </button>
-            </form>
+            </ActionForm>
             <p class="done" role="status">
-                {move || (outcome.get() == Some(Outcome::Sent)).then(|| t_string!(i18n, sign_in.link_request.sent))}
+                {move || sent().then(|| t_string!(i18n, sign_in.link_request.sent))}
             </p>
-            <p class="failure" role="alert">
-                {move || match outcome.get() {
-                    Some(Outcome::Invalid) => Some(t_string!(i18n, sign_in.link_request.invalid)),
-                    Some(Outcome::Failed) => Some(t_string!(i18n, sign_in.link_request.failed)),
-                    _ => None,
-                }}
-            </p>
+            <p class="failure" role="alert">{failure}</p>
         </details>
     }
 }

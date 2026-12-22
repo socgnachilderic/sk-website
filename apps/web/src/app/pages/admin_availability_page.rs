@@ -1,9 +1,8 @@
 use leptos::prelude::*;
-use leptos::task::spawn_local;
 
 use crate::app::layout::{Section, Workshop};
 use crate::features::availability::{
-    AvailabilityView, Status, fetch_admin_availabilities, state_availability,
+    AvailabilityView, StateAvailability, Status, fetch_admin_availabilities,
 };
 use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::components::{Alert, PageHead};
@@ -53,29 +52,23 @@ fn AvailabilityForm(availability: AvailabilityView) -> impl IntoView {
     let i18n = use_i18n();
     let kind = availability.kind;
     let chosen = RwSignal::new(availability.status);
-    let updated = RwSignal::new(availability.updated);
-    let outcome = RwSignal::new(None::<bool>);
-    let pending = RwSignal::new(false);
+    let state = ServerAction::<StateAvailability>::new();
+    let saved = move || state.value().with(|result| matches!(result, Some(Ok(_))));
+    let failed = move || state.value().with(|result| matches!(result, Some(Err(_))));
+    let updated = move || {
+        state.value().with(|result| match result {
+            Some(Ok(stated)) => stated.updated,
+            _ => availability.updated,
+        })
+    };
     let hydrated = use_hydrated();
     let group = format!("availability-{}", kind.code());
 
     let save = move |event: leptos::ev::SubmitEvent| {
         event.prevent_default();
-        let Some(status) = chosen.get_untracked() else {
-            return;
-        };
-        pending.set(true);
-        spawn_local(async move {
-            let result = state_availability(kind.code().to_owned(), status.code().to_owned()).await;
-            pending.set(false);
-            match result {
-                Ok(stated) => {
-                    updated.set(stated.updated);
-                    outcome.set(Some(true));
-                }
-                Err(_) => outcome.set(Some(false)),
-            }
-        });
+        if let Some(status) = chosen.get_untracked() {
+            state.dispatch(StateAvailability { kind, status });
+        }
     };
 
     view! {
@@ -83,7 +76,7 @@ fn AvailabilityForm(availability: AvailabilityView) -> impl IntoView {
             <header class="card-head">
                 <h2 aria-hidden="true">{move || kind.label(i18n.get_locale())}</h2>
                 <span class="card-note">
-                    {move || match updated.get() {
+                    {move || match updated() {
                         Some(day) => t_string!(i18n, availability.updated, date = &day.written(i18n.get_locale())).to_string(),
                         None => t_string!(i18n, admin.never_stated).to_owned(),
                     }}
@@ -107,7 +100,7 @@ fn AvailabilityForm(availability: AvailabilityView) -> impl IntoView {
                                     prop:checked=move || chosen.get() == Some(status)
                                     on:change=move |_| {
                                         chosen.set(Some(status));
-                                        outcome.set(None);
+                                        state.value().set(None);
                                     }
                                 />
                                 <i aria-hidden="true"></i>
@@ -117,17 +110,14 @@ fn AvailabilityForm(availability: AvailabilityView) -> impl IntoView {
                     })
                     .collect_view()}
             </fieldset>
-            <button class="btn" type="submit" disabled=move || pending.get() || !hydrated.get() || chosen.get().is_none()>
+            <button class="btn" type="submit" disabled=move || state.pending().get() || !hydrated.get() || chosen.get().is_none()>
                 {move || t_string!(i18n, admin.save)}
             </button>
             <p class="done" role="status">
-                {move || match outcome.get() {
-                    Some(true) => Some(t_string!(i18n, admin.saved)),
-                    _ => None,
-                }}
+                {move || saved().then(|| t_string!(i18n, admin.saved))}
             </p>
             <Alert message=Signal::derive(move || {
-                matches!(outcome.get(), Some(false)).then(|| t_string!(i18n, admin.failed).to_owned())
+                failed().then(|| t_string!(i18n, admin.failed).to_owned())
             }) />
             </div>
         </form>

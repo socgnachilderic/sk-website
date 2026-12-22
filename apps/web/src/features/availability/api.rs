@@ -6,6 +6,7 @@
 use leptos::prelude::*;
 
 use super::AvailabilityView;
+use super::model::{Kind, Status};
 use crate::i18n::Locale;
 use crate::shared::error::AppError;
 
@@ -52,21 +53,21 @@ pub(crate) async fn fetch_admin_availabilities(
 /// refused with `403 Forbidden`, by the use case itself.
 #[server]
 pub(crate) async fn state_availability(
-    kind: String,
-    status: String,
+    kind: Kind,
+    status: Status,
 ) -> Result<AvailabilityView, AppError> {
     use resume_application::{ResumeError, StateAvailability};
     use sk_kernel::CommandHandler;
 
-    use crate::server::session::{self, app_state};
+    use crate::server::session::{actor, app_state};
 
-    let actor = session::actor().await?;
+    let actor = actor().await?;
     match app_state()?
         .state_availability
         .handle(StateAvailability {
             actor,
-            kind,
-            status,
+            kind: kind.code().to_owned(),
+            status: status.code().to_owned(),
         })
         .await
     {

@@ -18,7 +18,7 @@ pub(crate) use api::{
     revoke_invitation,
 };
 pub(crate) use directory::{RecruiterChoice, suggest_companies, suggest_recruiters};
-pub(crate) use entry::{fetch_my_invitations, pending_entry, send_sign_in_link, use_entry};
+pub(crate) use entry::{SendSignInLink, fetch_my_invitations, pending_entry, use_entry};
 pub(crate) use listing::SHAPE as INVITATION_LIST;
 pub(crate) use model::{
     EntryView, InvitationView, MyInvitationView, SentPart, SentPresentationView, SentView, SpotRead,
