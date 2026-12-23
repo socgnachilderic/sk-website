@@ -86,7 +86,7 @@ help:
 	@echo ""
 	@echo "Verification:"
 	@echo "  make verify              Format check, the three clippy passes and the tests"
-	@echo "  make fmt                 Format the code"
+	@echo "  make fmt                 Format the code (rustfmt, then blank lines around if, for, match…)"
 	@echo "  make lint                The three clippy passes (workspace, server, browser)"
 	@echo "  make test                Workspace and server tests"
 	@echo "  make test-db             PostgreSQL integration tests (starts the database)"
@@ -225,6 +225,7 @@ verify:
 
 fmt:
 	$(CARGO) fmt --all
+	python3 tools/spacing/spacing.py
 
 lint:
 	$(CARGO) clippy -j $(JOBS) --workspace --all-targets -- -D warnings
