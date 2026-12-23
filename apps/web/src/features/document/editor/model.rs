@@ -113,6 +113,7 @@ fn plain(text: &str) -> Vec<Inline> {
 /// The blocks of `document`, to edit.
 pub(crate) fn blocks_of(document: &Document, ids: &mut Ids) -> Vec<EditBlock> {
     let mut blocks = Vec::new();
+
     for block in document.blocks() {
         match block {
             Block::Heading {
@@ -185,9 +186,11 @@ pub(crate) fn blocks_of(document: &Document, ids: &mut Ids) -> Vec<EditBlock> {
             }),
         }
     }
+
     if blocks.is_empty() {
         blocks.push(EditBlock::paragraph(ids.next()));
     }
+
     blocks
 }
 
@@ -200,18 +203,22 @@ pub(crate) fn blocks_of(document: &Document, ids: &mut Ids) -> Vec<EditBlock> {
 /// browser would run.
 pub(crate) fn document_of(blocks: &[EditBlock]) -> Result<Document, DocumentError> {
     let mut written: Vec<Block> = Vec::new();
+
     for block in blocks {
         match &block.content {
             Content::Text { kind, inlines } => {
                 let inlines = normalized(inlines.clone());
+
                 if inlines.is_empty() {
                     continue;
                 }
+
                 match *kind {
                     TextKind::Paragraph => written.push(Block::Paragraph { children: inlines }),
                     TextKind::Quote => written.push(Block::Quote { children: inlines }),
                     TextKind::Heading { level, visibility } => {
                         let text = Inline::plain(&inlines).trim().to_owned();
+
                         if !text.is_empty() {
                             written.push(Block::Heading {
                                 level,
@@ -267,11 +274,13 @@ pub(crate) fn document_of(blocks: &[EditBlock]) -> Result<Document, DocumentErro
             }),
         }
     }
+
     if written.is_empty() {
         written.push(Block::Paragraph {
             children: Vec::new(),
         });
     }
+
     Document::new(written)
 }
 
@@ -283,6 +292,7 @@ pub(crate) fn text_len(inlines: &[Inline]) -> usize {
 /// The inlines with adjacent texts joined and empty parts dropped.
 pub(crate) fn normalized(inlines: Vec<Inline>) -> Vec<Inline> {
     let mut out: Vec<Inline> = Vec::new();
+
     for inline in inlines {
         let inline = match inline {
             Inline::Strong { children } => Inline::Strong {
@@ -297,15 +307,18 @@ pub(crate) fn normalized(inlines: Vec<Inline>) -> Vec<Inline> {
             },
             other => other,
         };
+
         let empty = match &inline {
             Inline::Text { text } | Inline::Code { text } => text.is_empty(),
             Inline::Strong { children }
             | Inline::Emphasis { children }
             | Inline::Link { children, .. } => children.is_empty(),
         };
+
         if empty {
             continue;
         }
+
         match (out.last_mut(), inline) {
             (Some(Inline::Text { text: before }), Inline::Text { text }) => before.push_str(&text),
             (Some(Inline::Strong { children: before }), Inline::Strong { children })
@@ -316,6 +329,7 @@ pub(crate) fn normalized(inlines: Vec<Inline>) -> Vec<Inline> {
             (_, inline) => out.push(inline),
         }
     }
+
     out
 }
 
@@ -325,17 +339,21 @@ pub(crate) fn split(inlines: &[Inline], offset: usize) -> (Vec<Inline>, Vec<Inli
     let mut before = Vec::new();
     let mut after = Vec::new();
     let mut left = offset;
+
     for inline in inlines {
         let length = text_len(std::slice::from_ref(inline));
+
         if left >= length {
             before.push(inline.clone());
             left -= length;
             continue;
         }
+
         if left == 0 {
             after.push(inline.clone());
             continue;
         }
+
         match inline {
             Inline::Text { text } | Inline::Code { text } => {
                 let cut = text
@@ -376,8 +394,10 @@ pub(crate) fn split(inlines: &[Inline], offset: usize) -> (Vec<Inline>, Vec<Inli
                 });
             }
         }
+
         left = 0;
     }
+
     (normalized(before), normalized(after))
 }
 
@@ -463,6 +483,7 @@ pub(crate) fn link(
 ) -> Vec<Inline> {
     rewrapped(inlines, start, end, |middle| {
         let middle = unlinked(middle);
+
         match href {
             Some(href) => vec![Inline::Link {
                 href: href.to_owned(),
@@ -476,8 +497,10 @@ pub(crate) fn link(
 /// The address of the link the range sits in, if any.
 pub(crate) fn link_at(inlines: &[Inline], start: usize) -> Option<String> {
     let mut left = start;
+
     for inline in inlines {
         let length = text_len(std::slice::from_ref(inline));
+
         if left < length || (left == length && length > 0 && left == start) {
             return match inline {
                 Inline::Link { href, .. } => Some(href.clone()),
@@ -487,8 +510,10 @@ pub(crate) fn link_at(inlines: &[Inline], start: usize) -> Option<String> {
                 _ => None,
             };
         }
+
         left -= length;
     }
+
     None
 }
 
@@ -644,6 +669,7 @@ mod tests {
         let Content::Image(picture) = &mut blocks[0].content else {
             panic!("an image block");
         };
+
         picture.alt = "  A whiteboard ".to_owned();
         picture.caption = Some("   ".to_owned());
         assert_eq!(

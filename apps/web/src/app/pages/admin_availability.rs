@@ -66,6 +66,7 @@ fn AvailabilityForm(availability: AvailabilityView) -> impl IntoView {
 
     let save = move |event: leptos::ev::SubmitEvent| {
         event.prevent_default();
+
         if let Some(status) = chosen.get_untracked() {
             state.dispatch(StateAvailability { kind, status });
         }

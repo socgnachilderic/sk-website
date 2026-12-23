@@ -63,6 +63,7 @@ impl NotablePostRepository for PgNotablePostRepository {
             .execute(&mut *transaction)
             .await
             .map_err(RepositoryError::storage)?;
+
         for (position, post) in (0_i16..).zip(posts) {
             let id: Uuid = sqlx::query_scalar(
                 "INSERT INTO notable_posts (slug, network, url, published, position) \
@@ -76,6 +77,7 @@ impl NotablePostRepository for PgNotablePostRepository {
             .fetch_one(&mut *transaction)
             .await
             .map_err(RepositoryError::storage)?;
+
             for (language, text) in post.texts() {
                 sqlx::query(
                     "INSERT INTO notable_post_texts (notable_post_id, language, title, excerpt) \
@@ -90,6 +92,7 @@ impl NotablePostRepository for PgNotablePostRepository {
                 .map_err(RepositoryError::storage)?;
             }
         }
+
         transaction.commit().await.map_err(RepositoryError::storage)
     }
 
@@ -102,6 +105,7 @@ impl NotablePostRepository for PgNotablePostRepository {
         .await
         .map_err(RepositoryError::storage)?;
         let mut texts: HashMap<Uuid, Vec<PostTextRow>> = HashMap::new();
+
         for row in sqlx::query_as::<_, PostTextRow>(
             "SELECT notable_post_id, language, title, excerpt FROM notable_post_texts",
         )
@@ -111,6 +115,7 @@ impl NotablePostRepository for PgNotablePostRepository {
         {
             texts.entry(row.notable_post_id).or_default().push(row);
         }
+
         rows.into_iter()
             .map(|row| {
                 let wrong = corrupted(&row.slug);

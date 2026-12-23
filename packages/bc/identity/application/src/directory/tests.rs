@@ -54,6 +54,7 @@ fn world() -> World {
 async fn invited(world: &World, first: &str, email: &str, company: Option<&str>) -> Uuid {
     let email = Email::parse(email).expect("an email");
     let known = world.accounts.find_by_email(&email).await.expect("read");
+
     let account = if let Some(account) = known {
         account
     } else {
@@ -62,6 +63,7 @@ async fn invited(world: &World, first: &str, email: &str, company: Option<&str>)
         world.accounts.insert(&account).await.expect("inserted");
         account
     };
+
     let now = Utc::now();
     let invitation = Invitation::send(
         account.id(),
@@ -114,6 +116,7 @@ async fn a_recruiter_filed_is_suggested_by_name_address_or_company() {
             "{text}"
         );
     }
+
     let companies = world
         .directory
         .handle(SuggestCompanies {

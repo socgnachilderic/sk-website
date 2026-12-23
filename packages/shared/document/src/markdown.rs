@@ -34,9 +34,11 @@ pub fn to_document(markdown: &str) -> Result<Document, MarkdownError> {
     let mut reader = Reader::default();
     // Tables are recognised only to be refused, rather than kept as text.
     let options = Options::ENABLE_TABLES | Options::ENABLE_HEADING_ATTRIBUTES;
+
     for event in Parser::new_ext(markdown, options) {
         reader.read(event)?;
     }
+
     Ok(Document::new(reader.blocks)?)
 }
 
@@ -76,14 +78,17 @@ impl Reader {
             alt.push_str(text);
             return;
         }
+
         if let Some((_, source)) = &mut self.code {
             source.push_str(text);
             return;
         }
+
         let siblings = match self.open.last_mut() {
             Some((_, children)) => children,
             None => &mut self.inlines,
         };
+
         if let Some(Inline::Text { text: previous }) = siblings.last_mut() {
             previous.push_str(text);
         } else {
@@ -139,11 +144,13 @@ impl Reader {
                     HeadingLevel::H3 => 3,
                     _ => return Err(MarkdownError::Unsupported("a heading other than ## or ###")),
                 };
+
                 if id.is_some() || !attrs.is_empty() {
                     return Err(MarkdownError::Unsupported(
                         "a heading identifier or attribute",
                     ));
                 }
+
                 let visibility = match classes.as_slice() {
                     [] => Visibility::Public,
                     [class] if &**class == "restricted" => Visibility::Restricted,
@@ -154,6 +161,7 @@ impl Reader {
                         ));
                     }
                 };
+
                 self.heading = Some((level, visibility));
             }
             Tag::BlockQuote(_) => self.quote = Some(Vec::new()),
@@ -164,12 +172,14 @@ impl Reader {
                     }
                     CodeBlockKind::Indented => None,
                 };
+
                 self.code = Some((language, String::new()));
             }
             Tag::List(start) => {
                 if self.list.is_some() {
                     return Err(MarkdownError::Unsupported("a list within a list"));
                 }
+
                 self.list = Some((start.is_some(), Vec::new()));
             }
             Tag::Item => self.in_item = true,
@@ -189,6 +199,7 @@ impl Reader {
             }
             _ => return Err(MarkdownError::Unsupported("this Markdown element")),
         }
+
         Ok(())
     }
 
@@ -219,9 +230,11 @@ impl Reader {
             TagEnd::Item => {
                 // A tight list item holds its inlines without a paragraph.
                 let item = self.take_inlines();
+
                 if let Some((_, items)) = &mut self.list {
                     items.push(item);
                 }
+
                 self.in_item = false;
             }
             TagEnd::List(_) => {
@@ -245,6 +258,7 @@ impl Reader {
             }
             _ => {}
         }
+
         Ok(())
     }
 
@@ -256,29 +270,36 @@ impl Reader {
             self.text(" ");
             return Ok(());
         }
+
         let children = self.take_inlines();
+
         if let Some(quote) = &mut self.quote {
             if !quote.is_empty() {
                 quote.push(Inline::Text {
                     text: " ".to_owned(),
                 });
             }
+
             quote.extend(children);
             return Ok(());
         }
+
         let figures = children
             .iter()
             .filter(
                 |inline| matches!(inline, Inline::Link { href, .. } if href.starts_with("figure:")),
             )
             .count();
+
         if figures == 0 {
             self.blocks.push(Block::Paragraph { children });
             return Ok(());
         }
+
         let blank =
             |inline: &Inline| matches!(inline, Inline::Text { text } if text.trim().is_empty());
         let mut rest = children.into_iter().filter(|inline| !blank(inline));
+
         match (rest.next(), rest.next()) {
             (Some(Inline::Link { href, children }), None) if figures == 1 => {
                 let (diagram, caption) = decode_figure(&href);
@@ -303,11 +324,13 @@ fn figure(source: &str, caption: &str, alt: &str) -> Result<Inline, MarkdownErro
         .strip_suffix(".svg")
         .filter(|name| !name.contains('/'))
         .ok_or_else(|| MarkdownError::Figure(source.to_owned()))?;
+
     if alt.trim().is_empty() {
         return Err(MarkdownError::Figure(format!(
             "{source} needs a text saying what it shows"
         )));
     }
+
     Ok(Inline::Link {
         href: format!("figure:{name}\u{1f}{caption}"),
         children: vec![Inline::Text {
@@ -372,6 +395,7 @@ mod tests {
                 "{markdown}"
             );
         }
+
         assert_eq!(
             to_document("## Context\n\n### Detail {.restricted}\n"),
             Err(MarkdownError::Invalid(DocumentError::SubsectionVisibility))

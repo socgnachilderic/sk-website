@@ -42,6 +42,7 @@ pub(super) fn CredentialsForm(sign_in: SignIn) -> impl IntoView {
         spawn_local(async move {
             let result = flatten(request_sign_in_code(identifier).await);
             pending.set(false);
+
             match result {
                 Ok(()) => code_sent.set(true),
                 Err(error) => failure.set(Some(error)),
@@ -51,10 +52,12 @@ pub(super) fn CredentialsForm(sign_in: SignIn) -> impl IntoView {
     let submit = move |event: leptos::ev::SubmitEvent| {
         event.prevent_default();
         let chosen = method.get_untracked();
+
         if chosen == Method::Code && !code_sent.get_untracked() {
             request_code();
             return;
         }
+
         let (identifier, password, code) = (value(identifier), value(password), value(code));
         sign_in.start();
         spawn_local(async move {
@@ -63,11 +66,13 @@ pub(super) fn CredentialsForm(sign_in: SignIn) -> impl IntoView {
                 Method::Code => flatten(sign_in_with_one_time_code(identifier, code).await),
                 Method::Passkey => sign_in_with_passkey(identifier).await,
             };
+
             sign_in.finish(result, i18n.get_locale_untracked());
         });
     };
     let submit_label = move || {
         let locale = scope_locale!(i18n.get_locale(), sign_in);
+
         match method.get() {
             _ if sign_in.granted.get() => td_string!(locale, granted),
             Method::Passkey if pending.get() => td_string!(locale, waiting),

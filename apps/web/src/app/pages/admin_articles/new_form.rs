@@ -31,6 +31,7 @@ pub(super) fn NewArticleForm(
         spawn_local(async move {
             // The choices are the site's languages.
             let language = language.get_untracked().parse().unwrap_or_default();
+
             if let Ok(id) = create_article(title.get_untracked(), language).await {
                 let path =
                     Detail::AdminArticle.path_in_text(i18n.get_locale_untracked(), &id, language);

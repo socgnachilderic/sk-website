@@ -86,6 +86,7 @@ pub(super) fn choices(kind: Option<TextKind>, query: &str) -> Vec<Choice> {
             hint: "",
         },
     ];
+
     if let Some(TextKind::Heading { level: 2, .. }) = kind {
         all.extend(
             [
@@ -99,6 +100,7 @@ pub(super) fn choices(kind: Option<TextKind>, query: &str) -> Vec<Choice> {
             }),
         );
     }
+
     all.push(Choice {
         turn: Turn::Remove,
         hint: "",
@@ -117,29 +119,36 @@ pub(super) fn choices(kind: Option<TextKind>, query: &str) -> Vec<Choice> {
 /// Applies entry `index` of the open menu to its block.
 pub(super) fn choose(editing: Editing, menu: &Menu, kind: Option<TextKind>, index: usize) {
     editing.menu.set(None);
+
     let Some(choice) = choices(kind, &menu.query).get(index).copied() else {
         return;
     };
+
     let inlines = dom::block_element(menu.block)
         .filter(|_| kind.is_some())
         .map(|element| dom::read_inlines(&element))
         .unwrap_or_default();
+
     // What was typed to open the menu goes: `/` and the query.
     let inlines = if menu.typed {
         split(&inlines, 1 + menu.query.chars().count()).1
     } else {
         inlines
     };
+
     if choice.turn == Turn::Image {
         if menu.typed {
             if let Some(element) = dom::block_element(menu.block) {
                 element.set_inner_html(&inline_html(&inlines));
             }
+
             editing.keep_inlines(menu.block, inlines);
         }
+
         editing.pick_image(menu.block);
         return;
     }
+
     editing.turn(menu.block, choice.turn, &inlines);
 }
 

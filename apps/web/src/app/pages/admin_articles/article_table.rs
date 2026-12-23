@@ -57,6 +57,7 @@ pub(super) fn ArticleTable(
             if address.page.get_untracked() != listing.page {
                 address.page.set(listing.page);
             }
+
             counts.set(listing.counts.clone());
         }
     });
@@ -104,8 +105,10 @@ pub(super) fn ArticleTable(
                         }
                             .into_any();
                     };
+
                     let nothing = listing.count("all") == Some(0)
                         && address.query.with_untracked(|query| query.text.trim().is_empty());
+
                     if nothing {
                         view! {
                             <EmptyState

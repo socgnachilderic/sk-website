@@ -119,6 +119,7 @@ impl AvailabilityView {
 /// What a status means for a kind of work: « à l'écoute pour une mission ».
 fn phrase(kind: Kind, status: Status, locale: Locale) -> &'static str {
     let locale = scope_locale!(locale, availability.line);
+
     match (kind, status) {
         (Kind::Position, Status::Available) => td_string!(locale, position.available),
         (Kind::Position, Status::Listening) => td_string!(locale, position.listening),

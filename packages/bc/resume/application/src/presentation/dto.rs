@@ -20,6 +20,7 @@ impl From<&Selection> for SelectionDto {
             Telling::Angle(angle) => (Some(angle.to_string()), None),
             Telling::OwnText(text) => (None, Some(text.clone())),
         };
+
         Self {
             subject: selection.subject().kind().to_owned(),
             slug: selection.subject().slug().to_string(),

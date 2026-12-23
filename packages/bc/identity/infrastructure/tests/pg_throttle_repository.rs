@@ -21,6 +21,7 @@ async fn failures_add_up_and_are_forgotten(pool: PgPool) {
     for _ in 0..3 {
         repository.record_failure(key, now).await.expect("recorded");
     }
+
     repository
         .record_failure(other, now)
         .await
@@ -53,6 +54,7 @@ async fn a_count_older_than_a_day_starts_over(pool: PgPool) {
             .await
             .expect("recorded");
     }
+
     let now = Utc::now();
 
     assert_eq!(repository.failures(key, now).await.expect("read"), None);

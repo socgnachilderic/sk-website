@@ -39,6 +39,7 @@ pub(crate) fn SearchMenu(
         if let Some(button) = button.get_untracked() {
             let _ = button.focus();
         }
+
         open.set(false);
         query.set(String::new());
     });
@@ -53,9 +54,11 @@ pub(crate) fn SearchMenu(
     // A pick closes the menu.
     Effect::new(move |previous: Option<Option<String>>| {
         let key = picked.with(|picked| picked.as_ref().map(|choice| choice.key.clone()));
+
         if previous.is_some_and(|previous| previous != key) && open.get_untracked() {
             close.run(());
         }
+
         key
     });
 

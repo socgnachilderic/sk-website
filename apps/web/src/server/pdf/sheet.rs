@@ -114,6 +114,7 @@ impl Part {
                     }
                     (organisation, subtitle) => organisation.or(subtitle),
                 };
+
                 Self {
                     kind: format::part_kind(locale, &kind),
                     when: started

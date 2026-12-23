@@ -21,9 +21,11 @@ pub(super) fn Traffic(series: Memo<Series>) -> impl IntoView {
     let take = move || {
         let series = series.read();
         let visits = series.total().visits;
+
         if visits == 0 {
             return t_string!(i18n, admin.dashboard.audience.traffic_empty).to_owned();
         }
+
         #[allow(
             clippy::cast_precision_loss,
             reason = "a period has at most a few hundred days"

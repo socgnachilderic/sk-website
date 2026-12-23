@@ -27,6 +27,7 @@ pub(super) fn MonthGrid(
     };
     let keydown = move |event: leptos::ev::KeyboardEvent| {
         let month = index(draft.get_untracked().month);
+
         if event.key() == "Enter" {
             event.prevent_default();
             pick(month);

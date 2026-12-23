@@ -49,6 +49,7 @@ impl<R: ArticleRepository + TopicRepository> CommandHandler<FileArticle> for Blo
     async fn handle(&self, command: FileArticle) -> Result<String, BlogError> {
         command.actor.require(Grant::Owner)?;
         let known = self.blog.topics().await?;
+
         if let Some(unknown) = command
             .topics
             .iter()
@@ -56,6 +57,7 @@ impl<R: ArticleRepository + TopicRepository> CommandHandler<FileArticle> for Blo
         {
             return Err(BlogError::UnknownTopic(unknown.clone()));
         }
+
         let mut article = self.editable(command.id).await?;
         article.file_under(command.topics)?;
         self.blog.save(&article).await?;
@@ -87,6 +89,7 @@ impl<R: ArticleRepository + TopicRepository> CommandHandler<NameTopic> for BlogC
         command.actor.require(Grant::Owner)?;
         let known = self.blog.topics().await?;
         let held = |slug: &Slug| known.iter().any(|topic| topic.slug() == slug);
+
         let slug = match command.slug {
             Some(slug) if held(&slug) => slug,
             Some(slug) => return Err(BlogError::UnknownTopic(slug)),
@@ -98,12 +101,15 @@ impl<R: ArticleRepository + TopicRepository> CommandHandler<NameTopic> for BlogC
                     .map(|(_, name)| name.as_str())
                     .unwrap_or_default();
                 let slug = Slug::from_title(english).ok_or(BlogError::UnnamedTopic)?;
+
                 if held(&slug) {
                     return Err(BlogError::TopicTaken(slug));
                 }
+
                 slug
             }
         };
+
         let topic = Topic::new(slug.clone(), command.names)?;
         self.blog.save_topic(&topic).await?;
         Ok(slug)

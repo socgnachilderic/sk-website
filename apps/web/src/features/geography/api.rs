@@ -57,6 +57,7 @@ pub(crate) async fn search_cities(
             limit: 8,
         })
         .await;
+
     match found {
         Ok(cities) => Ok(cities.into_iter().map(CityView::from).collect()),
         Err(GeographyError::Validation(_)) => Ok(Vec::new()),

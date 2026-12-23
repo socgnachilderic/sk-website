@@ -52,6 +52,7 @@ impl Toaster {
                 .waiting
                 .try_update_value(std::mem::take)
                 .unwrap_or_default();
+
             for (_, act, _) in waiting {
                 act();
             }
@@ -99,9 +100,11 @@ impl Toaster {
                 .then(|| shelf.first().map(|toast| toast.id))
                 .flatten()
         });
+
         if let Some(oldest) = oldest {
             self.end(oldest, false);
         }
+
         self.shelf.update(|shelf| {
             shelf.push(Toast {
                 id,
@@ -110,9 +113,11 @@ impl Toaster {
                 deferred,
             });
         });
+
         if tone != Tone::Error {
             set_timeout(move || self.end(id, false), LIFE);
         }
+
         id
     }
 
@@ -128,6 +133,7 @@ impl Toaster {
                 Some(waiting.remove(at))
             })
             .flatten();
+
         if let Some((_, act, undo)) = deeds {
             if undone { undo() } else { act() }
         }

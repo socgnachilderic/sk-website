@@ -77,13 +77,16 @@ fn ReadRow(read: ReadView) -> impl IntoView {
     let lingered = read
         .lingered()
         .map(|spot| (spot.kind.clone(), spot.title.clone()));
+
     let who = match &read.company {
         Some(company) => format!("{company} · {}", read.title),
         None => read.title.clone(),
     };
+
     let visits = read.visits;
     let total = move || {
         let locale = i18n.get_locale();
+
         if unopened {
             td_string!(locale, admin.dashboard.reads.unopened).to_owned()
         } else if visits == 1 {

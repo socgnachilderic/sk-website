@@ -23,6 +23,7 @@ pub(crate) async fn shelve_article(id: String, motion: ShelfMove) -> Result<(), 
     use crate::server::session::{actor, app_state};
 
     let (writer, actor, id) = (app_state()?.blog_writer, actor().await?, article_id(&id)?);
+
     match motion {
         ShelfMove::Archive => writer.handle(ArchiveArticle { actor, id }).await,
         ShelfMove::Unarchive => writer.handle(UnarchiveArticle { actor, id }).await,
@@ -31,6 +32,7 @@ pub(crate) async fn shelve_article(id: String, motion: ShelfMove) -> Result<(), 
         ShelfMove::Delete => writer.handle(DeleteArticle { actor, id }).await,
     }
     .map_err(|error| failure(error, "move the article"))?;
+
     forget()
 }
 

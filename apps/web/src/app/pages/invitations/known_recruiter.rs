@@ -52,12 +52,14 @@ pub(super) fn KnownRecruiter(
         let Some(chosen) = picked.get() else {
             return;
         };
+
         let recruiter = shown.with_untracked(|shown| {
             shown
                 .iter()
                 .find(|recruiter| recruiter.email == chosen.key)
                 .cloned()
         });
+
         if let Some(recruiter) = recruiter {
             fill.run(recruiter);
         }

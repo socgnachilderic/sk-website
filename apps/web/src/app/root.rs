@@ -140,9 +140,11 @@ mod tests {
                 Detail::ALL.map(|detail| under_language(&format!("{}/{{slug}}", detail.section()))),
             )
             .collect();
+
         for address in &expected {
             assert!(routed.contains(address), "{address}: {routed:?}");
         }
+
         assert_eq!(routed.len(), expected.len(), "{routed:?}");
     }
 }

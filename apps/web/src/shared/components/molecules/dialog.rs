@@ -28,6 +28,7 @@ pub(crate) fn Dialog(
     let labelled_by = title_id.clone();
     Effect::new(move |_| {
         let Some(dialog) = dialog.get() else { return };
+
         if open.get() {
             if !dialog.open() {
                 _ = dialog.show_modal();

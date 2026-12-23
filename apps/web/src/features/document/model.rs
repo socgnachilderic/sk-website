@@ -44,6 +44,7 @@ pub(crate) enum BlockView {
 #[cfg(any(test, feature = "ssr"))]
 pub(super) fn anchor(text: &str) -> String {
     let mut anchor = String::new();
+
     for word in text
         .split(|c: char| !c.is_alphanumeric())
         .filter(|word| !word.is_empty())
@@ -51,8 +52,10 @@ pub(super) fn anchor(text: &str) -> String {
         if !anchor.is_empty() {
             anchor.push('-');
         }
+
         anchor.extend(word.chars().flat_map(char::to_lowercase));
     }
+
     anchor
 }
 

@@ -22,6 +22,7 @@ pub(super) async fn pending() -> Result<Option<super::EntryView>, AppError> {
     let Some(link) = session::cookie(session::ENTRY).await? else {
         return Ok(None);
     };
+
     Ok(app_state()?
         .invitations
         .handle(PreviewLink { link })

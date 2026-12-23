@@ -38,9 +38,11 @@ pub(super) fn PasswordGroup() -> impl IntoView {
     let score = move || sheet.password.with(|password| strength(password));
     let verdict = move || {
         let locale = i18n.get_locale();
+
         if sheet.password.with(String::is_empty) {
             return td_string!(locale, setup.strength.empty);
         }
+
         match score() {
             0 | 1 => td_string!(locale, setup.strength.weak),
             2 | 3 => td_string!(locale, setup.strength.fair),

@@ -27,6 +27,7 @@ fn PlainField(
     let initial = value.get_untracked();
     let input = move |event: leptos::ev::Event| {
         use leptos::wasm_bindgen::JsCast;
+
         if let Some(element) = event
             .current_target()
             .and_then(|target| target.dyn_into::<leptos::web_sys::Element>().ok())
@@ -40,6 +41,7 @@ fn PlainField(
             enter.run(());
         }
     };
+
     if heading {
         view! {
             <h1 class=class contenteditable="plaintext-only" data-placeholder=placeholder on:input=input on:keydown=keydown>
@@ -67,6 +69,7 @@ fn version_of(article: &ArticleEditorView, language: Locale) -> (VersionView, bo
     {
         return (version.clone(), true);
     }
+
     let source = article
         .versions
         .first()
@@ -110,6 +113,7 @@ fn language_tabs(
                 }),
                 label: Signal::derive(move || {
                     let locale = i18n.get_locale();
+
                     match (told(), lang) {
                         (true, _) => lang.named_in(locale).to_owned(),
                         (false, Locale::fr) => td_string!(locale, writing.add_fr).to_owned(),
@@ -216,6 +220,7 @@ fn SaveStatus(version: Version) -> impl IntoView {
     let i18n = use_i18n();
     let text = move || {
         let locale = i18n.get_locale();
+
         match version.status.get() {
             Saving::Clean | Saving::Changed => String::new(),
             Saving::Pending => td_string!(locale, writing.saving).to_owned(),

@@ -15,6 +15,7 @@ fn read_back(sheet: &Sheet, step: usize) -> String {
     let label = |choice: RwSignal<Option<Choice>>| {
         choice.with(|choice| choice.as_ref().map(|choice| choice.label.clone()))
     };
+
     let parts: Vec<String> = match step {
         0 => vec![sheet.first_name.get(), sheet.last_name.get()],
         1 => vec![
@@ -34,6 +35,7 @@ fn read_back(sheet: &Sheet, step: usize) -> String {
             "••••••••".to_owned()
         }],
     };
+
     let separator = if step == 0 { " " } else { ", " };
     parts
         .into_iter()
@@ -51,6 +53,7 @@ pub(super) fn BillOfParts(done: Signal<[bool; STEPS]>) -> impl IntoView {
         let complete = move || done.get()[index];
         let value = move || {
             let read = read_back(&sheet, index);
+
             if read.is_empty() {
                 t_string!(i18n, setup.blank).to_owned()
             } else {

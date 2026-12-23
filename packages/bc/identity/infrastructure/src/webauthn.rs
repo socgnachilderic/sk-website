@@ -86,9 +86,11 @@ impl WebauthnCeremony {
         let mut exchanges = self.exchanges();
         let now = Instant::now();
         exchanges.retain(|_, (started, _)| now.duration_since(*started) < EXCHANGE_LIFETIME);
+
         if exchanges.len() >= MAX_EXCHANGES {
             return Err(CeremonyError::Busy);
         }
+
         let id = Uuid::new_v4();
         exchanges.insert(id, (now, exchange));
         Ok(CeremonyId(id))
@@ -153,9 +155,11 @@ impl PasskeyCeremony for WebauthnCeremony {
         let Exchange::Registration(started_for, state) = self.take(ceremony)? else {
             return Err(CeremonyError::Unknown);
         };
+
         if started_for != account {
             return Err(CeremonyError::Unknown);
         }
+
         let response: RegisterPublicKeyCredential =
             serde_json::from_str(response).map_err(rejected)?;
         let passkey = self
@@ -190,6 +194,7 @@ impl PasskeyCeremony for WebauthnCeremony {
         let Exchange::Authentication(state) = self.take(ceremony)? else {
             return Err(CeremonyError::Unknown);
         };
+
         let response: PublicKeyCredential = serde_json::from_str(response).map_err(rejected)?;
         let result = self
             .webauthn
@@ -200,10 +205,12 @@ impl PasskeyCeremony for WebauthnCeremony {
             .find(|passkey| passkey.credential_id.as_slice() == result.cred_id().as_slice())
             .ok_or_else(|| rejected("signed with a passkey the website does not know"))?;
         let mut stored = read(used)?;
+
         let updated = match stored.update_credential(&result) {
             Some(true) => Some(write(&stored)?),
             _ => None,
         };
+
         Ok(UsedPasskey {
             passkey: used.id,
             updated,

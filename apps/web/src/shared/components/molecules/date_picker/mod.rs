@@ -64,6 +64,7 @@ pub(crate) fn DatePicker(
     let cell_in_hand = move || cell_key(draft.get_untracked(), view.get_untracked());
     let close = Callback::new(move |()| {
         open.set(false);
+
         if let Some(field) = field.get_untracked() {
             let _ = field.focus();
         }
@@ -75,9 +76,11 @@ pub(crate) fn DatePicker(
                 .get_untracked()
                 .map(|latest| shifted(latest, -12 * opens_years_back))
         });
+
         if let Some(start) = start {
             draft.set(start);
         }
+
         view.set(if picked.is_none() && years_first {
             View::Years
         } else {
@@ -94,13 +97,16 @@ pub(crate) fn DatePicker(
     // A new view takes the focus to its cell in hand.
     Effect::new(move |previous: Option<View>| {
         let shown = view.get();
+
         if previous.is_some_and(|previous| previous != shown) {
             focus_cell(grid, cell_in_hand());
         }
+
         shown
     });
     let confirm = Callback::new(move |()| {
         let day = draft.get_untracked();
+
         if latest
             .get_untracked()
             .is_none_or(|latest| day.epoch_days() <= latest.epoch_days())

@@ -21,5 +21,6 @@ pub(crate) async fn run(pool: PgPool, path: &Path) -> anyhow::Result<()> {
     } else {
         tracing::info!(quotes = report.quotes, "quotes imported, journey unchanged");
     }
+
     Ok(())
 }

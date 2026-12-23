@@ -30,6 +30,7 @@ pub fn init() {
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| DEFAULT_FILTER.into());
     let json = std::env::var("LOG_FORMAT").is_ok_and(|format| format.eq_ignore_ascii_case("json"));
     let builder = tracing_subscriber::fmt().with_env_filter(filter);
+
     if json {
         builder
             .json()
@@ -39,6 +40,7 @@ pub fn init() {
     } else {
         builder.init();
     }
+
     let default_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |panic| {
         tracing::error!(%panic, "panicked");
@@ -67,12 +69,14 @@ pub(super) async fn log_request(request: Request, next: Next) -> Response {
     let status = response.status().as_u16();
     let elapsed_ms = started.elapsed().as_millis();
     let _entered = span.enter();
+
     match status {
         500.. => tracing::error!(status, elapsed_ms, "answered"),
         400.. if !asset => tracing::warn!(status, elapsed_ms, "answered"),
         _ if asset => tracing::debug!(status, elapsed_ms, "answered"),
         _ => tracing::info!(status, elapsed_ms, "answered"),
     }
+
     response
 }
 

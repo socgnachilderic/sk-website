@@ -34,9 +34,11 @@ impl PhoneNumber {
         };
         let id = region_id(region).ok_or_else(invalid)?;
         let parsed = phonenumber::parse(Some(id), typed).map_err(|_| invalid())?;
+
         if !parsed.is_valid() || parsed.country().id() != Some(id) {
             return Err(invalid());
         }
+
         Ok(Self {
             dial_code: parsed.code().value(),
             number: parsed.national().value().to_string(),
@@ -55,17 +57,21 @@ impl PhoneNumber {
     /// follow as typed.
     pub fn as_typed(region: &str, typed: &str) -> String {
         let digits: Vec<char> = typed.chars().filter(char::is_ascii_digit).collect();
+
         let Some(layout) = example(region) else {
             return digits.into_iter().collect();
         };
+
         let mut shown = String::new();
         let mut next = digits.iter();
         let mut pending_separator = String::new();
+
         for slot in layout.chars() {
             if slot.is_ascii_digit() {
                 let Some(digit) = next.next() else {
                     return shown;
                 };
+
                 shown.push_str(&pending_separator);
                 pending_separator.clear();
                 shown.push(*digit);
@@ -73,6 +79,7 @@ impl PhoneNumber {
                 pending_separator.push(slot);
             }
         }
+
         shown.extend(next);
         shown
     }

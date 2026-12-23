@@ -69,10 +69,13 @@ impl WebImage {
         if bytes.len() > Self::MAX_BYTES {
             return Err(ImageError::TooHeavy);
         }
+
         let mut picture = decode(bytes)?;
+
         if picture.width() > Self::KEPT_WIDTH || picture.height() > Self::KEPT_HEIGHT {
             picture = picture.resize(Self::KEPT_WIDTH, Self::KEPT_HEIGHT, FilterType::Lanczos3);
         }
+
         let (format, bytes) = encode(&picture)?;
         Ok(Self {
             name: name_of(&bytes, format),
@@ -87,10 +90,12 @@ impl WebImage {
 fn name_of(bytes: &[u8], format: Format) -> ImageName {
     let hash = Sha256::digest(bytes);
     let mut hex = String::with_capacity(ImageName::DIGITS);
+
     for byte in &hash[..ImageName::DIGITS / 2] {
         hex.push(char::from_digit(u32::from(byte >> 4), 16).unwrap_or('0'));
         hex.push(char::from_digit(u32::from(byte & 0xf), 16).unwrap_or('0'));
     }
+
     ImageName::new(&hex, format).expect("a hash in hexadecimal names an image")
 }
 
@@ -99,12 +104,14 @@ fn decode(bytes: &[u8]) -> Result<DynamicImage, ImageError> {
     let mut reader = ImageReader::new(Cursor::new(bytes))
         .with_guessed_format()
         .map_err(|error| unreadable(&error))?;
+
     if !matches!(
         reader.format(),
         Some(ImageFormat::Jpeg | ImageFormat::Png | ImageFormat::WebP)
     ) {
         return Err(ImageError::UnknownFormat);
     }
+
     let mut limits = Limits::default();
     limits.max_image_width = Some(WebImage::MAX_SIDE);
     limits.max_image_height = Some(WebImage::MAX_SIDE);
@@ -133,6 +140,7 @@ fn encode(picture: &DynamicImage) -> Result<(Format, Vec<u8>), ImageError> {
             png(&DynamicImage::ImageRgba8(picture.to_rgba8()))?,
         ));
     }
+
     let opaque = DynamicImage::ImageRgb8(picture.to_rgb8());
     let jpeg = jpeg(&opaque)?;
     let png = png(&opaque)?;

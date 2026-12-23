@@ -65,10 +65,13 @@ pub async fn media_from_env() -> Result<Option<S3Store>, InvalidMedia> {
         tracing::warn!("MEDIA_S3_ENDPOINT is not set: images cannot be added or shown");
         return Ok(None);
     };
+
     let store = S3Store::new(settings).map_err(|error| InvalidMedia(error.0))?;
+
     if let Err(error) = store.ensure_bucket().await {
         tracing::error!(%error, "the media store cannot be reached");
     }
+
     Ok(Some(store))
 }
 
@@ -79,12 +82,15 @@ pub(super) async fn upload(state: AppState, headers: HeaderMap, body: Bytes) -> 
         .get(CONTENT_TYPE)
         .and_then(|value| value.to_str().ok())
         .unwrap_or_default();
+
     if !SENT_TYPES.contains(&sent_type) {
         return StatusCode::UNSUPPORTED_MEDIA_TYPE.into_response();
     }
+
     let Some(media) = state.media.as_deref() else {
         return StatusCode::SERVICE_UNAVAILABLE.into_response();
     };
+
     let actor = match state
         .access
         .handle(Authenticate {
@@ -98,6 +104,7 @@ pub(super) async fn upload(state: AppState, headers: HeaderMap, body: Bytes) -> 
             return StatusCode::INTERNAL_SERVER_ERROR.into_response();
         }
     };
+
     let added = media
         .add
         .handle(AddImage {
@@ -105,6 +112,7 @@ pub(super) async fn upload(state: AppState, headers: HeaderMap, body: Bytes) -> 
             bytes: body.to_vec(),
         })
         .await;
+
     match added {
         Ok(added) => {
             tracing::info!(image = %added.name, "image added");
@@ -146,9 +154,11 @@ pub(super) async fn serve(state: AppState, Path(name): Path<String>) -> Response
     let Ok(name) = name.parse::<ImageName>() else {
         return StatusCode::NOT_FOUND.into_response();
     };
+
     let Some(media) = state.media.as_deref() else {
         return StatusCode::NOT_FOUND.into_response();
     };
+
     match media.read.handle(ReadImage { name }).await {
         Ok(Some(image)) => (
             [

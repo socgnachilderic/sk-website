@@ -43,6 +43,7 @@ impl<C: CountryCatalog> QueryHandler<SearchCountries> for SearchCountriesHandler
             .into_iter()
             .filter_map(|country| {
                 let name = search_key(&country.name);
+
                 let rank = if wanted.is_empty() || name.starts_with(&wanted) {
                     0
                 } else if name.split(' ').any(|word| word.starts_with(&wanted))
@@ -57,6 +58,7 @@ impl<C: CountryCatalog> QueryHandler<SearchCountries> for SearchCountriesHandler
                 } else {
                     return None;
                 };
+
                 Some((rank, CountryDto::from(country)))
             })
             .collect();

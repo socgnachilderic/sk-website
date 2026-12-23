@@ -52,6 +52,7 @@ pub(crate) fn ArticleEditorPage() -> impl IntoView {
                 {move || Suspend::new(async move {
                     let language = query.read_untracked().get("language").and_then(|code| code.parse().ok());
                     let topics = topics.await;
+
                     let view = match editor.await {
                         Ok(Some(article)) if article.place == ShelfPlace::Trashed => {
                             let title = article.versions.first().map(|version| version.title.clone()).unwrap_or_default();
@@ -81,6 +82,7 @@ pub(crate) fn ArticleEditorPage() -> impl IntoView {
                         }
                         .into_any(),
                     };
+
                     Some(view)
                 })}
             </Transition>

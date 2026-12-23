@@ -81,14 +81,17 @@ pub(super) fn PasskeyForm(
     let failure = RwSignal::new(None::<AccessFailure>);
     let submit = move |event: leptos::ev::SubmitEvent| {
         event.prevent_default();
+
         let Some(value) = name.get_untracked().map(|input| input.value()) else {
             return;
         };
+
         pending.set(true);
         failure.set(None);
         spawn_local(async move {
             let result = register_passkey(value).await;
             pending.set(false);
+
             match result {
                 Ok(codes) => done(codes),
                 Err(error) => failure.set(Some(error)),

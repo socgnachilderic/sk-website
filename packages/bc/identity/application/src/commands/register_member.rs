@@ -28,6 +28,7 @@ impl<R: AccountRepository> CommandHandler<RegisterMember> for RegisterMemberHand
 
     async fn handle(&self, command: RegisterMember) -> Result<AccountDto, IdentityError> {
         let email = &command.profile.email;
+
         if self.accounts.find_by_email(email).await?.is_some() {
             return Err(IdentityError::EmailAlreadyUsed(email.clone()));
         }

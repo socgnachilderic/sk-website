@@ -61,6 +61,7 @@ fn flatten(namespace: &str, file: &str) -> BTreeMap<String, String> {
                     } else {
                         format!("{prefix}.{key}")
                     };
+
                     walk(&path, value, into);
                 }
             }
@@ -98,6 +99,7 @@ fn both_languages_hold_the_same_namespaces_with_the_same_keys() {
         french_files.keys().collect::<Vec<_>>(),
         english_files.keys().collect::<Vec<_>>()
     );
+
     for (namespace, french_file) in &french_files {
         let french: Vec<String> = strings(namespace, french_file).into_keys().collect();
         let english: Vec<String> = strings(namespace, &english_files[namespace])
@@ -121,6 +123,7 @@ fn no_string_is_empty() {
 #[test]
 fn both_languages_use_the_same_placeholders() {
     let english = all("en");
+
     for (key, french) in all("fr") {
         let (mut french, mut english) = (placeholders(&french), placeholders(&english[&key]));
         french.sort_unstable();
@@ -133,9 +136,11 @@ fn both_languages_use_the_same_placeholders() {
 fn french_strings_follow_french_typography() {
     for (key, text) in all("fr") {
         let characters: Vec<char> = text.chars().collect();
+
         for (index, &character) in characters.iter().enumerate() {
             let before = index.checked_sub(1).map(|previous| characters[previous]);
             let after = characters.get(index + 1).copied();
+
             match character {
                 ':' => assert_eq!(before, Some(NO_BREAK_SPACE), "{key}: space before « : »"),
                 ';' | '?' | '!' | '»' => {

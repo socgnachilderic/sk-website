@@ -105,6 +105,7 @@ mod tests {
         for grant in Grant::ALL {
             assert_eq!(grant.code().parse(), Ok(grant));
         }
+
         assert!("admin".parse::<Grant>().is_err());
     }
 

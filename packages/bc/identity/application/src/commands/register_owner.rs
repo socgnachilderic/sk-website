@@ -32,6 +32,7 @@ impl<R: AccountRepository> CommandHandler<RegisterOwner> for RegisterOwnerHandle
         }
 
         let email = &command.profile.email;
+
         if self.accounts.find_by_email(email).await?.is_some() {
             return Err(IdentityError::EmailAlreadyUsed(email.clone()));
         }

@@ -25,6 +25,7 @@ pub(super) fn PublishBar(
             .get()
             .map(|day| day.written(locale))
             .unwrap_or_default();
+
         match version.standing.get() {
             Standing::Draft => td_string!(locale, writing.status_draft).to_owned(),
             Standing::Changed => td_string!(locale, writing.status_changed, date = day).to_string(),
@@ -47,15 +48,19 @@ pub(super) fn PublishBar(
                 .is_ok();
             pending.set(false);
             let locale = i18n.get_locale_untracked();
+
             if !done {
                 toaster.fail(td_string!(locale, writing.publish_failed).to_owned());
                 return;
             }
+
             if publish {
                 version.standing.set(Standing::Published);
+
                 if published.get_untracked().is_none() {
                     published.set(Some(Moment::now().utc().day));
                 }
+
                 toaster.say(td_string!(locale, writing.published_toast).to_owned());
             } else {
                 version.standing.set(Standing::Draft);

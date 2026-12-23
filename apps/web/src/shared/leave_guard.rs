@@ -78,6 +78,7 @@ mod imp {
                 if !changed.get_untracked() {
                     return;
                 }
+
                 if let Some(destination) = followed(&event) {
                     event.prevent_default();
                     event.stop_propagation();
@@ -101,12 +102,14 @@ mod imp {
         {
             return None;
         }
+
         let link = event
             .target()?
             .dyn_into::<Element>()
             .ok()?
             .closest("a[href]")
             .ok()??;
+
         if link.has_attribute("download")
             || link
                 .get_attribute("target")
@@ -114,13 +117,16 @@ mod imp {
         {
             return None;
         }
+
         let href = link.get_attribute("href")?;
         let location = window().location();
         let origin = location.origin().ok()?;
         let path = href.strip_prefix(&origin).unwrap_or(&href);
+
         if !path.starts_with('/') || path.starts_with("//") {
             return None;
         }
+
         let here = format!("{}{}", location.pathname().ok()?, location.search().ok()?);
         (path != here).then(|| path.to_owned())
     }

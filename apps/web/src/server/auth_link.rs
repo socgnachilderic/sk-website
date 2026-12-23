@@ -44,13 +44,16 @@ pub(super) async fn open(
                     link: secret.clone(),
                 })
                 .await;
+
             match checked {
                 Ok(destination) => {
                     tracing::info!("sign-in link opened");
+
                     let lang = match destination.language {
                         Language::French => Locale::fr,
                         Language::English => Locale::en,
                     };
+
                     let cookie = session::set(
                         session::LINK,
                         secret.expose(),
@@ -67,6 +70,7 @@ pub(super) async fn open(
             }
         }
     };
+
     (
         [
             (REFERRER_POLICY, "no-referrer"),

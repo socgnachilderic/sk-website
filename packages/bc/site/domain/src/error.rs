@@ -63,9 +63,11 @@ pub(crate) fn every_language<T>(
 /// Trims `value` and rejects it when nothing is left.
 pub(crate) fn non_empty(field: &'static str, value: &str) -> Result<String, ValidationError> {
     let trimmed = value.trim();
+
     if trimmed.is_empty() {
         return Err(ValidationError::Empty { field });
     }
+
     Ok(trimmed.to_owned())
 }
 

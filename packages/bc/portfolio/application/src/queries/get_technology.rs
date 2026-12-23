@@ -20,12 +20,14 @@ impl<R: PortfolioRepository> QueryHandler<GetTechnology> for PortfolioQueryHandl
 
     async fn handle(&self, query: GetTechnology) -> Result<Option<TechnologyPage>, PortfolioError> {
         let technologies = self.portfolio.technologies().await?;
+
         let Some(technology) = technologies
             .iter()
             .find(|technology| technology.slug() == &query.slug)
         else {
             return Ok(None);
         };
+
         let case_studies = self
             .visible(&query.actor)
             .await?

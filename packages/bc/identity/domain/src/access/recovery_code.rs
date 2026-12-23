@@ -31,6 +31,7 @@ impl RecoveryCode {
                 other => other,
             })
             .collect();
+
         if code.len() == CODE_CHARS && code.bytes().all(|b| ALPHABET.contains(&b)) {
             Ok(Self(code))
         } else {
@@ -94,12 +95,14 @@ mod tests {
         let printed: Vec<String> = codes.codes().iter().map(RecoveryCode::printed).collect();
 
         assert_eq!(printed.len(), RECOVERY_CODE_COUNT);
+
         for code in &printed {
             assert_eq!(
                 RecoveryCode::parse(code).map(|c| c.printed()),
                 Ok(code.clone())
             );
         }
+
         let mut unique = printed.clone();
         unique.dedup();
         assert_eq!(unique.len(), printed.len());

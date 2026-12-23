@@ -27,9 +27,11 @@ pub(super) fn ExtendForm(
     let failed = RwSignal::new(false);
     let submit = move |event: leptos::ev::SubmitEvent| {
         event.prevent_default();
+
         let Some(day) = until.get_untracked() else {
             return;
         };
+
         pending.set(true);
         failed.set(false);
         let call = extend_invitation(id.clone(), crate::shared::i18n::Date::iso(day));
@@ -37,6 +39,7 @@ pub(super) fn ExtendForm(
             let result = call.await;
             pending.set(false);
             failed.set(result.is_err());
+
             if result.is_ok() {
                 let locale = i18n.get_locale_untracked();
                 toaster.say(

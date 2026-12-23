@@ -44,9 +44,11 @@ where
 
     async fn handle(&self, query: GetPresentation) -> Result<Option<PresentationDto>, ResumeError> {
         query.actor.require(Grant::Owner)?;
+
         let Ok(id) = query.id.parse::<PresentationId>() else {
             return Ok(None);
         };
+
         let presentation = self.presentations.find(id).await?;
         Ok(presentation.as_ref().map(PresentationDto::from))
     }

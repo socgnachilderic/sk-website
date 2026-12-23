@@ -25,19 +25,23 @@ pub(super) fn BulkRevoke(selection: Selection, reload: Callback<()>) -> impl Int
         pending.set(true);
         spawn_local(async move {
             let mut failed = 0;
+
             for id in ticked {
                 if revoke_invitation(id).await.is_err() {
                     failed += 1;
                 }
             }
+
             pending.set(false);
             asking.set(false);
+
             if failed == 0 {
                 toaster
                     .say(td_string!(locale, invitations.bulk_revoked, count = count).to_string());
             } else {
                 toaster.fail(td_string!(locale, invitations.bulk_failed).to_owned());
             }
+
             selection.clear();
             reload.run(());
         });

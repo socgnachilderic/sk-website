@@ -141,12 +141,15 @@ mod scene {
                 let Ok(mounted) = mount_character(SCENE, &canvas).await else {
                     return;
                 };
+
                 if mounted.is_null() {
                     return;
                 }
+
                 let mounted: Scene = mounted.unchecked_into();
                 mounted.play(animation.get_untracked());
                 mounted.set_schema(schema.get_untracked());
+
                 // The page may have gone while the scene loaded.
                 if let Some(Some(orphan)) = scene.try_set_value(Some(mounted)) {
                     orphan.dispose();

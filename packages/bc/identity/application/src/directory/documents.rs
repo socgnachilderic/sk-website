@@ -27,9 +27,11 @@ pub(super) fn documents(recruiter: &Account, company: Option<&str>) -> Vec<Searc
             .collect(),
         visibility: Visibility::Private,
     }];
+
     if let Some(company) = company {
         documents.push(company_document(company));
     }
+
     documents
 }
 

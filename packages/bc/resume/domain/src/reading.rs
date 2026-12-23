@@ -198,6 +198,7 @@ mod tests {
         ] {
             assert_eq!(spot.to_string().parse::<ReadingSpot>(), Ok(spot));
         }
+
         assert!("section-".parse::<ReadingSpot>().is_err());
         assert!("footer".parse::<ReadingSpot>().is_err());
     }

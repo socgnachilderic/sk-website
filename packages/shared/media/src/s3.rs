@@ -48,6 +48,7 @@ impl S3Settings {
         let Ok(endpoint) = std::env::var("MEDIA_S3_ENDPOINT") else {
             return Ok(None);
         };
+
         let required = |name: &str| std::env::var(name).map_err(|_| name.to_owned());
         Ok(Some(Self {
             endpoint,
@@ -110,12 +111,15 @@ impl S3Store {
             .head_bucket(Some(&self.credentials))
             .sign(SIGNED_FOR);
         let status = self.send(self.client.head(head)).await?.status();
+
         if status.is_success() {
             return Ok(());
         }
+
         if status != StatusCode::NOT_FOUND {
             return Err(StorageError(format!("the bucket answered {status}")));
         }
+
         // Outside `us-east-1`, S3 wants the region in the body; RustFS
         // takes an empty one.
         let create = self
@@ -159,9 +163,11 @@ impl ObjectStore for S3Store {
             .get_object(Some(&self.credentials), key)
             .sign(SIGNED_FOR);
         let response = self.send(self.client.get(url)).await?;
+
         if response.status() == StatusCode::NOT_FOUND {
             return Ok(None);
         }
+
         let response = checked(response).await?;
         let bytes = response
             .bytes()
@@ -187,9 +193,11 @@ fn bucket(settings: &S3Settings) -> Result<Bucket, StorageError> {
 /// of what it said (S3 explains in XML).
 async fn checked(response: reqwest::Response) -> Result<reqwest::Response, StorageError> {
     let status = response.status();
+
     if status.is_success() {
         return Ok(response);
     }
+
     let said = response.text().await.unwrap_or_default();
     let said: String = said.chars().take(300).collect();
     Err(StorageError(format!("the store answered {status}: {said}")))

@@ -24,6 +24,7 @@ fn month(locale: Locale, number: &str) -> &'static str {
 /// A number with one decimal, as each language writes it: « 1,5 », "1.5".
 pub(crate) fn decimal(locale: Locale, value: f64) -> String {
     let written = format!("{value:.1}");
+
     match locale {
         Locale::fr => written.replace('.', ","),
         Locale::en => written,
@@ -41,6 +42,7 @@ pub(crate) fn year_month(locale: Locale, value: &str) -> String {
 /// From the start to the end, or to today while the project goes on.
 pub(crate) fn period(locale: Locale, started: &str, ended: Option<&str>) -> String {
     let start = year_month(locale, started);
+
     match ended {
         Some(ended) => {
             let end = year_month(locale, ended);

@@ -40,12 +40,14 @@ impl TrafficRepository for InMemoryTraffic {
         to: NaiveDate,
     ) -> Result<Vec<HourlyCount>, RepositoryError> {
         let mut counts: Vec<HourlyCount> = Vec::new();
+
         for view in self
             .views()
             .into_iter()
             .filter(|view| (from..=to).contains(&view.day()))
         {
             let hour = u8::try_from(view.at.hour()).unwrap_or(0);
+
             match counts.iter_mut().find(|count| {
                 count.day == view.day()
                     && count.hour == hour
@@ -62,6 +64,7 @@ impl TrafficRepository for InMemoryTraffic {
                 }),
             }
         }
+
         Ok(counts)
     }
 }

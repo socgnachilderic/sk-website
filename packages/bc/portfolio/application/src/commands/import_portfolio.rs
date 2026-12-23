@@ -43,6 +43,7 @@ impl<R: PortfolioRepository> ImportPortfolioHandler<R> {
     /// nothing.
     async fn check(&self, command: &ImportPortfolio) -> Result<(), PortfolioError> {
         let mut known = BTreeSet::new();
+
         for technology in &command.technologies {
             if !known.insert(technology.slug().clone()) {
                 return Err(PortfolioError::DuplicateTechnology(
@@ -50,16 +51,20 @@ impl<R: PortfolioRepository> ImportPortfolioHandler<R> {
                 ));
             }
         }
+
         for technology in self.portfolio.technologies().await? {
             known.insert(technology.slug().clone());
         }
+
         let mut case_studies = BTreeSet::new();
+
         for case_study in &command.case_studies {
             if !case_studies.insert(case_study.slug()) {
                 return Err(PortfolioError::DuplicateCaseStudy(
                     case_study.slug().clone(),
                 ));
             }
+
             if let Some(unknown) = case_study
                 .technologies()
                 .iter()
@@ -71,6 +76,7 @@ impl<R: PortfolioRepository> ImportPortfolioHandler<R> {
                 });
             }
         }
+
         Ok(())
     }
 }
@@ -81,12 +87,16 @@ impl<R: PortfolioRepository> CommandHandler<ImportPortfolio> for ImportPortfolio
 
     async fn handle(&self, command: ImportPortfolio) -> Result<ImportReport, PortfolioError> {
         self.check(&command).await?;
+
         for technology in &command.technologies {
             self.portfolio.save_technology(technology).await?;
         }
+
         let mut kept = Vec::new();
+
         for case_study in &command.case_studies {
             let mut case_study = case_study.clone();
+
             if !command.replace_rewritten
                 && let Some(previous) = self.portfolio.find_case_study(case_study.slug()).await?
             {
@@ -94,8 +104,10 @@ impl<R: PortfolioRepository> CommandHandler<ImportPortfolio> for ImportPortfolio
                     kept.push((case_study.slug().clone(), language));
                 }
             }
+
             self.portfolio.save_case_study(&case_study).await?;
         }
+
         Ok(ImportReport {
             technologies: command.technologies.len(),
             case_studies: command.case_studies.len(),

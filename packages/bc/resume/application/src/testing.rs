@@ -104,6 +104,7 @@ impl CatalogueRepository for InMemoryCatalogue {
 
     async fn save_item(&self, item: &CatalogueItem, position: u16) -> Result<(), RepositoryError> {
         let mut catalogue = self.lock();
+
         if let Some(group) = &item.facts().group
             && !catalogue
                 .groups
@@ -114,6 +115,7 @@ impl CatalogueRepository for InMemoryCatalogue {
                 "no group {group}"
             )));
         }
+
         catalogue
             .items
             .retain(|(_, stored)| stored.slug() != item.slug());
@@ -268,6 +270,7 @@ impl SnapshotRepository for InMemorySnapshots {
 
     async fn readings(&self, snapshot: SnapshotId) -> Result<Vec<SpotReading>, RepositoryError> {
         let mut totals: Vec<SpotReading> = Vec::new();
+
         for event in self
             .readings
             .lock()
@@ -293,6 +296,7 @@ impl SnapshotRepository for InMemorySnapshots {
                 }),
             }
         }
+
         Ok(totals)
     }
 

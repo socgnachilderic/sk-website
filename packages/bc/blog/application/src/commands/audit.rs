@@ -90,6 +90,7 @@ impl Audited<String> for FeatureArticle {
         } else {
             "unfeatured"
         };
+
         article(&self.actor, action, self.id)
     }
 
@@ -156,6 +157,7 @@ impl Audited<Slug> for NameTopic {
         } else {
             "created"
         };
+
         let name = self
             .names
             .iter()

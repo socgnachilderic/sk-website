@@ -74,9 +74,11 @@ impl AuditTrail for PgAuditTrail {
         .execute(&self.pool)
         .await
         .map_err(RepositoryError::storage)?;
+
         if gathered.rows_affected() > 0 {
             return Ok(());
         }
+
         sqlx::query(
             "INSERT INTO audit_entries \
                  (occurred_at, actor_id, action, subject_kind, subject_id, label) \

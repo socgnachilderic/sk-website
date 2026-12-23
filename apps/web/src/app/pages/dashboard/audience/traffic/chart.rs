@@ -56,6 +56,7 @@ pub(super) fn TrafficChart(series: Memo<Series>) -> impl IntoView {
     };
     let keys = move |event: KeyboardEvent| {
         let last = count().saturating_sub(1);
+
         let next = match (event.key().as_str(), picked.get()) {
             ("ArrowRight", Some(index)) => Some((index + 1).min(last)),
             ("ArrowLeft", Some(index)) => Some(index.saturating_sub(1)),
@@ -64,6 +65,7 @@ pub(super) fn TrafficChart(series: Memo<Series>) -> impl IntoView {
             ("Escape", _) => None,
             _ => return,
         };
+
         event.prevent_default();
         picked.set(next);
     };

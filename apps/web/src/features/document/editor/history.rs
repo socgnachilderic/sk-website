@@ -40,9 +40,11 @@ impl History {
         let going_on = self
             .typing
             .is_some_and(|(block, last)| block == id && now - last < Self::PAUSE_MS);
+
         if !going_on {
             self.push(state);
         }
+
         self.typing = Some((id, now));
     }
 
@@ -66,10 +68,13 @@ impl History {
         if self.back.last() == Some(&state) {
             return;
         }
+
         self.back.push(state);
+
         if self.back.len() > Self::LIMIT {
             self.back.remove(0);
         }
+
         self.forth.clear();
     }
 }

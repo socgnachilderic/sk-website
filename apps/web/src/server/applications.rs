@@ -58,6 +58,7 @@ pub(crate) async fn applications(
         .await
         .map_err(ApplicationsError::Presentations)?;
     let mut sent = Vec::new();
+
     for presentation in &presentations {
         let from = state
             .read_sent_presentation
@@ -72,6 +73,7 @@ pub(crate) async fn applications(
                 .map(|summary| (presentation.id.clone(), summary)),
         );
     }
+
     let invitations = state
         .invitations
         .handle(ListInvitations {

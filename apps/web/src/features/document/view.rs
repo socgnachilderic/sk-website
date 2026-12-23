@@ -45,6 +45,7 @@ fn block(block: BlockView) -> AnyView {
                 .into_iter()
                 .map(|item| view! { <li>{inlines(item)}</li> })
                 .collect_view();
+
             if ordered {
                 view! { <ol>{items}</ol> }.into_any()
             } else {

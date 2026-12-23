@@ -28,6 +28,7 @@ impl FromStr for QuoteSlug {
             && value
                 .chars()
                 .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+
         if valid {
             Ok(Self(value.to_owned()))
         } else {
@@ -156,8 +157,10 @@ impl Quote {
         translations: impl IntoIterator<Item = (Language, QuoteTranslation)>,
     ) -> Result<Self, ValidationError> {
         let mut by_language = BTreeMap::new();
+
         for (language, translation) in translations {
             let is_original = original_language.is(language);
+
             match (is_original, translation.translation_note.is_some()) {
                 (false, false) => return Err(ValidationError::MissingTranslationNote { language }),
                 (true, true) => {
@@ -165,10 +168,12 @@ impl Quote {
                 }
                 _ => {}
             }
+
             if by_language.insert(language, translation).is_some() {
                 return Err(ValidationError::DuplicateTranslation { language });
             }
         }
+
         if by_language.is_empty() {
             return Err(ValidationError::NoTranslation);
         }
@@ -300,10 +305,13 @@ mod tests {
     #[test]
     fn validates_slugs_and_language_codes() {
         assert!("boileau-art-poetique-1674".parse::<QuoteSlug>().is_ok());
+
         for invalid in ["", "-a", "a-", "a--b", "Saint", "café"] {
             assert!(invalid.parse::<QuoteSlug>().is_err(), "{invalid}");
         }
+
         assert!("grc".parse::<OriginalLanguage>().is_ok());
+
         for invalid in ["f", "fren", "FR", "f1"] {
             assert!(invalid.parse::<OriginalLanguage>().is_err(), "{invalid}");
         }

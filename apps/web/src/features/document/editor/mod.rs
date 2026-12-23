@@ -42,6 +42,7 @@ pub(crate) fn BlockEditor(editing: Editing) -> impl IntoView {
         let Some(caret) = editing.caret.get() else {
             return;
         };
+
         if let Some(element) = dom::block_element(caret.block) {
             dom::focus_block(&element, caret.start, caret.end);
         }
@@ -88,6 +89,7 @@ fn ImagePicker() -> impl IntoView {
         let Some(input) = editing.picker.get_untracked() else {
             return;
         };
+
         let at = editing.picking.get_untracked();
         editing.sending.set(Sending::Busy);
         leptos::task::spawn_local(async move {

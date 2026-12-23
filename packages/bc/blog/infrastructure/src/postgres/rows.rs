@@ -74,6 +74,7 @@ impl TryFrom<VersionRow> for Version {
     fn try_from(row: VersionRow) -> Result<Self, Self::Error> {
         let corrupted = corrupted(format!("article {} ({})", row.article_id, row.language));
         let text = draft(&row.title, &row.summary, row.body.0).map_err(&corrupted)?;
+
         let publication = match (
             row.published_title,
             row.published_summary,
@@ -90,6 +91,7 @@ impl TryFrom<VersionRow> for Version {
             }
             _ => None,
         };
+
         Ok(Version::restore(
             language(&row.language).map_err(&corrupted)?,
             slug(&row.slug).map_err(&corrupted)?,
@@ -106,6 +108,7 @@ pub(super) fn topics(
     names: Vec<TopicNameRow>,
 ) -> Result<Vec<Topic>, RepositoryError> {
     let mut by_slug: HashMap<String, Vec<(Language, String)>> = HashMap::new();
+
     for row in names {
         let corrupted = corrupted(format!("topic {}", row.topic_slug));
         by_slug
@@ -113,6 +116,7 @@ pub(super) fn topics(
             .or_default()
             .push((language(&row.language).map_err(corrupted)?, row.name));
     }
+
     slugs
         .into_iter()
         .map(|value| {
@@ -133,18 +137,22 @@ pub(super) fn articles(
     versions: Vec<VersionRow>,
 ) -> Result<Vec<Article>, RepositoryError> {
     let mut topics_of: HashMap<Uuid, Vec<Slug>> = HashMap::new();
+
     for row in topics {
         let topic =
             slug(&row.topic_slug).map_err(corrupted(format!("article {}", row.article_id)))?;
         topics_of.entry(row.article_id).or_default().push(topic);
     }
+
     let mut versions_of: HashMap<Uuid, Vec<Version>> = HashMap::new();
+
     for row in versions {
         versions_of
             .entry(row.article_id)
             .or_default()
             .push(Version::try_from(row)?);
     }
+
     articles
         .into_iter()
         .map(|row| {

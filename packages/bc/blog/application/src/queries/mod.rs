@@ -68,6 +68,7 @@ impl<'a> Shown<'a> {
         let revised = publication
             .filter(|publication| publication.last() > publication.first())
             .map(blog_domain::Publication::last);
+
         if actor.holds(Grant::Owner) {
             return Some(Self {
                 version,
@@ -77,6 +78,7 @@ impl<'a> Shown<'a> {
                 draft: version.has_unpublished_changes(),
             });
         }
+
         publication.map(|publication| Self {
             version,
             text: publication.text(),

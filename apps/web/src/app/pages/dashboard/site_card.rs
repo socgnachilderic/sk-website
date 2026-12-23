@@ -9,6 +9,7 @@ use crate::i18n::{Locale, t_string, td_string, use_i18n};
 #[component]
 pub(super) fn SiteCard(site: SiteView) -> impl IntoView {
     let i18n = use_i18n();
+
     let availability = if site.availability_stated {
         view! {
             <dd class="quiet">

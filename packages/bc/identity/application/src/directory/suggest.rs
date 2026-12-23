@@ -48,18 +48,23 @@ where
             reader: query.actor,
             limit: SHOWN,
         };
+
         if !search.is_worth_running() {
             return Ok(Vec::new());
         }
+
         let mut suggestions = Vec::new();
+
         for hit in self.index.search(search).await? {
             // A document outliving its account is skipped, not an error.
             let Ok(id) = Uuid::parse_str(&hit.id) else {
                 continue;
             };
+
             let Some(recruiter) = self.accounts.find(AccountId::from_uuid(id)).await? else {
                 continue;
             };
+
             let latest = self.invitations.of_account(recruiter.id()).await?;
             let profile = recruiter.profile();
             suggestions.push(RecruiterSuggestion {
@@ -73,6 +78,7 @@ where
                     .map(str::to_owned),
             });
         }
+
         Ok(suggestions)
     }
 }
@@ -101,9 +107,11 @@ where
             reader: query.actor,
             limit: SHOWN,
         };
+
         if !search.is_worth_running() {
             return Ok(Vec::new());
         }
+
         let hits = self.index.search(search).await?;
         Ok(hits.into_iter().map(|hit| hit.title).collect())
     }

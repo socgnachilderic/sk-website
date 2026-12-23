@@ -68,6 +68,7 @@ impl AccountRepository for PgAccountRepository {
         .execute(&mut *transaction)
         .await
         .map_err(RepositoryError::storage)?;
+
         for grant in account.grants() {
             sqlx::query("INSERT INTO account_grants (account_id, grant_name) VALUES ($1, $2)")
                 .bind(account.id().as_uuid())
@@ -76,6 +77,7 @@ impl AccountRepository for PgAccountRepository {
                 .await
                 .map_err(RepositoryError::storage)?;
         }
+
         transaction.commit().await.map_err(RepositoryError::storage)
     }
 

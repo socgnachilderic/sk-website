@@ -21,17 +21,20 @@ pub(super) fn ShelfNotice(
     let hydrated = use_hydrated();
     let toaster = Toaster::use_toaster();
     let id = StoredValue::new(id);
+
     let motion = match place {
         ShelfPlace::Current => return None,
         ShelfPlace::Archived => ShelfMove::Unarchive,
         ShelfPlace::Trashed => ShelfMove::Restore,
     };
+
     let bring_back = move |_| {
         let locale = i18n.get_locale_untracked();
         spawn_local(async move {
             if shelve_article(id.get_value(), motion).await.is_err() {
                 toaster.fail(td_string!(locale, shelf.failed).to_owned());
             }
+
             changed.run(());
         });
     };

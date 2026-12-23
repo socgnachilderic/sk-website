@@ -61,6 +61,7 @@ async fn finds_an_account_by_its_phone_however_written(pool: PgPool) {
             .expect("query succeeds");
         assert_eq!(found.map(|found| found.id()), Some(account.id()), "{typed}");
     }
+
     let other: PhoneDigits = "+44 2079460001".parse().expect("valid number");
     assert!(
         repository

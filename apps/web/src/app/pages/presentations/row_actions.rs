@@ -35,11 +35,13 @@ pub(super) fn RowActions(
         spawn_local(async move {
             let result = duplicate_presentation(id.get_value(), copy.clone()).await;
             pending.set(false);
+
             match result {
                 Ok(_) => toaster
                     .say(td_string!(locale, presentations.duplicated, title = copy).to_string()),
                 Err(_) => toaster.fail(td_string!(locale, presentations.failed).to_owned()),
             }
+
             changed.run(());
         });
     };

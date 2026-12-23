@@ -35,10 +35,12 @@ impl<Q: QuoteRepository, R: ReadingRepository> CommandHandler<ImportReading>
 
     async fn handle(&self, command: ImportReading) -> Result<usize, SiteError> {
         let mut slugs = BTreeSet::new();
+
         for book in &command.books {
             if !slugs.insert(book.slug()) {
                 return Err(SiteError::DuplicateBook(book.slug().to_string()));
             }
+
             if self.quotes.find(book.passage()).await?.is_none() {
                 return Err(SiteError::UnknownPassage {
                     book: book.slug().to_string(),
@@ -46,6 +48,7 @@ impl<Q: QuoteRepository, R: ReadingRepository> CommandHandler<ImportReading>
                 });
             }
         }
+
         self.reading.replace_books(&command.books).await?;
         Ok(command.books.len())
     }

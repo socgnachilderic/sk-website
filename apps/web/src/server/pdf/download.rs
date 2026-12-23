@@ -24,6 +24,7 @@ pub(crate) async fn download(
 ) -> Response {
     let visitor_lang = crate::server::language::visitor_language(&headers);
     let page = Redirect::to(&Detail::Presentation.path(visitor_lang, &id)).into_response();
+
     let actor = match state
         .access
         .handle(Authenticate {
@@ -37,6 +38,7 @@ pub(crate) async fn download(
             return page;
         }
     };
+
     let name = match owner::identity(&state).await {
         Ok(Some(owner)) => owner.full_name(),
         Ok(None) => return page,
@@ -45,6 +47,7 @@ pub(crate) async fn download(
             return page;
         }
     };
+
     let handler = DownloadSentPresentationHandler::new(
         state.snapshots.clone(),
         state.readers.clone(),
@@ -55,6 +58,7 @@ pub(crate) async fn download(
             origin: state.site().origin().to_owned(),
         }),
     );
+
     match handler.handle(DownloadSentPresentation { actor, id }).await {
         Ok(Download::Ready { presentation, pdf }) => {
             tracing::info!(
@@ -87,6 +91,7 @@ pub(crate) async fn download(
 fn file_name(name: &str, title: &str, language: Language) -> String {
     let words = format!("{name} {title}");
     let mut file = String::new();
+
     for c in words.chars().map(plain) {
         if c.is_ascii_alphanumeric() {
             file.push(c.to_ascii_lowercase());
@@ -94,6 +99,7 @@ fn file_name(name: &str, title: &str, language: Language) -> String {
             file.push('-');
         }
     }
+
     format!("{}-{}.pdf", file.trim_end_matches('-'), language.code())
 }
 

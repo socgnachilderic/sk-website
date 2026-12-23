@@ -101,6 +101,7 @@ where
     async fn handle(&self, command: C) -> Result<IssuedSecret, IdentityError> {
         let attempters = command.attempters();
         let now = Utc::now();
+
         for attempter in &attempters {
             if let Some(failures) = self.failures.failures(attempter.key(), now).await?
                 && let Some(until) = failures.wait_until(attempter.allowance())
@@ -111,6 +112,7 @@ where
         }
 
         let result = self.inner.handle(command).await;
+
         match &result {
             Ok(_) => {
                 for attempter in &attempters {
@@ -121,8 +123,10 @@ where
             }
             Err(error) if is_wrong_guess(error) => {
                 let now = Utc::now();
+
                 for attempter in &attempters {
                     let failures = self.failures.record_failure(attempter.key(), now).await?;
+
                     if failures.count == attempter.allowance() {
                         tracing::warn!(
                             kind = match attempter {
@@ -136,6 +140,7 @@ where
             }
             Err(_) => {}
         }
+
         result
     }
 }
@@ -194,6 +199,7 @@ mod tests {
     #[tokio::test]
     async fn the_right_password_waits_once_too_many_were_wrong() {
         let (_, sign_in) = handler().await;
+
         for _ in 0..5 {
             let result = sign_in
                 .handle(attempt("owner@example.com", "wrong", "203.0.113.7"))
@@ -211,6 +217,7 @@ mod tests {
     #[tokio::test]
     async fn an_unknown_identifier_waits_like_a_known_one() {
         let (_, sign_in) = handler().await;
+
         for _ in 0..5 {
             let _ = sign_in
                 .handle(attempt("nobody@example.com", "wrong", "203.0.113.7"))
@@ -227,6 +234,7 @@ mod tests {
     #[tokio::test]
     async fn one_address_guessing_many_accounts_waits() {
         let (_, sign_in) = handler().await;
+
         for n in 0..20 {
             let _ = sign_in
                 .handle(attempt(
@@ -247,6 +255,7 @@ mod tests {
     #[tokio::test]
     async fn signing_in_forgets_the_identifier_failures() {
         let (throttle, sign_in) = handler().await;
+
         for _ in 0..4 {
             let _ = sign_in
                 .handle(attempt("owner@example.com", "wrong", "203.0.113.7"))
@@ -296,6 +305,7 @@ mod tests {
         let throttle = Arc::new(InMemoryThrottle::default());
         let sessions = Throttled::new(Arc::new(SessionHandler::new(access)), throttle.clone());
         let origin = Some("203.0.113.7".parse().expect("an address"));
+
         for _ in 0..20 {
             let _ = sessions
                 .handle(SignInWithRecoveryCode {

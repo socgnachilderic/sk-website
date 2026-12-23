@@ -52,6 +52,7 @@ fn escaped(key: &str) -> String {
 impl SearchIndex for PgSearchIndex {
     async fn upsert(&self, documents: Vec<SearchDocument>) -> Result<(), RepositoryError> {
         let mut transaction = self.pool.begin().await.map_err(RepositoryError::storage)?;
+
         for document in &documents {
             sqlx::query(
                 "INSERT INTO search_documents \
@@ -72,6 +73,7 @@ impl SearchIndex for PgSearchIndex {
             .await
             .map_err(RepositoryError::storage)?;
         }
+
         transaction.commit().await.map_err(RepositoryError::storage)
     }
 
@@ -98,6 +100,7 @@ impl SearchIndex for PgSearchIndex {
         if !query.is_worth_running() {
             return Ok(Vec::new());
         }
+
         let key = search_key(&query.text);
         let admitted: Vec<&str> = Visibility::ALL
             .into_iter()

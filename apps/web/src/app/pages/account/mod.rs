@@ -49,6 +49,7 @@ pub(crate) fn AccountPage() -> impl IntoView {
             <Transition>
                 {move || Suspend::new(async move {
                     let invitations = invitations.await.unwrap_or_default();
+
                     match account.await {
                         Ok(AccountView::SignedIn { is_owner, has_password, passkeys, unused_codes }) => {
                             view! {

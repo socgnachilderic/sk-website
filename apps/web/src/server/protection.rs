@@ -51,6 +51,7 @@ fn add_headers(headers: &mut HeaderMap, secure: bool) {
     headers
         .entry(CONTENT_SECURITY_POLICY)
         .or_insert(HeaderValue::from_static("frame-ancestors 'none'"));
+
     if secure {
         headers.insert(
             STRICT_TRANSPORT_SECURITY,
@@ -64,6 +65,7 @@ fn add_headers(headers: &mut HeaderMap, secure: bool) {
 pub(super) fn guard_page(options: &LeptosOptions) {
     let nonce = use_nonce().map(|nonce| nonce.to_string());
     let policy = page_policy(nonce.as_deref(), options.env == Env::DEV);
+
     if let Some(response) = use_context::<ResponseOptions>()
         && let Ok(policy) = HeaderValue::from_str(&policy)
     {

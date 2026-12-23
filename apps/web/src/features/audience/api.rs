@@ -31,6 +31,7 @@ pub(crate) async fn count_page_view(
     let Some(page) = counted_page(&path) else {
         return Ok(());
     };
+
     let state = app_state()?;
     let headers: HeaderMap = leptos_axum::extract().await?;
     let user_agent = headers

@@ -71,9 +71,11 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<EditArticle> for BlogQ
 
     async fn handle(&self, query: EditArticle) -> Result<Option<EditableArticle>, BlogError> {
         query.actor.require(Grant::Owner)?;
+
         let Some(article) = self.blog.find(query.id).await? else {
             return Ok(None);
         };
+
         Ok(Some(EditableArticle {
             id: article.id(),
             versions: article

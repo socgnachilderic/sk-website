@@ -102,6 +102,7 @@ impl<A: AccountRepository, X: AccessRepository, S, P: IdentityProvider>
         identifier: &Identifier,
     ) -> Result<Option<AccountId>, IdentityError> {
         let provider = self.provider.name();
+
         let account = match self
             .access
             .account_linked_to(provider, &identity.subject)
@@ -112,6 +113,7 @@ impl<A: AccountRepository, X: AccessRepository, S, P: IdentityProvider>
                 .await?
                 .map(|account| account.id()),
         };
+
         let Some(account) = account else {
             tracing::warn!(
                 provider,
@@ -120,6 +122,7 @@ impl<A: AccountRepository, X: AccessRepository, S, P: IdentityProvider>
             );
             return Ok(None);
         };
+
         let link = ProviderLink::new(account, provider, &identity.subject, &identity.username)?;
         self.access.save_provider_link(&link, Utc::now()).await?;
         Ok(Some(account))
@@ -157,6 +160,7 @@ impl<A: AccountRepository, X: AccessRepository, S, P: IdentityProvider>
         {
             return Ok(Identifier::Email(account.profile().email.clone()));
         }
+
         Ok(identifier.clone())
     }
 
@@ -164,10 +168,12 @@ impl<A: AccountRepository, X: AccessRepository, S, P: IdentityProvider>
     /// while the provider is away. It is hashed again only when it changed.
     async fn keep_copy(&self, account: AccountId, password: &str) -> Result<(), IdentityError> {
         let current = self.access.password_of(account).await?;
+
         if !current.is_some_and(|digest| digest.verify(password)) {
             let copy = PasswordDigest::copy_of(password);
             self.access.set_password(account, &copy, Utc::now()).await?;
         }
+
         Ok(())
     }
 
@@ -185,13 +191,16 @@ impl<A: AccountRepository, X: AccessRepository, S, P: IdentityProvider>
                 .map(|digest| (account.id(), digest)),
             None => None,
         };
+
         let Some((account, digest)) = digest else {
             PasswordDigest::verify_nothing(password);
             return Err(IdentityError::InvalidCredentials);
         };
+
         if !digest.verify(password) {
             return Err(IdentityError::InvalidCredentials);
         }
+
         open_session(self.access.as_ref(), account).await
     }
 }
@@ -205,6 +214,7 @@ impl<A: AccountRepository, X: AccessRepository, S: Send + Sync, P: IdentityProvi
     async fn handle(&self, command: SignInWithPassword) -> Result<IssuedSecret, IdentityError> {
         let identifier: Identifier = command.identifier.parse()?;
         let asked = self.provider_identifier(&identifier).await?;
+
         match self
             .provider
             .sign_in_with_password(&asked, &command.password)
@@ -234,6 +244,7 @@ impl<A: AccountRepository, X: AccessRepository, S: OneTimeCodeSender, P: Identit
 
     async fn handle(&self, command: RequestSignInCode) -> Result<(), IdentityError> {
         let identifier: Identifier = command.identifier.parse()?;
+
         if self.provider.send_code(&identifier).await.is_ok() {
             // The provider's code is the one to type: the site's stops working.
             if let Some(account) = find_account(self.accounts.as_ref(), &identifier).await?
@@ -244,31 +255,40 @@ impl<A: AccountRepository, X: AccessRepository, S: OneTimeCodeSender, P: Identit
                     .use_one_time_code(previous.id(), Utc::now())
                     .await?;
             }
+
             return Ok(());
         }
+
         let channel = match identifier {
             Identifier::Email(_) => Channel::Email,
             Identifier::Phone(_) => Channel::Phone,
         };
+
         if !self.sender.sends(channel) {
             return Err(DeliveryError::Unavailable(channel).into());
         }
+
         let Some(account) = find_account(self.accounts.as_ref(), &identifier).await? else {
             return Ok(());
         };
+
         let profile = account.profile();
+
         // An account known by its phone has a phone number.
         let to = match (channel, &profile.phone_number) {
             (Channel::Email, _) => profile.email.as_str().to_owned(),
             (Channel::Phone, Some(phone)) => phone.to_string(),
             (Channel::Phone, None) => return Ok(()),
         };
+
         let now = Utc::now();
+
         if let Some(previous) = self.access.latest_one_time_code(account.id()).await?
             && !previous.allows_another(now)
         {
             return Ok(());
         }
+
         let (code, stored) = OneTimeCode::issue(account.id(), channel, now);
         self.access.replace_one_time_code(&stored).await?;
         self.sender
@@ -294,10 +314,13 @@ impl<A: AccountRepository, X: AccessRepository, S: Send + Sync, P: IdentityProvi
     /// is the provider's.
     async fn handle(&self, command: SignInWithCode) -> Result<IssuedSecret, IdentityError> {
         let identifier: Identifier = command.identifier.parse()?;
+
         let Some(account) = find_account(self.accounts.as_ref(), &identifier).await? else {
             return Err(IdentityError::InvalidOneTimeCode);
         };
+
         let now = Utc::now();
+
         let Some(code) = self
             .access
             .latest_one_time_code(account.id())
@@ -315,6 +338,7 @@ impl<A: AccountRepository, X: AccessRepository, S: Send + Sync, P: IdentityProvi
                 .ok_or(IdentityError::InvalidOneTimeCode)?;
             return open_session(self.access.as_ref(), account).await;
         };
+
         match code.check(&command.code, now) {
             Ok(()) => {}
             Err(OneTimeCodeError::Wrong) => {
@@ -323,9 +347,11 @@ impl<A: AccountRepository, X: AccessRepository, S: Send + Sync, P: IdentityProvi
             }
             Err(_) => return Err(IdentityError::InvalidOneTimeCode),
         }
+
         if !self.access.use_one_time_code(code.id(), now).await? {
             return Err(IdentityError::InvalidOneTimeCode);
         }
+
         open_session(self.access.as_ref(), account.id()).await
     }
 }
@@ -369,6 +395,7 @@ impl<X: AccessRepository, P: IdentityProvider> CommandHandler<SetPassword>
     async fn handle(&self, command: SetPassword) -> Result<(), IdentityError> {
         let account = AccountId::from_uuid(command.actor.signed_in()?);
         let digest = Password::new(&command.password)?.hash();
+
         if let Some(link) = self
             .access
             .provider_link(account, self.provider.name())
@@ -376,6 +403,7 @@ impl<X: AccessRepository, P: IdentityProvider> CommandHandler<SetPassword>
         {
             self.provider.set_password(&link, &command.password).await?;
         }
+
         Ok(self
             .access
             .set_password(account, &digest, Utc::now())
@@ -483,6 +511,7 @@ mod tests {
                 "{identifier}"
             );
         }
+
         assert_eq!(world.access.session_count(), 0);
     }
 
@@ -579,6 +608,7 @@ mod tests {
             .await
             .expect("sent");
         let digits = world.sender.last_code();
+
         let wrong = if digits == "000000" {
             "111111"
         } else {

@@ -49,20 +49,24 @@ pub(super) async fn open(
         {
             Ok(preview) => {
                 tracing::info!("sign-in link opened");
+
                 let lang = match preview.language {
                     Language::French => Locale::fr,
                     Language::English => Locale::en,
                 };
+
                 let cookie = session::set(
                     session::ENTRY,
                     secret.expose(),
                     Utc::now() + WAITS,
                     state.site().is_secure(),
                 );
+
                 let to = match preview.target {
                     Some(target) => Detail::Presentation.path(lang, &target.to_string()),
                     None => format!("{}?entry=ready", Page::SignIn.path(lang)),
                 };
+
                 ([(SET_COOKIE, cookie)], Redirect::to(&to)).into_response()
             }
             Err(IdentityError::Link(LoginLinkError::Expired)) => refused("expired"),
@@ -70,6 +74,7 @@ pub(super) async fn open(
             Err(_) => refused("unknown"),
         },
     };
+
     (
         [
             (REFERRER_POLICY, "no-referrer"),

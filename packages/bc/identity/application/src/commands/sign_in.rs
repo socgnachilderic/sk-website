@@ -55,9 +55,11 @@ impl<A: AccountRepository, X: AccessRepository, W> SignInHandler<A, X, W> {
             .await?
             .ok_or(IdentityError::NoPasskey)?;
         let passkeys = self.access.passkeys_of(account.id()).await?;
+
         if passkeys.is_empty() {
             return Err(IdentityError::NoPasskey);
         }
+
         Ok(passkeys)
     }
 }

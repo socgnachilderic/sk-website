@@ -178,20 +178,24 @@ where
     async fn handle(&self, command: C) -> Result<Self::Output, Self::Error> {
         let mut note = command.audit();
         let output = self.inner.handle(command).await?;
+
         if C::changed_nothing(&output) {
             return Ok(output);
         }
+
         C::complete(&mut note, &output);
         let action = note.action;
         let entry = AuditEntry {
             note,
             occurred: Utc::now(),
         };
+
         // The change is made: a journal that cannot be written must not
         // undo it, so the failure is told to the logs instead.
         if let Err(error) = self.trail.record(entry).await {
             tracing::error!(%error, action, "the journal could not record a change");
         }
+
         Ok(output)
     }
 }
@@ -287,6 +291,7 @@ mod tests {
     fn block_on<F: Future>(future: F) -> F::Output {
         let mut future = std::pin::pin!(future);
         let mut context = std::task::Context::from_waker(std::task::Waker::noop());
+
         loop {
             if let std::task::Poll::Ready(output) = future.as_mut().poll(&mut context) {
                 return output;

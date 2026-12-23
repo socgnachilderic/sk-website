@@ -40,9 +40,11 @@ impl<R: ReadingRepository> QueryHandler<GetFooterQuote> for GetFooterQuoteHandle
                 language: query.language,
             })
             .await?;
+
         if books.is_empty() {
             return Ok(None);
         }
+
         let count = u64::try_from(books.len()).unwrap_or(u64::MAX);
         let index = usize::try_from(query.draw % count).unwrap_or_default();
         Ok(Some(books.swap_remove(index)))

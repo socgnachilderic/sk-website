@@ -96,12 +96,14 @@ async fn saving_again_replaces_the_quote(pool: PgPool) {
 #[sqlx::test(migrations = "../../../../migrations")]
 async fn reads_the_journey_in_order_and_replaces_it(pool: PgPool) {
     let repository = PgQuoteRepository::new(pool);
+
     for name in ["gall", "delphi"] {
         repository
             .save(&quote(name, name))
             .await
             .expect("save succeeds");
     }
+
     repository
         .set_journey(&[
             (JourneyStep::Response, slug("gall")),

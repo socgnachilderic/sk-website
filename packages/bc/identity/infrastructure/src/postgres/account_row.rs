@@ -34,6 +34,7 @@ impl TryFrom<AccountRow> for Account {
         let missing = |column: &str| corrupted(&format!("`{column}` is null"));
 
         let email = row.email.as_deref().ok_or_else(|| missing("email"))?;
+
         let details = match (row.jobs, row.birthdate, row.country, row.city) {
             (Some(jobs), Some(birthdate), Some(country), Some(city)) => Some(PersonalDetails {
                 job_title: JobTitle::new(&jobs).map_err(invalid)?,

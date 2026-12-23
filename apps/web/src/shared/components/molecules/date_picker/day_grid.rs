@@ -12,6 +12,7 @@ use crate::shared::i18n::{Date, weekday_name};
 /// The day reached from `day` by a key, if the key moves.
 fn moved(day: Date, key: &str) -> Option<Date> {
     let by_days = |days: i64| Date::from_epoch_days(day.epoch_days() + days);
+
     match key {
         "ArrowLeft" => Some(by_days(-1)),
         "ArrowRight" => Some(by_days(1)),

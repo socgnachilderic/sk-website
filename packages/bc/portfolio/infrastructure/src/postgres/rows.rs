@@ -126,6 +126,7 @@ impl Parts {
         diagrams: Vec<DiagramRow>,
     ) -> Self {
         let mut parts = Self::default();
+
         for row in translations {
             parts
                 .translations
@@ -133,6 +134,7 @@ impl Parts {
                 .or_default()
                 .push(row);
         }
+
         for row in technologies {
             parts
                 .technologies
@@ -140,6 +142,7 @@ impl Parts {
                 .or_default()
                 .push(row);
         }
+
         for row in diagrams {
             parts
                 .diagrams
@@ -147,6 +150,7 @@ impl Parts {
                 .or_default()
                 .push(row);
         }
+
         parts
     }
 

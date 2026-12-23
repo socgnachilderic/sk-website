@@ -26,6 +26,7 @@ pub(super) fn YearGrid(
     };
     let keydown = move |event: leptos::ev::KeyboardEvent| {
         let year = draft.get_untracked().year;
+
         if event.key() == "Enter" {
             event.prevent_default();
             pick(year);

@@ -74,6 +74,7 @@ mod tests {
         for place in [ShelfPlace::Current, ShelfPlace::Archived] {
             assert!(!moves(place).contains(&ShelfMove::Delete));
         }
+
         assert!(moves(ShelfPlace::Trashed).contains(&ShelfMove::Delete));
     }
 }

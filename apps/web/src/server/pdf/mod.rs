@@ -50,6 +50,7 @@ impl TypstPresentation {
             Language::French => Locale::fr,
             Language::English => Locale::en,
         };
+
         let mut presentation = SentPresentationView::from(presentation);
         presentation.phone.clone_from(&self.phone);
         let sheet = Sheet::of(presentation, locale, &self.name, self.email, &self.origin);

@@ -38,9 +38,11 @@ fn identity_provider(
         tracing::info!("IDP_TYPE is not set: the site signs in alone");
         return Ok(ConfiguredProvider::None);
     };
+
     if !kind.eq_ignore_ascii_case("casdoor") {
         return Err(InvalidProvider::Unsupported(kind));
     }
+
     let required = |name| variable(name).ok_or(InvalidProvider::Missing(name));
     let settings = CasdoorSettings {
         endpoint: required("IDP_ISSUER")?,

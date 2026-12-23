@@ -61,6 +61,7 @@ impl BarState {
             // Once hydrated, the bar takes its place at once: the early
             // script may already have put it there.
             bar.update(cartouche, false);
+
             if let Some(nav) = document().query_selector(".nav").ok().flatten() {
                 // Were this to fail, the early script would go on agreeing.
                 let _ = nav.set_attribute("data-live", "");
@@ -83,18 +84,22 @@ impl BarState {
         } else {
             0.0
         });
+
         if cartouche && !browser::media_matches(NARROW) {
             let first_screen = browser::viewport_height() * DOCK_AFTER;
+
             let next = if scroll_y < first_screen {
                 Dock::Foot
             } else {
                 Dock::Top
             };
+
             if slide {
                 self.slide_to(next);
             } else {
                 self.dock.set(next);
             }
+
             self.scrolled.set(scroll_y >= first_screen);
         } else {
             self.dock.set(Dock::Top);
@@ -108,10 +113,12 @@ impl BarState {
         if self.dock.get_untracked() == next || self.leaving.get_untracked() {
             return;
         }
+
         if browser::reduced_motion() {
             self.dock.set(next);
             return;
         }
+
         self.leaving.set(true);
         set_timeout(
             move || {
@@ -137,6 +144,7 @@ pub(super) fn use_section_link() -> impl Fn(HomeSection) -> String + Copy {
     move |section: HomeSection| {
         let anchor = section.anchor();
         let home = Page::Home.path(i18n.get_locale());
+
         if location.pathname.get().trim_end_matches('/') == home {
             format!("#{anchor}")
         } else {
@@ -321,6 +329,7 @@ fn MenuSheet(open: RwSignal<bool>) -> impl IntoView {
                     .target()
                     .and_then(|target| target.dyn_into::<Element>().ok())
                     .is_some_and(|target| target.closest("a").ok().flatten().is_some());
+
                 if on_link {
                     open.set(false);
                 }

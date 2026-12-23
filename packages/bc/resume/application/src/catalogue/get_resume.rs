@@ -118,9 +118,11 @@ mod tests {
             skill("rust", "backend", Some("rust")),
             skill("kotlin", "backend", Some("kotlin")),
         ];
+
         for (position, item) in (0..).zip(items.iter()) {
             catalogue.save_item(item, position).await.expect("saved");
         }
+
         catalogue
     }
 

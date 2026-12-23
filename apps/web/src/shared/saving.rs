@@ -67,9 +67,11 @@ impl Quiet {
     ) {
         Effect::new(move |opened: Option<()>| {
             watch();
+
             if opened.is_none() {
                 return;
             }
+
             self.cancel();
             let mine = self.0.get_value();
             status.set(Saving::Pending);

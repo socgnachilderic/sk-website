@@ -37,9 +37,11 @@ impl Regions {
 /// [`GeoNamesError`] when the file cannot be read or a line lacks a name.
 pub fn read_regions(reader: impl BufRead) -> Result<Regions, GeoNamesError> {
     let mut regions = HashMap::new();
+
     for (index, line) in reader.lines().enumerate() {
         let line = line?;
         let mut fields = line.split('\t');
+
         match (fields.next(), fields.next()) {
             (Some(key), Some(name)) if !key.is_empty() => {
                 regions.insert(key.to_owned(), name.to_owned());
@@ -52,6 +54,7 @@ pub fn read_regions(reader: impl BufRead) -> Result<Regions, GeoNamesError> {
             }
         }
     }
+
     Ok(Regions(regions))
 }
 
@@ -62,6 +65,7 @@ pub fn read_regions(reader: impl BufRead) -> Result<Regions, GeoNamesError> {
 /// [`GeoNamesError`] when the file cannot be read or a line is malformed.
 pub fn read_cities(reader: impl BufRead, regions: &Regions) -> Result<Vec<City>, GeoNamesError> {
     let mut cities = Vec::new();
+
     for (index, line) in reader.lines().enumerate() {
         let line = line?;
         let malformed = |reason: &str| GeoNamesError::Malformed {
@@ -69,9 +73,11 @@ pub fn read_cities(reader: impl BufRead, regions: &Regions) -> Result<Vec<City>,
             reason: reason.to_owned(),
         };
         let fields: Vec<&str> = line.split('\t').collect();
+
         if fields.len() < 15 {
             return Err(malformed("a city has at least 15 fields"));
         }
+
         let id = fields[0]
             .parse()
             .map_err(|_| malformed("the id is not a number"))?;
@@ -84,6 +90,7 @@ pub fn read_cities(reader: impl BufRead, regions: &Regions) -> Result<Vec<City>,
             .map_err(|error| malformed(&error.to_string()))?;
         cities.push(city);
     }
+
     Ok(cities)
 }
 

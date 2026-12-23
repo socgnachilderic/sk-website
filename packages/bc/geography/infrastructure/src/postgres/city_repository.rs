@@ -55,6 +55,7 @@ impl CityRepository for PgCityRepository {
             .execute(&mut *transaction)
             .await
             .map_err(RepositoryError::storage)?;
+
         for batch in cities.chunks(BATCH) {
             let ids: Vec<i32> = batch
                 .iter()
@@ -87,6 +88,7 @@ impl CityRepository for PgCityRepository {
             .await
             .map_err(RepositoryError::storage)?;
         }
+
         transaction.commit().await.map_err(RepositoryError::storage)
     }
 
@@ -122,6 +124,7 @@ impl CityRepository for PgCityRepository {
         let Ok(id) = i32::try_from(id.0) else {
             return Ok(None);
         };
+
         let row: Option<CityRow> = sqlx::query_as(
             "SELECT geoname_id, country, name, region, population FROM cities WHERE geoname_id = $1",
         )

@@ -15,6 +15,7 @@ pub(crate) enum ArticleTab {
 impl ArticleTab {
     pub(crate) fn label(self) -> Signal<String> {
         let i18n = use_i18n();
+
         match self {
             Self::Articles => {
                 Signal::derive(move || t_string!(i18n, filing.articles_tab).to_owned())

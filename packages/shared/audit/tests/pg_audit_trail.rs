@@ -28,6 +28,7 @@ async fn a_change_repeated_a_moment_later_stays_one_line(pool: PgPool) {
         id: uuid::Uuid::new_v4(),
         grants: vec![Grant::Owner],
     };
+
     for (action, label, minute) in [
         ("written", "Le cache", 0),
         ("written", "Le cache, revu", 10),
@@ -40,6 +41,7 @@ async fn a_change_repeated_a_moment_later_stays_one_line(pool: PgPool) {
             .await
             .expect("recorded");
     }
+
     journal
         .record(entry(&Actor::Visitor, "deleted", "b", "Ancien", 61))
         .await

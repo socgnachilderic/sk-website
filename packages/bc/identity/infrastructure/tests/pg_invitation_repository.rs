@@ -75,6 +75,7 @@ async fn a_link_keeps_its_target_and_recent_links_are_counted(pool: PgPool) {
     let (secret, link) =
         LoginLink::issue_to(account.id(), LinkPurpose::Invitation, Some(target), now);
     access.insert_login_link(&link).await.expect("inserted");
+
     for _ in 0..2 {
         let (_, link) = LoginLink::issue(account.id(), LinkPurpose::SignIn, now);
         access.insert_login_link(&link).await.expect("inserted");

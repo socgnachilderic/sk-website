@@ -167,6 +167,7 @@ impl PortfolioRepository for PgPortfolioRepository {
             .execute(&mut *transaction)
             .await
             .map_err(RepositoryError::storage)?;
+
             if inserted.rows_affected() == 0 {
                 return Err(RepositoryError::storage(MissingTechnology(
                     used.technology.to_string(),

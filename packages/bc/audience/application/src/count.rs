@@ -48,9 +48,11 @@ impl<R: TrafficRepository> CommandHandler<CountPageView> for CountPageViewHandle
         if command.actor.holds(Grant::Owner) || looks_like_robot(command.user_agent.as_deref()) {
             return Ok(Counted::Ignored);
         }
+
         let Ok(page) = PagePath::parse(&command.page) else {
             return Ok(Counted::Ignored);
         };
+
         let source = Source::of(
             command.within_site,
             command.referrer_host.as_deref(),
@@ -121,6 +123,7 @@ mod tests {
                 Counted::Ignored
             );
         }
+
         assert_eq!(traffic.views(), []);
     }
 }

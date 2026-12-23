@@ -13,6 +13,7 @@ pub(super) fn ResumeHead(
     phone: Option<String>,
 ) -> impl IntoView {
     let i18n = use_i18n();
+
     let (title, tagline, location, summary, highlights) = match profile {
         Some(profile) => (
             Some(profile.title),
@@ -23,6 +24,7 @@ pub(super) fn ResumeHead(
         ),
         None => (None, None, None, None, vec![]),
     };
+
     view! {
         <header class="resume-head">
             <div class="resume-identity">

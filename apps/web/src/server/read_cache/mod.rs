@@ -79,6 +79,7 @@ impl ReadCache {
         {
             return Ok(answer.clone());
         }
+
         let answer = load().await?;
         self.entries.insert(key, Arc::new(answer.clone())).await;
         Ok(answer)
@@ -148,8 +149,10 @@ pub async fn listen(pool: PgPool, cache: ReadCache) {
 async fn hear(pool: &PgPool, cache: &ReadCache) -> Result<(), sqlx::Error> {
     let mut listener = PgListener::connect_with(pool).await?;
     listener.listen(CONTENT_CHANNEL).await?;
+
     loop {
         let notice = listener.recv().await?;
+
         match notice.payload().parse::<ContentTopic>() {
             Ok(topic) => {
                 tracing::info!(%topic, "content changed: forgetting what was kept");

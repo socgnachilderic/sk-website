@@ -24,19 +24,24 @@ impl Slug {
     pub fn from_title(title: &str) -> Option<Self> {
         let folded = crate::search_key(title);
         let mut slug = String::new();
+
         for word in folded
             .split(|c: char| !c.is_ascii_alphanumeric())
             .filter(|word| !word.is_empty())
         {
             let needed = word.len() + usize::from(!slug.is_empty());
+
             if slug.len() + needed > Self::MAX {
                 break;
             }
+
             if !slug.is_empty() {
                 slug.push('-');
             }
+
             slug.push_str(word);
         }
+
         slug.parse().ok()
     }
 
@@ -46,11 +51,13 @@ impl Slug {
     pub fn numbered(&self, n: u32) -> Self {
         let suffix = format!("-{n}");
         let room = Self::MAX - suffix.len();
+
         let base = if self.0.len() > room {
             self.0[..room].trim_end_matches('-')
         } else {
             &self.0
         };
+
         Self(format!("{base}{suffix}"))
     }
 }
@@ -67,6 +74,7 @@ impl FromStr for Slug {
             && value
                 .chars()
                 .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+
         if valid {
             Ok(Self(value.to_owned()))
         } else {

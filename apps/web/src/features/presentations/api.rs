@@ -122,6 +122,7 @@ pub(crate) async fn fetch_presentation_editor(
 
     let actor = owner_or_sign_in(language).await?;
     let state = app_state()?;
+
     let Some(presentation) = state
         .presentations
         .handle(GetPresentation {
@@ -133,6 +134,7 @@ pub(crate) async fn fetch_presentation_editor(
     else {
         return Ok(None);
     };
+
     let composer = state
         .presentations
         .handle(GetComposer {
@@ -240,6 +242,7 @@ pub(crate) async fn shelve_presentation(
     use crate::server::session::{actor, app_state};
 
     let (writer, actor) = (app_state()?.compose_presentation, actor().await?);
+
     match motion {
         ShelfMove::Archive => writer.handle(ArchivePresentation { actor, id }).await,
         ShelfMove::Unarchive => writer.handle(UnarchivePresentation { actor, id }).await,

@@ -17,6 +17,7 @@ pub(super) fn SelectionCard(selection: SelectionView) -> impl IntoView {
     let key = Draft::key(&selection);
     let choice = draft.choice_of(&selection);
     let missing = choice.is_none();
+
     let (title, kind, detail, angles) = match choice {
         Some(choice) => (choice.title, choice.kind, choice.detail, choice.angles),
         None => (

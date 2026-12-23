@@ -195,10 +195,12 @@ async fn readings_are_totalled_per_reader_and_spot(pool: PgPool) {
     let at = |seconds: i64| {
         chrono::DateTime::from_timestamp(1_800_000_000 + seconds, 0).expect("a date")
     };
+
     for (seconds, moment) in [(12, at(60)), (30, at(10))] {
         let stay = ReadingEvent::stay(snapshot.id, reader, ReadingSpot::Hook, seconds, moment);
         snapshots.record_reading(stay).await.expect("recorded");
     }
+
     snapshots
         .record_reading(ReadingEvent::opening(
             snapshot.id,

@@ -16,6 +16,7 @@ const ENDING_DAYS: i64 = 7;
 /// The state of an invitation, as its pill says it: its class and words.
 fn state_of(invitation: &InvitationView, today: Date, locale: Locale) -> (&'static str, String) {
     let left = invitation.expires.epoch_days() - today.epoch_days();
+
     match invitation.state.as_str() {
         "revoked" => (
             "ended",
@@ -169,6 +170,7 @@ fn AccessCell(
             <span class="t-mono">
                 {move || {
                     let locale = i18n.get_locale();
+
                     if live {
                         let Rule { elapsed, span, .. } = rule.get();
                         view! {

@@ -101,6 +101,7 @@ pub(crate) async fn fetch_case_study_editor(
     let Ok(slug) = slug.parse() else {
         return Ok(None);
     };
+
     let case_study = app_state()?
         .portfolio_desk
         .handle(EditCaseStudy {

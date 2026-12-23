@@ -112,6 +112,7 @@ impl QuoteRepository for PgQuoteRepository {
             .execute(&mut *transaction)
             .await
             .map_err(RepositoryError::storage)?;
+
             if inserted.rows_affected() == 0 {
                 // Dropping the transaction rolls it back.
                 return Err(RepositoryError::storage(MissingQuote(slug.to_string())));

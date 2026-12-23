@@ -55,6 +55,7 @@ mod tests {
     fn a_code_is_two_letters_in_capitals() {
         let code: CountryCode = "cm".parse().expect("a valid code");
         assert_eq!(code.as_str(), "CM");
+
         for value in ["", "C", "CMR", "1M", "é"] {
             assert!(value.parse::<CountryCode>().is_err(), "{value}");
         }

@@ -105,6 +105,7 @@ impl AccountRepository for InMemoryAccountRepository {
         {
             stored.grant(grant);
         }
+
         Ok(())
     }
 }
@@ -247,6 +248,7 @@ impl AccessRepository for InMemoryAccessRepository {
                 *stored = rewritten(stored, stored.attempts() + 1, stored.used_at());
             }
         }
+
         Ok(())
     }
 
@@ -256,12 +258,14 @@ impl AccessRepository for InMemoryAccessRepository {
         at: DateTime<Utc>,
     ) -> Result<bool, RepositoryError> {
         let mut codes = lock(&self.one_time_codes);
+
         let Some(stored) = codes
             .iter_mut()
             .find(|stored| stored.id() == code && stored.used_at().is_none())
         else {
             return Ok(false);
         };
+
         *stored = rewritten(stored, stored.attempts(), Some(at));
         Ok(true)
     }
@@ -286,10 +290,12 @@ impl AccessRepository for InMemoryAccessRepository {
             .find(|stored| stored.id == passkey)
         {
             stored.last_used_at = Some(at);
+
             if let Some(credential) = credential {
                 stored.credential = credential.clone();
             }
         }
+
         Ok(())
     }
 
@@ -351,12 +357,14 @@ impl AccessRepository for InMemoryAccessRepository {
         at: DateTime<Utc>,
     ) -> Result<bool, RepositoryError> {
         let mut links = lock(&self.login_links);
+
         let Some(link) = links
             .iter_mut()
             .find(|link| link.hash() == hash && link.used_at().is_none())
         else {
             return Ok(false);
         };
+
         *link = LoginLink::restore(
             link.hash(),
             link.account(),
@@ -573,6 +581,7 @@ impl FakeProvider {
         if self.away.load(Ordering::SeqCst) {
             return Err(ProviderError::Unreachable("taken away".to_owned()));
         }
+
         lock(&self.user)
             .clone()
             .filter(|user| user.identifier == identifier.to_string())
@@ -599,9 +608,11 @@ impl IdentityProvider for FakeProvider {
         password: &str,
     ) -> Result<ProviderIdentity, ProviderError> {
         let user = self.user(identifier)?;
+
         if user.password != password {
             return Err(ProviderError::Refused("wrong password".to_owned()));
         }
+
         Ok(Self::identity(&user))
     }
 
@@ -617,9 +628,11 @@ impl IdentityProvider for FakeProvider {
         code: &str,
     ) -> Result<ProviderIdentity, ProviderError> {
         let user = self.user(identifier)?;
+
         if user.code != code {
             return Err(ProviderError::Refused("wrong code".to_owned()));
         }
+
         Ok(Self::identity(&user))
     }
 
@@ -627,13 +640,16 @@ impl IdentityProvider for FakeProvider {
         if self.away.load(Ordering::SeqCst) {
             return Err(ProviderError::Unreachable("taken away".to_owned()));
         }
+
         let email = user.email.as_str().to_owned();
+
         if lock(&self.user)
             .as_ref()
             .is_some_and(|known| known.identifier == email)
         {
             return Err(ProviderError::Refused("the email is taken".to_owned()));
         }
+
         lock(&self.registered).push(email.clone());
         self.knows(&email, &user.password);
         self.sign_in_with_password(&Identifier::Email(user.email.clone()), &user.password)
@@ -648,9 +664,11 @@ impl IdentityProvider for FakeProvider {
         if self.away.load(Ordering::SeqCst) {
             return Err(ProviderError::Unreachable("taken away".to_owned()));
         }
+
         if let Some(user) = lock(&self.user).as_mut() {
             password.clone_into(&mut user.password);
         }
+
         lock(&self.passwords_set).push(password.to_owned());
         Ok(())
     }
@@ -718,6 +736,7 @@ impl identity_domain::InvitationRepository for InMemoryInvitations {
         invitation: &identity_domain::invitation::Invitation,
     ) -> Result<(), RepositoryError> {
         let mut invitations = lock(&self.invitations);
+
         if let Some(stored) = invitations
             .iter_mut()
             .find(|stored| stored.id() == invitation.id())
@@ -726,6 +745,7 @@ impl identity_domain::InvitationRepository for InMemoryInvitations {
         } else {
             invitations.insert(0, invitation.clone());
         }
+
         Ok(())
     }
 
@@ -827,10 +847,12 @@ impl sk_kernel::SearchIndex for InMemorySearchIndex {
         documents: Vec<sk_kernel::SearchDocument>,
     ) -> Result<(), RepositoryError> {
         let mut stored = lock(&self.documents);
+
         for document in documents {
             stored.retain(|kept| (kept.index, &kept.id) != (document.index, &document.id));
             stored.push(document);
         }
+
         Ok(())
     }
 

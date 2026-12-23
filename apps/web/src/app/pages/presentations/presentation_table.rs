@@ -56,6 +56,7 @@ pub(super) fn PresentationTable(
             if address.page.get_untracked() != listing.page {
                 address.page.set(listing.page);
             }
+
             counts.set(listing.counts.clone());
             selection.show(
                 listing

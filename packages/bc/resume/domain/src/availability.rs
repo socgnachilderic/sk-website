@@ -90,6 +90,7 @@ mod tests {
         for kind in AvailabilityKind::ALL {
             assert_eq!(kind.code().parse(), Ok(kind));
         }
+
         for status in AvailabilityStatus::ALL {
             assert_eq!(status.code().parse(), Ok(status));
         }

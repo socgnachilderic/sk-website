@@ -32,11 +32,14 @@ fn lay_out() {
         let Some(Some(shape)) = shape.get() else {
             return;
         };
+
         let current = sheet.phone.get_untracked();
+
         if digits(&shape.shown) == digits(&current) {
             if !shape.shown.is_empty() && shape.shown != current {
                 sheet.phone.set(shape.shown.clone());
             }
+
             sheet.phone_shape.set(shape);
         } else {
             sheet

@@ -44,9 +44,11 @@ impl<R: PortfolioRepository> CommandHandler<RewriteCaseStudy> for PortfolioComma
 
     async fn handle(&self, command: RewriteCaseStudy) -> Result<(), PortfolioError> {
         command.actor.require(Grant::Owner)?;
+
         let Some(mut case_study) = self.portfolio.find_case_study(&command.slug).await? else {
             return Err(PortfolioError::UnknownCaseStudy(command.slug));
         };
+
         case_study.rewrite(command.language, command.body)?;
         self.portfolio.save_case_study(&case_study).await?;
         Ok(())

@@ -14,11 +14,13 @@ impl Email {
     /// [`ValidationError::InvalidEmail`] when `value` is not an email address.
     pub fn parse(value: &str) -> Result<Self, ValidationError> {
         let normalised = value.trim().to_lowercase();
+
         if !normalised.validate_email() {
             return Err(ValidationError::InvalidEmail {
                 value: value.to_owned(),
             });
         }
+
         Ok(Self(normalised))
     }
 

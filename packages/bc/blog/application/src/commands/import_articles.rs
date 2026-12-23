@@ -48,19 +48,24 @@ impl<R: ArticleRepository + TopicRepository> ImportArticlesHandler<R> {
     /// changes nothing.
     async fn prepare(&self, command: &ImportArticles) -> Result<Vec<Article>, BlogError> {
         let mut known = BTreeSet::new();
+
         for topic in &command.topics {
             if !known.insert(topic.slug().clone()) {
                 return Err(BlogError::DuplicateTopic(topic.slug().clone()));
             }
         }
+
         for topic in self.blog.topics().await? {
             known.insert(topic.slug().clone());
         }
+
         let mut articles: Vec<Article> = Vec::new();
+
         for imported in &command.articles {
             if let Some(unknown) = imported.topics.iter().find(|topic| !known.contains(*topic)) {
                 return Err(BlogError::UnknownTopic(unknown.clone()));
             }
+
             let existing = self.existing(imported).await?;
             let created = existing.as_ref().map_or_else(
                 || {
@@ -81,12 +86,14 @@ impl<R: ArticleRepository + TopicRepository> ImportArticlesHandler<R> {
                 imported.versions.clone(),
                 created,
             )?;
+
             for version in article.versions() {
                 let taken = articles.iter().any(|other| {
                     other
                         .version(version.language())
                         .is_some_and(|other| other.slug() == version.slug())
                 });
+
                 if taken {
                     return Err(BlogError::SlugTaken {
                         language: version.language(),
@@ -94,8 +101,10 @@ impl<R: ArticleRepository + TopicRepository> ImportArticlesHandler<R> {
                     });
                 }
             }
+
             articles.push(article);
         }
+
         Ok(articles)
     }
 
@@ -107,6 +116,7 @@ impl<R: ArticleRepository + TopicRepository> ImportArticlesHandler<R> {
     /// stored articles.
     async fn existing(&self, imported: &ImportedArticle) -> Result<Option<Article>, BlogError> {
         let mut found: Option<Article> = None;
+
         for version in &imported.versions {
             let Some(article) = self
                 .blog
@@ -115,6 +125,7 @@ impl<R: ArticleRepository + TopicRepository> ImportArticlesHandler<R> {
             else {
                 continue;
             };
+
             match &found {
                 Some(other) if other.id() != article.id() => {
                     return Err(BlogError::SlugTaken {
@@ -125,6 +136,7 @@ impl<R: ArticleRepository + TopicRepository> ImportArticlesHandler<R> {
                 _ => found = Some(article),
             }
         }
+
         Ok(found)
     }
 }
@@ -137,12 +149,15 @@ impl<R: ArticleRepository + TopicRepository> CommandHandler<ImportArticles>
 
     async fn handle(&self, command: ImportArticles) -> Result<ImportReport, BlogError> {
         let articles = self.prepare(&command).await?;
+
         for topic in &command.topics {
             self.blog.save_topic(topic).await?;
         }
+
         for article in &articles {
             self.blog.save(article).await?;
         }
+
         Ok(ImportReport {
             topics: command.topics.len(),
             articles: articles.len(),

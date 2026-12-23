@@ -128,6 +128,7 @@ mod tests {
         let mut sorted = steps.clone();
         sorted.sort();
         assert_eq!(sorted, expected);
+
         for quote in &command.quotes {
             for language in Language::ALL {
                 assert!(

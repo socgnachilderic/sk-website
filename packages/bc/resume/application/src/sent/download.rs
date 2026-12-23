@@ -60,9 +60,11 @@ where
                 Opened::Snapshot { snapshot, reader } => (snapshot, reader),
                 Opened::Refused(reading) => return Ok(Download::Refused(reading)),
             };
+
         let id = snapshot.id;
         let presentation = SentPresentationDto::from(*snapshot);
         let pdf = self.typesetter.typeset(presentation.clone()).await?;
+
         if let Some(account) = reader {
             self.snapshots
                 .record_download(DownloadEvent {
@@ -72,6 +74,7 @@ where
                 })
                 .await?;
         }
+
         Ok(Download::Ready {
             presentation: Box::new(presentation),
             pdf,

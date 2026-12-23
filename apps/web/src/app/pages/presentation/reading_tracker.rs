@@ -31,6 +31,7 @@ pub(super) fn report_opening(snapshot: Option<&ReadSnapshot>, spot: &str) {
     if let Some(ReadSnapshot(snapshot)) = snapshot {
         browser::beacon(snapshot, "", Some(spot));
     }
+
     #[cfg(not(feature = "hydrate"))]
     let _ = (snapshot.map(|ReadSnapshot(id)| id), spot);
 }
@@ -109,9 +110,11 @@ mod browser {
             .ok()
             .and_then(|height| height.as_f64())
             .unwrap_or(0.0);
+
         let Ok(spots) = document.query_selector_all("[data-spot]") else {
             return Vec::new();
         };
+
         (0..spots.length())
             .filter_map(|index| spots.item(index)?.dyn_into::<web_sys::Element>().ok())
             .filter(|spot| {
@@ -126,6 +129,7 @@ mod browser {
         let Some(document) = window().document() else {
             return;
         };
+
         let tally = Rc::new(RefCell::new(Tally::default()));
 
         let counted = Rc::clone(&tally);
@@ -136,11 +140,15 @@ mod browser {
                 if document.visibility_state() != VisibilityState::Visible {
                     return;
                 }
+
                 let mut tally = counted.borrow_mut();
+
                 for spot in spots_in_sight(&document) {
                     *tally.seconds.entry(spot).or_default() += 1;
                 }
+
                 tally.ticks += 1;
+
                 if tally.ticks % EVERY == 0 {
                     send(&snapshot, &tally.take());
                 }
@@ -165,9 +173,11 @@ mod browser {
             if let Some(interval) = interval {
                 interval.clear();
             }
+
             let Some(measuring) = MEASURING.with_borrow_mut(Option::take) else {
                 return;
             };
+
             measuring.on_hide.remove();
             send(&snapshot, &measuring.tally.borrow_mut().take());
         });
@@ -178,6 +188,7 @@ mod browser {
         if stays.is_empty() {
             return;
         }
+
         let snapshot = snapshot.to_owned();
         let stays = written(stays);
         spawn_local(async move {
@@ -192,14 +203,18 @@ mod browser {
         if stays.is_empty() && opened.is_none() {
             return;
         }
+
         let Ok(form) = web_sys::UrlSearchParams::new() else {
             return;
         };
+
         form.append("snapshot", snapshot);
         form.append("stays", stays);
+
         if let Some(opened) = opened {
             form.append("opened", opened);
         }
+
         let url = <crate::features::invitations::RecordReading as ServerFn>::PATH;
         let _ = window()
             .navigator()

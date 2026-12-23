@@ -27,10 +27,12 @@ pub(super) fn OptionList(
     // the focus.
     Effect::new(move |_| {
         let at = active.get();
+
         if open.get() {
             request_animation_frame(move || {
                 if let Some(list) = list.get_untracked() {
                     _ = list.focus();
+
                     if let Ok(Some(option)) = list.query_selector(&format!("#{}", id_of(at))) {
                         option.scroll_into_view_with_bool(false);
                     }

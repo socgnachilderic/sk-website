@@ -49,6 +49,7 @@ impl TrafficReport {
         let mut slots: BTreeMap<(NaiveDate, u8), SlotDto> = BTreeMap::new();
         let mut sources: BTreeMap<Source, u32> = BTreeMap::new();
         let mut pages: BTreeMap<&str, u32> = BTreeMap::new();
+
         for count in counts {
             let slot = slots.entry((count.day, count.hour)).or_insert(SlotDto {
                 day: count.day,
@@ -57,12 +58,15 @@ impl TrafficReport {
                 visits: 0,
             });
             slot.views += count.views;
+
             if count.source.starts_a_visit() {
                 slot.visits += count.views;
                 *sources.entry(count.source).or_default() += count.views;
             }
+
             *pages.entry(count.page.as_str()).or_default() += count.views;
         }
+
         let mut pages: Vec<(String, u32)> = pages
             .into_iter()
             .map(|(page, views)| (page.to_owned(), views))
@@ -99,9 +103,11 @@ impl<R: TrafficRepository> QueryHandler<GetTraffic> for GetTrafficHandler<R> {
     async fn handle(&self, query: GetTraffic) -> Result<TrafficReport, AudienceError> {
         query.actor.require(Grant::Owner)?;
         let length = (query.to - query.from).num_days();
+
         if !(0..LONGEST).contains(&length) {
             return Err(AudienceError::Period { most: LONGEST });
         }
+
         let counts = self.traffic.counts(query.from, query.to).await?;
         Ok(TrafficReport::of(&counts))
     }

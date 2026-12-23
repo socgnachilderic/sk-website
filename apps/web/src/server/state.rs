@@ -329,6 +329,7 @@ impl AppState {
         use sk_kernel::CommandHandler;
 
         let now = chrono::Utc::now();
+
         match self.blog_writer.handle(PurgeTrash { now }).await {
             Ok(titles) if !titles.is_empty() => {
                 tracing::info!(count = titles.len(), "articles deleted from the trash");
@@ -336,6 +337,7 @@ impl AppState {
             Ok(_) => {}
             Err(error) => tracing::error!(%error, "cannot empty the trash of articles"),
         }
+
         match self
             .compose_presentation
             .handle(PurgePresentationTrash { now })

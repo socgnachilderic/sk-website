@@ -45,6 +45,7 @@ impl Trace {
     ) -> Self {
         let waiting = identified.then_some(0);
         let all = Script::SignIn(method).messages().len();
+
         match (method, progress) {
             (_, Progress::Granted) => Self::at(all, None),
             (Method::Code, Progress::Idle) if sent => Self::at(3, Some(3)),

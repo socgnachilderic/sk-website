@@ -60,6 +60,7 @@ pub(super) fn CaseStudyDesk(
     let saved_edits = RwSignal::new(editing.edits.get_untracked());
     Effect::new(move |_| {
         let edits = editing.edits.get();
+
         if edits != saved_edits.get_untracked() && status.get_untracked() != Saving::Pending {
             status.set(Saving::Changed);
         }
@@ -69,6 +70,7 @@ pub(super) fn CaseStudyDesk(
         if !matches!(status.get_untracked(), Saving::Changed | Saving::Failed(_)) {
             return;
         }
+
         let body = match editing.document() {
             Ok(body) => body,
             Err(error) => {
@@ -77,18 +79,21 @@ pub(super) fn CaseStudyDesk(
                 return;
             }
         };
+
         let edits = editing.edits.get_untracked();
         status.set(Saving::Pending);
         spawn_local(async move {
             match save_case_study(slug.get_value(), language, body).await {
                 Ok(()) => {
                     saved_edits.set(edits);
+
                     // Typed while it was sent: still a change.
                     if editing.edits.get_untracked() == edits {
                         status.set(Saving::Saved(Moment::now()));
                     } else {
                         status.set(Saving::Changed);
                     }
+
                     toaster.say(
                         td_string!(i18n.get_locale_untracked(), studies.saved_toast).to_owned(),
                     );
@@ -152,6 +157,7 @@ fn SaveStatus(status: RwSignal<Saving>) -> impl IntoView {
     let i18n = use_i18n();
     let text = move || {
         let locale = i18n.get_locale();
+
         match status.get() {
             Saving::Clean => String::new(),
             Saving::Changed => td_string!(locale, studies.unsaved).to_owned(),

@@ -73,6 +73,7 @@ mod convert {
                 (None, Some(text)) => Telling::OwnText(text),
                 (None, None) => Telling::AsCatalogued,
             };
+
             Self {
                 subject: dto.subject,
                 slug: dto.slug,
@@ -88,6 +89,7 @@ mod convert {
                 Telling::Angle(angle) => (Some(angle), None),
                 Telling::OwnText(text) => (None, Some(text)),
             };
+
             Self {
                 subject: view.subject,
                 slug: view.slug,

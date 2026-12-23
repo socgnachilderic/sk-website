@@ -27,6 +27,7 @@ pub(crate) async fn fetch_account(language: Locale) -> Result<AccountView, AppEr
 
     let state = app_state()?;
     let actor = session::actor().await?;
+
     if !matches!(actor, sk_kernel::Actor::Visitor) {
         let is_owner = actor.holds(Grant::Owner);
         let overview = state
@@ -45,11 +46,13 @@ pub(crate) async fn fetch_account(language: Locale) -> Result<AccountView, AppEr
             unused_codes: overview.unused_recovery_codes,
         });
     }
+
     if let Some(link) = session::cookie(session::LINK).await?
         && state.access.handle(CheckLoginLink { link }).await.is_ok()
     {
         return Ok(AccountView::Enrolling);
     }
+
     leptos_axum::redirect(&Page::SignIn.path(language));
     Ok(AccountView::Visitor)
 }
@@ -73,6 +76,7 @@ pub(crate) async fn fetch_desk_access(
             if lead {
                 leptos_axum::redirect(&Page::SignIn.path(language));
             }
+
             DeskAccess::Visitor
         }
         actor if actor.holds(Grant::Owner) => DeskAccess::Owner,
@@ -80,6 +84,7 @@ pub(crate) async fn fetch_desk_access(
             if lead {
                 leptos_axum::redirect(&Page::Account.path(language));
             }
+
             DeskAccess::Elsewhere
         }
     })
@@ -97,6 +102,7 @@ pub(crate) async fn start_enrolment() -> Result<Result<ChallengeView, AccessFail
     let Some(access) = enrolment_access().await? else {
         return Ok(Err(AccessFailure::SessionEnded));
     };
+
     Ok(app_state()?
         .enrolment
         .handle(StartPasskeyEnrolment { access })
@@ -119,12 +125,15 @@ pub(crate) async fn finish_enrolment(
     use crate::server::session::{self, app_state};
 
     let state = app_state()?;
+
     let Some(access) = enrolment_access().await? else {
         return Ok(Err(AccessFailure::SessionEnded));
     };
+
     let Ok(ceremony) = ceremony.parse() else {
         return Ok(Err(AccessFailure::PasskeyFailed));
     };
+
     let enrolment = match state
         .enrolment
         .handle(FinishPasskeyEnrolment {
@@ -138,10 +147,12 @@ pub(crate) async fn finish_enrolment(
         Ok(enrolment) => enrolment,
         Err(error) => return Ok(Err(error.into())),
     };
+
     if let Some(issued) = enrolment.session {
         session::open(&issued)?;
         session::send(&session::clear(session::LINK, state.site().is_secure()));
     }
+
     Ok(Ok(enrolment.recovery_codes))
 }
 
@@ -158,6 +169,7 @@ async fn enrolment_access()
     {
         return Ok(Some(EnrolmentAccess::Session(secret)));
     }
+
     Ok(session::cookie(session::LINK)
         .await?
         .map(EnrolmentAccess::Link))
@@ -286,6 +298,7 @@ pub(crate) async fn finish_sign_in(
     let Ok(ceremony) = ceremony.parse() else {
         return Ok(Err(AccessFailure::PasskeyFailed));
     };
+
     signed_in(
         "passkey",
         app_state()?
@@ -335,9 +348,11 @@ pub(crate) async fn set_password(password: String) -> Result<Result<(), AccessFa
         .handle(SetPassword { actor, password })
         .await
         .map_err(AccessFailure::from);
+
     if result == Err(AccessFailure::SessionEnded) {
         crate::shared::error::status(axum::http::StatusCode::FORBIDDEN);
     }
+
     Ok(result)
 }
 
@@ -355,9 +370,11 @@ pub(crate) async fn renew_recovery_codes() -> Result<Result<Vec<String>, AccessF
         .handle(RenewRecoveryCodes { actor })
         .await
         .map_err(AccessFailure::from);
+
     if renewed == Err(AccessFailure::SessionEnded) {
         crate::shared::error::status(axum::http::StatusCode::FORBIDDEN);
     }
+
     Ok(renewed)
 }
 
@@ -370,6 +387,7 @@ pub(crate) async fn sign_out() -> Result<(), AppError> {
     use crate::server::session::{self, app_state};
 
     let state = app_state()?;
+
     if let Some(secret) = session::cookie(session::SESSION).await? {
         state
             .sessions
@@ -378,6 +396,7 @@ pub(crate) async fn sign_out() -> Result<(), AppError> {
             .map_err(|error| AppError::failed(&error, "end a session"))?;
         tracing::info!("signed out");
     }
+
     session::send(&session::clear(session::SESSION, state.site().is_secure()));
     Ok(())
 }
@@ -401,10 +420,12 @@ pub(crate) async fn set_up_owner(
     use crate::server::session::app_state;
 
     let state = app_state()?;
+
     let owner = match setup.check(chrono::Utc::now().date_naive()) {
         Ok(owner) => owner,
         Err(failure) => return Ok(Err(failure)),
     };
+
     let place = state
         .resolve_place
         .handle(ResolvePlace {
@@ -413,6 +434,7 @@ pub(crate) async fn set_up_owner(
             language: language.into(),
         })
         .await;
+
     let place = match place {
         Ok(place) => place,
         Err(GeographyError::Validation(_) | GeographyError::UnknownCountry(_)) => {
@@ -426,9 +448,11 @@ pub(crate) async fn set_up_owner(
             return Ok(Err(AccessFailure::Unexpected));
         }
     };
+
     let Ok(location) = Location::new(&place.country.name, &place.city.name) else {
         return Ok(Err(AccessFailure::Invalid(SetupField::City)));
     };
+
     let outcome = state
         .set_up
         .handle(SetUpOwner {
@@ -477,8 +501,10 @@ pub(crate) async fn signed_in_already(language: Locale) -> Result<bool, AppError
     use crate::server::session;
 
     let signed_in = !matches!(session::actor().await?, sk_kernel::Actor::Visitor);
+
     if signed_in {
         leptos_axum::redirect(&Page::Admin.path(language));
     }
+
     Ok(signed_in)
 }

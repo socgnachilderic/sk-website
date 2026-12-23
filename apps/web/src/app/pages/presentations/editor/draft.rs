@@ -74,6 +74,7 @@ impl Draft {
         if self.is_chosen(choice) {
             return;
         }
+
         self.selections.update(|selections| {
             selections.push(SelectionView {
                 subject: choice.subject.clone(),
@@ -97,11 +98,13 @@ impl Draft {
             else {
                 return;
             };
+
             let to = if up {
                 from.checked_sub(1)
             } else {
                 Some(from + 1)
             };
+
             if let Some(to) = to.filter(|&to| to < selections.len()) {
                 selections.swap(from, to);
             }

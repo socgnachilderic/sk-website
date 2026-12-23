@@ -43,6 +43,7 @@ pub(super) fn TopicForm(
             )
             .await;
             pending.set(false);
+
             if saved.is_ok() {
                 toaster.say(td_string!(i18n.get_locale_untracked(), filing.topic_saved).to_owned());
                 changed.run(());

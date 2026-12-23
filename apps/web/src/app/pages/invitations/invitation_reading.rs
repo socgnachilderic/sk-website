@@ -9,12 +9,14 @@ use crate::i18n::{t_string, td_string, use_i18n};
 pub(super) fn InvitationReading(reading: Vec<SpotRead>) -> impl IntoView {
     let i18n = use_i18n();
     let total: u32 = reading.iter().map(|spot| spot.seconds).sum();
+
     if total == 0 {
         return view! {
             <p class="invitation-reading-none">{move || t_string!(i18n, invitations.reading_none)}</p>
         }
         .into_any();
     }
+
     let most = reading
         .iter()
         .map(|spot| spot.seconds)

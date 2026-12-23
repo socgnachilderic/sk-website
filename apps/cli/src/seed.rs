@@ -23,6 +23,7 @@ pub(crate) async fn run(pool: PgPool, path: &Path) -> anyhow::Result<()> {
     let register_owner = RegisterOwnerHandler::new(users);
 
     let mut failures = 0_usize;
+
     for user in &file.users {
         let profile = Profile::try_from(user)
             .with_context(|| format!("invalid user `{}` in {}", user.email(), path.display()))?;
@@ -50,5 +51,6 @@ pub(crate) async fn run(pool: PgPool, path: &Path) -> anyhow::Result<()> {
     if failures > 0 {
         bail!("{failures} user(s) could not be registered");
     }
+
     Ok(())
 }

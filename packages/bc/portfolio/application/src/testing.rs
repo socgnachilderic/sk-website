@@ -65,9 +65,11 @@ fn slug(value: &str) -> Slug {
 /// A technology named after its slug, capitalised: `sql` is `Sql`.
 pub(crate) fn technology(value: &str) -> Technology {
     let mut name = value.to_owned();
+
     if let Some(first) = name.get_mut(0..1) {
         first.make_ascii_uppercase();
     }
+
     Technology::new(slug(value), &name).expect("a technology")
 }
 
@@ -125,6 +127,7 @@ pub(crate) fn case_study(value: &str, technologies: &[&str], visibility: Visibil
 /// A portfolio holding these case studies and every technology they use.
 pub(crate) async fn with(case_studies: &[(&str, &[&str], Visibility)]) -> Arc<InMemoryPortfolio> {
     let portfolio = Arc::new(InMemoryPortfolio::default());
+
     for (value, technologies, visibility) in case_studies {
         for name in *technologies {
             portfolio
@@ -132,11 +135,13 @@ pub(crate) async fn with(case_studies: &[(&str, &[&str], Visibility)]) -> Arc<In
                 .await
                 .expect("saved");
         }
+
         portfolio
             .save_case_study(&case_study(value, technologies, *visibility))
             .await
             .expect("saved");
     }
+
     portfolio
 }
 

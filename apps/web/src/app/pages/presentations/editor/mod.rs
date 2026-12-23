@@ -70,6 +70,7 @@ pub(crate) fn PresentationEditorPage() -> impl IntoView {
                                 .into_any()
                         }
                     };
+
                     Some(view)
                 })}
             </Transition>

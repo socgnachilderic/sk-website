@@ -31,9 +31,11 @@ impl<R: NotablePostRepository> CommandHandler<ImportPosts> for ImportPostsHandle
 
     async fn handle(&self, command: ImportPosts) -> Result<usize, SiteError> {
         let mut slugs = BTreeSet::new();
+
         if let Some(twice) = command.posts.iter().find(|post| !slugs.insert(post.slug())) {
             return Err(SiteError::DuplicatePost(twice.slug().to_string()));
         }
+
         self.posts.replace_posts(&command.posts).await?;
         Ok(command.posts.len())
     }

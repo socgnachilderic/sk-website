@@ -61,6 +61,7 @@ impl PgBlogRepository {
             .execute(&mut **transaction)
             .await
             .map_err(RepositoryError::storage)?;
+
         for version in article.versions() {
             let draft = version.draft();
             let publication = version.publication();
@@ -86,6 +87,7 @@ impl PgBlogRepository {
             .await
             .map_err(RepositoryError::storage)?;
         }
+
         Ok(())
     }
 }
@@ -113,6 +115,7 @@ impl ArticleRepository for PgBlogRepository {
             .execute(&mut *transaction)
             .await
             .map_err(RepositoryError::storage)?;
+
         for (position, topic) in (0_i16..).zip(article.topics()) {
             sqlx::query(
                 "INSERT INTO blog_article_topics (article_id, topic_slug, position) \
@@ -125,6 +128,7 @@ impl ArticleRepository for PgBlogRepository {
             .await
             .map_err(RepositoryError::storage)?;
         }
+
         Self::write_versions(&mut transaction, article).await?;
         transaction.commit().await.map_err(RepositoryError::storage)
     }
@@ -146,6 +150,7 @@ impl ArticleRepository for PgBlogRepository {
         .fetch_optional(&self.pool)
         .await
         .map_err(RepositoryError::storage)?;
+
         match id {
             Some(id) => self.find(id).await,
             None => Ok(None),
@@ -183,6 +188,7 @@ impl TopicRepository for PgBlogRepository {
         .execute(&mut *transaction)
         .await
         .map_err(RepositoryError::storage)?;
+
         for (language, name) in topic.names() {
             sqlx::query(
                 "INSERT INTO blog_topic_names (topic_slug, language, name) VALUES ($1, $2, $3) \
@@ -195,6 +201,7 @@ impl TopicRepository for PgBlogRepository {
             .await
             .map_err(RepositoryError::storage)?;
         }
+
         transaction.commit().await.map_err(RepositoryError::storage)
     }
 

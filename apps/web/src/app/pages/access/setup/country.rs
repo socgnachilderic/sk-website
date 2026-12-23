@@ -23,10 +23,12 @@ fn follow() {
     let sheet = use_sheet();
     Effect::new(move |previous: Option<Option<String>>| {
         let code = country_code(&sheet);
+
         if previous.is_some_and(|previous| previous != code) {
             sheet.city.set(None);
             sheet.city_query.set(String::new());
         }
+
         if let Some(country) = sheet.country.get_untracked()
             && !sheet.dial_chosen.get_untracked()
             && let Some(dial_code) = country
@@ -38,9 +40,11 @@ fn follow() {
             let dial = dial_choice(&country.key, dial_code, flag, Some(country.label.clone()));
             sheet.dial.set(Some(dial));
         }
+
         if code.is_some() {
             sheet.corrected(SetupField::Country);
         }
+
         code
     });
     // A dial code picked by hand stays, whatever the country.
@@ -48,9 +52,11 @@ fn follow() {
         let key = sheet
             .dial
             .with(|dial| dial.as_ref().map(|dial| dial.key.clone()));
+
         if previous.is_some_and(|previous| previous != key) && key != country_code(&sheet) {
             sheet.dial_chosen.set(true);
         }
+
         key
     });
 }

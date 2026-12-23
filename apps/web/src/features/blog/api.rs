@@ -42,9 +42,11 @@ pub(crate) async fn fetch_articles(
         })
         .await
         .map_err(|error| failed(&error))?;
+
     if !valid {
         list.articles.clear();
     }
+
     Ok(list.into())
 }
 
@@ -62,6 +64,7 @@ pub(crate) async fn fetch_article(
     let Ok(slug) = slug.parse() else {
         return Ok(ArticleAnswer::Missing);
     };
+
     let lookup = app_state()?
         .blog
         .handle(GetArticle {

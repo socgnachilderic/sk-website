@@ -50,12 +50,15 @@ pub(crate) fn use_readout() -> Readout {
 /// Outlines `element` as the box being measured, and no other.
 fn mark_measured(element: Option<&Element>) {
     let previous = document().query_selector(".measured").ok().flatten();
+
     if previous.as_ref() == element {
         return;
     }
+
     if let Some(previous) = previous {
         _ = previous.class_list().remove_1("measured");
     }
+
     if let Some(element) = element {
         _ = element.class_list().add_1("measured");
     }
@@ -86,6 +89,7 @@ pub(crate) fn DraftingAids(children: Children) -> impl IntoView {
                     .flatten()
                     .is_some()
             });
+
         if !event.key().eq_ignore_ascii_case("d")
             || event.meta_key()
             || event.ctrl_key()
@@ -94,9 +98,11 @@ pub(crate) fn DraftingAids(children: Children) -> impl IntoView {
         {
             return;
         }
+
         let on = !readout.measuring.get_untracked();
         readout.measuring.set(on);
         browser::set_root_class("construct", on);
+
         if !on {
             mark_measured(None);
             readout.hide();
@@ -107,11 +113,13 @@ pub(crate) fn DraftingAids(children: Children) -> impl IntoView {
         if !readout.measuring.get_untracked() {
             return;
         }
+
         let element = event
             .target()
             .and_then(|target| target.dyn_into::<Element>().ok())
             .and_then(|target| target.closest(MEASURABLE).ok().flatten());
         mark_measured(element.as_ref());
+
         match element {
             Some(element) => {
                 let (.., width, height) = bounds(&element);

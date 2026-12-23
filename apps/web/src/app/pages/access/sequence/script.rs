@@ -111,6 +111,7 @@ impl Script {
             reply(Third, Site, |l| td_string!(l, sign_in.trace.created)),
             reply(Site, You, session),
         ];
+
         match self {
             Self::SignIn(Method::Password) => &PASSWORD,
             Self::SignIn(Method::Code) => &CODE,

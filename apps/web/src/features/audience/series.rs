@@ -55,6 +55,7 @@ impl Series {
         let place = |at: Moment| -> Option<(Option<usize>, u32)> {
             let clock = at.shown(hydrated);
             let day = clock.day.epoch_days();
+
             if (first..=today).contains(&day) {
                 Some((usize::try_from(day - first).ok(), clock.hour))
             } else if (first - length..first).contains(&day) {
@@ -63,6 +64,7 @@ impl Series {
                 None
             }
         };
+
         for SlotView { at, views, visits } in &traffic.slots {
             match place(*at) {
                 Some((Some(index), hour)) => {
@@ -70,6 +72,7 @@ impl Series {
                         point.views += views;
                         point.visits += visits;
                     }
+
                     if let Some(total) = usize::try_from(hour)
                         .ok()
                         .and_then(|hour| hours.get_mut(hour))
@@ -84,6 +87,7 @@ impl Series {
                 None => {}
             }
         }
+
         for at in reads {
             match place(*at) {
                 Some((Some(index), _)) => {
@@ -95,6 +99,7 @@ impl Series {
                 None => {}
             }
         }
+
         Self {
             days: points,
             before,

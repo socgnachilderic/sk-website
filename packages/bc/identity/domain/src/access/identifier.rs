@@ -73,6 +73,7 @@ impl FromStr for PhoneDigits {
             .or_else(|| trimmed.strip_prefix("00"))
             .ok_or_else(invalid)?;
         let mut digits = String::new();
+
         for c in international.chars() {
             match c {
                 '0'..='9' => digits.push(c),
@@ -80,9 +81,11 @@ impl FromStr for PhoneDigits {
                 _ => return Err(invalid()),
             }
         }
+
         if !Self::LENGTH.contains(&digits.len()) {
             return Err(invalid());
         }
+
         Ok(Self(digits))
     }
 }
@@ -111,6 +114,7 @@ mod tests {
     #[test]
     fn every_spelling_of_a_number_gives_the_same_digits() {
         let stored: PhoneNumber = "+237 690000000".parse().expect("valid");
+
         for typed in [
             "+237 690000000",
             "+237690000000",

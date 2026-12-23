@@ -11,6 +11,7 @@ use crate::i18n::use_i18n;
 #[component]
 pub(super) fn SentPartItem(part: SentPart, spot: String) -> impl IntoView {
     let i18n = use_i18n();
+
     match part {
         SentPart::Item {
             kind,

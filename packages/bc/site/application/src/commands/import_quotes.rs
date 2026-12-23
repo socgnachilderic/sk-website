@@ -43,14 +43,17 @@ impl<R: QuoteRepository> ImportQuotesHandler<R> {
         imported: &BTreeSet<&QuoteSlug>,
     ) -> Result<(), SiteError> {
         let mut steps = BTreeSet::new();
+
         for (step, slug) in journey {
             if !steps.insert(*step) {
                 return Err(SiteError::DuplicateJourneyStep(*step));
             }
+
             if !imported.contains(slug) && self.quotes.find(slug).await?.is_none() {
                 return Err(SiteError::UnknownQuote(slug.clone()));
             }
         }
+
         Ok(())
     }
 }
@@ -61,11 +64,13 @@ impl<R: QuoteRepository> CommandHandler<ImportQuotes> for ImportQuotesHandler<R>
 
     async fn handle(&self, command: ImportQuotes) -> Result<ImportReport, SiteError> {
         let mut imported = BTreeSet::new();
+
         for quote in &command.quotes {
             if !imported.insert(quote.slug()) {
                 return Err(SiteError::DuplicateQuote(quote.slug().clone()));
             }
         }
+
         if let Some(journey) = &command.journey {
             self.check_journey(journey, &imported).await?;
         }
@@ -73,6 +78,7 @@ impl<R: QuoteRepository> CommandHandler<ImportQuotes> for ImportQuotesHandler<R>
         for quote in &command.quotes {
             self.quotes.save(quote).await?;
         }
+
         if let Some(journey) = &command.journey {
             self.quotes.set_journey(journey).await?;
         }

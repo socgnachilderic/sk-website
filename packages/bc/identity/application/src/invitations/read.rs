@@ -30,6 +30,7 @@ where
         query.actor.require(Grant::Owner)?;
         let now = Utc::now();
         let mut listed = Vec::new();
+
         for invitation in self.invitations.all().await? {
             if query
                 .resources
@@ -38,10 +39,12 @@ where
             {
                 continue;
             }
+
             if let Some(recruiter) = self.accounts.find(invitation.account()).await? {
                 listed.push(InvitationDto::new(&invitation, &recruiter, now));
             }
         }
+
         Ok(listed)
     }
 }

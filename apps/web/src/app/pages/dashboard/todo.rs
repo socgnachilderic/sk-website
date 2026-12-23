@@ -139,6 +139,7 @@ fn when_of(item: &TodoView, locale: Locale) -> String {
             td_string!(locale, admin.dashboard.todo.hidden).to_owned(),
         ),
     };
+
     [company.unwrap_or_default(), since.as_str()]
         .into_iter()
         .filter(|part| !part.is_empty())

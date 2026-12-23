@@ -59,6 +59,7 @@ impl SignIn {
     /// failed.
     pub(super) fn finish(self, result: Result<(), AccessFailure>, locale: Locale) {
         self.pending.set(false);
+
         match result {
             Ok(()) => {
                 self.granted.set(true);
