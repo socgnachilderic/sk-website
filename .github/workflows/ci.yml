@@ -75,7 +75,6 @@ jobs:
   delivery:
     name: Deliver
     needs: [quality, tests, bundle]
-    if: github.ref == 'refs/heads/main'
     permissions:
       contents: read
       packages: write
