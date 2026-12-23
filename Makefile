@@ -221,6 +221,7 @@ passkey-link: db
 .PHONY: verify fmt lint test test-db
 verify:
 	$(CARGO) fmt --all --check
+	python3 tools/spacing/spacing.py --check
 	@$(MAKE) --no-print-directory lint test
 
 fmt:
