@@ -3,7 +3,7 @@
 //! The owner sends a photo or a screenshot as it comes from a phone or a
 //! screen; [`WebImage::prepare`] turns it upright, brings it down to what a
 //! page shows, drops its metadata (a photo's place, its camera) by encoding
-//! it again, and names it after its content. [`AddImageHandler`] keeps it in an
+//! it again, and names it after its file and its content. [`AddImageHandler`] keeps it in an
 //! [`ObjectStore`] (RustFS through [`s3::S3Store`] on the server), from where
 //! pages read it back by that name.
 

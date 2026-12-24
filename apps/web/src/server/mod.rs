@@ -93,8 +93,8 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
         )
         .route(
             &format!("{UPLOAD_PATH}/{{kind}}"),
-            post(move |kind, headers, body| {
-                media::upload(upload_state.clone(), kind, headers, body)
+            post(move |kind, file, headers, body| {
+                media::upload(upload_state.clone(), kind, file, headers, body)
             })
             .layer(DefaultBodyLimit::max(media::UPLOAD_LIMIT)),
         )

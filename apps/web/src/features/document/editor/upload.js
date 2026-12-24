@@ -8,13 +8,14 @@ export function pickImage(input) {
 }
 
 /**
- * Sends the file chosen in `input` to `address`; answers the server's JSON,
- * or `null` without a file. A refusal throws the answer's status.
+ * Sends the file chosen in `input` to `address`, with its name; answers the
+ * server's JSON, or `null` without a file. A refusal throws the answer's status.
  */
 export async function sendImage(input, address) {
   const file = input.files?.[0];
   if (!file) return null;
-  const response = await fetch(address, {
+  const name = encodeURIComponent(file.name);
+  const response = await fetch(`${address}?name=${name}`, {
     method: "POST",
     credentials: "same-origin",
     headers: { "content-type": file.type || "application/octet-stream" },

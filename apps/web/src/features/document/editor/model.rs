@@ -652,9 +652,7 @@ mod tests {
 
     #[test]
     fn an_image_comes_back_with_its_words_trimmed() {
-        let image: ImageName = "0123456789abcdef0123456789abcdef.jpg"
-            .parse()
-            .expect("an image's name");
+        let image: ImageName = "sunset-0123456789ab.jpg".parse().expect("an image's name");
         let document = Document::new(vec![Block::Image {
             image: image.clone(),
             alt: "A whiteboard".to_owned(),

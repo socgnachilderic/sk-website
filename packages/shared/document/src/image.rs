@@ -4,11 +4,14 @@ use std::fmt;
 use std::str::FromStr;
 
 use serde::{Deserialize, Serialize};
+use sk_kernel::Slug;
 
-/// An image's name, as the media store gives it: the start of the hash of
-/// its bytes, in lowercase hexadecimal, then its format, as in `3f9a….jpg`.
-/// A name never points at other bytes, so it can be cached for good; and
-/// no other name is read, so a document cannot reach another file.
+/// An image's name, as the media store gives it: what its file was called,
+/// the start of the hash of its bytes in lowercase hexadecimal, then its
+/// format, as in `hexagonal-architecture-51c9aa3bb77d.jpg`. Thanks to the
+/// hash, a name never points at other bytes, so it can be cached for good,
+/// and nobody guesses the image of a draft. No other name is read, so a
+/// document cannot reach another file.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(try_from = "String", into = "String")]
 pub struct ImageName(String);
@@ -81,17 +84,18 @@ impl ImageFormat {
 }
 
 impl ImageName {
-    /// Hexadecimal digits of the hash kept in a name: 128 bits.
-    pub const DIGITS: usize = 32;
+    /// Hexadecimal digits of the hash kept in a name: 48 bits.
+    pub const DIGITS: usize = 12;
 
-    /// The name of an image of `format` whose hash starts with `hash`.
+    /// The name of an image of `format` called `slug`, whose hash starts
+    /// with `hash`.
     ///
     /// # Errors
     ///
     /// [`InvalidImageName`] unless `hash` is [`Self::DIGITS`] lowercase
     /// hexadecimal digits.
-    pub fn new(hash: &str, format: ImageFormat) -> Result<Self, InvalidImageName> {
-        format!("{hash}.{}", format.extension()).parse()
+    pub fn new(slug: &Slug, hash: &str, format: ImageFormat) -> Result<Self, InvalidImageName> {
+        format!("{slug}-{hash}.{}", format.extension()).parse()
     }
 
     pub fn as_str(&self) -> &str {
@@ -121,8 +125,12 @@ impl FromStr for ImageName {
     type Err = InvalidImageName;
 
     fn from_str(name: &str) -> Result<Self, Self::Err> {
-        let valid = name.split_once('.').is_some_and(|(hash, extension)| {
-            hash.len() == Self::DIGITS
+        let parts = name
+            .split_once('.')
+            .and_then(|(stem, extension)| Some((stem.rsplit_once('-')?, extension)));
+        let valid = parts.is_some_and(|((slug, hash), extension)| {
+            slug.parse::<Slug>().is_ok()
+                && hash.len() == Self::DIGITS
                 && hash
                     .bytes()
                     .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
@@ -163,7 +171,11 @@ impl fmt::Display for ImageName {
 mod tests {
     use super::*;
 
-    const HASH: &str = "0123456789abcdef0123456789abcdef";
+    const HASH: &str = "0123456789ab";
+
+    fn slug() -> Slug {
+        "l-ete-2026".parse().expect("a valid slug")
+    }
 
     #[test]
     fn a_kind_of_content_reads_from_its_folder() {
@@ -175,16 +187,16 @@ mod tests {
     }
 
     #[test]
-    fn a_name_is_a_hash_and_a_format() {
-        let name = ImageName::new(HASH, ImageFormat::Png).expect("a valid hash");
-        assert_eq!(name.as_str(), format!("{HASH}.png"));
+    fn a_name_is_a_slug_a_hash_and_a_format() {
+        let name = ImageName::new(&slug(), HASH, ImageFormat::Png).expect("a valid hash");
+        assert_eq!(name.as_str(), format!("l-ete-2026-{HASH}.png"));
         assert_eq!(name.content_type(), "image/png");
         assert_eq!(
             name.path(ContentKind::Articles),
-            format!("/media/articles/{HASH}.png")
+            format!("/media/articles/l-ete-2026-{HASH}.png")
         );
         assert_eq!(name.as_str().parse(), Ok(name));
-        let photo = ImageName::new(HASH, ImageFormat::Jpeg).expect("a valid hash");
+        let photo = ImageName::new(&slug(), HASH, ImageFormat::Jpeg).expect("a valid hash");
         assert_eq!(photo.content_type(), "image/jpeg");
     }
 
@@ -193,12 +205,15 @@ mod tests {
         for name in [
             "",
             "photo.jpg",
-            "../../secret.jpg",
-            "0123456789abcdef0123456789abcdef.svg",
-            "0123456789ABCDEF0123456789ABCDEF.jpg",
-            "0123456789abcdef0123456789abcdef",
-            "0123456789abcdef0123456789abcde.jpg",
-            "0123456789abcdef0123456789abcdef.jpg.png",
+            "../../secret-0123456789ab.jpg",
+            "0123456789ab.jpg",
+            "-0123456789ab.jpg",
+            "Photo-0123456789ab.jpg",
+            "photo-0123456789ab.svg",
+            "photo-0123456789AB.jpg",
+            "photo-0123456789ab",
+            "photo-0123456789a.jpg",
+            "photo-0123456789ab.jpg.png",
         ] {
             assert!(name.parse::<ImageName>().is_err(), "{name}");
         }
@@ -207,7 +222,7 @@ mod tests {
     #[test]
     fn a_stored_name_is_checked_when_read() {
         let read = |json: &str| serde_json::from_str::<ImageName>(json);
-        assert!(read(&format!("\"{HASH}.jpg\"")).is_ok());
+        assert!(read(&format!("\"photo-{HASH}.jpg\"")).is_ok());
         assert!(read("\"../etc/passwd\"").is_err());
     }
 }

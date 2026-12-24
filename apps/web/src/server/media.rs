@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use axum::body::Bytes;
-use axum::extract::Path;
+use axum::extract::{Path, Query};
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
@@ -75,12 +75,20 @@ pub async fn media_from_env() -> Result<Option<S3Store>, InvalidMedia> {
     Ok(Some(store))
 }
 
-/// `POST /admin/media/images/{kind}`: the image the owner sends for a content
+/// What the address of an upload says of the file.
+#[derive(Debug, serde::Deserialize)]
+pub(super) struct SentFile {
+    #[serde(default)]
+    name: String,
+}
+
+/// `POST /admin/media/images/{kind}?name=`: the image the owner sends for a content
 /// of that kind, kept; answers the
 /// name, width and height the editor's block needs, as JSON.
 pub(super) async fn upload(
     state: AppState,
     Path(kind): Path<String>,
+    Query(file): Query<SentFile>,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
@@ -120,6 +128,7 @@ pub(super) async fn upload(
         .handle(AddImage {
             actor,
             kind,
+            file_name: file.name,
             bytes: body.to_vec(),
         })
         .await;

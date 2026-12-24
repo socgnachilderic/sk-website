@@ -23,7 +23,7 @@ pub trait ObjectStore: Send + Sync {
 #[error("storage failed: {0}")]
 pub struct StorageError(pub String);
 
-/// Where an image lies in the store: `media/content/articles/3f9a….jpg`.
+/// Where an image lies in the store: `media/content/articles/sunset-51c9aa3bb77d.jpg`.
 pub fn key(kind: ContentKind, image: &ImageName) -> String {
     format!("media/content/{}/{image}", kind.folder())
 }
