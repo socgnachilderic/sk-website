@@ -6408,6 +6408,7 @@ dependencies = [
  "syntect",
  "thiserror 2.0.21",
  "tokio",
+ "tower",
  "tower-http",
  "tracing",
  "tracing-subscriber",

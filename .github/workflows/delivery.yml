@@ -28,9 +28,9 @@ jobs:
       # musl system.
       - name: Install cargo-leptos
         env:
-          VERSION: 0.3.7
+          VERSION: 0.3.14
           ARCHIVE: cargo-leptos-x86_64-unknown-linux-gnu
-          SHA256: fda80f4845e92d0e8f5ec13cf1a46982ba7a518ae01182e7e4201312944bc05d
+          SHA256: 469f02126c31c48d281d65bd095d518e8e99ac424685a170f1b9b551e36e764c
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/cargo-leptos.tar.gz" \
             "https://github.com/leptos-rs/cargo-leptos/releases/download/v$VERSION/$ARCHIVE.tar.gz"
@@ -77,6 +77,16 @@ jobs:
         run: |
           docker run --rm "$IMAGE:latest" sk-cli --help
           docker run --rm --entrypoint sh "$IMAGE:latest" -c '! ldd /app/sk-web 2>&1 | grep "not found"'
+          # A page asks the browser to load every file this list names.
+          python3 - "$RUNNER_TEMP"/build/out/site/pkg <<'PYTHON'
+          import json, pathlib, sys
+          pkg = pathlib.Path(sys.argv[1])
+          [manifest] = pkg.glob("__wasm_split_manifest*.json")
+          chunks = {name for names in json.loads(manifest.read_text()).values() for name in names}
+          missing = sorted(name for name in chunks if not (pkg / f"{name}.wasm").is_file())
+          print(f"{len(chunks)} files to preload, {len(missing)} missing")
+          sys.exit("\n".join(missing) if missing or not chunks else 0)
+          PYTHON
       - name: Publish the image
         if: github.ref == 'refs/heads/main'
         run: |
