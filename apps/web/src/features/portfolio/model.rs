@@ -134,7 +134,9 @@ mod from_dto {
 
     impl From<CaseStudyDto> for CaseStudyView {
         fn from(dto: CaseStudyDto) -> Self {
-            let blocks = shown_blocks(&dto.body, |name| dto.diagrams.get(name).cloned());
+            let blocks = shown_blocks(&dto.body, sk_document::ContentKind::Projects, |name| {
+                dto.diagrams.get(name).cloned()
+            });
             Self {
                 card: dto.summary.into(),
                 technologies: dto

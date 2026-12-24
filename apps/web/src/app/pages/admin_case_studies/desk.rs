@@ -1,5 +1,6 @@
 use leptos::prelude::*;
 use leptos::task::spawn_local;
+use sk_document::ContentKind;
 
 use super::visibility_pill;
 use crate::app::routes::{Detail, Page};
@@ -54,7 +55,7 @@ pub(super) fn CaseStudyDesk(
         drawings,
     } = case_study;
     leaf.set(title.clone());
-    let editing = Editing::new(&body, drawings);
+    let editing = Editing::new(ContentKind::Projects, &body, drawings);
     let status = RwSignal::new(Saving::Clean);
     // The count of edits last saved: any other count is a change.
     let saved_edits = RwSignal::new(editing.edits.get_untracked());

@@ -1,12 +1,13 @@
-use sk_document::{Block, Document};
+use sk_document::{Block, ContentKind, Document};
 
 use super::model::{BlockView, anchor};
 use crate::server::highlight::highlight;
 
-/// The blocks of `document`, ready to show. `drawing` gives the SVG of a
+/// The blocks of `document`, a content of `kind`, ready to show. `drawing` gives the SVG of a
 /// drawing by its name; a figure whose drawing is missing is left out.
 pub(crate) fn shown_blocks(
     document: &Document,
+    kind: ContentKind,
     drawing: impl Fn(&str) -> Option<String>,
 ) -> Vec<BlockView> {
     document
@@ -49,7 +50,7 @@ pub(crate) fn shown_blocks(
                     width,
                     height,
                 } => BlockView::Image {
-                    src: image.path(),
+                    src: image.path(kind),
                     alt: alt.clone(),
                     caption: caption.clone(),
                     width: *width,

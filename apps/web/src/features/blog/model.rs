@@ -118,7 +118,7 @@ mod from_dto {
                 title: dto.title,
                 summary: dto.summary,
                 // Articles show no drawings yet.
-                blocks: shown_blocks(&dto.body, |_| None),
+                blocks: shown_blocks(&dto.body, sk_document::ContentKind::Articles, |_| None),
                 published: dto.published.map(Into::into),
                 revised: dto.revised.map(Into::into),
                 topics: dto.topics.into_iter().map(TopicView::from).collect(),

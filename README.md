@@ -144,7 +144,7 @@ Mise en place, une seule fois :
    git clone --depth 1 https://github.com/socgnachilderic/sk-website.git
    cd sk-website/sk-deploy
    make init     # crée .env et tire les mots de passe au hasard
-   nano .env     # domaine, hébergeur, stockage S3 des sauvegardes, e-mails
+   nano .env     # domaine, hébergeur, serveur S3, e-mails
    make doctor   # vérifie ce qui manque
    make start    # télécharge l'image, applique les migrations, démarre
    ```
@@ -167,8 +167,11 @@ précédente (`ghcr.io/socgnachilderic/sk-website:sha-0123456789ab`), puis
 image ne s'en accommode pas, `make restore FILE=<nom>.dump` remet la sauvegarde
 prise juste avant la mise à jour.
 
-Sauvegardes : chaque nuit à 2 h 30 UTC et avant chaque mise à jour, un export de la base part sur le
-stockage S3, qui garde 30 jours d'historique, avec les images qui n'y sont pas
-encore (nommées d'après leur contenu, elles ne changent jamais).
+Images et sauvegardes vont dans un seul bucket S3 (`S3_BUCKET`, par exemple sur
+une instance RustFS déjà en place). Il doit rester privé : il contient les
+exports de la base, sous `backups/`. Un export part chaque nuit à 2 h 30 UTC et
+avant chaque mise à jour, et reste 30 jours. Pour survivre à la perte de ce
+serveur S3, les variables `BACKUP_S3_…` et `BACKUP_AWS_…` en désignent un
+autre, qui reçoit aussi une copie des images.
 `make backup` en envoie une tout de suite, `make backups` les liste,
 `make restore` remet la dernière (`make restore FILE=<nom>.dump` une autre).

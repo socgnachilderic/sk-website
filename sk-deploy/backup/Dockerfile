@@ -1,7 +1,7 @@
 # pg_dump and pg_restore of the same major version as the database, and
-# rclone to reach the off-site storage.
+# rclone to reach the S3 server.
 FROM postgres:14-alpine
-# rclone reads the remote from RCLONE_CONFIG_OFFSITE_* variables; an empty
+# rclone reads the remote from RCLONE_CONFIG_BACKUPS_* variables; an empty
 # config file keeps it from warning about a missing one.
 RUN apk add --no-cache rclone && touch /etc/rclone.conf
 ENV RCLONE_CONFIG=/etc/rclone.conf

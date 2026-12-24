@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Replaces the database with a backup kept off site, `restore.sh [name.dump]`,
-# the latest by default, and brings its images back. The site is stopped
+# Replaces the database with a backup kept on the S3 server,
+# `restore.sh [name.dump]`, the latest by default. The site is stopped
 # meanwhile, and stays stopped when the restoration fails.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
