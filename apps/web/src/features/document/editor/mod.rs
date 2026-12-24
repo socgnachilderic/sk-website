@@ -93,7 +93,7 @@ fn ImagePicker() -> impl IntoView {
         let at = editing.picking.get_untracked();
         editing.sending.set(Sending::Busy);
         leptos::task::spawn_local(async move {
-            match upload::send(&input).await {
+            match upload::send(&input, editing.kind).await {
                 Ok(Some(uploaded)) => {
                     editing.sending.set(Sending::Idle);
                     editing.put_picture(

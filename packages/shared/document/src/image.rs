@@ -1,4 +1,4 @@
-//! The name of an image a document shows.
+//! The name of an image a document shows, and the content it belongs to.
 
 use std::fmt;
 use std::str::FromStr;
@@ -17,6 +17,42 @@ pub struct ImageName(String);
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[error("`{0}` does not name an image")]
 pub struct InvalidImageName(pub String);
+
+/// The kind of content an image belongs to. Images are kept and served in a
+/// folder per kind, so that whoever opens the store knows what they are for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ContentKind {
+    Articles,
+    Projects,
+}
+
+/// A folder that is no kind of content's.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("`{0}` is no kind of content")]
+pub struct UnknownContentKind(pub String);
+
+impl ContentKind {
+    pub const ALL: [Self; 2] = [Self::Articles, Self::Projects];
+
+    /// The name of its folder.
+    pub fn folder(self) -> &'static str {
+        match self {
+            Self::Articles => "articles",
+            Self::Projects => "projects",
+        }
+    }
+}
+
+impl FromStr for ContentKind {
+    type Err = UnknownContentKind;
+
+    fn from_str(folder: &str) -> Result<Self, Self::Err> {
+        Self::ALL
+            .into_iter()
+            .find(|kind| kind.folder() == folder)
+            .ok_or_else(|| UnknownContentKind(folder.to_owned()))
+    }
+}
 
 /// What an image is kept as: JPEG for a photo, PNG for a screenshot, a
 /// flat drawing or anything with transparency.
@@ -75,9 +111,9 @@ impl ImageName {
         self.format().content_type()
     }
 
-    /// The address it is served at on the site.
-    pub fn path(&self) -> String {
-        format!("/media/{}", self.0)
+    /// The address it is served at on the site, for a content of `kind`.
+    pub fn path(&self, kind: ContentKind) -> String {
+        format!("/media/{}/{}", kind.folder(), self.0)
     }
 }
 
@@ -130,11 +166,23 @@ mod tests {
     const HASH: &str = "0123456789abcdef0123456789abcdef";
 
     #[test]
+    fn a_kind_of_content_reads_from_its_folder() {
+        for kind in ContentKind::ALL {
+            assert_eq!(kind.folder().parse(), Ok(kind));
+        }
+
+        assert!("backups".parse::<ContentKind>().is_err());
+    }
+
+    #[test]
     fn a_name_is_a_hash_and_a_format() {
         let name = ImageName::new(HASH, ImageFormat::Png).expect("a valid hash");
         assert_eq!(name.as_str(), format!("{HASH}.png"));
         assert_eq!(name.content_type(), "image/png");
-        assert_eq!(name.path(), format!("/media/{HASH}.png"));
+        assert_eq!(
+            name.path(ContentKind::Articles),
+            format!("/media/articles/{HASH}.png")
+        );
         assert_eq!(name.as_str().parse(), Ok(name));
         let photo = ImageName::new(HASH, ImageFormat::Jpeg).expect("a valid hash");
         assert_eq!(photo.content_type(), "image/jpeg");

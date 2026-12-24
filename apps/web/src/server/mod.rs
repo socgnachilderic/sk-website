@@ -88,13 +88,15 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
             get(move |id, headers| pdf::download(pdf_state.clone(), id, headers)),
         )
         .route(
-            "/media/{name}",
-            get(move |name| media::serve(image_state.clone(), name)),
+            "/media/{kind}/{name}",
+            get(move |image| media::serve(image_state.clone(), image)),
         )
         .route(
-            UPLOAD_PATH,
-            post(move |headers, body| media::upload(upload_state.clone(), headers, body))
-                .layer(DefaultBodyLimit::max(media::UPLOAD_LIMIT)),
+            &format!("{UPLOAD_PATH}/{{kind}}"),
+            post(move |kind, headers, body| {
+                media::upload(upload_state.clone(), kind, headers, body)
+            })
+            .layer(DefaultBodyLimit::max(media::UPLOAD_LIMIT)),
         )
         .route(
             "/auth/link/{secret}",

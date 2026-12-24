@@ -85,7 +85,7 @@ mod tests {
             Some(FOREVER)
         );
         assert_eq!(
-            plain.for_path("/media/0123456789abcdef0123456789abcdef.jpg"),
+            plain.for_path("/media/articles/0123456789abcdef0123456789abcdef.jpg"),
             Some(FOREVER)
         );
     }

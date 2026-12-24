@@ -1,5 +1,5 @@
-//! The documents' images: `/admin/media/images` keeps the one the owner
-//! sends from the editor, `/media/{name}` hands them to the pages. Both go
+//! The documents' images: `/admin/media/images/{kind}` keeps the one the owner
+//! sends from the editor, `/media/{kind}/{name}` hands them to the pages. Both go
 //! to the media store (RustFS), set by the variables of `S3Settings`; without
 //! it the site runs, and says images are unavailable.
 
@@ -11,7 +11,7 @@ use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use identity_application::queries::Authenticate;
-use sk_document::ImageName;
+use sk_document::{ContentKind, ImageName};
 use sk_kernel::{CommandHandler, QueryHandler};
 use sk_media::s3::{S3Settings, S3Store};
 use sk_media::{
@@ -75,9 +75,19 @@ pub async fn media_from_env() -> Result<Option<S3Store>, InvalidMedia> {
     Ok(Some(store))
 }
 
-/// `POST /admin/media/images`: the image the owner sends, kept; answers the
+/// `POST /admin/media/images/{kind}`: the image the owner sends for a content
+/// of that kind, kept; answers the
 /// name, width and height the editor's block needs, as JSON.
-pub(super) async fn upload(state: AppState, headers: HeaderMap, body: Bytes) -> Response {
+pub(super) async fn upload(
+    state: AppState,
+    Path(kind): Path<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    let Ok(kind) = kind.parse::<ContentKind>() else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+
     let sent_type = headers
         .get(CONTENT_TYPE)
         .and_then(|value| value.to_str().ok())
@@ -109,6 +119,7 @@ pub(super) async fn upload(state: AppState, headers: HeaderMap, body: Bytes) -> 
         .add
         .handle(AddImage {
             actor,
+            kind,
             bytes: body.to_vec(),
         })
         .await;
@@ -148,10 +159,10 @@ fn refusal(error: &MediaError) -> StatusCode {
     }
 }
 
-/// `GET /media/{name}`: an image, for anyone who has its name. Names come
+/// `GET /media/{kind}/{name}`: an image, for anyone who has its name. Names come
 /// from the documents' blocks; anything else answers 404.
-pub(super) async fn serve(state: AppState, Path(name): Path<String>) -> Response {
-    let Ok(name) = name.parse::<ImageName>() else {
+pub(super) async fn serve(state: AppState, Path((kind, name)): Path<(String, String)>) -> Response {
+    let (Ok(kind), Ok(name)) = (kind.parse::<ContentKind>(), name.parse::<ImageName>()) else {
         return StatusCode::NOT_FOUND.into_response();
     };
 
@@ -159,7 +170,7 @@ pub(super) async fn serve(state: AppState, Path(name): Path<String>) -> Response
         return StatusCode::NOT_FOUND.into_response();
     };
 
-    match media.read.handle(ReadImage { name }).await {
+    match media.read.handle(ReadImage { kind, name }).await {
         Ok(Some(image)) => (
             [
                 (CONTENT_TYPE, image.content_type),

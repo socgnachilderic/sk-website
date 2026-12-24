@@ -278,7 +278,7 @@ fn ImageBlock(id: u32, picture: Picture) -> impl IntoView {
             }
             on:focus=move |_| editing.current.set(Some(id))
         >
-            <img src=image.path() alt=move || shown_alt.get() width=width height=height />
+            <img src=image.path(editing.kind) alt=move || shown_alt.get() width=width height=height />
             <input
                 class="editor-caption"
                 aria-label=move || t_string!(i18n, editor.image_caption)
