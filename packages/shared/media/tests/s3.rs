@@ -1,5 +1,5 @@
 //! The S3 store against a real server: `make media`, then
-//! `MEDIA_S3_ENDPOINT=… cargo test -p sk_media --features s3 -- --ignored`.
+//! `S3_ENDPOINT_URL=… cargo test -p sk_media --features s3 -- --ignored`.
 
 #![cfg(feature = "s3")]
 
@@ -8,13 +8,13 @@ use sk_media::s3::{S3Settings, S3Store};
 
 fn store() -> S3Store {
     let settings = S3Settings::from_env()
-        .expect("the MEDIA_S3_* variables are complete")
-        .expect("MEDIA_S3_ENDPOINT names the test server");
+        .expect("the S3 variables are complete")
+        .expect("S3_ENDPOINT_URL names the test server");
     S3Store::new(settings).expect("valid settings")
 }
 
 #[tokio::test]
-#[ignore = "needs an S3 server (make media) and the MEDIA_S3_* variables"]
+#[ignore = "needs an S3 server (make media) and the S3 variables"]
 async fn an_object_kept_reads_back() {
     let store = store();
     store.ensure_bucket().await.expect("the bucket exists");

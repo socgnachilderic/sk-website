@@ -1,14 +1,14 @@
 //! Images sent from the editor, through `upload.js`: the owner picks a file,
-//! the server makes it fit for the page and keeps it (`/admin/media/images`),
+//! the server makes it fit for the page and keeps it (`/admin/media/images/{kind}`),
 //! and answers the image a block shows. The server build has no files to
 //! send.
 
 use serde::Deserialize;
-use sk_document::ImageName;
+use sk_document::{ContentKind, ImageName};
 
 use crate::i18n::{Locale, td_string};
 
-/// Where the editor sends an image.
+/// Where the editor sends an image, followed by the kind of content.
 #[cfg_attr(
     not(any(feature = "hydrate", feature = "ssr")),
     allow(dead_code, reason = "read by the browser and the server builds")
@@ -72,7 +72,7 @@ mod imp {
     use leptos::wasm_bindgen::prelude::*;
     use leptos::web_sys::HtmlInputElement;
 
-    use super::{UPLOAD_PATH, UploadFailure, Uploaded};
+    use super::{ContentKind, UPLOAD_PATH, UploadFailure, Uploaded};
 
     #[wasm_bindgen(module = "/src/features/document/editor/upload.js")]
     extern "C" {
@@ -91,8 +91,11 @@ mod imp {
     /// when no file was chosen.
     pub(in crate::features::document::editor) async fn send(
         input: &HtmlInputElement,
+        kind: ContentKind,
     ) -> Result<Option<Uploaded>, UploadFailure> {
-        match send_image(input, UPLOAD_PATH).await {
+        let address = format!("{UPLOAD_PATH}/{}", kind.folder());
+
+        match send_image(input, &address).await {
             Ok(answer) => match answer.as_string() {
                 None => Ok(None),
                 Some(json) => serde_json::from_str(&json)
@@ -116,12 +119,13 @@ mod imp {
 
     use leptos::web_sys::HtmlInputElement;
 
-    use super::{UploadFailure, Uploaded};
+    use super::{ContentKind, UploadFailure, Uploaded};
 
     pub(in crate::features::document::editor) fn pick(_input: &HtmlInputElement) {}
 
     pub(in crate::features::document::editor) async fn send(
         _input: &HtmlInputElement,
+        _kind: ContentKind,
     ) -> Result<Option<Uploaded>, UploadFailure> {
         Ok(None)
     }

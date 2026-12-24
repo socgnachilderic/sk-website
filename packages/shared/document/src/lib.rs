@@ -15,4 +15,4 @@ pub mod markdown;
 
 pub use document::{Block, Document, Inline};
 pub use error::DocumentError;
-pub use image::{ImageFormat, ImageName, InvalidImageName};
+pub use image::{ContentKind, ImageFormat, ImageName, InvalidImageName, UnknownContentKind};

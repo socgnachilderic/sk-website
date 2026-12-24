@@ -73,6 +73,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: ./sk-deploy/tests/bundle.sh
+      - run: ./sk-deploy/tests/backup.sh
 
   delivery:
     name: Deliver

@@ -31,6 +31,7 @@ impl CachePolicy {
             Some(A_MONTH)
         } else if path.starts_with("/og/")
             || path.starts_with("/favicon")
+            || path.starts_with("/logo")
             || path.starts_with("/apple-touch-icon")
         {
             Some(A_DAY)
@@ -85,7 +86,7 @@ mod tests {
             Some(FOREVER)
         );
         assert_eq!(
-            plain.for_path("/media/0123456789abcdef0123456789abcdef.jpg"),
+            plain.for_path("/media/articles/sunset-0123456789ab.jpg"),
             Some(FOREVER)
         );
     }

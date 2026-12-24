@@ -2,6 +2,8 @@ use leptos::prelude::*;
 
 /// The « skc » monogram: a monoline drawing whose vermilion marble sits on the
 /// joint of the k. Strokes follow the text colour, the marble the accent.
+/// `public/logo.svg` and `logo-dark.svg` (and their PNGs) are the same drawing
+/// for other sites, in the colours of each theme: change them together.
 #[component]
 pub(crate) fn Logo() -> impl IntoView {
     view! {
@@ -20,5 +22,27 @@ pub(crate) fn Logo() -> impl IntoView {
             </g>
             <circle cx="58" cy="60" r="8" fill="var(--accent)" />
         </svg>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_logo_files_hold_the_same_drawing() {
+        let drawing = include_str!("logo.rs");
+        let files = [
+            include_str!("../../../../public/logo.svg"),
+            include_str!("../../../../public/logo-dark.svg"),
+        ];
+
+        for file in files {
+            let strokes: Vec<_> = file
+                .split("<path d=\"")
+                .skip(1)
+                .filter_map(|rest| rest.split('"').next())
+                .collect();
+            assert_eq!(strokes.len(), 4);
+            assert!(strokes.iter().all(|stroke| drawing.contains(stroke)));
+        }
     }
 }

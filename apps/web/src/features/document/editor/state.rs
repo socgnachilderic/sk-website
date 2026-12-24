@@ -2,7 +2,7 @@
 //! where the caret goes next, the menu and the link being written.
 
 use leptos::prelude::*;
-use sk_document::{Document, DocumentError, Inline};
+use sk_document::{ContentKind, Document, DocumentError, Inline};
 use sk_kernel::Visibility;
 
 use super::history::{History, Snapshot};
@@ -70,6 +70,8 @@ pub(crate) struct Linking {
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Editing {
+    /// What the document is: where its images go.
+    pub(crate) kind: ContentKind,
     pub(crate) blocks: RwSignal<Vec<EditBlock>>,
     ids: StoredValue<Ids>,
     pub(crate) caret: RwSignal<Option<Caret>>,
@@ -100,10 +102,15 @@ pub(crate) enum Sending {
 }
 
 impl Editing {
-    pub(crate) fn new(document: &Document, drawings: Vec<(String, String)>) -> Self {
+    pub(crate) fn new(
+        kind: ContentKind,
+        document: &Document,
+        drawings: Vec<(String, String)>,
+    ) -> Self {
         let mut ids = Ids::default();
         let blocks = blocks_of(document, &mut ids);
         Self {
+            kind,
             blocks: RwSignal::new(blocks),
             ids: StoredValue::new(ids),
             caret: RwSignal::new(None),

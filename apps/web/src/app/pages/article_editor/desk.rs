@@ -1,4 +1,5 @@
 use leptos::prelude::*;
+use sk_document::ContentKind;
 
 use super::autosave::{Version, autosave};
 use super::filing::Filing;
@@ -140,7 +141,7 @@ pub(super) fn ArticleDesk(
     let i18n = use_i18n();
     let language = language.unwrap_or(article.versions[0].language);
     let (opened, saved) = version_of(&article, language);
-    let editing = Editing::new(&opened.body, Vec::new());
+    let editing = Editing::new(ContentKind::Articles, &opened.body, Vec::new());
     let version = Version::new(
         article.id.clone(),
         language,

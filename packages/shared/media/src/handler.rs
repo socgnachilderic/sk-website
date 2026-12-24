@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use sk_document::ImageName;
+use sk_document::{ContentKind, ImageName};
 use sk_kernel::{AccessDenied, Actor, CommandHandler, Grant, QueryHandler};
 
 use crate::{ImageError, ObjectStore, StorageError, WebImage, key};
@@ -11,6 +11,10 @@ use crate::{ImageError, ObjectStore, StorageError, WebImage, key};
 #[derive(Debug, Clone)]
 pub struct AddImage {
     pub actor: Actor,
+    /// What the document is.
+    pub kind: ContentKind,
+    /// What the file is called on the owner's machine.
+    pub file_name: String,
     /// The file, as sent.
     pub bytes: Vec<u8>,
 }
@@ -26,6 +30,7 @@ pub struct AddedImage {
 /// An image read back, for a page.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReadImage {
+    pub kind: ContentKind,
     pub name: ImageName,
 }
 
@@ -77,9 +82,13 @@ impl<S: ObjectStore> CommandHandler<AddImage> for AddImageHandler<S> {
 
     async fn handle(&self, command: AddImage) -> Result<AddedImage, MediaError> {
         command.actor.require(Grant::Owner)?;
-        let image = prepared(command.bytes).await?;
+        let image = prepared(command.file_name, command.bytes).await?;
         self.store
-            .put(&key(&image.name), image.bytes, image.name.content_type())
+            .put(
+                &key(command.kind, &image.name),
+                image.bytes,
+                image.name.content_type(),
+            )
             .await?;
         Ok(AddedImage {
             name: image.name,
@@ -96,7 +105,7 @@ impl<S: ObjectStore> QueryHandler<ReadImage> for ReadImageHandler<S> {
     /// Anyone may read an image: its name, a hash, is known only from the
     /// documents that show it.
     async fn handle(&self, query: ReadImage) -> Result<Option<StoredImage>, MediaError> {
-        let bytes = self.store.get(&key(&query.name)).await?;
+        let bytes = self.store.get(&key(query.kind, &query.name)).await?;
         Ok(bytes.map(|bytes| StoredImage {
             bytes,
             content_type: query.name.content_type(),
@@ -106,8 +115,8 @@ impl<S: ObjectStore> QueryHandler<ReadImage> for ReadImageHandler<S> {
 
 /// Decoding and encoding take a while: on a thread of their own, never on
 /// one serving requests.
-async fn prepared(bytes: Vec<u8>) -> Result<WebImage, ImageError> {
-    match tokio::task::spawn_blocking(move || WebImage::prepare(&bytes)).await {
+async fn prepared(file_name: String, bytes: Vec<u8>) -> Result<WebImage, ImageError> {
+    match tokio::task::spawn_blocking(move || WebImage::prepare(&file_name, &bytes)).await {
         Ok(prepared) => prepared,
         Err(error) => std::panic::resume_unwind(error.into_panic()),
     }
@@ -144,13 +153,23 @@ mod tests {
         let added = AddImageHandler::new(store.clone())
             .handle(AddImage {
                 actor: owner(),
+                kind: ContentKind::Articles,
+                file_name: "Sunset.png".to_owned(),
                 bytes: photo(),
             })
             .await
             .expect("the owner adds an image");
         assert_eq!((added.width, added.height), (12, 9));
+        let elsewhere = ReadImageHandler::new(store.clone())
+            .handle(ReadImage {
+                kind: ContentKind::Projects,
+                name: added.name.clone(),
+            })
+            .await;
+        assert_eq!(elsewhere, Ok(None), "each kind has its folder");
         let stored = ReadImageHandler::new(store)
             .handle(ReadImage {
+                kind: ContentKind::Articles,
                 name: added.name.clone(),
             })
             .await
@@ -171,6 +190,8 @@ mod tests {
         let refused = AddImageHandler::new(store.clone())
             .handle(AddImage {
                 actor: Actor::Visitor,
+                kind: ContentKind::Articles,
+                file_name: "Sunset.png".to_owned(),
                 bytes: photo(),
             })
             .await;
@@ -181,9 +202,15 @@ mod tests {
     #[tokio::test]
     async fn a_missing_image_reads_as_none() {
         let handler = ReadImageHandler::new(Arc::new(MemoryStore::default()));
-        let name = "0123456789abcdef0123456789abcdef.jpg"
-            .parse()
-            .expect("a valid name");
-        assert_eq!(handler.handle(ReadImage { name }).await, Ok(None),);
+        let name = "sunset-0123456789ab.jpg".parse().expect("a valid name");
+        assert_eq!(
+            handler
+                .handle(ReadImage {
+                    kind: ContentKind::Projects,
+                    name
+                })
+                .await,
+            Ok(None)
+        );
     }
 }

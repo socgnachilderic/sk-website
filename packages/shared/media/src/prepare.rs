@@ -9,6 +9,7 @@ use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, Limits};
 
 use sha2::{Digest, Sha256};
 use sk_document::{ImageFormat as Format, ImageName};
+use sk_kernel::Slug;
 
 /// An image ready to keep and serve.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -57,7 +58,8 @@ impl WebImage {
     /// camera says, scales it down to [`Self::KEPT_WIDTH`] ×
     /// [`Self::KEPT_HEIGHT`] at most and encodes it again: PNG for a
     /// picture with transparency, else the lighter of JPEG and PNG. Nothing
-    /// of the file but its pixels survives: no place, no date, no camera.
+    /// of the file but its pixels and what it was called (`file_name`)
+    /// survives: no place, no date, no camera.
     ///
     /// Decoding is heavy work: call it from a blocking thread.
     ///
@@ -65,7 +67,7 @@ impl WebImage {
     ///
     /// [`ImageError`] for a file too heavy or too large, of another format,
     /// or damaged.
-    pub fn prepare(bytes: &[u8]) -> Result<Self, ImageError> {
+    pub fn prepare(file_name: &str, bytes: &[u8]) -> Result<Self, ImageError> {
         if bytes.len() > Self::MAX_BYTES {
             return Err(ImageError::TooHeavy);
         }
@@ -78,7 +80,7 @@ impl WebImage {
 
         let (format, bytes) = encode(&picture)?;
         Ok(Self {
-            name: name_of(&bytes, format),
+            name: name_of(file_name, &bytes, format),
             bytes,
             width: picture.width(),
             height: picture.height(),
@@ -86,8 +88,13 @@ impl WebImage {
     }
 }
 
-/// The name of `bytes`: two encodings of the same picture make one file.
-fn name_of(bytes: &[u8], format: Format) -> ImageName {
+/// The name of `bytes`, sent as `file_name`: the same picture sent twice under
+/// the same name makes one file.
+fn name_of(file_name: &str, bytes: &[u8], format: Format) -> ImageName {
+    let called = file_name
+        .rsplit_once('.')
+        .map_or(file_name, |(called, _)| called);
+    let slug = Slug::from_title(called).unwrap_or_else(|| "image".parse().expect("a valid slug"));
     let hash = Sha256::digest(bytes);
     let mut hex = String::with_capacity(ImageName::DIGITS);
 
@@ -96,7 +103,7 @@ fn name_of(bytes: &[u8], format: Format) -> ImageName {
         hex.push(char::from_digit(u32::from(byte & 0xf), 16).unwrap_or('0'));
     }
 
-    ImageName::new(&hex, format).expect("a hash in hexadecimal names an image")
+    ImageName::new(&slug, &hex, format).expect("a hash in hexadecimal names an image")
 }
 
 fn decode(bytes: &[u8]) -> Result<DynamicImage, ImageError> {
@@ -209,7 +216,8 @@ mod tests {
 
     #[test]
     fn a_photo_is_kept_as_jpeg_at_its_size() {
-        let image = WebImage::prepare(&encoded(&photo(64, 48))).expect("the photo is accepted");
+        let image = WebImage::prepare("photo.png", &encoded(&photo(64, 48)))
+            .expect("the photo is accepted");
         assert_eq!(image.name.content_type(), "image/jpeg");
         assert_eq!((image.width, image.height), (64, 48));
         assert_eq!(read(&image.bytes).width(), 64);
@@ -218,7 +226,8 @@ mod tests {
     #[test]
     fn a_flat_picture_is_kept_as_png_and_stays_sharp() {
         let flat = DynamicImage::ImageRgb8(RgbImage::from_pixel(40, 30, Rgb([200, 80, 20])));
-        let image = WebImage::prepare(&encoded(&flat)).expect("the picture is accepted");
+        let image =
+            WebImage::prepare("photo.png", &encoded(&flat)).expect("the picture is accepted");
         assert_eq!(image.name.content_type(), "image/png");
         assert_eq!(
             read(&image.bytes).to_rgb8().get_pixel(3, 3).0,
@@ -232,7 +241,8 @@ mod tests {
             let Rgb([r, g, b]) = *photo(64, 48).to_rgb8().get_pixel(x, y);
             Rgba([r, g, b, 255])
         }));
-        let image = WebImage::prepare(&encoded(&picture)).expect("the picture is accepted");
+        let image =
+            WebImage::prepare("photo.png", &encoded(&picture)).expect("the picture is accepted");
         assert_eq!(image.name.content_type(), "image/jpeg");
     }
 
@@ -240,7 +250,7 @@ mod tests {
     fn transparency_is_kept_as_png() {
         let mut picture = RgbaImage::from_pixel(8, 8, Rgba([1, 2, 3, 255]));
         picture.put_pixel(0, 0, Rgba([0, 0, 0, 0]));
-        let image = WebImage::prepare(&encoded(&DynamicImage::ImageRgba8(picture)))
+        let image = WebImage::prepare("photo.png", &encoded(&DynamicImage::ImageRgba8(picture)))
             .expect("the picture is accepted");
         assert_eq!(image.name.content_type(), "image/png");
         assert_eq!(read(&image.bytes).to_rgba8().get_pixel(0, 0).0[3], 0);
@@ -249,7 +259,8 @@ mod tests {
     #[test]
     fn a_large_picture_is_brought_down_keeping_its_shape() {
         let wide = DynamicImage::ImageRgb8(RgbImage::new(3_200, 1_000));
-        let image = WebImage::prepare(&encoded(&wide)).expect("the picture is accepted");
+        let image =
+            WebImage::prepare("photo.png", &encoded(&wide)).expect("the picture is accepted");
         assert_eq!((image.width, image.height), (1_600, 500));
         assert_eq!(read(&image.bytes).width(), 1_600);
     }
@@ -258,9 +269,27 @@ mod tests {
     fn the_same_picture_gets_the_same_name() {
         let bytes = encoded(&photo(10, 10));
         assert_eq!(
-            WebImage::prepare(&bytes).expect("accepted").name,
-            WebImage::prepare(&bytes).expect("accepted").name
+            WebImage::prepare("photo.png", &bytes)
+                .expect("accepted")
+                .name,
+            WebImage::prepare("photo.png", &bytes)
+                .expect("accepted")
+                .name
         );
+    }
+
+    #[test]
+    fn an_image_is_named_after_its_file() {
+        let bytes = encoded(&photo(10, 10));
+        let name = |file| {
+            let image = WebImage::prepare(file, &bytes).expect("accepted");
+            image.name.as_str().to_owned()
+        };
+        assert!(name("L'été à Douala.v2.JPG").starts_with("l-ete-a-douala-v2-"));
+        assert!(name("schéma").starts_with("schema-"));
+        assert!(name("../../etc.png").starts_with("etc-"));
+        assert!(name("图片.png").starts_with("image-"));
+        assert!(name("").starts_with("image-"));
     }
 
     #[test]
@@ -273,21 +302,24 @@ mod tests {
         encoder
             .write_image(&row, width, 1, image::ExtendedColorType::L8)
             .expect("a PNG is written");
-        assert_eq!(WebImage::prepare(&bytes), Err(ImageError::TooLarge));
+        assert_eq!(
+            WebImage::prepare("photo.png", &bytes),
+            Err(ImageError::TooLarge)
+        );
     }
 
     #[test]
     fn other_files_are_refused() {
         assert_eq!(
-            WebImage::prepare(b"<svg xmlns=\"http://www.w3.org/2000/svg\"/>"),
+            WebImage::prepare("photo.png", b"<svg xmlns=\"http://www.w3.org/2000/svg\"/>"),
             Err(ImageError::UnknownFormat)
         );
         assert!(matches!(
-            WebImage::prepare(b"\x89PNG\r\n\x1a\n broken"),
+            WebImage::prepare("photo.png", b"\x89PNG\r\n\x1a\n broken"),
             Err(ImageError::Unreadable(_))
         ));
         assert_eq!(
-            WebImage::prepare(&vec![0; WebImage::MAX_BYTES + 1]),
+            WebImage::prepare("photo.png", &vec![0; WebImage::MAX_BYTES + 1]),
             Err(ImageError::TooHeavy)
         );
     }

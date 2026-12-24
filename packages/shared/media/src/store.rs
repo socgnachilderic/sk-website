@@ -2,7 +2,7 @@
 
 use std::future::Future;
 
-use sk_document::ImageName;
+use sk_document::{ContentKind, ImageName};
 
 /// Storage for files by key, such as an S3 bucket.
 pub trait ObjectStore: Send + Sync {
@@ -23,7 +23,7 @@ pub trait ObjectStore: Send + Sync {
 #[error("storage failed: {0}")]
 pub struct StorageError(pub String);
 
-/// Where an image lies in the store.
-pub fn key(image: &ImageName) -> String {
-    format!("images/{image}")
+/// Where an image lies in the store: `media/content/articles/sunset-51c9aa3bb77d.jpg`.
+pub fn key(kind: ContentKind, image: &ImageName) -> String {
+    format!("media/content/{}/{image}", kind.folder())
 }

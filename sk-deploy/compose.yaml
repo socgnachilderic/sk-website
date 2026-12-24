@@ -1,5 +1,6 @@
-# Production on the server: the site, PostgreSQL, the media store (RustFS, the documents' images), migrations
-# before each start, and a daily off-site backup of the database and images.
+# Production on the server: the site, PostgreSQL, migrations before each start
+# and a daily backup. The documents' images and the backups go to an S3 server
+# that runs elsewhere (RustFS).
 # Caddy (automatic HTTPS) stands in front with the `https` profile; without
 # it, another proxy of the server reaches the site on SITE_PORT.
 # Settings come from .env, made by `make init` (see .env.example).
@@ -58,16 +59,15 @@ services:
       IDP_ORGANIZATION: ${IDP_ORGANIZATION:-}
       IDP_APPLICATION: ${IDP_APPLICATION:-}
       IDP_CALLBACK_URL: ${IDP_CALLBACK_URL:-}
-      # The documents' images, kept by the media store below.
-      MEDIA_S3_ENDPOINT: http://media:9000
-      MEDIA_S3_BUCKET: ${MEDIA_S3_BUCKET:-sk-media}
-      MEDIA_S3_ACCESS_KEY: ${MEDIA_S3_ACCESS_KEY:?}
-      MEDIA_S3_SECRET_KEY: ${MEDIA_S3_SECRET_KEY:?}
+      # The documents' images.
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:?}
+      S3_BUCKET: ${S3_BUCKET:?}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?}
     depends_on:
       migrate:
         condition: service_completed_successfully
-      media:
-        condition: service_started
 
   backup:
     build: ./backup
@@ -78,25 +78,25 @@ services:
       PGDATABASE: ${POSTGRES_DB}
       PGUSER: ${POSTGRES_USER}
       PGPASSWORD: ${POSTGRES_PASSWORD}
-      BACKUP_BUCKET: ${BACKUP_BUCKET:?}
       BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
-      RCLONE_CONFIG_OFFSITE_TYPE: s3
-      RCLONE_CONFIG_OFFSITE_PROVIDER: ${BACKUP_S3_PROVIDER:-Other}
-      RCLONE_CONFIG_OFFSITE_ENDPOINT: ${BACKUP_S3_ENDPOINT:?}
-      RCLONE_CONFIG_OFFSITE_REGION: ${BACKUP_S3_REGION:-}
-      RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID:?}
-      RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY:?}
-      # The images are copied off site too, from the media store.
-      BACKUP_MEDIA_BUCKET: ${MEDIA_S3_BUCKET:-sk-media}
-      RCLONE_CONFIG_MEDIA_TYPE: s3
-      RCLONE_CONFIG_MEDIA_PROVIDER: Other
-      RCLONE_CONFIG_MEDIA_ENDPOINT: http://media:9000
-      RCLONE_CONFIG_MEDIA_ACCESS_KEY_ID: ${MEDIA_S3_ACCESS_KEY:?}
-      RCLONE_CONFIG_MEDIA_SECRET_ACCESS_KEY: ${MEDIA_S3_SECRET_KEY:?}
+      # The site's own S3 server, unless another one is named.
+      BACKUP_BUCKET: ${BACKUP_S3_BUCKET:-${S3_BUCKET:?}}
+      RCLONE_CONFIG_BACKUPS_TYPE: s3
+      RCLONE_CONFIG_BACKUPS_PROVIDER: Other
+      RCLONE_CONFIG_BACKUPS_ENDPOINT: ${BACKUP_S3_ENDPOINT_URL:-${S3_ENDPOINT_URL:?}}
+      RCLONE_CONFIG_BACKUPS_REGION: ${BACKUP_AWS_REGION:-${AWS_REGION:-us-east-1}}
+      RCLONE_CONFIG_BACKUPS_ACCESS_KEY_ID: ${BACKUP_AWS_ACCESS_KEY_ID:-${AWS_ACCESS_KEY_ID:?}}
+      RCLONE_CONFIG_BACKUPS_SECRET_ACCESS_KEY: ${BACKUP_AWS_SECRET_ACCESS_KEY:-${AWS_SECRET_ACCESS_KEY:?}}
+      # Where the images are, to copy them to that other server.
+      BACKUP_IMAGES_BUCKET: ${S3_BUCKET:?}
+      RCLONE_CONFIG_IMAGES_TYPE: s3
+      RCLONE_CONFIG_IMAGES_PROVIDER: Other
+      RCLONE_CONFIG_IMAGES_ENDPOINT: ${S3_ENDPOINT_URL:?}
+      RCLONE_CONFIG_IMAGES_REGION: ${AWS_REGION:-us-east-1}
+      RCLONE_CONFIG_IMAGES_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?}
+      RCLONE_CONFIG_IMAGES_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?}
     depends_on:
       postgres:
-        condition: service_healthy
-      media:
         condition: service_healthy
 
   migrate:
@@ -125,27 +125,7 @@ services:
       timeout: 5s
       retries: 12
 
-  # S3 storage for the images, reached by the site only (no port opened);
-  # the site creates its bucket.
-  media:
-    image: rustfs/rustfs:1.0.3
-    logging: *logging
-    restart: unless-stopped
-    security_opt:
-      - "no-new-privileges:true"
-    environment:
-      RUSTFS_ACCESS_KEY: ${MEDIA_S3_ACCESS_KEY:?}
-      RUSTFS_SECRET_KEY: ${MEDIA_S3_SECRET_KEY:?}
-    volumes:
-      - media_data:/data
-    healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9000/health"]
-      interval: 5s
-      timeout: 5s
-      retries: 12
-
 volumes:
   caddy_data:
   caddy_config:
   postgres_data:
-  media_data:

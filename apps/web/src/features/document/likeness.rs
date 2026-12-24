@@ -3,6 +3,7 @@
 //! around the same text.
 
 use leptos::prelude::*;
+use sk_document::ContentKind;
 use sk_document::markdown::to_document;
 
 use super::editor::model::{Content, Ids, blocks_of, elements, inline_html};
@@ -28,7 +29,7 @@ A paragraph with **bold**, *italic*, `code` and [a link](/en/method).
 /// and the titles' anchors.
 fn published(source: &str) -> String {
     let document = to_document(source).expect("a document");
-    let blocks = shown_blocks(&document, |_| None);
+    let blocks = shown_blocks(&document, ContentKind::Articles, |_| None);
     let html = Owner::new().with(|| view! { <DocumentBlocks blocks /> }.to_html());
     let mut kept = String::new();
     let mut rest = html.as_str();

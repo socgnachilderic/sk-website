@@ -90,7 +90,7 @@ apps/
     public/                   polices, images et fichiers statiques ; `character/` est produit par la construction
   cli/                        sk-cli : migrations, seed, import des citations et des villes, lien de passkey ; geonames/fetch.sh télécharge les villes
 content-example/              exemple du fichier de citations ; le vrai, `content/`, reste hors du dépôt
-sk-deploy/                    production : Compose, Caddy, scripts, sauvegardes hors site
+sk-deploy/                    production : Compose, Caddy, scripts, sauvegardes
 .github/workflows/            intégration et livraison continues
 docs/
 ```
@@ -216,16 +216,21 @@ docs/
   une étude de cas s'ouvre et se modifie sans perte. Il enregistre seul ;
   publier copie le brouillon pour les lecteurs.
 - **Images dans un stockage objet (RustFS).** Une image choisie dans
-  l'éditeur part aussitôt au serveur (`/admin/media/images`, propriétaire
+  l'éditeur part aussitôt au serveur (`/admin/media/images/{type}`, propriétaire
   seul), qui la redresse selon l'appareil photo, la ramène à 1600 pixels de
   large au plus et l'encode à nouveau (`packages/shared/media`, crate
   `sk_media`) : JPEG pour une photo, PNG pour une capture ou ce qui a de la
   transparence, le plus léger des deux. Rien du fichier d'origine ne survit
-  que ses pixels : ni lieu, ni date, ni appareil. Elle est rangée sous
-  l'empreinte de son contenu dans un bucket S3 (RustFS, comme GIPES et Maduka),
+  que ses pixels et son nom : ni lieu, ni date, ni appareil. Elle est rangée
+  sous ce nom en slug, suivi du début de l'empreinte de son contenu
+  (`architecture-hexagonale-51c9aa3bb77d.jpg`), dans un bucket S3 (RustFS, comme GIPES et Maduka),
+  dans le dossier de son type de contenu (`media/content/articles`,
+  `media/content/projects` ; un nouveau type est une variante de
+  `ContentKind`), pour s'y retrouver dans la console de RustFS,
   et le document ne garde que ce nom, sa taille et ses mots (description pour
-  qui ne la voit pas, légende). `/media/{nom}` la sert à tous, en cache
-  immuable : un nom ne désigne jamais d'autres octets. Les requêtes S3 sont
+  qui ne la voit pas, légende). `/media/{type}/{nom}` la sert à tous, en cache
+  immuable : un nom ne désigne jamais d'autres octets, et
+  celui d'une image de brouillon ne se devine pas. Les requêtes S3 sont
   signées par `rusty-s3` et envoyées par `reqwest`, sans SDK.
 - **Le texte d'une étude de cas se reprend dans l'éditeur.** Une étude de cas
   importée s'ouvre dans le même éditeur par blocs que les articles
@@ -387,9 +392,10 @@ docs/
   JavaScript.
 - **Déploiement.** Une image Docker contient le serveur, le bundle et `sk-cli`.
   Sur le VPS, Docker Compose assemble Caddy (HTTPS automatique), le site,
-  PostgreSQL, RustFS (les images), les migrations avant chaque démarrage et une
-  sauvegarde quotidienne de la base et des images envoyée sur un stockage
-  compatible S3. Chaque push sur `main` passe les
+  PostgreSQL, les migrations avant chaque démarrage et une sauvegarde
+  quotidienne de la base. Les images et les sauvegardes vont dans un bucket
+  d'une instance RustFS partagée, hors de cet assemblage ; un autre serveur S3
+  peut recevoir les sauvegardes, avec une copie des images. Chaque push sur `main` passe les
   vérifications puis publie l'image, sous `latest` et sous son commit : un
   seul serveur, donc ni tag Git ni version. Une sauvegarde part avant chaque
   migration, qu'une ancienne image ne saurait défaire. Le pipeline compile sur la machine
