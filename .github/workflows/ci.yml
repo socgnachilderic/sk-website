@@ -1,13 +1,12 @@
-# Every push to `main` is checked, then delivered: there is one production and
-# no version to tag, so `main` is what runs.
+# Continuous integration: checks every pull request, and publishes nothing.
+# `cd.yml` runs the same checks on `main` before it delivers.
 name: CI
 
 on:
-  push:
-    branches: [main]
+  pull_request:
     # Nothing built or tested reads these.
     paths-ignore: ["docs/**", "README.md", "DESIGN.md", "LICENSE"]
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -31,7 +30,10 @@ jobs:
       # Installs the toolchain, clippy, rustfmt and the wasm32 target of
       # rust-toolchain.toml.
       - run: rustup show active-toolchain || rustup toolchain install
+      # Pull requests read the caches of `main`: their own would push those out.
       - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo fmt --all --check
       - run: python3 -m unittest discover tools/spacing
       - run: python3 tools/spacing/spacing.py --check
@@ -61,6 +63,8 @@ jobs:
       - uses: actions/checkout@v6
       - run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo test --workspace
       - run: cargo test -p sk-web --features ssr
       - name: PostgreSQL integration tests
@@ -74,12 +78,3 @@ jobs:
       - uses: actions/checkout@v6
       - run: ./sk-deploy/tests/bundle.sh
       - run: ./sk-deploy/tests/backup.sh
-
-  delivery:
-    name: Deliver
-    needs: [quality, tests, bundle]
-    permissions:
-      contents: read
-      packages: write
-    uses: ./.github/workflows/delivery.yml
-    secrets: inherit

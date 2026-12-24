@@ -118,15 +118,19 @@ pull request et à chaque push sur `main`.
 ## Déployer
 
 Il n'y a qu'un serveur, la production, et pas de numéro de version : ce qui est
-sur `main` est ce qui tourne. Chaque push sur `main` lance trois étapes :
+sur `main` est ce qui tourne. Deux pipelines :
 
-- **intégration** (`.github/workflows/ci.yml`) : lints, tests, tests
-  PostgreSQL, contrôle du dossier `sk-deploy` ;
-- **livraison** (`.github/workflows/delivery.yml`), si tout est vert : l'image
-  `ghcr.io/socgnachilderic/sk-website` est publiée sous `latest` et sous son
-  commit (`sha-0123456789ab`). Seules les trois images précédentes restent,
-  pour revenir en arrière.
+- `.github/workflows/ci.yml` contrôle chaque **pull request** et ne publie rien ;
+- `.github/workflows/cd.yml` part à chaque **fusion sur `main`**.
 
+Le second enchaîne trois étapes ; un échec arrête les suivantes :
+
+- **intégration** : les contrôles de `ci.yml` (lints, tests, tests PostgreSQL,
+  dossier `sk-deploy`), refaits sur `main`, qui a pu avancer depuis la pull
+  request ;
+- **livraison** : l'image `ghcr.io/socgnachilderic/sk-website` est publiée sous
+  `latest` et sous son commit (`sha-0123456789ab`). Seules les trois images
+  précédentes restent, pour revenir en arrière ;
 - **déploiement**, si les secrets GitHub ci-dessous existent : GitHub demande à
   Dokploy de déployer l'image, puis attend que le site la serve.
 
@@ -149,6 +153,9 @@ Secrets GitHub : `DOKPLOY_WEBHOOK_URL` (l'adresse affichée dans l'onglet
 Deployments, en HTTPS ; elle ne sait que redéployer ce service) et
 `PRODUCTION_URL` (l'adresse du site). Sans le premier, l'image est publiée mais
 pas déployée.
+
+Pour essayer la construction de l'image sans la publier, par exemple avant de
+changer de version de Rust : `gh workflow run CD --ref <branche>`.
 
 Sans Dokploy, une commande sur le serveur met le site à jour : `make start`
 (précédée de `git pull` si `sk-deploy` a changé). Dans les deux cas, une
