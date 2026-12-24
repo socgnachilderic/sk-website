@@ -151,7 +151,8 @@ leptos_router = "0.8"
 serde_json = "1.0.149"
 serde_norway = "0.9.42"
 tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
-tower-http = { version = "0.6.11", features = ["compression-br", "compression-gzip", "request-id"] }
+tower = { version = "0.5.3", features = ["util"] }
+tower-http = { version = "0.6.11", features = ["compression-br", "compression-gzip", "fs", "request-id"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
 js-sys = "0.3.107"

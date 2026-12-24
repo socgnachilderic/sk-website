@@ -4,7 +4,7 @@
 # gathered in /out. The delivery pipeline builds them itself, where its cache
 # is, and gives them in place of this stage (`--build-context build=…`).
 FROM rust:1-trixie AS build
-RUN cargo install --locked cargo-leptos@0.3.7
+RUN cargo install --locked cargo-leptos@0.3.14
 WORKDIR /src
 COPY . .
 # The toolchain and the wasm32 target come from rust-toolchain.toml.

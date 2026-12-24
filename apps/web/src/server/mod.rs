@@ -21,11 +21,13 @@ mod readers;
 mod seo;
 pub(crate) mod session;
 mod shutdown;
+mod site_files;
 mod state;
 mod trash;
 
 use axum::Router;
 use axum::extract::DefaultBodyLimit;
+use axum::handler::Handler;
 use axum::middleware;
 use axum::routing::{get, post};
 use leptos::prelude::*;
@@ -111,7 +113,10 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
                 move || page(options.clone())
             },
         )
-        .fallback(file_and_error_handler_with_context(provide_state, page))
+        .fallback_service(site_files::site_files(
+            &options.site_root,
+            file_and_error_handler_with_context(provide_state, page).with_state(options.clone()),
+        ))
         .layer(middleware::from_fn_with_state(
             policy,
             caching::cache_control,
