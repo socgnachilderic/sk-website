@@ -118,60 +118,49 @@ pull request et à chaque push sur `main`.
 ## Déployer
 
 Il n'y a qu'un serveur, la production, et pas de numéro de version : ce qui est
-sur `main` est ce qui tourne. Chaque push sur `main` lance deux étapes :
+sur `main` est ce qui tourne. Deux pipelines :
 
-- **intégration** (`.github/workflows/ci.yml`) : lints, tests, tests
-  PostgreSQL, contrôle du dossier `sk-deploy` ;
-- **livraison** (`.github/workflows/delivery.yml`), si tout est vert : l'image
-  `ghcr.io/socgnachilderic/sk-website` est publiée sous `latest` et sous son
-  commit (`sha-0123456789ab`). Seules les trois images précédentes restent,
-  pour revenir en arrière.
+- `.github/workflows/ci.yml` contrôle chaque **pull request** et ne publie rien ;
+- `.github/workflows/cd.yml` part à chaque **fusion sur `main`**.
 
-Le déploiement automatique (Dokploy) viendra ensuite. En attendant, une
-commande sur le serveur met le site à jour : `make start` (précédée de
-`git pull` si `sk-deploy` a changé). Elle envoie d'abord une sauvegarde ; si
-celle-ci échoue, la mise à jour s'arrête et le site en place continue.
+Le second enchaîne trois étapes ; un échec arrête les suivantes :
 
-Mise en place, une seule fois :
+- **intégration** : les contrôles de `ci.yml` (lints, tests, tests PostgreSQL,
+  dossier `sk-deploy`), refaits sur `main`, qui a pu avancer depuis la pull
+  request ;
+- **livraison** : l'image `ghcr.io/socgnachilderic/sk-website` est publiée sous
+  `latest` et sous son commit (`sha-0123456789ab`). Seules les trois images
+  précédentes restent, pour revenir en arrière ;
+- **déploiement**, si les secrets GitHub ci-dessous existent : GitHub demande à
+  Dokploy de déployer l'image, puis attend que le site la serve.
 
-1. Faire pointer le domaine (et `www`) vers le serveur, ouvrir les ports 80 et
-   443.
-2. Après la première livraison, rendre l'image publique dans les réglages du
-   paquet sur GitHub, ou connecter le serveur (`docker login ghcr.io`).
-3. Sur le serveur :
+Réglages du service dans Dokploy (type Compose, fichier
+`./sk-deploy/compose.yaml`, branche `main`) :
 
-   ```bash
-   git clone --depth 1 https://github.com/socgnachilderic/sk-website.git
-   cd sk-website/sk-deploy
-   make init     # crée .env et tire les mots de passe au hasard
-   nano .env     # domaine, hébergeur, serveur S3, e-mails
-   make doctor   # vérifie ce qui manque
-   make start    # télécharge l'image, applique les migrations, démarre
-   ```
+- **Auto Deploy** activé, avec le déclencheur **tag** : Dokploy ignore ainsi les
+  push, qui arrivent avant que l'image soit prête, et n'obéit qu'au webhook ;
+- **Command** (onglet Advanced), qui sauvegarde et migre avant de remplacer le
+  site, comme `run.sh` :
 
-4. Déposer `sk-config.yaml` (format de `sk-config-example.yaml`) puis
-   `make seed` enregistre le propriétaire ; déposer le dossier `content/`
-   (format de `content-example/`) puis `make import` importe citations, carnet
-   de lecture, publications, CV, études de cas et articles.
+  ```text
+  compose -f sk-deploy/compose.yaml pull --ignore-buildable && docker compose -f sk-deploy/compose.yaml build --quiet backup && docker compose -f sk-deploy/compose.yaml run --rm -T backup backup.sh && docker compose -f sk-deploy/compose.yaml run --rm -T migrate && docker compose -f sk-deploy/compose.yaml up -d --remove-orphans
+  ```
 
-`.env`, `sk-config.yaml` et `content/` sont ignorés par Git : un `git pull` n'y
-touche jamais.
+- **Environment** : les variables de `sk-deploy/.env.example`, sans
+  `COMPOSE_PROFILES`, avec `COMPOSE_PROJECT_NAME` égal à l'App Name du service.
 
-Caddy obtient le certificat HTTPS. Sur un serveur qui a déjà son proxy (celui
-de Dokploy, par exemple), vider `COMPOSE_PROFILES` dans `.env` : Caddy ne
-démarre pas et le site répond sur `127.0.0.1:SITE_PORT`.
+Secrets GitHub : `DOKPLOY_WEBHOOK_URL` (l'adresse affichée dans l'onglet
+Deployments, en HTTPS ; elle ne sait que redéployer ce service) et
+`PRODUCTION_URL` (l'adresse du site). Sans le premier, l'image est publiée mais
+pas déployée.
 
-Revenir en arrière : dans `.env`, donner à `WEB_IMAGE` le commit d'une image
-précédente (`ghcr.io/socgnachilderic/sk-website:sha-0123456789ab`), puis
-`make start`. Les migrations déjà appliquées ne sont pas défaites : si l'ancienne
-image ne s'en accommode pas, `make restore FILE=<nom>.dump` remet la sauvegarde
-prise juste avant la mise à jour.
+Pour essayer la construction de l'image sans la publier, par exemple avant de
+changer de version de Rust : `gh workflow run CD --ref <branche>`.
 
-Images et sauvegardes vont dans un seul bucket S3 (`S3_BUCKET`, par exemple sur
-une instance RustFS déjà en place). Il doit rester privé : il contient les
-exports de la base, sous `backups/`. Un export part chaque nuit à 2 h 30 UTC et
-avant chaque mise à jour, et reste 30 jours. Pour survivre à la perte de ce
-serveur S3, les variables `BACKUP_S3_…` et `BACKUP_AWS_…` en désignent un
-autre, qui reçoit aussi une copie des images.
+Sans Dokploy, une commande sur le serveur met le site à jour : `make start`
+(précédée de `git pull` si `sk-deploy` a changé). Dans les deux cas, une
+sauvegarde part d'abord ; si elle échoue, la mise à jour s'arrête et le site en
+place continue.
+
 `make backup` en envoie une tout de suite, `make backups` les liste,
 `make restore` remet la dernière (`make restore FILE=<nom>.dump` une autre).

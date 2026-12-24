@@ -1,14 +1,22 @@
-# Publishes what CI checked: the site's image on the GitHub registry, as
-# `latest` and under its commit. The older images are deleted, so the registry
-# does not grow. Run by hand on another branch, it stops before publishing.
-name: Delivery
+# Continuous delivery and deployment. There is one production and no version to
+# tag, so `main` is what runs: every push to it is checked, published as an
+# image on the GitHub registry, then deployed by Dokploy. Run by hand on
+# another branch, it builds and checks the image, and stops there.
+name: CD
 
 on:
-  workflow_call:
+  push:
+    branches: [main]
+    # Nothing built or tested reads these.
+    paths-ignore: ["docs/**", "README.md", "DESIGN.md", "LICENSE"]
+  workflow_dispatch:
 
 permissions:
   contents: read
-  packages: write
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   CARGO_TERM_COLOR: always
@@ -16,14 +24,28 @@ env:
   IMAGE: ghcr.io/${{ github.repository }}
 
 jobs:
+  checks:
+    name: Checks
+    uses: ./.github/workflows/ci.yml
+
+  # The image is published as `latest` and under its commit. The older ones are
+  # deleted, so the registry does not grow.
   publish:
-    name: Publish the image
+    name: ${{ github.ref == 'refs/heads/main' && 'Publish the image' || 'Build the image (dry run)' }}
+    needs: checks
+    permissions:
+      contents: read
+      packages: write
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    outputs:
+      bundle: ${{ steps.build.outputs.bundle }}
     steps:
       - uses: actions/checkout@v6
       - run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # The glibc build: the musl one downloads a Tailwind that only starts on a
       # musl system.
       - name: Install cargo-leptos
@@ -40,11 +62,13 @@ jobs:
       # Built here rather than in the Dockerfile, whose layers would compile
       # every dependency again at each push.
       - name: Build the site and the CLI
+        id: build
         run: |
           cargo leptos build --release --precompress --split
           cargo build --release --locked -p sk-cli
           mkdir -p "$RUNNER_TEMP/build/out"
           cp -r target/release/sk-web target/release/hash.txt target/release/sk-cli target/site "$RUNNER_TEMP/build/out/"
+          echo "bundle=$(sed --quiet 's/^js: *//p' target/release/hash.txt)" >> "$GITHUB_OUTPUT"
 
       - name: Name the image after its commit
         run: echo "COMMIT_TAG=sha-${GITHUB_SHA::12}" >> "$GITHUB_ENV"
@@ -108,3 +132,44 @@ jobs:
             while read -r version; do
               gh api --method DELETE "$VERSIONS/$version"
             done
+
+  deploy:
+    name: Deploy
+    needs: publish
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      WEBHOOK_URL: ${{ secrets.DOKPLOY_WEBHOOK_URL }}
+      SITE_URL: ${{ secrets.PRODUCTION_URL }}
+      BUNDLE: ${{ needs.publish.outputs.bundle }}
+    steps:
+      # The webhook only knows how to deploy this service. It expects what
+      # GitHub sends for a push, to compare the branch.
+      - name: Ask Dokploy to deploy
+        env:
+          MESSAGE: ${{ github.event.head_commit.message || 'Run by hand' }}
+        run: |
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "::warning::DOKPLOY_WEBHOOK_URL is not set: the image is published, not deployed"
+            exit 0
+          fi
+          jq --null-input --arg ref "$GITHUB_REF" --arg id "$GITHUB_SHA" --arg message "$MESSAGE" \
+            '{ref: $ref, head_commit: {id: $id, message: $message}, commits: []}' |
+            curl --fail-with-body --silent --show-error --max-time 60 --retry 3 \
+              --header "Content-Type: application/json" --header "X-GitHub-Event: push" \
+              --data @- "$WEBHOOK_URL"
+      # Dokploy answers before it deploys: the site itself says when it is done.
+      - name: Wait for the new site
+        run: |
+          if [ -z "$WEBHOOK_URL" ] || [ -z "$SITE_URL" ]; then exit 0; fi
+          test -n "$BUNDLE"
+          for _ in {1..60}; do
+            if curl --silent --max-time 10 "$SITE_URL/fr" | grep --quiet --fixed-strings -- "$BUNDLE"; then
+              echo "The site runs this delivery."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The site does not run this delivery: see the deployment's log in Dokploy"
+          exit 1
