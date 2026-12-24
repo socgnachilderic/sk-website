@@ -1,5 +1,6 @@
 [toolchain]
 # Fixed, so that a Rust release never breaks a delivery: raise it on purpose.
-channel = "1.101.0"
+# Not 1.101.0: wasm-bindgen 0.2.130 panics on its split release build.
+channel = "1.100.1"
 components = ["clippy", "rustfmt"]
 targets = ["wasm32-unknown-unknown"]
