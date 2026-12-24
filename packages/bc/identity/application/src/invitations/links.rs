@@ -81,14 +81,17 @@ where
             .ok_or(IdentityError::UnknownLink)?;
         let now = Utc::now();
         link.check(now)?;
+
         if !self.access.use_login_link(hash, now).await? {
             return Err(LoginLinkError::Used.into());
         }
+
         let account = self
             .accounts
             .find(link.account())
             .await?
             .ok_or(IdentityError::UnknownLink)?;
+
         if let (LinkPurpose::Invitation, Some(resource)) = (link.purpose(), link.target()) {
             for mut invitation in self
                 .invitations
@@ -99,6 +102,7 @@ where
                 self.invitations.save(&invitation).await?;
             }
         }
+
         Ok(OpenedLink {
             session: open_session(self.access.as_ref(), account.id()).await?,
             language: account.language(),
@@ -127,21 +131,26 @@ where
 
     async fn handle(&self, command: SendSignInLink) -> Result<(), IdentityError> {
         let email = Email::parse(&command.email)?;
+
         let Some(account) = self.accounts.find_by_email(&email).await? else {
             return Ok(());
         };
+
         if account.is_owner() {
             return Ok(());
         }
+
         let now = Utc::now();
         let recent = self
             .access
             .count_login_links(account.id(), LinkPurpose::SignIn, now - TimeDelta::hours(1))
             .await?;
+
         if recent >= LINKS_PER_HOUR {
             tracing::warn!("sign-in links asked for too often: none sent");
             return Ok(());
         }
+
         let (secret, link) = LoginLink::issue(account.id(), LinkPurpose::SignIn, now);
         self.access.insert_login_link(&link).await?;
         self.sender

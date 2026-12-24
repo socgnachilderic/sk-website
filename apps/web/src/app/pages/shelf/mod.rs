@@ -99,11 +99,13 @@ impl Shelving {
                         show_again(&ask.id);
                     }
                 }
+
                 changed.run(());
             });
         };
         let perform = Callback::new(move |ask: ShelfAsk| {
             hidden.update(|hidden| hidden.push(ask.id.clone()));
+
             if ask.motion == ShelfMove::Archive {
                 // Taken back while its notification shows, it never runs.
                 let message = words::done(i18n.get_locale_untracked(), kind, ask.motion, &ask.name);

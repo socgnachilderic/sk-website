@@ -388,6 +388,7 @@ impl AccessRepository for PgAccessRepository {
             .execute(&mut *transaction)
             .await
             .map_err(RepositoryError::storage)?;
+
         for hash in hashes {
             sqlx::query(
                 "INSERT INTO recovery_codes (code_hash, account_id, created_at) VALUES ($1, $2, $3)",
@@ -399,6 +400,7 @@ impl AccessRepository for PgAccessRepository {
             .await
             .map_err(RepositoryError::storage)?;
         }
+
         transaction.commit().await.map_err(RepositoryError::storage)
     }
 

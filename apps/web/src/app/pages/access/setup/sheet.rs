@@ -128,6 +128,7 @@ impl Sheet {
     pub(super) fn gap_in(self, step: usize) -> Option<AccessFailure> {
         let blank = |value: RwSignal<String>| value.with(|value| value.trim().is_empty());
         let invalid = |field| Some(AccessFailure::Invalid(field));
+
         match step {
             0 if blank(self.first_name) => invalid(SetupField::FirstName),
             0 if blank(self.last_name) => invalid(SetupField::LastName),
@@ -156,9 +157,11 @@ impl Sheet {
     /// Shows `step`, reached from the one on screen.
     pub(super) fn go_to(self, step: usize) {
         let from = self.step.get_untracked();
+
         if step == from {
             return;
         }
+
         self.forward.set(step > from);
         self.step.set(step);
         self.reached

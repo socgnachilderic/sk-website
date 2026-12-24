@@ -73,11 +73,13 @@ impl<A: AccountRepository, X, P: IdentityProvider> SetUpHandler<A, X, P> {
             last_name: profile.name.last_name().to_owned(),
             password: command.password.clone(),
         };
+
         match self.provider.register(&user).await {
             Ok(identity) => Ok(Some(identity)),
             Err(ProviderError::Unreachable(_)) => Ok(None),
             Err(ProviderError::Refused(_)) => {
                 let email = Identifier::Email(profile.email.clone());
+
                 match self
                     .provider
                     .sign_in_with_password(&email, &command.password)
@@ -102,11 +104,14 @@ impl<A: AccountRepository, X: AccessRepository, P: IdentityProvider> CommandHand
         if !self.is_needed().await? {
             return Err(IdentityError::OwnerAlreadyExists);
         }
+
         let password = Password::new(&command.password)?;
         let email = &command.profile.email;
+
         if self.accounts.find_by_email(email).await?.is_some() {
             return Err(IdentityError::EmailAlreadyUsed(email.clone()));
         }
+
         let identity = self.provider_user(&command).await?;
 
         let account = Account::register_owner(command.profile);
@@ -114,6 +119,7 @@ impl<A: AccountRepository, X: AccessRepository, P: IdentityProvider> CommandHand
         // time.
         self.accounts.insert(&account).await?;
         let now = Utc::now();
+
         if let Some(identity) = identity {
             let link = ProviderLink::new(
                 account.id(),
@@ -130,6 +136,7 @@ impl<A: AccountRepository, X: AccessRepository, P: IdentityProvider> CommandHand
                 .set_password(account.id(), &password.hash(), now)
                 .await?;
         }
+
         open_session(self.access.as_ref(), account.id()).await
     }
 }

@@ -29,6 +29,7 @@ pub(super) fn RecoveryCard(
                 .await
                 .unwrap_or(Err(AccessFailure::Unexpected));
             pending.set(false);
+
             match result {
                 Ok(codes) => {
                     asking.set(false);
@@ -82,9 +83,11 @@ pub(super) fn RecoveryCodes(codes: RwSignal<Option<Vec<String>>>) -> impl IntoVi
     // Closing the dialog forgets them: they are never shown again.
     Effect::new(move |previous: Option<bool>| {
         let shown = open.get();
+
         if previous == Some(true) && !shown {
             codes.set(None);
         }
+
         shown
     });
 

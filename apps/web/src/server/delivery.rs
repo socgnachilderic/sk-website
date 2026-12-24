@@ -53,6 +53,7 @@ fn deliveries(
     if log_codes && site.is_secure() {
         return Err(InvalidDelivery::LoggedInProduction);
     }
+
     let mailer = match smtp_url {
         Some(url) => Some(SmtpMailer::new(
             url,
@@ -60,9 +61,11 @@ fn deliveries(
         )?),
         None => None,
     };
+
     if mailer.is_none() && !log_codes {
         tracing::warn!("SMTP_URL is not set: sign-in codes and links cannot be sent");
     }
+
     Ok(Deliveries {
         links: LinkDelivery::new(mailer.clone(), log_codes, site.origin()),
         codes: CodeDelivery::new(mailer, log_codes),

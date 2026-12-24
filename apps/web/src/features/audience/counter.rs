@@ -16,9 +16,11 @@ pub(crate) fn TrafficCounter() -> impl IntoView {
         let location = use_location();
         Effect::new(move |previous: Option<String>| {
             let path = location.pathname.get();
+
             if previous.as_deref() == Some(path.as_str()) || is_private(&path) {
                 return path;
             }
+
             let within_site = previous.is_some();
             let referrer = if within_site { None } else { referrer_host() };
             let counted = path.clone();

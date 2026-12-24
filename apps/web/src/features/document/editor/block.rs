@@ -44,26 +44,33 @@ pub(super) fn BlockView(block: EditBlock) -> impl IntoView {
 /// its bold, italic, code and the links the site follows.
 fn on_input(editing: Editing, id: u32, kind: TextKind, element: &Element, pasted: bool) {
     let mut inlines = dom::read_inlines(element);
+
     if pasted {
         inlines = safe_links(inlines);
         let selection = dom::selection_in(element);
         element.set_inner_html(&inline_html(&inlines));
+
         if let Some((_, end)) = selection {
             dom::select_in(element, end, end);
         }
     }
+
     let text = dom::read_text(element);
+
     if kind == TextKind::Paragraph {
         if let Some((found, length)) = shortcut(&text) {
             let (_, rest) = split(&inlines, length);
+
             let turn = match found {
                 Shortcut::Text(kind) => Turn::Text(kind),
                 Shortcut::Code => Turn::Code,
             };
+
             editing.menu.set(None);
             editing.turn(id, turn, &rest);
             return;
         }
+
         if let Some(query) = text.strip_prefix('/') {
             let top = element
                 .closest(".block-editor")
@@ -86,6 +93,7 @@ fn on_input(editing: Editing, id: u32, kind: TextKind, element: &Element, pasted
             editing.menu.set(None);
         }
     }
+
     editing.keep_inlines(id, inlines);
 }
 
@@ -104,6 +112,7 @@ fn TextBlock(id: u32, kind: TextKind, html: String) -> impl IntoView {
             <EditableText id kind html=html.clone() placeholder />
         }
     };
+
     match elements(kind).0 {
         None => field().into_any(),
         Some("ul") => view! { <ul>{field()}</ul> }.into_any(),
@@ -123,6 +132,7 @@ fn EditableText(
 ) -> impl IntoView {
     let i18n = use_i18n();
     let editing = expect_context::<Editing>();
+
     let kept = match kind {
         TextKind::Heading {
             level: 2,
@@ -138,6 +148,7 @@ fn EditableText(
         })),
         _ => None,
     };
+
     let input = move |event: leptos::ev::Event| {
         if let Some(element) = target(&event) {
             on_input(editing, id, kind, &element, dom::pasted(&event));
@@ -164,6 +175,7 @@ fn EditableText(
             .into_any()
         };
     }
+
     match tag {
         "h2" => editable!(h2),
         "h3" => editable!(h3),

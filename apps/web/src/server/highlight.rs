@@ -22,10 +22,13 @@ pub(crate) fn highlight(language: Option<&str>, source: &str) -> String {
             .find_syntax_by_token(language)
             .or_else(|| SYNTAXES.find_syntax_by_name(language))
     });
+
     let Some(syntax) = syntax else {
         return escape(source);
     };
+
     let mut generator = ClassedHTMLGenerator::new_with_class_style(syntax, &SYNTAXES, STYLE);
+
     for line in LinesWithEndings::from(source) {
         if generator
             .parse_html_for_line_which_includes_newline(line)
@@ -34,11 +37,13 @@ pub(crate) fn highlight(language: Option<&str>, source: &str) -> String {
             return escape(source);
         }
     }
+
     generator.finalize()
 }
 
 fn escape(source: &str) -> String {
     let mut escaped = String::with_capacity(source.len());
+
     for c in source.chars() {
         match c {
             '&' => escaped.push_str("&amp;"),
@@ -49,6 +54,7 @@ fn escape(source: &str) -> String {
             c => escaped.push(c),
         }
     }
+
     escaped
 }
 

@@ -14,6 +14,7 @@ pub(super) fn TopicFilter(
 ) -> impl IntoView {
     let i18n = use_i18n();
     let mut topics = topics;
+
     // An old link may name a topic no article holds any more: still show
     // what filters the list.
     if let Some(current) = &current
@@ -27,6 +28,7 @@ pub(super) fn TopicFilter(
             0,
         ));
     }
+
     let all_current = current.is_none();
     let chips = topics
         .into_iter()

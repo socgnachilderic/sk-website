@@ -130,6 +130,7 @@ fn read_case_study(folder: &Path) -> anyhow::Result<CaseStudy> {
         .context("case-study.yaml is not valid")?;
 
     let mut translations = BTreeMap::new();
+
     for (code, texts) in file.texts {
         let language: Language = code.parse()?;
         let body = to_document(&read(&folder.join(format!("{code}.md")))?)
@@ -185,6 +186,7 @@ fn read_diagrams(folder: &Path) -> anyhow::Result<Vec<Diagram>> {
     if !folder.is_dir() {
         return Ok(Vec::new());
     }
+
     let mut paths: Vec<PathBuf> = std::fs::read_dir(folder)
         .with_context(|| format!("cannot list {}", folder.display()))?
         .filter_map(Result::ok)

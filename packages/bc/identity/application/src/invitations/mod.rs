@@ -231,6 +231,7 @@ mod tests {
     async fn a_person_keeps_one_account_and_reads_only_their_invitations() {
         let world = world();
         let (first, second) = (Uuid::new_v4(), Uuid::new_v4());
+
         for resource in [first, second] {
             world
                 .commands
@@ -238,6 +239,7 @@ mod tests {
                 .await
                 .expect("invited");
         }
+
         let grace = reader(&world, "grace@example.com").await;
 
         assert_eq!(world.accounts.len(), 2, "the owner and one recruiter");
@@ -328,6 +330,7 @@ mod tests {
                 .await
                 .expect("asked");
         }
+
         world
             .commands
             .handle(ask("nobody@example.com"))

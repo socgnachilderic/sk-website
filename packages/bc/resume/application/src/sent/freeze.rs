@@ -126,12 +126,14 @@ async fn content<C: CatalogueRepository, D: ProjectDirectory>(
                 Telling::OwnText(text) => Some(text.as_str()),
                 _ => None,
             };
+
             match selection.subject() {
                 Subject::Item(slug) => {
                     let angle = match selection.telling() {
                         Telling::Angle(angle) => Some(angle),
                         _ => None,
                     };
+
                     items
                         .iter()
                         .find(|item| item.slug() == slug)
@@ -222,10 +224,12 @@ fn sent_item(
     own_text: Option<&str>,
 ) -> SentItem {
     let entry = EntryDto::new(item, language, angle);
+
     let (summary, highlights) = match own_text {
         Some(text) => (Some(text.to_owned()), Vec::new()),
         None => (entry.summary, entry.highlights),
     };
+
     SentItem {
         kind: item.kind().code().to_owned(),
         title: entry.title,

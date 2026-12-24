@@ -64,10 +64,12 @@ impl ArticleRepository for InMemoryBlog {
 impl TopicRepository for InMemoryBlog {
     async fn save_topic(&self, topic: &Topic) -> Result<(), RepositoryError> {
         let mut all = lock(&self.topics);
+
         match all.iter_mut().find(|known| known.slug() == topic.slug()) {
             Some(known) => *known = topic.clone(),
             None => all.push(topic.clone()),
         }
+
         Ok(())
     }
 
@@ -77,6 +79,7 @@ impl TopicRepository for InMemoryBlog {
 
     async fn delete_topic(&self, slug: &Slug) -> Result<(), RepositoryError> {
         lock(&self.topics).retain(|topic| topic.slug() != slug);
+
         for article in lock(&self.articles).iter_mut() {
             let kept = article
                 .topics()
@@ -88,6 +91,7 @@ impl TopicRepository for InMemoryBlog {
                 .file_under(kept)
                 .expect("fewer topics stay distinct");
         }
+
         Ok(())
     }
 }
@@ -148,12 +152,14 @@ pub(crate) fn version(language: Language, at: &str, title: &str, published: bool
 /// featured).
 pub(crate) async fn blog() -> Arc<InMemoryBlog> {
     let blog = Arc::new(InMemoryBlog::default());
+
     for topic in [
         topic("architecture", "Architecture", "Architecture"),
         topic("rust", "Rust", "Rust"),
     ] {
         blog.save_topic(&topic).await.expect("saved");
     }
+
     let article = |versions, topics: &[&str], featured| {
         Article::restore(
             Uuid::new_v4(),
@@ -164,6 +170,7 @@ pub(crate) async fn blog() -> Arc<InMemoryBlog> {
         )
         .expect("an article")
     };
+
     for article in [
         article(
             vec![dated(
@@ -191,5 +198,6 @@ pub(crate) async fn blog() -> Arc<InMemoryBlog> {
     ] {
         blog.save(&article).await.expect("saved");
     }
+
     blog
 }

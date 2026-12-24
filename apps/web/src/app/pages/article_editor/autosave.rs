@@ -55,6 +55,7 @@ impl Version {
     pub(super) async fn save(self) -> bool {
         self.quiet.cancel();
         self.status.set(Saving::Pending);
+
         let body = match self.editing().document() {
             Ok(body) => body,
             Err(error) => {
@@ -63,6 +64,7 @@ impl Version {
                 return false;
             }
         };
+
         let result = save_article(
             self.id.get_value(),
             self.language.get_value(),
@@ -71,13 +73,16 @@ impl Version {
             body,
         )
         .await;
+
         match result {
             Ok(saved) => {
                 self.slug.set(saved.slug);
                 self.saved.set(true);
+
                 if self.standing.get_untracked() == Standing::Published {
                     self.standing.set(Standing::Changed);
                 }
+
                 self.status.set(Saving::Saved(Moment::now()));
                 true
             }

@@ -27,9 +27,11 @@ impl City {
         population: u32,
     ) -> Result<Self, ValidationError> {
         let name = name.trim();
+
         if name.is_empty() {
             return Err(ValidationError::UnnamedCity);
         }
+
         Ok(Self {
             id,
             country,

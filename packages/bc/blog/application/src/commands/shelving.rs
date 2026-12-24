@@ -76,12 +76,14 @@ impl<R: ArticleRepository + TopicRepository> BlogCommandHandler<R> {
     /// Deletes for good the articles of the trash `due` picks.
     async fn purge(&self, due: impl Fn(&Shelf) -> bool) -> Result<Vec<String>, BlogError> {
         let mut titles = Vec::new();
+
         for article in self.blog.all().await? {
             if article.shelf().place() == Place::Trashed && due(&article.shelf()) {
                 self.blog.delete(article.id()).await?;
                 titles.push(article.title().to_owned());
             }
         }
+
         Ok(titles)
     }
 }

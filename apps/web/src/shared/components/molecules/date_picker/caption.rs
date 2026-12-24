@@ -14,6 +14,7 @@ pub(super) fn Caption(draft: RwSignal<Date>, view: RwSignal<View>) -> impl IntoV
     let i18n = use_i18n();
     let label = move || {
         let day = draft.get();
+
         match view.get() {
             View::Days => format!("{} {}", month_name(i18n.get_locale(), day.month), day.year),
             View::Months => day.year.to_string(),
@@ -29,6 +30,7 @@ pub(super) fn Caption(draft: RwSignal<Date>, view: RwSignal<View>) -> impl IntoV
             View::Months => 12,
             View::Years => 12 * YEARS_PER_PAGE,
         };
+
         draft.update(|day| *day = shifted(*day, if forward { months } else { -months }));
     };
     let switch = move |_| {

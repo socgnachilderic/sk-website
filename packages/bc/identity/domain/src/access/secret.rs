@@ -34,6 +34,7 @@ impl Secret {
     /// [`ValidationError::InvalidSecret`] when `value` cannot be one of ours.
     pub fn parse(value: &str) -> Result<Self, ValidationError> {
         let decoded = URL_SAFE_NO_PAD.decode(value.trim());
+
         match decoded {
             Ok(bytes) if bytes.len() == SECRET_BYTES => Ok(Self(value.trim().to_owned())),
             _ => Err(ValidationError::InvalidSecret),

@@ -28,6 +28,7 @@ pub(super) fn Filing(
     let chosen = RwSignal::new(topics);
     let featured = RwSignal::new(featured);
     let id = StoredValue::new(id);
+
     let choices = match known {
         Ok(topics) if !topics.is_empty() => view! { <TopicChoices id topics chosen /> }.into_any(),
         Ok(_) => {

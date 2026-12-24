@@ -244,6 +244,7 @@ mod tests {
                 failure
             );
         }
+
         assert_eq!(
             AccessFailure::from_link_reason("forged"),
             AccessFailure::LinkUnknown
@@ -317,9 +318,11 @@ impl OwnerSetup {
             .birthdate
             .parse()
             .map_err(invalid(SetupField::Birthdate))?;
+
         if birthdate.date() >= today {
             return Err(AccessFailure::Invalid(SetupField::Birthdate));
         }
+
         let email = Email::parse(&self.email).map_err(invalid(SetupField::Email))?;
         let phone_number = PhoneNumber::in_region(&self.phone_region, &self.phone)
             .map_err(invalid(SetupField::Phone))?;

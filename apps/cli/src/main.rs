@@ -150,6 +150,7 @@ async fn main() -> anyhow::Result<()> {
         .context("cannot connect to the database")?;
 
     let notifier = pool.clone();
+
     let changed = match cli.command {
         Command::Migrate => migrate(&pool).await.map(|()| None),
         Command::Seed { config } => seed::run(pool, &config)
@@ -184,9 +185,11 @@ async fn main() -> anyhow::Result<()> {
             passkey_link::run(pool, &site_url).await.map(|()| None)
         }
     }?;
+
     if let Some(topic) = changed {
         announce(&notifier, topic).await;
     }
+
     Ok(())
 }
 
@@ -198,6 +201,7 @@ async fn announce(pool: &PgPool, topic: ContentTopic) {
         .bind(topic.code())
         .execute(pool)
         .await;
+
     if let Err(error) = notice {
         tracing::warn!(%error, %topic, "cannot announce the change: the site will see it within minutes");
     }

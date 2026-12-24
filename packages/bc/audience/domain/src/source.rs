@@ -74,13 +74,16 @@ impl Source {
         if within_site {
             return Self::Within;
         }
+
         let Some(host) = referrer_host
             .map(|host| host.trim().trim_start_matches("www.").to_ascii_lowercase())
             .filter(|host| !host.is_empty())
         else {
             return Self::Direct;
         };
+
         let own = own_host.trim_start_matches("www.").to_ascii_lowercase();
+
         if host == own {
             Self::Within
         } else if SEARCH.iter().any(|engine| host.contains(engine)) {
@@ -169,6 +172,7 @@ mod tests {
         for source in Source::ALL {
             assert_eq!(source.code().parse(), Ok(source));
         }
+
         assert!("email".parse::<Source>().is_err());
     }
 }

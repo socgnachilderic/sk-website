@@ -41,8 +41,10 @@ fn main() -> Result<(), Box<dyn Error>> {
 /// The namespaces: the files of the default locale, in a stable order.
 fn namespaces() -> Result<Vec<String>, Box<dyn Error>> {
     let mut namespaces = Vec::new();
+
     for entry in fs::read_dir(format!("locales/{}", LOCALES[0]))? {
         let path = entry?.path();
+
         if path
             .extension()
             .is_some_and(|extension| extension == "json")
@@ -51,6 +53,7 @@ fn namespaces() -> Result<Vec<String>, Box<dyn Error>> {
             namespaces.push(name.to_owned());
         }
     }
+
     namespaces.sort();
     Ok(namespaces)
 }

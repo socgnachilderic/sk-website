@@ -22,6 +22,7 @@ pub(crate) fn Cartouche(
     let i18n = use_i18n();
     let section_crumb = move || {
         let label = current.label(i18n.get_locale());
+
         match (leaf, current.page()) {
             (Some(_), Some(page)) => {
                 view! { <a href=move || page.path(i18n.get_locale())>{label}</a> }.into_any()

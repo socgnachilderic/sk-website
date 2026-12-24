@@ -20,9 +20,11 @@ use crate::shared::hydration::use_hydrated;
 /// Tells what is wrong, on the step it is about, the cursor in its field.
 fn refuse(sheet: &Sheet, failure: AccessFailure) {
     sheet.failure.set(Some(failure));
+
     if let Some(step) = step_of(failure) {
         sheet.go_to(step);
     }
+
     if let Some(control) = control_of(failure) {
         focus(control);
     }
@@ -33,6 +35,7 @@ fn refuse(sheet: &Sheet, failure: AccessFailure) {
 pub(super) fn advance(sheet: &Sheet, locale: Locale) {
     let sheet = *sheet;
     let step = sheet.step.get_untracked();
+
     if step + 1 < STEPS {
         if let Some(gap) = sheet.gap_in(step) {
             refuse(&sheet, gap);
@@ -41,12 +44,15 @@ pub(super) fn advance(sheet: &Sheet, locale: Locale) {
             sheet.go_to(step + 1);
             focus(FIRST_CONTROLS[step + 1]);
         }
+
         return;
     }
+
     if let Some(gap) = sheet.first_gap() {
         refuse(&sheet, gap);
         return;
     }
+
     let setup = sheet.setup();
     sheet.pending.set(true);
     sheet.failure.set(None);
@@ -55,6 +61,7 @@ pub(super) fn advance(sheet: &Sheet, locale: Locale) {
             .await
             .unwrap_or(Err(AccessFailure::Unexpected));
         sheet.pending.set(false);
+
         match answer {
             Ok(()) => {
                 sheet.granted.set(true);
@@ -94,6 +101,7 @@ pub(super) fn StepNav() -> impl IntoView {
     };
     let back = move |_| {
         let step = sheet.step.get_untracked();
+
         if step > 0 {
             sheet.failure.set(None);
             sheet.go_to(step - 1);

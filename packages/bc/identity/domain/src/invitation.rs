@@ -122,9 +122,11 @@ impl Invitation {
     ) -> Result<Self, ValidationError> {
         check_end(expires_at, now)?;
         let label = label.trim();
+
         if label.is_empty() {
             return Err(ValidationError::Empty { field: "label" });
         }
+
         Ok(Self {
             id: InvitationId::generate(),
             account,
@@ -238,6 +240,7 @@ fn check_end(expires_at: DateTime<Utc>, now: DateTime<Utc>) -> Result<(), Valida
     if expires_at <= now || expires_at > now + Invitation::LONGEST_ACCESS {
         return Err(ValidationError::InvalidAccessEnd);
     }
+
     Ok(())
 }
 

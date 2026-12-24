@@ -379,6 +379,7 @@ fn Notes() -> impl IntoView {
                     .target()
                     .and_then(|target| target.dyn_into::<Element>().ok())
                     .is_some_and(|note| note.class_list().contains("last"));
+
                 if last_folded {
                     browser::set_root_class("prologue", false);
                 }

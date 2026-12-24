@@ -37,6 +37,7 @@ mod imp {
                 .collect(),
             ELEMENT => {
                 let name = node.node_name().to_ascii_lowercase();
+
                 match name.as_str() {
                     "strong" | "b" => vec![Inline::Strong {
                         children: children_of(node),
@@ -91,14 +92,18 @@ mod imp {
     /// `(start, end)`, equal when it is a caret.
     pub(crate) fn selection_in(element: &Element) -> Option<(usize, usize)> {
         let selection = selection()?;
+
         if selection.range_count() == 0 {
             return None;
         }
+
         let range = selection.get_range_at(0).ok()?;
         let container: &Node = element.as_ref();
+
         if !container.contains(Some(&range.start_container().ok()?)) {
             return None;
         }
+
         let start = chars_before(
             element,
             &range.start_container().ok()?,
@@ -119,13 +124,16 @@ mod imp {
             if node.node_type() == TEXT {
                 let text = node.text_content().unwrap_or_default();
                 let count = text.chars().count();
+
                 if *left <= count {
                     let units: usize = text.chars().take(*left).map(char::len_utf16).sum();
                     return Some((node.clone(), u32::try_from(units).unwrap_or(u32::MAX)));
                 }
+
                 *left -= count;
                 return None;
             }
+
             let list = node.child_nodes();
             (0..list.length())
                 .filter_map(|index| list.item(index))
@@ -141,11 +149,14 @@ mod imp {
         if let Some(element) = element.dyn_ref::<web_sys::HtmlElement>() {
             _ = element.focus();
         }
+
         let (Some(selection), Ok(range)) = (selection(), document().create_range()) else {
             return;
         };
+
         let (start_node, start_offset) = position(element, start);
         let (end_node, end_offset) = position(element, end);
+
         if range.set_start(&start_node, start_offset).is_ok()
             && range.set_end(&end_node, end_offset).is_ok()
         {
@@ -178,15 +189,19 @@ mod imp {
         let Some(selection) = selection() else {
             return true;
         };
+
         let Ok(range) = selection.get_range_at(0) else {
             return true;
         };
+
         let caret = range.get_bounding_client_rect();
         let block = element.get_bounding_client_rect();
+
         // An empty line has no box: the caret is then on the only line.
         if caret.height() == 0.0 {
             return true;
         }
+
         if first {
             caret.top() - block.top() < caret.height() * 0.8
         } else {

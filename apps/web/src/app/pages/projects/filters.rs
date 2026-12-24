@@ -127,6 +127,7 @@ fn with_current(mut facets: Vec<FacetView>, current: Option<&str>) -> Vec<FacetV
             count: 0,
         });
     }
+
     facets
 }
 

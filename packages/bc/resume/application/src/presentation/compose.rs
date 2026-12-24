@@ -34,6 +34,7 @@ where
 
     async fn handle(&self, command: SavePresentation) -> Result<PresentationDto, ResumeError> {
         command.actor.require(Grant::Owner)?;
+
         let (id, standing) = match &command.id {
             None => (PresentationId::generate(), Shelf::default()),
             Some(id) => {
@@ -46,6 +47,7 @@ where
                 (replaced.id(), replaced.shelf())
             }
         };
+
         let items = self.catalogue.items().await?;
         let projects = self.projects.published(command.language).await?;
         let selections = command
@@ -111,6 +113,7 @@ pub(crate) fn selection_of(
     };
     let slug: Slug = input.slug.parse().map_err(|_| unknown())?;
     let subject = Subject::new(&input.subject, slug)?;
+
     let item = match &subject {
         Subject::Item(slug) => Some(
             items
@@ -122,9 +125,11 @@ pub(crate) fn selection_of(
             if !projects.iter().any(|project| project.slug == slug.as_str()) {
                 return Err(unknown());
             }
+
             None
         }
     };
+
     let telling = match (&input.angle, &input.own_text) {
         (Some(angle), _) => {
             let unknown_angle = || ResumeError::UnknownAngle {
@@ -132,15 +137,18 @@ pub(crate) fn selection_of(
                 angle: angle.clone(),
             };
             let angle: Slug = angle.parse().map_err(|_| unknown_angle())?;
+
             if let Some(item) = item
                 && item.angle(&angle).is_none()
             {
                 return Err(unknown_angle());
             }
+
             Telling::Angle(angle)
         }
         (None, Some(text)) if !text.trim().is_empty() => Telling::OwnText(text.clone()),
         (None, _) => Telling::AsCatalogued,
     };
+
     Ok(Selection::new(subject, telling)?)
 }

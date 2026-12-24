@@ -85,6 +85,7 @@ pub(crate) fn SignInPage() -> impl IntoView {
                         let admin = Page::Admin.path(i18n.get_locale_untracked());
                         return view! { <Redirect path=admin /> }.into_any();
                     }
+
                     if let Some(found) = pending.await {
                         let owner = owner
                             .await
@@ -94,6 +95,7 @@ pub(crate) fn SignInPage() -> impl IntoView {
                             .unwrap_or_default();
                         return view! { <EntryPanel entry=Some(found) owner /> }.into_any();
                     }
+
                     view! {
             <section class="access">
                 <div class="access-sheet">

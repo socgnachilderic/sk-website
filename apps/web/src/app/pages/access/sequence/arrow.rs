@@ -27,6 +27,7 @@ pub(super) fn arrow(index: usize, message: Message, trace: Signal<Trace>) -> imp
     );
     let state = move || {
         let trace = trace.get();
+
         if trace.refused == Some(index) {
             "message refused"
         } else if trace.current == Some(index) {
@@ -65,6 +66,7 @@ pub(super) fn arrow(index: usize, message: Message, trace: Signal<Trace>) -> imp
             <text x=f64::midpoint(from, to) y=y - 9.0>
                 {move || {
                     let locale = i18n.get_locale();
+
                     if refused() {
                         td_string!(locale, sign_in.trace.refused)
                     } else {

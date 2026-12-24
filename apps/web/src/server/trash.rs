@@ -16,6 +16,7 @@ const EVERY: Duration = Duration::from_hours(1);
 pub async fn empty_trash_on_time(state: AppState) {
     let mut ticks = tokio::time::interval(EVERY);
     ticks.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+
     loop {
         ticks.tick().await;
         state.purge_trash().await;

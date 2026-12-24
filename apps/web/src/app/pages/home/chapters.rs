@@ -260,6 +260,7 @@ fn gherkin() -> AnyView {
             1 => "g1",
             _ => "g2",
         };
+
         let passed = (index == 4).then(|| view! { " "<span class="pass">"✓"</span> });
         let words = move || gherkin_lines(i18n.get_locale())[index];
         view! {

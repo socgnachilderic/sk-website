@@ -8,14 +8,17 @@ const AROUND: u32 = 1;
 /// always the first and the last, and those around `page`.
 fn steps(page: u32, pages: u32) -> Vec<Option<u32>> {
     let mut steps = Vec::new();
+
     for number in 1..=pages {
         let near = number.abs_diff(page) <= AROUND;
+
         if number == 1 || number == pages || near {
             steps.push(Some(number));
         } else if steps.last() != Some(&None) {
             steps.push(None);
         }
     }
+
     // A gap standing for a single page shows that page instead.
     for at in 1..steps.len().saturating_sub(1) {
         if let (Some(Some(before)), None, Some(Some(after))) =
@@ -25,6 +28,7 @@ fn steps(page: u32, pages: u32) -> Vec<Option<u32>> {
             steps[at] = Some(before + 1);
         }
     }
+
     steps
 }
 

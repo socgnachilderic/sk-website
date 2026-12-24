@@ -27,12 +27,15 @@ impl<R: PortfolioRepository> QueryHandler<ListCaseStudies> for PortfolioQueryHan
 
         let mut used: BTreeMap<&Slug, usize> = BTreeMap::new();
         let mut kinds: BTreeMap<ProjectKind, usize> = BTreeMap::new();
+
         for case_study in &visible {
             for technology in case_study.technologies() {
                 *used.entry(&technology.technology).or_default() += 1;
             }
+
             *kinds.entry(case_study.kind()).or_default() += 1;
         }
+
         let mut technology_facets: Vec<FacetDto> = used
             .into_iter()
             .map(|(slug, count)| {

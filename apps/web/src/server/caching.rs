@@ -47,6 +47,7 @@ pub(super) async fn cache_control(
 ) -> Response {
     let directive = policy.for_path(request.uri().path());
     let mut response = next.run(request).await;
+
     if let Some(directive) = directive
         && response.status().is_success()
     {
@@ -54,6 +55,7 @@ pub(super) async fn cache_control(
             .headers_mut()
             .insert(CACHE_CONTROL, HeaderValue::from_static(directive));
     }
+
     response
 }
 

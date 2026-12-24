@@ -131,9 +131,11 @@ impl AngleText {
                 .map(|highlight| non_empty("highlight", highlight))
                 .collect::<Result<_, _>>()?,
         };
+
         if text.summary.is_none() && text.highlights.is_empty() {
             return Err(ValidationError::Empty { field: "angle" });
         }
+
         Ok(text)
     }
 
@@ -225,6 +227,7 @@ impl CatalogueItem {
         check_facts(&slug, kind, &facts)?;
         every_language(slug.as_str(), &texts)?;
         let mut names = BTreeSet::new();
+
         for angle in &angles {
             if !names.insert(angle.name()) {
                 return Err(ValidationError::DuplicateAngle {
@@ -232,6 +235,7 @@ impl CatalogueItem {
                 });
             }
         }
+
         Ok(Self {
             slug,
             kind,
@@ -286,14 +290,17 @@ fn check_facts(slug: &Slug, kind: ItemKind, facts: &ItemFacts) -> Result<(), Val
         slug: slug.to_string(),
         what,
     };
+
     match kind {
         ItemKind::Experience | ItemKind::Education | ItemKind::Certification => {
             if facts.organisation.is_none() {
                 return Err(missing("an organisation"));
             }
+
             if facts.period.is_none() {
                 return Err(missing("a period"));
             }
+
             if facts.group.is_some() {
                 return Err(unexpected("group"));
             }
@@ -302,9 +309,11 @@ fn check_facts(slug: &Slug, kind: ItemKind, facts: &ItemFacts) -> Result<(), Val
             if facts.group.is_none() {
                 return Err(missing("a group"));
             }
+
             if facts.period.is_some() {
                 return Err(unexpected("period"));
             }
+
             if facts.technologies.len() > 1 {
                 return Err(ValidationError::SkillTechnologies {
                     slug: slug.to_string(),
@@ -312,7 +321,9 @@ fn check_facts(slug: &Slug, kind: ItemKind, facts: &ItemFacts) -> Result<(), Val
             }
         }
     }
+
     let mut seen = BTreeSet::new();
+
     for technology in &facts.technologies {
         if !seen.insert(technology) {
             return Err(ValidationError::DuplicateTechnology {
@@ -320,11 +331,13 @@ fn check_facts(slug: &Slug, kind: ItemKind, facts: &ItemFacts) -> Result<(), Val
             });
         }
     }
+
     if let Some(link) = &facts.link
         && !(link.starts_with("https://") || link.starts_with("http://"))
     {
         return Err(ValidationError::InvalidLink { href: link.clone() });
     }
+
     Ok(())
 }
 
@@ -476,6 +489,7 @@ mod tests {
         for kind in ItemKind::ALL {
             assert_eq!(kind.code().parse::<ItemKind>(), Ok(kind));
         }
+
         assert!("job".parse::<ItemKind>().is_err());
     }
 }

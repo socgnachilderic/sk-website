@@ -38,6 +38,7 @@ pub(crate) fn kept_results<T: Clone + Send + Sync + 'static>(
     Effect::new(move |_| {
         let found = results.get();
         searching.set(found.is_none());
+
         if let Some(Some(found)) = found {
             shown.set(found);
         }

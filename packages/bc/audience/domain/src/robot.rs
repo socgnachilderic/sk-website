@@ -32,6 +32,7 @@ pub fn looks_like_robot(user_agent: Option<&str>) -> bool {
     let Some(agent) = user_agent.map(str::to_ascii_lowercase) else {
         return true;
     };
+
     agent.trim().is_empty()
         || !agent.contains("mozilla/")
         || ROBOT_WORDS.iter().any(|word| agent.contains(word))
@@ -47,6 +48,7 @@ mod tests {
         let safari = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
         assert!(!looks_like_robot(Some(firefox)));
         assert!(!looks_like_robot(Some(safari)));
+
         for robot in [
             "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
             "Mozilla/5.0 (Linux) HeadlessChrome/140.0",
@@ -56,6 +58,7 @@ mod tests {
         ] {
             assert!(looks_like_robot(Some(robot)), "{robot}");
         }
+
         assert!(looks_like_robot(None));
     }
 }

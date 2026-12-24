@@ -27,6 +27,7 @@ pub(crate) async fn run(
         drafts = report.drafts,
         "portfolio imported"
     );
+
     for (slug, language) in &report.kept {
         tracing::warn!(
             case_study = %slug,
@@ -34,5 +35,6 @@ pub(crate) async fn run(
             "text rewritten in the workshop kept; pass --replace-rewritten to replace it"
         );
     }
+
     Ok(())
 }

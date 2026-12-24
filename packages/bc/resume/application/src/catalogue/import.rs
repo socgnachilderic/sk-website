@@ -43,6 +43,7 @@ impl<R: CatalogueRepository> CommandHandler<ImportCatalogue> for ImportCatalogue
 
     async fn handle(&self, command: ImportCatalogue) -> Result<ImportReport, ResumeError> {
         let mut groups = BTreeSet::new();
+
         for group in &command.skill_groups {
             if !groups.insert(group.slug().clone()) {
                 return Err(ResumeError::DuplicateGroup {
@@ -50,16 +51,20 @@ impl<R: CatalogueRepository> CommandHandler<ImportCatalogue> for ImportCatalogue
                 });
             }
         }
+
         for stored in self.catalogue.skill_groups().await? {
             groups.insert(stored.slug().clone());
         }
+
         let mut items = BTreeSet::new();
+
         for item in &command.items {
             if !items.insert(item.slug()) {
                 return Err(ResumeError::DuplicateItem {
                     slug: item.slug().to_string(),
                 });
             }
+
             if let Some(group) = &item.facts().group
                 && !groups.contains(group)
             {
@@ -73,12 +78,15 @@ impl<R: CatalogueRepository> CommandHandler<ImportCatalogue> for ImportCatalogue
         if let Some(profile) = &command.profile {
             self.catalogue.save_profile(profile).await?;
         }
+
         for (position, group) in (0..).zip(&command.skill_groups) {
             self.catalogue.save_skill_group(group, position).await?;
         }
+
         for (position, item) in (0..).zip(&command.items) {
             self.catalogue.save_item(item, position).await?;
         }
+
         Ok(ImportReport {
             profile: command.profile.is_some(),
             skill_groups: command.skill_groups.len(),

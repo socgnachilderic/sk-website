@@ -206,6 +206,7 @@ impl IdentityProvider for Casdoor {
             Identifier::Email(_) => "email",
             Identifier::Phone(_) => "phone",
         };
+
         let application = format!("admin/{}", self.settings.application);
         let answer: Answer = read(
             self.http
@@ -249,11 +250,13 @@ impl IdentityProvider for Casdoor {
                 .query(&[("owner", settings.organization.as_str()), ("email", email)]),
         )
         .await?;
+
         if accepted(existing)?.is_some_and(|user| !user.is_null()) {
             return Err(ProviderError::Refused(
                 "a user already has this email".to_owned(),
             ));
         }
+
         let body = serde_json::json!({
             "owner": settings.organization,
             "name": username_from(email),
@@ -273,6 +276,7 @@ impl IdentityProvider for Casdoor {
                 .json(&body),
         )
         .await?;
+
         // Casdoor answers `ok` with `Unaffected` when the name is taken.
         if accepted(added)?
             .as_ref()
@@ -283,6 +287,7 @@ impl IdentityProvider for Casdoor {
                 "the user could not be created".to_owned(),
             ));
         }
+
         self.sign_in_with_password(&Identifier::Email(user.email.clone()), &user.password)
             .await
     }
@@ -315,9 +320,11 @@ async fn read<T: DeserializeOwned>(request: RequestBuilder) -> Result<T, Provide
         .await
         .map_err(away)?;
     let status = response.status();
+
     if !status.is_success() {
         return Err(ProviderError::Unreachable(format!("HTTP {status}")));
     }
+
     response.json().await.map_err(away)
 }
 
@@ -327,13 +334,16 @@ fn accepted(answer: Answer) -> Result<Option<serde_json::Value>, ProviderError> 
     if answer.status == "ok" {
         return Ok(answer.data);
     }
+
     let message = answer.msg.to_lowercase();
+
     if SETTINGS_ERRORS
         .iter()
         .any(|marker| message.contains(marker))
     {
         return Err(ProviderError::Unreachable(answer.msg));
     }
+
     Err(ProviderError::Refused(answer.msg))
 }
 

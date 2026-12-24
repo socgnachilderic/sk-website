@@ -62,11 +62,13 @@ impl Track {
         )]
         let index = ((length / self.spacing).floor() as usize).min(self.points.len() - 2);
         let (start, end) = (self.length_of(index), self.length_of(index + 1));
+
         let ratio = if end > start {
             (length - start) / (end - start)
         } else {
             0.0
         };
+
         let (a, b) = (self.points[index], self.points[index + 1]);
         (a.0 + (b.0 - a.0) * ratio, a.1 + (b.1 - a.1) * ratio)
     }
@@ -104,10 +106,12 @@ impl Stops {
     pub(super) fn measure(track: &Track) -> Self {
         let mut chapters = Vec::with_capacity(CHAPTERS);
         let mut from = 0.0;
+
         for anchor in ANCHORS {
             from = track.nearest(from, anchor, squared);
             chapters.push(from);
         }
+
         chapters.resize(CHAPTERS, track.total());
 
         let ticks = TICKS
@@ -128,9 +132,11 @@ impl Stops {
             reason = "progress is clamped to the chapters"
         )]
         let index = (progress.max(0.0).floor() as usize).min(last);
+
         if index == last {
             return self.chapters[last];
         }
+
         #[allow(clippy::cast_precision_loss, reason = "a handful of chapters")]
         let fraction = progress - index as f64;
         self.chapters[index] + (self.chapters[index + 1] - self.chapters[index]) * fraction
@@ -150,18 +156,22 @@ impl Stops {
 /// middle crosses that line, fractions in between.
 pub(super) fn progress(chapters: &[(f64, f64)], focus: f64) -> f64 {
     let mut value = 0.0;
+
     for (index, &(top, height)) in chapters.iter().enumerate() {
         if top <= focus {
             #[allow(clippy::cast_precision_loss, reason = "a handful of chapters")]
             let index = index as f64;
+
             let through = if height > 0.0 {
                 ((focus - top) / height).min(1.0)
             } else {
                 1.0
             };
+
             value = index + through - 0.5;
         }
     }
+
     #[allow(clippy::cast_precision_loss, reason = "a handful of chapters")]
     let last = chapters.len().saturating_sub(1) as f64;
     value.clamp(0.0, last)

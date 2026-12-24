@@ -96,11 +96,14 @@ apps/web/character/build.sh                        # le reste : matcaps, code, i
 
 ## Vérifier
 
-`make verify` lance le formatage, les trois passes de Clippy et les tests ;
+`make fmt` met le code en forme : `rustfmt`, puis des lignes vides autour des
+structures de contrôle, que `rustfmt` ne sait pas ajouter. `make verify`
+vérifie le formatage et lance les trois passes de Clippy et les tests ;
 `make test-db`, les tests d'intégration sur PostgreSQL. En détail :
 
 ```bash
 cargo fmt --all --check
+python3 tools/spacing/spacing.py --check   # lignes vides autour des if, for, match…
 cargo clippy --workspace --all-targets
 cargo clippy -p sk-web --all-targets --features ssr
 cargo clippy -p sk-web --lib --features hydrate --target wasm32-unknown-unknown

@@ -53,6 +53,7 @@ impl ReadingRepository for PgReadingRepository {
             .execute(&mut *transaction)
             .await
             .map_err(RepositoryError::storage)?;
+
         for (position, book) in (0_i16..).zip(books) {
             let id: Option<Uuid> = sqlx::query_scalar(
                 "INSERT INTO books (slug, quote_id, finished, position) \
@@ -70,6 +71,7 @@ impl ReadingRepository for PgReadingRepository {
             let id = id.ok_or_else(|| {
                 RepositoryError::storage(MissingQuote(book.passage().to_string()))
             })?;
+
             for (language, text) in book.texts() {
                 sqlx::query(
                     "INSERT INTO book_texts (book_id, language, title, author, note) \
@@ -85,6 +87,7 @@ impl ReadingRepository for PgReadingRepository {
                 .map_err(RepositoryError::storage)?;
             }
         }
+
         transaction.commit().await.map_err(RepositoryError::storage)
     }
 
@@ -97,6 +100,7 @@ impl ReadingRepository for PgReadingRepository {
         .await
         .map_err(RepositoryError::storage)?;
         let mut texts: HashMap<Uuid, Vec<BookTextRow>> = HashMap::new();
+
         for row in sqlx::query_as::<_, BookTextRow>(
             "SELECT book_id, language, title, author, note FROM book_texts",
         )
@@ -106,6 +110,7 @@ impl ReadingRepository for PgReadingRepository {
         {
             texts.entry(row.book_id).or_default().push(row);
         }
+
         let quotes: HashMap<String, Quote> = quote_rows::quotes(
             sqlx::query_as::<_, TranslationRow>(
                 "SELECT q.slug, q.original_language, t.language, t.text, t.author, t.work, \

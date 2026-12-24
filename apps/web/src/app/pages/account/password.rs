@@ -57,9 +57,11 @@ fn PasswordForm(done: Callback<()>, cancel: Callback<()>) -> impl IntoView {
     let failure = RwSignal::new(None::<AccessFailure>);
     let submit = move |event: leptos::ev::SubmitEvent| {
         event.prevent_default();
+
         let Some(input) = password.get_untracked() else {
             return;
         };
+
         let typed = input.value();
         pending.set(true);
         failure.set(None);
@@ -68,6 +70,7 @@ fn PasswordForm(done: Callback<()>, cancel: Callback<()>) -> impl IntoView {
                 .await
                 .unwrap_or(Err(AccessFailure::Unexpected));
             pending.set(false);
+
             match result {
                 Ok(()) => done.run(()),
                 Err(error) => failure.set(Some(error)),

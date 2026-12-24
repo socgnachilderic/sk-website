@@ -38,6 +38,7 @@ pub(super) fn Journal(journal: Vec<EntryView>, now: Moment) -> impl IntoView {
                                     Event::Read { .. } => "dot read",
                                     _ => "dot",
                                 };
+
                                 let event = entry.event;
                                 view! {
                                     <li>

@@ -80,6 +80,7 @@ pub(crate) async fn read_journal(query: ListQuery) -> Result<Listing<JournalLine
         .handle(read(query.page.max(1)))
         .await
         .map_err(failure)?;
+
     // A page past the end gives the last one.
     if page.entries.items.is_empty() && page.entries.request.page() > page.entries.pages() {
         page = journal
@@ -87,6 +88,7 @@ pub(crate) async fn read_journal(query: ListQuery) -> Result<Listing<JournalLine
             .await
             .map_err(failure)?;
     }
+
     let count = |value: u64| usize::try_from(value).unwrap_or(usize::MAX);
     let all = page.kinds.iter().map(|(_, n)| *n).sum::<u64>();
     let counts = JOURNAL
@@ -101,6 +103,7 @@ pub(crate) async fn read_journal(query: ListQuery) -> Result<Listing<JournalLine
                     .find(|(kind, _)| kind == filter)
                     .map_or(0, |(_, n)| *n)
             };
+
             ((*filter).to_owned(), count(n))
         })
         .collect();

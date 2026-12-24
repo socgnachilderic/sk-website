@@ -240,6 +240,7 @@ fn todo(ledger: &Ledger, followed: &[Followed<'_>], now: DateTime<Utc>) -> Vec<T
 
 fn journal(ledger: &Ledger, followed: &[Followed<'_>]) -> Vec<EntryView> {
     let mut events: Vec<(DateTime<Utc>, Event)> = Vec::new();
+
     for (_, sent) in &ledger.sent {
         events.push((
             sent.sent_at,
@@ -248,6 +249,7 @@ fn journal(ledger: &Ledger, followed: &[Followed<'_>]) -> Vec<EntryView> {
             },
         ));
     }
+
     for followed in followed {
         events.push((
             followed.invitation.created_at,
@@ -256,6 +258,7 @@ fn journal(ledger: &Ledger, followed: &[Followed<'_>]) -> Vec<EntryView> {
                 company: followed.invitation.company.clone(),
             },
         ));
+
         for visit in &followed.visits {
             events.push((
                 *visit,
@@ -267,14 +270,17 @@ fn journal(ledger: &Ledger, followed: &[Followed<'_>]) -> Vec<EntryView> {
             ));
         }
     }
+
     // The latest first; an invitation after the freeze it comes with.
     events.sort_by(|(a, first), (b, second)| b.cmp(a).then_with(|| rank(first).cmp(&rank(second))));
+
     if let Some((_, Event::Read { latest, .. })) = events
         .iter_mut()
         .find(|(_, event)| matches!(event, Event::Read { .. }))
     {
         *latest = true;
     }
+
     events
         .into_iter()
         .take(JOURNAL)
@@ -298,6 +304,7 @@ fn rank(event: &Event) -> u8 {
 fn short_name(full: &str) -> String {
     let mut words = full.split_whitespace();
     let first = words.next().unwrap_or_default();
+
     match words.next().and_then(|last| last.chars().next()) {
         Some(initial) => format!("{first} {}.", initial.to_uppercase()),
         None => first.to_owned(),
@@ -424,9 +431,11 @@ mod tests {
             })
             .collect();
         assert_eq!(kinds, ["reread", "unopened", "never sent"]);
+
         let TodoView::Reread { visits, last, .. } = &board.todo[0] else {
             panic!("a return first");
         };
+
         assert_eq!((*visits, last.day), (2, 18));
     }
 

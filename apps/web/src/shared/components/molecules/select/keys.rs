@@ -16,6 +16,7 @@ fn fold(text: &str) -> String {
 /// when the key does not move it.
 pub(super) fn moved(key: &str, active: usize, len: usize) -> Option<usize> {
     let last = len.checked_sub(1)?;
+
     match key {
         "ArrowDown" => Some((active + 1).min(last)),
         "ArrowUp" => Some(active.saturating_sub(1)),
@@ -29,9 +30,11 @@ pub(super) fn moved(key: &str, active: usize, len: usize) -> Option<usize> {
 /// letter, accents and case ignored), going round to the first.
 pub(super) fn typed_ahead(labels: &[String], active: usize, typed: &str) -> Option<usize> {
     let typed = fold(typed);
+
     if typed.is_empty() || labels.is_empty() {
         return None;
     }
+
     (1..=labels.len())
         .map(|step| (active + step) % labels.len())
         .find(|&at| fold(&labels[at]).starts_with(&typed))

@@ -13,6 +13,7 @@ pub(crate) fn NotFoundPage() -> impl IntoView {
     if let Some(response) = use_context::<leptos_axum::ResponseOptions>() {
         response.set_status(axum::http::StatusCode::NOT_FOUND);
     }
+
     let i18n = use_i18n();
     let home = move || Page::Home.path(i18n.get_locale());
 

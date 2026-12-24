@@ -66,6 +66,7 @@ where
                 Opened::Snapshot { snapshot, reader } => (snapshot, reader),
                 Opened::Refused(reading) => return Ok(reading),
             };
+
         if let Some(account) = reader {
             self.snapshots
                 .record_view(ViewEvent {
@@ -75,6 +76,7 @@ where
                 })
                 .await?;
         }
+
         Ok(Reading::Readable(Box::new(SentPresentationDto::from(
             *snapshot,
         ))))
@@ -115,10 +117,13 @@ pub(super) async fn open<S: SnapshotRepository, A: ReaderAccessCheck>(
     let Ok(account) = actor.signed_in() else {
         return Ok(Opened::Refused(Reading::SignInRequired));
     };
+
     let Ok(id) = id.parse::<SnapshotId>() else {
         return Ok(Opened::Refused(Reading::NotFound));
     };
+
     let owner = actor.holds(Grant::Owner);
+
     if !owner {
         match access.access(account, id).await? {
             ReaderAccess::Granted => {}
@@ -127,6 +132,7 @@ pub(super) async fn open<S: SnapshotRepository, A: ReaderAccessCheck>(
             ReaderAccess::None => return Ok(Opened::Refused(Reading::NotFound)),
         }
     }
+
     Ok(match snapshots.find(id).await? {
         Some(snapshot) => Opened::Snapshot {
             snapshot: Box::new(snapshot),
@@ -153,10 +159,13 @@ where
 
     async fn handle(&self, query: ListSent) -> Result<Vec<SentSummaryDto>, ResumeError> {
         query.actor.require(Grant::Owner)?;
+
         let Ok(id) = query.presentation.parse::<PresentationId>() else {
             return Ok(Vec::new());
         };
+
         let mut sent = Vec::new();
+
         for snapshot in self.snapshots.of_presentation(id).await? {
             let views = self.snapshots.views(snapshot.id).await?;
             let downloads = self.snapshots.downloads(snapshot.id).await?;
@@ -192,6 +201,7 @@ where
                     .collect(),
             });
         }
+
         Ok(sent)
     }
 }
@@ -238,6 +248,7 @@ impl SpotDto {
                         }
                     }
                 };
+
                 Some(Self {
                     spot: spot.to_string(),
                     kind,

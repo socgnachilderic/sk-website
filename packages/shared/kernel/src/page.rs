@@ -128,6 +128,7 @@ impl<F: fmt::Display> fmt::Display for Sort<F> {
         if self.order == SortOrder::Descending {
             f.write_str("-")?;
         }
+
         self.field.fmt(f)
     }
 }

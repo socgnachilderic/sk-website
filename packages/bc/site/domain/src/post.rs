@@ -110,11 +110,13 @@ impl NotablePost {
     ) -> Result<Self, ValidationError> {
         let url = url.trim();
         let host = url.strip_prefix("https://").unwrap_or_default();
+
         if host.is_empty() || host.starts_with('/') || url.chars().any(char::is_whitespace) {
             return Err(ValidationError::InvalidLink {
                 href: url.to_owned(),
             });
         }
+
         every_language(&format!("the post {slug}"), &texts)?;
         Ok(Self {
             slug,
@@ -176,6 +178,7 @@ mod tests {
     #[test]
     fn a_post_links_out_over_https() {
         assert!(post("https://www.linkedin.com/posts/abc").is_ok());
+
         for wrong in [
             "http://example.com",
             "javascript:alert(1)",
@@ -195,6 +198,7 @@ mod tests {
         for network in Network::ALL {
             assert_eq!(network.code().parse::<Network>(), Ok(network));
         }
+
         assert!("myspace".parse::<Network>().is_err());
     }
 }

@@ -28,8 +28,10 @@ pub(super) fn autosave(draft: Draft, reload: Callback<()>) -> (RwSignal<Saving>,
         spawn_local(async move {
             let result = call.await;
             status.set(Saving::after(&result));
+
             if result.is_ok() {
                 saves.update(|saves| *saves += 1);
+
                 if language != draft.saved_language.get_value() {
                     draft.saved_language.set_value(language);
                     reload.run(());

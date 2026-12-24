@@ -28,22 +28,27 @@ impl Svg {
             .strip_prefix("<?xml")
             .and_then(|rest| rest.split_once("?>"))
             .map_or(source, |(_, rest)| rest.trim_start());
+
         if !body.starts_with("<svg") || !body.ends_with("</svg>") {
             return Err(ValidationError::UnsafeSvg {
                 reason: "it is not a lone <svg> element",
             });
         }
+
         let lower = body.to_lowercase();
+
         for (pattern, reason) in Self::FORBIDDEN {
             if lower.contains(pattern) {
                 return Err(ValidationError::UnsafeSvg { reason });
             }
         }
+
         if has_event_attribute(&lower) {
             return Err(ValidationError::UnsafeSvg {
                 reason: "it holds an event attribute (on…=)",
             });
         }
+
         Ok(Self(body.to_owned()))
     }
 

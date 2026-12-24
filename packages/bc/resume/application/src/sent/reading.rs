@@ -59,18 +59,23 @@ where
         if command.actor.holds(Grant::Owner) {
             return Ok(Recorded::Ignored);
         }
+
         let Ok(account) = command.actor.signed_in() else {
             return Ok(Recorded::Ignored);
         };
+
         let Ok(id) = command.snapshot.parse::<SnapshotId>() else {
             return Ok(Recorded::Ignored);
         };
+
         if self.access.access(account, id).await? != ReaderAccess::Granted {
             return Ok(Recorded::Ignored);
         }
+
         let Some(snapshot) = self.snapshots.find(id).await? else {
             return Ok(Recorded::Ignored);
         };
+
         let spot = |name: &str| {
             name.parse::<ReadingSpot>()
                 .ok()
@@ -86,6 +91,7 @@ where
                 spot(name).map(|spot| ReadingEvent::stay(id, account, spot, *seconds, now))
             })
             .collect();
+
         if let Some(opened) = command
             .opened
             .as_deref()
@@ -94,12 +100,15 @@ where
         {
             events.push(ReadingEvent::opening(id, account, opened, now));
         }
+
         if events.is_empty() {
             return Ok(Recorded::Ignored);
         }
+
         for event in events {
             self.snapshots.record_reading(event).await?;
         }
+
         Ok(Recorded::Kept)
     }
 }

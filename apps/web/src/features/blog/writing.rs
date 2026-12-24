@@ -212,6 +212,7 @@ pub(crate) async fn fetch_article_editor(
     let Ok(id) = article_id(&id) else {
         return Ok(None);
     };
+
     let article = app_state()?
         .blog_desk
         .handle(EditArticle {
@@ -291,6 +292,7 @@ pub(crate) async fn publish_article(
 
     let (actor, id, language) = (actor().await?, article_id(&id)?, language.into());
     let writer = app_state()?.blog_writer;
+
     if published {
         writer
             .handle(PublishVersion {
@@ -309,5 +311,6 @@ pub(crate) async fn publish_article(
             .await
     }
     .map_err(|error| failure(error, "publish the article"))?;
+
     forget()
 }

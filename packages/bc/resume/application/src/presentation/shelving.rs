@@ -121,12 +121,14 @@ where
     /// Deletes for good the presentations of the trash `due` picks.
     async fn purge(&self, due: impl Fn(&Shelf) -> bool) -> Result<Vec<String>, ResumeError> {
         let mut titles = Vec::new();
+
         for presentation in self.presentations.all().await? {
             if presentation.shelf().place() == Place::Trashed && due(&presentation.shelf()) {
                 self.presentations.delete(presentation.id()).await?;
                 titles.push(presentation.title().to_owned());
             }
         }
+
         Ok(titles)
     }
 }
@@ -221,6 +223,7 @@ impl Audited<super::PresentationDto> for super::SavePresentation {
         } else {
             "created"
         };
+
         AuditNote::new(
             &self.actor,
             action,

@@ -232,6 +232,7 @@ pub(crate) fn projects_filtered(
 ) -> String {
     let mut path = Page::Projects.path(lang);
     let mut separator = '?';
+
     for (name, value) in [("technology", technology), ("kind", kind)] {
         if let Some(value) = value {
             path.push(separator);
@@ -241,6 +242,7 @@ pub(crate) fn projects_filtered(
             separator = '&';
         }
     }
+
     path
 }
 
@@ -268,9 +270,11 @@ pub(crate) fn reading_book(lang: Locale, anchor: &str) -> String {
 #[cfg(any(test, feature = "ssr"))]
 pub(crate) fn counted_page(path: &str) -> Option<String> {
     let (_, segments) = split_language(path)?;
+
     if let Some(page) = Page::at(segments) {
         return page.is_public().then(|| format!("/{segments}"));
     }
+
     let (section, slug) = segments.split_once('/')?;
     let slug_like = !slug.is_empty()
         && slug
@@ -316,6 +320,7 @@ mod tests {
                 );
             }
         }
+
         assert_eq!(
             Detail::CaseStudy.path(Locale::fr, "sk-website"),
             "/fr/projects/sk-website"
@@ -375,6 +380,7 @@ mod tests {
             counted_page("/en/articles/bounded-contexts-as-crates").as_deref(),
             Some("/articles/bounded-contexts-as-crates")
         );
+
         for private in [
             "/fr/admin",
             "/fr/admin/presentations/abc",

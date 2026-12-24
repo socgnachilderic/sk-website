@@ -37,6 +37,7 @@ where
                 Ok(deleted) => toaster.say(words::emptied(locale, kind, deleted)),
                 Err(_) => toaster.fail(words::failed(locale)),
             }
+
             changed.run(());
         });
     });

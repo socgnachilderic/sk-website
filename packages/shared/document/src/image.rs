@@ -94,6 +94,7 @@ impl FromStr for ImageName {
                     .iter()
                     .any(|format| format.extension() == extension)
         });
+
         if valid {
             Ok(Self(name.to_owned()))
         } else {

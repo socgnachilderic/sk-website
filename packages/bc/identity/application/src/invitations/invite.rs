@@ -42,6 +42,7 @@ where
         let name = PersonName::new(&command.first_name, &command.last_name)?;
         let email = Email::parse(&command.email)?;
         let now = Utc::now();
+
         let recruiter = match self.accounts.find_by_email(&email).await? {
             Some(account) if account.is_owner() => return Err(IdentityError::OwnerInvited),
             Some(mut account) => {
@@ -50,6 +51,7 @@ where
                         .add_grant(account.id(), Grant::Recruiter)
                         .await?;
                 }
+
                 account
             }
             None => {
@@ -58,6 +60,7 @@ where
                 account
             }
         };
+
         let invitation = Invitation::send(
             recruiter.id(),
             command.resource,

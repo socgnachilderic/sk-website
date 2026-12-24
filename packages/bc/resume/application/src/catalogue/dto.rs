@@ -53,10 +53,12 @@ impl EntryDto {
         let told = angle
             .and_then(|angle| item.angle(angle))
             .map(|angle| angle.text(language));
+
         let (summary, highlights) = match told {
             Some(told) => (told.summary(), told.highlights()),
             None => (text.summary(), text.highlights()),
         };
+
         let facts = item.facts();
         Self {
             slug: item.slug().to_string(),

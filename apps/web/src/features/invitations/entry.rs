@@ -30,9 +30,11 @@ pub(crate) async fn use_entry() -> Result<String, AppError> {
     use crate::server::session::{self, app_state};
 
     let state = app_state()?;
+
     let Some(link) = session::cookie(session::ENTRY).await? else {
         return Err(AppError::not_found());
     };
+
     let opened = state
         .invite
         .handle(OpenLink { link })
@@ -44,10 +46,12 @@ pub(crate) async fn use_entry() -> Result<String, AppError> {
     session::open(&opened.session)?;
     session::send(&session::clear(session::ENTRY, state.site().is_secure()));
     tracing::info!("signed in by link");
+
     let lang = match opened.language {
         Language::French => Locale::fr,
         Language::English => Locale::en,
     };
+
     Ok(match opened.target {
         Some(target) => Detail::Presentation.path(lang, &target.to_string()),
         None => Page::Account.path(lang),
@@ -83,9 +87,11 @@ pub(crate) async fn fetch_my_invitations() -> Result<Vec<MyInvitationView>, AppE
     use crate::shared::i18n::Date;
 
     let actor = actor().await?;
+
     if actor.signed_in().is_err() {
         return Ok(Vec::new());
     }
+
     let invitations = app_state()?
         .invitations
         .handle(MyInvitations { actor })

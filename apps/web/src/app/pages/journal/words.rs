@@ -57,6 +57,7 @@ pub(super) fn action(locale: Locale, action: &str) -> String {
         "duplicated" => td_string!(locale, journal.actions.duplicated),
         other => return other.to_owned(),
     };
+
     said.to_owned()
 }
 

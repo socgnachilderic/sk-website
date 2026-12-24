@@ -46,6 +46,7 @@ impl<A: AccountRepository, X: AccessRepository> QueryHandler<Authenticate>
         let Some(secret) = query.session else {
             return Ok(Actor::Visitor);
         };
+
         let Some(session) = self
             .access
             .find_session(secret.hash())
@@ -54,6 +55,7 @@ impl<A: AccountRepository, X: AccessRepository> QueryHandler<Authenticate>
         else {
             return Ok(Actor::Visitor);
         };
+
         Ok(match self.accounts.find(session.account()).await? {
             Some(account) => Actor::Account {
                 id: *account.id().as_uuid(),

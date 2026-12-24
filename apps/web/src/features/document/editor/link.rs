@@ -30,6 +30,7 @@ pub(super) fn LinkDialog() -> impl IntoView {
     // would wake each other without end.
     Effect::new(move |_| {
         let wanted = editing.linking.with(Option::is_some);
+
         if open.get_untracked() != wanted {
             open.set(wanted);
         }
@@ -66,12 +67,14 @@ fn LinkForm(open: RwSignal<bool>) -> impl IntoView {
         let Some(linking) = editing.linking.get_untracked() else {
             return;
         };
+
         if let Some(address) = &address
             && !followed(address)
         {
             refused.set(true);
             return;
         }
+
         if let Some(element) = dom::block_element(linking.block) {
             let inlines = link(
                 &dom::read_inlines(&element),
@@ -82,6 +85,7 @@ fn LinkForm(open: RwSignal<bool>) -> impl IntoView {
             element.set_inner_html(&inline_html(&inlines));
             editing.keep_inlines(linking.block, inlines);
         }
+
         open.set(false);
         editing.place(linking.block, linking.end, linking.end);
     };

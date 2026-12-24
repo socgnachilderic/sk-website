@@ -163,16 +163,21 @@ impl OneTimeCode {
         if self.used_at.is_some() {
             return Err(OneTimeCodeError::Used);
         }
+
         if self.attempts >= Self::MAX_ATTEMPTS {
             return Err(OneTimeCodeError::Exhausted);
         }
+
         if now >= self.expires_at() {
             return Err(OneTimeCodeError::Expired);
         }
+
         let digits: String = typed.chars().filter(|c| !c.is_whitespace()).collect();
+
         if digits.len() != Self::DIGITS || Self::hash_of(self.id, &digits) != self.hash {
             return Err(OneTimeCodeError::Wrong);
         }
+
         Ok(())
     }
 }
@@ -258,6 +263,7 @@ mod tests {
         for channel in [Channel::Email, Channel::Phone] {
             assert_eq!(Channel::from_code(channel.code()), Some(channel));
         }
+
         assert_eq!(Channel::from_code("pigeon"), None);
     }
 }

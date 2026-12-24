@@ -29,12 +29,14 @@ pub(super) fn RevokeAccess(
         spawn_local(async move {
             let result = revoke_invitation(id).await;
             pending.set(false);
+
             match result {
                 Ok(()) => {
                     toaster.say(td_string!(locale, invitations.revoked, name = name).to_string());
                 }
                 Err(_) => toaster.fail(td_string!(locale, invitations.failed).to_owned()),
             }
+
             reload.run(());
         });
     });

@@ -27,6 +27,7 @@ impl Selection {
         if self.shown.with_untracked(|shown| *shown != rows) {
             self.shown.set(rows);
         }
+
         self.clear();
     }
 
@@ -53,6 +54,7 @@ impl Selection {
     fn set(self, id: &str, on: bool) {
         self.ticked.update(|ticked| {
             ticked.retain(|row| row != id);
+
             if on {
                 ticked.push(id.to_owned());
             }
@@ -70,6 +72,7 @@ enum Share {
 
 fn share(ticked: &[String], shown: &[String]) -> Share {
     let count = shown.iter().filter(|row| ticked.contains(row)).count();
+
     match count {
         0 => Share::None,
         _ if count == shown.len() => Share::All,

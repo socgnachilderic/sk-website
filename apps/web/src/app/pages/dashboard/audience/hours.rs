@@ -21,6 +21,7 @@ pub(super) fn Hours(series: Memo<Series>) -> impl IntoView {
             .enumerate()
             .max_by_key(|(hour, views)| (**views, std::cmp::Reverse(*hour)))
             .map_or((0, 0), |(hour, views)| (hour, *views));
+
         if views == 0 {
             t_string!(i18n, admin.dashboard.audience.empty).to_owned()
         } else {

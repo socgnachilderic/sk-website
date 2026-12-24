@@ -26,15 +26,18 @@ impl Topic {
         names: impl IntoIterator<Item = (Language, String)>,
     ) -> Result<Self, ValidationError> {
         let mut checked = BTreeMap::new();
+
         for (language, name) in names {
             checked.insert(language, bounded("topic name", &name, Self::NAME_MAX)?);
         }
+
         if let Some(language) = Language::ALL
             .into_iter()
             .find(|language| !checked.contains_key(language))
         {
             return Err(ValidationError::MissingName { language });
         }
+
         Ok(Self {
             slug,
             names: checked,

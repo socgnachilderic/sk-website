@@ -72,6 +72,7 @@ mod tests {
         for topic in ContentTopic::ALL {
             assert_eq!(topic.code().parse(), Ok(topic));
         }
+
         assert!("cities".parse::<ContentTopic>().is_err());
     }
 }

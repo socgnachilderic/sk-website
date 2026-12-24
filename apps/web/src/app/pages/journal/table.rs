@@ -21,6 +21,7 @@ fn link(locale: Locale, line: &JournalLineView) -> Option<String> {
     if words::is_gone(&line.action) {
         return None;
     }
+
     match line.kind.as_str() {
         "article" => Some(Detail::AdminArticle.path(locale, &line.id)),
         "case_study" => Some(Detail::AdminCaseStudy.path(locale, &line.id)),
@@ -41,6 +42,7 @@ pub(super) fn JournalTable(lines: Lines, address: ListAddress) -> impl IntoView 
             if address.page.get_untracked() != listing.page {
                 address.page.set(listing.page);
             }
+
             counts.set(listing.counts.clone());
         }
     });
@@ -76,8 +78,10 @@ pub(super) fn JournalTable(lines: Lines, address: ListAddress) -> impl IntoView 
                         }
                             .into_any();
                     };
+
                     let nothing = listing.count("all") == Some(0)
                         && address.query.with_untracked(|query| query.text.trim().is_empty());
+
                     if nothing {
                         view! {
                             <EmptyState
@@ -114,6 +118,7 @@ fn Rows(listing: Listing<JournalLineView>, address: ListAddress) -> impl IntoVie
                 let line = line.clone();
                 move || {
                     let locale = i18n.get_locale();
+
                     match link(locale, &line) {
                         Some(href) => view! { <a class="t-title" href=href>{line.label.clone()}</a> }.into_any(),
                         None => view! { <span class="t-title">{line.label.clone()}</span> }.into_any(),

@@ -148,6 +148,7 @@ mod tests {
             let result = set.handle(state(actor, "position", "available")).await;
             assert!(matches!(result, Err(ResumeError::AccessDenied(_))));
         }
+
         assert_eq!(repository.all().await.expect("read").len(), 0);
     }
 

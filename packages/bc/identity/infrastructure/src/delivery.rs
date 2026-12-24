@@ -87,6 +87,7 @@ impl SmtpMailer {
 fn written(message: &CodeMessage) -> (String, String) {
     let code = &message.code;
     let minutes = message.valid_for_minutes;
+
     match message.language {
         Language::French => (
             format!("Votre code de connexion\u{a0}: {code}"),
@@ -135,10 +136,12 @@ fn day(at: DateTime<Utc>, language: Language) -> String {
         "December",
     ];
     let month = usize::try_from(at.month0()).unwrap_or_default();
+
     let names = match language {
         Language::French => MOIS,
         Language::English => MONTHS,
     };
+
     format!("{} {} {}", at.day(), names[month], at.year())
 }
 
@@ -152,6 +155,7 @@ fn invitation_written(message: &InvitationMessage, url: &str) -> (String, String
         ..
     } = message;
     let until = day(message.access_until, message.language);
+
     match message.language {
         Language::French => (
             format!("{owner} vous a préparé une présentation"),
@@ -175,6 +179,7 @@ fn sign_in_link_written(message: &SignInLinkMessage, url: &str) -> (String, Stri
         valid_for_minutes: minutes,
         ..
     } = message;
+
     match message.language {
         Language::French => (
             "Votre lien de connexion".to_owned(),

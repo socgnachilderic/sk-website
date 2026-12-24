@@ -41,6 +41,7 @@ pub(super) fn InvitationDetail(invitation: InvitationView, reload: Callback<()>)
         spawn_local(async move {
             let result = resend_invitation(id).await;
             pending.set(false);
+
             match result {
                 Ok(()) => {
                     toaster.say(td_string!(locale, invitations.resent, name = name).to_string());
@@ -112,6 +113,7 @@ fn Visits(visits: Vec<Moment>, downloads: Vec<Moment>, invited: Date) -> impl In
         .chain(downloads.into_iter().map(|at| (at, true)))
         .collect();
     history.sort_by_key(|(at, _)| std::cmp::Reverse(at.iso()));
+
     let list = if history.is_empty() {
         view! {
             <p class="hint">
@@ -146,6 +148,7 @@ fn Visits(visits: Vec<Moment>, downloads: Vec<Moment>, invited: Date) -> impl In
         }
         .into_any()
     };
+
     view! {
         <div class="visits-block">
             <span class="caps">

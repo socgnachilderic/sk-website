@@ -98,6 +98,7 @@ impl<A: AccountRepository, X: AccessRepository, W: PasskeyCeremony>
     /// The account behind a link or a session, if it still opens one.
     async fn account(&self, access: &EnrolmentAccess) -> Result<Account, IdentityError> {
         let now = Utc::now();
+
         let id = match access {
             EnrolmentAccess::Link(secret) => {
                 let link = self
@@ -117,6 +118,7 @@ impl<A: AccountRepository, X: AccessRepository, W: PasskeyCeremony>
                 .ok_or(IdentityError::NoSession)?
                 .account(),
         };
+
         self.find(id).await
     }
 

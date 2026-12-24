@@ -21,9 +21,11 @@ impl<R: PortfolioRepository> QueryHandler<GetCaseStudy> for PortfolioQueryHandle
         let Some(case_study) = self.portfolio.find_case_study(&query.slug).await? else {
             return Ok(None);
         };
+
         if !case_study.visibility().admits(&query.actor) {
             return Ok(None);
         }
+
         let technologies = self.portfolio.technologies().await?;
         Ok(Some(whole(
             &case_study,

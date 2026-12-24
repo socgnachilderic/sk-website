@@ -33,6 +33,7 @@ pub(super) fn BulkTrash(
         selection.clear();
         spawn_local(async move {
             let mut failed = Vec::new();
+
             for id in moved {
                 if shelve_presentation(id.clone(), ShelfMove::Trash)
                     .await
@@ -41,6 +42,7 @@ pub(super) fn BulkTrash(
                     failed.push(id);
                 }
             }
+
             if failed.is_empty() {
                 toaster
                     .say(td_string!(locale, presentations.bulk_trashed, count = count).to_string());
@@ -48,6 +50,7 @@ pub(super) fn BulkTrash(
                 toaster.fail(td_string!(locale, presentations.failed).to_owned());
                 hidden.update(|hidden| hidden.retain(|id| !failed.contains(id)));
             }
+
             changed.run(());
         });
     });

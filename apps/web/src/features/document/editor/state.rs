@@ -173,6 +173,7 @@ impl Editing {
         let mut state = None;
         self.history
             .update_value(|history| state = history.undo(now));
+
         if let Some(state) = state {
             self.restore(state);
         }
@@ -184,6 +185,7 @@ impl Editing {
         let mut state = None;
         self.history
             .update_value(|history| state = history.redo(now));
+
         if let Some(state) = state {
             self.restore(state);
         }
@@ -194,8 +196,10 @@ impl Editing {
     fn restore(&self, state: Snapshot) {
         let Snapshot { mut blocks, focus } = state;
         let mut caret = None;
+
         for block in &mut blocks {
             let id = self.next_id();
+
             if Some(block.id) == focus {
                 caret = Some(Caret {
                     block: id,
@@ -203,8 +207,10 @@ impl Editing {
                     end: usize::MAX,
                 });
             }
+
             block.id = id;
         }
+
         let caret = caret.or_else(|| {
             blocks.first().map(|block| Caret {
                 block: block.id,
@@ -241,6 +247,7 @@ impl Editing {
             let Some(index) = blocks.iter().position(|block| block.id == id) else {
                 return 1;
             };
+
             let kind = blocks[index].text_kind();
             1 + blocks[..index]
                 .iter()
@@ -285,6 +292,7 @@ impl Editing {
                 if let Some(source) = source {
                     *kept_source = source;
                 }
+
                 if let Some(language) = language {
                     *kept_language = Some(language).filter(|language| !language.is_empty());
                 }
@@ -305,6 +313,7 @@ impl Editing {
                 if let Some(alt) = alt {
                     picture.alt = alt;
                 }
+
                 if let Some(caption) = caption {
                     picture.caption = Some(caption);
                 }
@@ -316,6 +325,7 @@ impl Editing {
     /// Opens the file chooser for an image that goes at block `id`.
     pub(crate) fn pick_image(&self, id: u32) {
         self.picking.set(Some(id));
+
         if let Some(input) = self.picker.get_untracked() {
             super::upload::pick(&input);
         }
@@ -337,6 +347,7 @@ impl Editing {
         let target = at
             .and_then(|id| self.block(id))
             .or_else(|| self.blocks.with_untracked(|blocks| blocks.last().cloned()));
+
         match target {
             Some(block)
                 if block.text_kind() == Some(TextKind::Paragraph) && block.inlines().is_empty() =>
@@ -368,6 +379,7 @@ impl Editing {
             if let Some(index) = blocks.iter().position(|block| block.id == id) {
                 blocks.splice(index..=index, with);
             }
+
             if blocks.is_empty() {
                 blocks.push(EditBlock::paragraph(0));
             }
@@ -382,17 +394,21 @@ impl Editing {
         let Some(kind) = self.block(id).and_then(|block| block.text_kind()) else {
             return;
         };
+
         let (before, _) = split(inlines, start);
         let (_, after) = split(inlines, end);
+
         // Enter on an empty item leaves the list.
         if matches!(kind, TextKind::Item { .. }) && before.is_empty() && after.is_empty() {
             self.turn(id, Turn::Text(TextKind::Paragraph), &[]);
             return;
         }
+
         let next_kind = match kind {
             TextKind::Item { .. } => kind,
             _ => TextKind::Paragraph,
         };
+
         let new = self.next_id();
         let kept = EditBlock {
             id,
@@ -416,6 +432,7 @@ impl Editing {
     /// answers the text the kept block now shows, for its page element.
     pub(crate) fn join_previous(&self, id: u32, inlines: &[Inline]) -> Option<(u32, Vec<Inline>)> {
         let previous = self.neighbour(id, -1)?;
+
         let Content::Text {
             kind,
             inlines: before,
@@ -425,6 +442,7 @@ impl Editing {
             self.place(previous.id, usize::MAX, usize::MAX);
             return None;
         };
+
         let at = text_len(&before);
         let mut joined = before;
         joined.extend_from_slice(inlines);
@@ -432,6 +450,7 @@ impl Editing {
         self.checkpoint(id);
         self.blocks.update(|blocks| {
             blocks.retain(|block| block.id != id);
+
             if let Some(block) = blocks.iter_mut().find(|block| block.id == previous.id) {
                 block.content = Content::Text {
                     kind,
@@ -449,8 +468,10 @@ impl Editing {
         let Some(block) = self.block(id) else {
             return;
         };
+
         let text = Inline::plain(inlines);
         let new = self.next_id();
+
         let (with, caret) = match turn {
             // An image comes from the file chooser, not from a block.
             Turn::Image => return,
@@ -482,6 +503,7 @@ impl Editing {
             ),
             Turn::Text(kind) => {
                 let at = text_len(inlines);
+
                 let inlines = match (&block.content, kind) {
                     // A title holds plain text.
                     (_, TextKind::Heading { .. }) => {
@@ -494,6 +516,7 @@ impl Editing {
                     }
                     _ => inlines.to_vec(),
                 };
+
                 (
                     vec![EditBlock::text(new, kind, inlines)],
                     Some(Caret {
@@ -507,6 +530,7 @@ impl Editing {
                 let Some(TextKind::Heading { level: 2, .. }) = block.text_kind() else {
                     return;
                 };
+
                 let at = text_len(inlines);
                 (
                     vec![EditBlock::text(
@@ -525,6 +549,7 @@ impl Editing {
                 )
             }
         };
+
         self.replace(id, with, caret);
     }
 
@@ -549,12 +574,15 @@ impl Editing {
         let Some(index) = self.index(id) else {
             return;
         };
+
         let Some(target) = index.checked_add_signed(by) else {
             return;
         };
+
         if target >= self.blocks.with_untracked(Vec::len) {
             return;
         }
+
         self.checkpoint(id);
         let moved = self.blocks.try_update(|blocks| {
             if target < blocks.len() {
@@ -564,6 +592,7 @@ impl Editing {
                 false
             }
         });
+
         if moved == Some(true) {
             self.changed();
         }
@@ -573,6 +602,7 @@ impl Editing {
     /// where a click below the blocks writes.
     pub(crate) fn tail(&self) -> u32 {
         let last = self.blocks.with_untracked(|blocks| blocks.last().cloned());
+
         match last {
             Some(block)
                 if block.text_kind() == Some(TextKind::Paragraph) && block.inlines().is_empty() =>

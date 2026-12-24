@@ -43,9 +43,11 @@ pub(crate) async fn fetch_case_studies(
         })
         .await
         .map_err(|error| failed(&error))?;
+
     if !valid {
         list.case_studies.clear();
     }
+
     Ok(list.into())
 }
 
@@ -63,6 +65,7 @@ pub(crate) async fn fetch_case_study(
     let Ok(slug) = slug.parse() else {
         return Ok(None);
     };
+
     let case_study = app_state()?
         .portfolio
         .handle(GetCaseStudy {
@@ -91,8 +94,10 @@ pub(crate) async fn fetch_technology(
     let Ok(slug) = slug.parse() else {
         return Ok(None);
     };
+
     let state = app_state()?;
     let language = language.into();
+
     let Some(technology) = state
         .portfolio
         .handle(GetTechnology {
@@ -105,6 +110,7 @@ pub(crate) async fn fetch_technology(
     else {
         return Ok(None);
     };
+
     // Without the résumé the page still reads, without its link.
     let resume = state
         .get_resume

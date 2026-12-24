@@ -43,6 +43,7 @@ pub(super) fn PresentationRow(
         let id = id.clone();
         move || Detail::AdminPresentation.path(i18n.get_locale(), &id)
     };
+
     let hook = match hook {
         Some(hook) => view! { <span class="t-sub">{hook}</span> }.into_any(),
         None => {
@@ -88,12 +89,14 @@ pub(super) fn PresentationRow(
 #[component]
 fn InvitationsCell(invitations: usize, opened: usize, live: usize) -> impl IntoView {
     let i18n = use_i18n();
+
     if invitations == 0 {
         return view! {
             <span class="pill draft">{move || t_string!(i18n, presentations.never_sent)}</span>
         }
         .into_any();
     }
+
     view! {
         <span class="beads" aria-hidden="true">
             {(0..invitations.min(6))
@@ -112,9 +115,11 @@ fn InvitationsCell(invitations: usize, opened: usize, live: usize) -> impl IntoV
 fn LastRead(last_read: Option<(Moment, String)>) -> impl IntoView {
     let i18n = use_i18n();
     let hydrated = use_hydrated();
+
     let Some((at, reader)) = last_read else {
         return view! { <span class="t-mono">"—"</span> }.into_any();
     };
+
     let now = Moment::now();
     view! {
         <time class="t-mono strong" datetime=at.iso()>

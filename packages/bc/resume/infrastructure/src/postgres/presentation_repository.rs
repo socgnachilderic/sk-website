@@ -23,6 +23,7 @@ impl PgPresentationRepository {
     async fn load(&self, rows: Vec<PresentationRow>) -> Result<Vec<Presentation>, RepositoryError> {
         let ids: Vec<Uuid> = rows.iter().map(|row| row.presentation_id).collect();
         let mut selections: BTreeMap<Uuid, Vec<SelectionRow>> = BTreeMap::new();
+
         for row in sqlx::query_as::<_, SelectionRow>(
             "SELECT presentation_id, subject, slug, angle, own_text \
              FROM presentation_selections WHERE presentation_id = ANY($1) \
@@ -35,6 +36,7 @@ impl PgPresentationRepository {
         {
             selections.entry(row.presentation_id).or_default().push(row);
         }
+
         rows.into_iter()
             .map(|row| {
                 let chosen = selections.remove(&row.presentation_id).unwrap_or_default();
@@ -78,6 +80,7 @@ impl PresentationRow {
                     .map_err(|error| corrupted(&error))?;
                 let subject =
                     Subject::new(&row.subject, slug).map_err(|error| corrupted(&error))?;
+
                 let telling = match (row.angle, row.own_text) {
                     (Some(angle), _) => {
                         Telling::Angle(angle.parse().map_err(|error| corrupted(&error))?)
@@ -85,6 +88,7 @@ impl PresentationRow {
                     (None, Some(text)) => Telling::OwnText(text),
                     (None, None) => Telling::AsCatalogued,
                 };
+
                 Selection::new(subject, telling).map_err(|error| corrupted(&error))
             })
             .collect::<Result<_, _>>()?;
@@ -157,12 +161,14 @@ impl PresentationRepository for PgPresentationRepository {
             .execute(&mut *transaction)
             .await
             .map_err(RepositoryError::storage)?;
+
         for (index, selection) in presentation.selections().iter().enumerate() {
             let (angle, own_text) = match selection.telling() {
                 Telling::AsCatalogued => (None, None),
                 Telling::Angle(angle) => (Some(angle.as_str()), None),
                 Telling::OwnText(text) => (None, Some(text.as_str())),
             };
+
             sqlx::query(
                 "INSERT INTO presentation_selections \
                  (presentation_id, position, subject, slug, angle, own_text) \
@@ -178,6 +184,7 @@ impl PresentationRepository for PgPresentationRepository {
             .await
             .map_err(RepositoryError::storage)?;
         }
+
         transaction.commit().await.map_err(RepositoryError::storage)
     }
 

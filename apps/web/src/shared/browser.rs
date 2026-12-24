@@ -73,9 +73,11 @@ mod imp {
         let Some(geometry) = path.dyn_ref::<web_sys::SvgGeometryElement>() else {
             return (0.0, Vec::new());
         };
+
         let total = f64::from(geometry.get_total_length());
         let mut points = Vec::new();
         let mut length: f64 = 0.0;
+
         loop {
             #[allow(
                 clippy::cast_possible_truncation,
@@ -84,9 +86,11 @@ mod imp {
             if let Ok(point) = geometry.get_point_at_length(length.min(total) as f32) {
                 points.push((f64::from(point.x()), f64::from(point.y())));
             }
+
             if length >= total {
                 return (total, points);
             }
+
             length += spacing;
         }
     }
@@ -116,6 +120,7 @@ mod imp {
         if let Some(root) = document().document_element() {
             _ = root.set_attribute(&format!("data-{name}"), value);
         }
+
         if let Ok(Some(storage)) = window().local_storage() {
             _ = storage.set_item(name, value);
         }
@@ -184,6 +189,7 @@ mod imp {
             item.get_bounding_client_rect(),
         );
         let scrolled = f64::from(list.scroll_top());
+
         let shift = if row.top() < frame.top() {
             row.top() - frame.top()
         } else if row.bottom() > frame.bottom() {
@@ -191,6 +197,7 @@ mod imp {
         } else {
             return;
         };
+
         #[allow(
             clippy::cast_possible_truncation,
             reason = "a scroll offset in pixels, far below the range of an i32"

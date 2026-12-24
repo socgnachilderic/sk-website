@@ -75,6 +75,7 @@ pub(super) fn ArticleRow(
     } else {
         view! { <a class="t-title pencil" href=edit>{title.clone()}</a> }.into_any()
     };
+
     let when = match deleted_at {
         Some(deleted) => view! { <DeletedOn deleted /> }.into_any(),
         None => view! {
@@ -90,6 +91,7 @@ pub(super) fn ArticleRow(
         }
         .into_any(),
     };
+
     let star = (place == ShelfPlace::Current)
         .then(|| view! { <FeatureToggle id=id.clone() title=title.clone() featured changed /> });
 
@@ -138,11 +140,13 @@ fn FeatureToggle(
                 }
                 Err(_) => toaster.fail(td_string!(locale, filing.failed).to_owned()),
             }
+
             changed.run(());
         });
     };
     let label = move || {
         let title = title.get_value();
+
         if featured {
             t_string!(i18n, filing.unfeature_named, title = title).to_string()
         } else {

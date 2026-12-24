@@ -133,9 +133,11 @@ pub(crate) async fn owner_or_sign_in(language: crate::i18n::Locale) -> Result<Ac
     use crate::app::routes::Page;
 
     let actor = actor().await?;
+
     if actor.holds(Grant::Owner) {
         return Ok(actor);
     }
+
     let refused = AppError::forbidden();
     leptos_axum::redirect(&Page::SignIn.path(language));
     Err(refused)

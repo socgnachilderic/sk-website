@@ -59,6 +59,7 @@ pub(crate) fn CaseStudyEditorPage() -> impl IntoView {
                         }
                         .into_any(),
                     };
+
                     Some(view)
                 })}
             </Transition>

@@ -56,13 +56,17 @@ pub(crate) fn Select(
     };
     let choose = Callback::new(move |at: usize| {
         let picked = options.with_untracked(|all| all.get(at).map(|(value, _)| value.clone()));
+
         if let Some(picked) = picked {
             value.set(picked.clone());
+
             if let Some(on_change) = on_change {
                 on_change.run(picked);
             }
         }
+
         open.set(false);
+
         if let Some(button) = button.get_untracked() {
             _ = button.focus();
         }
@@ -70,6 +74,7 @@ pub(crate) fn Select(
     let on_key = Callback::new(move |event: KeyboardEvent| {
         let key = event.key();
         let len = options.with_untracked(Vec::len);
+
         if let Some(at) = keys::moved(&key, active.get_untracked(), len) {
             event.prevent_default();
             active.set(at);
@@ -81,6 +86,7 @@ pub(crate) fn Select(
         } else if key.chars().count() == 1 {
             let labels: Vec<String> =
                 options.with_untracked(|all| all.iter().map(|(_, label)| label.clone()).collect());
+
             if let Some(at) = keys::typed_ahead(&labels, active.get_untracked(), &key) {
                 active.set(at);
             }

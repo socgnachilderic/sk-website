@@ -17,9 +17,11 @@ pub(super) const LANE: f64 = 210.0;
 pub(super) fn top(most: u32) -> u32 {
     let raw = most.max(4).div_ceil(4);
     let mut power = 1;
+
     while power * 10 <= raw {
         power *= 10;
     }
+
     let step = [1, 2, 3, 5, 10]
         .into_iter()
         .map(|factor| factor * power)
@@ -33,6 +35,7 @@ pub(super) fn x(index: usize, count: usize) -> f64 {
     if count < 2 {
         return (LEFT + WIDTH - RIGHT) / 2.0;
     }
+
     #[allow(
         clippy::cast_precision_loss,
         reason = "a period has at most a few hundred days"

@@ -33,6 +33,7 @@ impl Attempter {
             }
             Self::Address(address) => format!("address:{address}"),
         };
+
         SecretHash::of(key.as_bytes())
     }
 
@@ -123,6 +124,7 @@ mod tests {
                 "{count}"
             );
         }
+
         assert_eq!(failures(4).wait_until(5), None);
     }
 

@@ -30,17 +30,21 @@ async fn login(
     Json(body): Json<Value>,
 ) -> Json<Value> {
     calls.login.fetch_add(1, Ordering::SeqCst);
+
     if query.get("clientId").map(String::as_str) != Some("site") {
         return Json(json!({ "status": "error", "msg": "Invalid client_id" }));
     }
+
     if body["username"] == "down@example.com" {
         return Json(
             json!({ "status": "error", "msg": "The application: admin/site does not exist" }),
         );
     }
+
     if body["username"] != "ada@example.com" || body["password"] != PASSWORD {
         return Json(json!({ "status": "error", "msg": "password or code is incorrect" }));
     }
+
     assert_eq!(
         query.get("code_challenge_method").map(String::as_str),
         Some("S256")
@@ -68,6 +72,7 @@ async fn get_user(Query(query): Query<HashMap<String, String>>) -> Json<Value> {
     } else {
         Value::Null
     };
+
     Json(json!({ "status": "ok", "msg": "", "data": data }))
 }
 

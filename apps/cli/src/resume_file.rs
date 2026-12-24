@@ -154,6 +154,7 @@ impl ResumeFile {
             .collect::<anyhow::Result<Vec<_>>>()?;
 
         let mut items = Vec::new();
+
         for (kind, entries) in [
             (ItemKind::Experience, self.experiences),
             (ItemKind::Education, self.education),
@@ -168,10 +169,12 @@ impl ResumeFile {
                 );
             }
         }
+
         for skill in self.skills {
             let name = skill.slug.clone();
             items.push(skill.into_item().with_context(|| format!("in `{name}`"))?);
         }
+
         Ok(ImportCatalogue {
             profile,
             skill_groups,
@@ -228,6 +231,7 @@ impl ItemEntry {
 impl SkillEntry {
     fn into_item(self) -> anyhow::Result<CatalogueItem> {
         let mut texts = BTreeMap::new();
+
         for language in Language::ALL {
             let name = self
                 .names
@@ -237,6 +241,7 @@ impl SkillEntry {
             let level = self.levels.get(language.code()).map(String::as_str);
             texts.insert(language, ItemText::new(name, None, None, level, &[])?);
         }
+
         let facts = ItemFacts {
             group: Some(slug(&self.group)?),
             technologies: self

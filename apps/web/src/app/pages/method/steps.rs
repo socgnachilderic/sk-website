@@ -31,6 +31,7 @@ impl Step {
     /// `(title, what happens, what comes out)` in `locale`.
     fn text(self, locale: Locale) -> [&'static str; 3] {
         let locale = scope_locale!(locale, method.steps);
+
         match self {
             Self::Vision => [
                 td_string!(locale, vision.title),

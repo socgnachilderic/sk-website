@@ -30,6 +30,7 @@ const SCREEN_LINE: usize = 18;
 /// from one line to the other while it is written.
 pub(super) fn screen_lines(phrase: &str, shown: usize) -> (String, String) {
     let characters: Vec<char> = phrase.chars().collect();
+
     // The second line starts after the space the phrase is cut at, if any.
     let (cut, skip) = if characters.len() > SCREEN_LINE {
         characters[..SCREEN_LINE - 1]
@@ -39,6 +40,7 @@ pub(super) fn screen_lines(phrase: &str, shown: usize) -> (String, String) {
     } else {
         (characters.len(), 0)
     };
+
     let shown = shown.min(characters.len());
     let first = characters[..shown.min(cut)].iter().collect();
     let second = characters
@@ -88,15 +90,18 @@ impl Hand {
         else {
             return;
         };
+
         // The first child of a phrase is the caret before its first letter.
         let selector = format!(
             ".ph:nth-child({}) > span:nth-child({})",
             phrase + 1,
             index + 2
         );
+
         let Ok(Some(character)) = heading.query_selector(&selector) else {
             return;
         };
+
         let (left, top, ..) = bounds(&heading);
         let (c_left, c_top, c_width, c_height) = bounds(&character);
         let size = bounds(&node).2;
@@ -126,11 +131,13 @@ pub(super) fn Typewriter(journey: Journey) -> impl IntoView {
         if browser::reduced_motion() {
             return;
         }
+
         let alive = alive.clone();
         spawn_local(async move {
             let running = || alive.load(Ordering::Relaxed);
             browser::sleep(FIRST_DELAY).await;
             let mut phrase = 0;
+
             while running() {
                 let text: Vec<char> = journey
                     .phrases
@@ -143,14 +150,17 @@ pub(super) fn Typewriter(journey: Journey) -> impl IntoView {
                 busy.set(true);
                 pen_lifted.set(false);
                 pen.shown.set(true);
+
                 for (index, &character) in text.iter().enumerate() {
                     if !running() {
                         return;
                     }
+
                     journey.typed.set((phrase, index + 1));
                     pen.place(heading, phrase, index);
                     browser::sleep(pause_after(character)).await;
                 }
+
                 pen_lifted.set(true);
                 busy.set(false);
                 browser::sleep(500).await;
@@ -165,14 +175,17 @@ pub(super) fn Typewriter(journey: Journey) -> impl IntoView {
                 // Rub out.
                 busy.set(true);
                 eraser.shown.set(true);
+
                 for index in (0..text.len()).rev() {
                     if !running() {
                         return;
                     }
+
                     eraser.place(heading, phrase, index);
                     journey.typed.set((phrase, index));
                     browser::sleep(22).await;
                 }
+
                 eraser.shown.set(false);
                 browser::sleep(260).await;
                 phrase = (phrase + 1) % journey.phrases.with_untracked(Vec::len).max(1);

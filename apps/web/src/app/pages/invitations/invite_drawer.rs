@@ -75,9 +75,11 @@ pub(crate) fn InviteDrawer(
 
     let submit = move |event: leptos::ev::SubmitEvent| {
         event.prevent_default();
+
         let Some(chosen) = presentation.get_untracked() else {
             return;
         };
+
         let locale = i18n.get_locale_untracked();
         pending.set(true);
         refused.set(None);
@@ -86,6 +88,7 @@ pub(crate) fn InviteDrawer(
         spawn_local(async move {
             let result = invitation.await;
             pending.set(false);
+
             let message = match told(&result, locale, &name) {
                 Ok(message) => message,
                 Err(refusal) => {
@@ -93,6 +96,7 @@ pub(crate) fn InviteDrawer(
                     return;
                 }
             };
+
             invitee.clear();
             open.set(false);
             toaster.say(message);

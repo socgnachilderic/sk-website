@@ -46,6 +46,7 @@ impl<P: IdentityProvider> Guarded<P> {
     /// back.
     fn note<T>(&self, result: Result<T, ProviderError>) -> Result<T, ProviderError> {
         let mut away_until = self.away_until();
+
         match &result {
             Err(ProviderError::Unreachable(reason)) => {
                 if away_until.is_none() {
@@ -55,17 +56,20 @@ impl<P: IdentityProvider> Guarded<P> {
                         "identity provider away: the site signs in alone"
                     );
                 }
+
                 *away_until = Some(Instant::now() + self.pause);
             }
             other => {
                 if let Err(ProviderError::Refused(reason)) = other {
                     tracing::info!(provider = self.provider.name(), %reason, "identity provider refused");
                 }
+
                 if away_until.take().is_some() {
                     tracing::info!(provider = self.provider.name(), "identity provider back");
                 }
             }
         }
+
         result
     }
 }

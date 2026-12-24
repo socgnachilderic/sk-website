@@ -24,12 +24,14 @@ impl Password {
     /// or longer than [`Self::MAX_LENGTH`] characters.
     pub fn new(value: &str) -> Result<Self, ValidationError> {
         let length = value.chars().count();
+
         if !(Self::MIN_LENGTH..=Self::MAX_LENGTH).contains(&length) {
             return Err(ValidationError::WeakPassword {
                 min: Self::MIN_LENGTH,
                 max: Self::MAX_LENGTH,
             });
         }
+
         Ok(Self(value.to_owned()))
     }
 

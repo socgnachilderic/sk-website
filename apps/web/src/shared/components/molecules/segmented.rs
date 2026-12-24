@@ -22,6 +22,7 @@ pub(crate) fn Segmented(
             "ArrowLeft" | "ArrowUp" => -1,
             _ => return,
         };
+
         event.prevent_default();
         let next = options.with_untracked(|all| {
             let at = value.with_untracked(|chosen| all.iter().position(|(v, _)| v == chosen))?;
@@ -30,8 +31,10 @@ pub(crate) fn Segmented(
             let next = usize::try_from((at + step).rem_euclid(len)).ok()?;
             all.get(next).map(|(v, _)| (next, v.clone()))
         });
+
         if let Some((at, next)) = next {
             value.set(next);
+
             // The focus follows the choice, as in any radio group.
             if let Some(group) = event
                 .current_target()

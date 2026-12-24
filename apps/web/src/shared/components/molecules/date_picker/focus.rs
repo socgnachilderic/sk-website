@@ -10,6 +10,7 @@ pub(super) fn focus_cell(grid: NodeRef<Div>, key: String) {
     request_animation_frame(move || {
         use wasm_bindgen::JsCast;
         let selector = format!("[data-cell=\"{key}\"]");
+
         if let Some(cell) = grid
             .get_untracked()
             .and_then(|grid| grid.query_selector(&selector).ok().flatten())

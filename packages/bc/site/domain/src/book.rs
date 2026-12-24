@@ -67,6 +67,7 @@ impl Book {
                 value: year.to_string(),
             });
         }
+
         every_language(&format!("the book {slug}"), &texts)?;
         Ok(Self {
             slug,

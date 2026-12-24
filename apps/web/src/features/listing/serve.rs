@@ -62,6 +62,7 @@ impl ListQuery {
         // Stable: rows equal on the field keep the order they came in.
         kept.sort_by(|a, b| {
             let ascending = (rules.compare)(a, b, sort.field);
+
             match sort.order {
                 SortOrder::Ascending => ascending,
                 SortOrder::Descending => ascending.reverse(),

@@ -149,6 +149,7 @@ mod from_dto {
                         .or_insert_with(|| skill.name.clone());
                 }
             }
+
             let skill_groups = resume
                 .skill_groups
                 .into_iter()

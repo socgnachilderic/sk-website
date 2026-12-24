@@ -123,6 +123,7 @@ mod tests {
         for visibility in Visibility::ALL {
             assert_eq!(visibility.code().parse(), Ok(visibility));
         }
+
         assert!("hidden".parse::<Visibility>().is_err());
     }
 }

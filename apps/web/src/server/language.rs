@@ -65,12 +65,15 @@ mod tests {
 
     fn headers(cookie: Option<&'static str>, accept: Option<&'static str>) -> HeaderMap {
         let mut headers = HeaderMap::new();
+
         if let Some(cookie) = cookie {
             headers.insert(COOKIE, HeaderValue::from_static(cookie));
         }
+
         if let Some(accept) = accept {
             headers.insert(ACCEPT_LANGUAGE, HeaderValue::from_static(accept));
         }
+
         headers
     }
 

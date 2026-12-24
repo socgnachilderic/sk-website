@@ -60,9 +60,11 @@ mod tests {
             )],
         )
         .expect("valid quote");
+
         for quote in [quote("delphi"), french_only] {
             repository.save(&quote).await.expect("saved");
         }
+
         repository
             .set_journey(&[
                 (JourneyStep::Response, slug("delphi")),

@@ -43,9 +43,11 @@ impl FromStr for YearMonth {
             value: value.to_owned(),
         };
         let (year, month) = value.trim().split_once('-').ok_or_else(invalid)?;
+
         if year.len() != 4 || month.len() != 2 {
             return Err(invalid());
         }
+
         Self::new(
             year.parse().map_err(|_| invalid())?,
             month.parse().map_err(|_| invalid())?,
@@ -80,6 +82,7 @@ impl Period {
                 end: end.to_string(),
             });
         }
+
         Ok(Self { start, end })
     }
 

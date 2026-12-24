@@ -187,6 +187,7 @@ fn follow_scroll(journey: Journey, stage: NodeRef<Div>, chapters: [NodeRef<Secti
             let Some((track, stops)) = geometry else {
                 return;
             };
+
             let rects: Vec<(f64, f64)> = chapters
                 .iter()
                 .filter_map(|chapter| chapter.get_untracked())
@@ -196,6 +197,7 @@ fn follow_scroll(journey: Journey, stage: NodeRef<Div>, chapters: [NodeRef<Secti
                 })
                 .collect();
             let viewport = browser::viewport_height();
+
             // On narrow screens the drawing sits on top: the eye reads below it.
             let top = if browser::media_matches(NARROW) {
                 let nav = document()
@@ -207,11 +209,14 @@ fn follow_scroll(journey: Journey, stage: NodeRef<Div>, chapters: [NodeRef<Secti
             } else {
                 0.0
             };
+
             let mut progress = track::progress(&rects, top + (viewport - top) / 2.0);
+
             if browser::reduced_motion() {
                 // Step by step, without continuous motion.
                 progress = progress.round();
             }
+
             let length = stops.length_at(progress);
             journey.progress.set(progress);
             journey.length.set(length);
@@ -228,16 +233,20 @@ fn follow_scroll(journey: Journey, stage: NodeRef<Div>, chapters: [NodeRef<Secti
 
     Effect::new(move |_| {
         let Some(stage) = stage.get() else { return };
+
         let Ok(Some(rail)) = stage.query_selector(".rail-line") else {
             return;
         };
+
         let (total, points) = browser::sample_path(&rail, SAMPLE_SPACING);
+
         if let Some(track) = Track::new(SAMPLE_SPACING, total, points) {
             let stops = Stops::measure(&track);
             journey.total.set(track.total());
             geometry.set_value(Some((track, stops)));
             render();
         }
+
         // The page follows the scroll from now on: the early script stops.
         // Were this to fail, it would go on setting the same step.
         let _ = stage.set_attribute("data-live", "");
@@ -258,19 +267,25 @@ fn follow_pointer(journey: Journey, art: NodeRef<Div>, schema: Memo<bool>) {
     let moved = window_event_listener(leptos::ev::pointermove, move |event| {
         let (x, y) = (f64::from(event.client_x()), f64::from(event.client_y()));
         journey.pointer.set(Some((x, y)));
+
         let Some(art) = art.get_untracked() else {
             return;
         };
+
         let Ok(Some(svg)) = art.query_selector("svg") else {
             return;
         };
+
         let (left, top, width, height) = bounds(&svg);
+
         if width <= 0.0 {
             return;
         }
+
         let (art_left, art_top, art_width, art_height) = bounds(&art);
         let over_art = (art_left..=art_left + art_width).contains(&x)
             && (art_top..=art_top + art_height).contains(&y);
+
         if over_art && browser::fine_pointer() && !readout.measuring() {
             let drawing = (
                 (x - left) / width * DRAWING.0,
@@ -317,6 +332,7 @@ fn Greeting(owner: OwnerIdentity) -> impl IntoView {
         browser::set_document_title(&flash);
         leptos::task::spawn_local(async move {
             browser::sleep(milliseconds).await;
+
             if browser::document_title() == flash {
                 browser::set_document_title(&title);
             }
@@ -349,20 +365,26 @@ fn Greeting(owner: OwnerIdentity) -> impl IntoView {
     // On each change only, not on the first run.
     Effect::new(move |previous: Option<leptos::web_sys::VisibilityState>| {
         let state = visibility.get();
+
         if previous.is_none_or(|previous| previous == state) {
             return state;
         }
+
         let locale = scope_locale!(i18n.get_locale_untracked(), greeting);
+
         if state == leptos::web_sys::VisibilityState::Hidden {
             hidden_title.set_value(browser::document_title());
             browser::set_document_title(td_string!(locale, tab_waiting));
         } else {
             let title = hidden_title.get_value();
+
             if !title.is_empty() {
                 browser::set_document_title(&title);
             }
+
             flash(td_string!(locale, tab_back).to_owned(), 1400);
         }
+
         state
     });
 }

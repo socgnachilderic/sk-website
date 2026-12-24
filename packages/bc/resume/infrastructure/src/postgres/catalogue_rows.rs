@@ -76,8 +76,10 @@ pub(super) struct GroupRow {
 /// Rows of the groups, ordered by position, become groups.
 pub(super) fn groups(rows: Vec<GroupRow>) -> Result<Vec<SkillGroup>, RepositoryError> {
     let mut groups: Vec<(String, BTreeMap<Language, String>)> = Vec::new();
+
     for row in rows {
         let language = language(&row.language, &row.slug)?;
+
         match groups.last_mut() {
             Some((slug, names)) if *slug == row.slug => {
                 names.insert(language, row.name);
@@ -85,6 +87,7 @@ pub(super) fn groups(rows: Vec<GroupRow>) -> Result<Vec<SkillGroup>, RepositoryE
             _ => groups.push((row.slug, BTreeMap::from([(language, row.name)]))),
         }
     }
+
     groups
         .into_iter()
         .map(|(slug, names)| {
@@ -149,6 +152,7 @@ impl Parts {
         angles: Vec<AngleRow>,
     ) -> Self {
         let mut parts = Self::default();
+
         for row in texts {
             parts
                 .texts
@@ -156,6 +160,7 @@ impl Parts {
                 .or_default()
                 .push(row);
         }
+
         for row in technologies {
             parts
                 .technologies
@@ -163,6 +168,7 @@ impl Parts {
                 .or_default()
                 .push(row);
         }
+
         for row in angles {
             parts
                 .angles
@@ -170,12 +176,14 @@ impl Parts {
                 .or_default()
                 .push(row);
         }
+
         parts
     }
 
     pub(super) fn item(&mut self, row: ItemRow) -> Result<CatalogueItem, RepositoryError> {
         let what = format!("catalogue item {}", row.slug);
         let id = row.catalogue_item_id;
+
         let period = match row.started {
             Some(started) => Some(
                 Period::new(
@@ -186,6 +194,7 @@ impl Parts {
             ),
             None => None,
         };
+
         let slugs = |values: Vec<String>| {
             values
                 .iter()
@@ -227,10 +236,12 @@ impl Parts {
             })
             .collect::<Result<BTreeMap<_, _>, RepositoryError>>()?;
         let mut angles: Vec<(String, BTreeMap<Language, AngleText>)> = Vec::new();
+
         for angle in self.angles.remove(&id).unwrap_or_default() {
             let text = AngleText::new(angle.summary.as_deref(), &angle.highlights)
                 .map_err(corrupted(&what))?;
             let language = language(&angle.language, &what)?;
+
             match angles.iter_mut().find(|(name, _)| *name == angle.angle) {
                 Some((_, texts)) => {
                     texts.insert(language, text);
@@ -238,6 +249,7 @@ impl Parts {
                 None => angles.push((angle.angle, BTreeMap::from([(language, text)]))),
             }
         }
+
         let angles = angles
             .into_iter()
             .map(|(name, texts)| {

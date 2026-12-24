@@ -15,6 +15,7 @@ pub(crate) fn UnavailablePage() -> impl IntoView {
         response.set_status(StatusCode::SERVICE_UNAVAILABLE);
         response.insert_header(RETRY_AFTER, HeaderValue::from_static("300"));
     }
+
     let i18n = use_i18n();
 
     view! {

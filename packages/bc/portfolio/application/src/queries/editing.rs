@@ -55,9 +55,11 @@ impl<R: PortfolioRepository> QueryHandler<EditCaseStudy> for PortfolioQueryHandl
         query: EditCaseStudy,
     ) -> Result<Option<EditableCaseStudy>, PortfolioError> {
         query.actor.require(Grant::Owner)?;
+
         let Some(case_study) = self.portfolio.find_case_study(&query.slug).await? else {
             return Ok(None);
         };
+
         let translation = case_study.translation(query.language);
         Ok(Some(EditableCaseStudy {
             slug: case_study.slug().clone(),

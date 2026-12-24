@@ -60,6 +60,7 @@ pub(super) fn TellingField(
                     Telling::Angle(angle.to_owned())
                 }),
         };
+
         key.with_value(|key| draft.tell(key, telling));
     };
 

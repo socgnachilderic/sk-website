@@ -34,6 +34,7 @@ pub(super) fn ChoiceList(
             } else {
                 nothing.get()
             };
+
             view! { <li class="combobox-note" role="presentation">{text}</li> }
         })
     };

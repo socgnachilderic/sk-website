@@ -15,16 +15,20 @@ const LIST_HEIGHT: f64 = 300.0;
 /// The key `active` moves to by an arrow, among `keys`.
 fn step(keys: &[String], active: Option<&str>, down: bool) -> Option<String> {
     let count = keys.len();
+
     if count == 0 {
         return None;
     }
+
     let at = active.and_then(|active| keys.iter().position(|key| key == active));
+
     let next = match (at, down) {
         (None, true) => 0,
         (None, false) => count - 1,
         (Some(index), true) => (index + 1) % count,
         (Some(index), false) => (index + count - 1) % count,
     };
+
     keys.get(next).cloned()
 }
 
@@ -65,10 +69,12 @@ impl Machine {
                     .is_some_and(|field| browser::opens_above(&field, LIST_HEIGHT)),
             );
         }
+
         self.open.set(true);
         let picked = self
             .picked
             .with_untracked(|picked| picked.as_ref().map(|choice| choice.key.clone()));
+
         if let Some(key) = picked {
             self.reveal(key);
         }
@@ -82,6 +88,7 @@ impl Machine {
         });
         self.picked.set(Some(choice));
         self.active.set(None);
+
         if !self.inline {
             self.open.set(false);
         }
@@ -90,9 +97,11 @@ impl Machine {
     /// What is typed: a new search, which forgets the choice picked.
     pub(super) fn typed(self, text: String) {
         self.query.set(text);
+
         if !self.inline {
             self.picked.set(None);
         }
+
         self.active.set(None);
         self.open.set(true);
     }
@@ -101,9 +110,11 @@ impl Machine {
         match event.key().as_str() {
             key @ ("ArrowDown" | "ArrowUp") => {
                 event.prevent_default();
+
                 if !self.open.get_untracked() {
                     self.unroll();
                 }
+
                 let keys = self.choices.with_untracked(|all| {
                     all.iter()
                         .map(|choice| choice.key.clone())
@@ -114,9 +125,11 @@ impl Machine {
                     self.active.get_untracked().as_deref(),
                     key == "ArrowDown",
                 );
+
                 if let Some(next) = next.clone() {
                     self.reveal(next);
                 }
+
                 self.active.set(next);
             }
             "Enter" if self.open.get_untracked() => {
@@ -126,6 +139,7 @@ impl Machine {
                         .find(|choice| Some(&choice.key) == in_hand.as_ref())
                         .cloned()
                 });
+
                 if let Some(choice) = choice {
                     event.prevent_default();
                     self.pick(choice);

@@ -101,13 +101,16 @@ fn read_article(folder: &Path) -> anyhow::Result<ImportedArticle> {
         .context("article.yaml is not valid")?;
     let written = Utc::now();
     let mut versions = Vec::new();
+
     for (code, entry) in file.versions {
         let language: Language = code.parse()?;
         let body = to_document(&read(&folder.join(format!("{code}.md")))?)
             .with_context(|| format!("{code}.md"))?;
+
         if body.diagrams().next().is_some() {
             bail!("{code}.md: an article cannot show drawings yet");
         }
+
         let draft = Draft::new(&entry.title, &entry.summary, body)?;
         let publication = entry
             .published
@@ -128,6 +131,7 @@ fn read_article(folder: &Path) -> anyhow::Result<ImportedArticle> {
             written,
         ));
     }
+
     Ok(ImportedArticle {
         topics: file
             .topics

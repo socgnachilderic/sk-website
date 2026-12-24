@@ -116,10 +116,12 @@ impl<R: ArticleRepository + TopicRepository> BlogCommandHandler<R> {
             Slug::from_title(title).unwrap_or_else(|| "article".parse().expect("a valid slug"));
         let mut candidate = base.clone();
         let mut n = 1;
+
         while !self.free(language, candidate.clone(), id).await? {
             n += 1;
             candidate = base.numbered(n);
         }
+
         Ok(candidate)
     }
 }
@@ -149,6 +151,7 @@ impl<R: ArticleRepository + TopicRepository> CommandHandler<WriteDraft> for Blog
         command.actor.require(Grant::Owner)?;
         let mut article = self.editable(command.id).await?;
         let draft = Draft::new(&command.title, &command.summary, command.body)?;
+
         let slug = match command.slug {
             Some(wanted) => {
                 if !self
@@ -160,6 +163,7 @@ impl<R: ArticleRepository + TopicRepository> CommandHandler<WriteDraft> for Blog
                         slug: wanted,
                     });
                 }
+
                 wanted
             }
             None => match article.version(command.language) {
@@ -170,6 +174,7 @@ impl<R: ArticleRepository + TopicRepository> CommandHandler<WriteDraft> for Blog
                 }
             },
         };
+
         let at = Utc::now();
         article.write(command.language, slug.clone(), draft, at);
         self.blog.save(&article).await?;

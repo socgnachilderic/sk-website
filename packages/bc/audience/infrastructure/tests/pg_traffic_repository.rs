@@ -21,12 +21,14 @@ fn view(page: &str, source: Source, hour: u32) -> PageView {
 #[sqlx::test(migrations = "../../../../migrations")]
 async fn page_reads_add_up_without_a_row_per_reader(pool: PgPool) {
     let traffic = PgTrafficRepository::new(pool.clone());
+
     for _ in 0..3 {
         traffic
             .count(&view("/projects", Source::Search, 9))
             .await
             .expect("counted");
     }
+
     traffic
         .count(&view("/projects", Source::Within, 9))
         .await

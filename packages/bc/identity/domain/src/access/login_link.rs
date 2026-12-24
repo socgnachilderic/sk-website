@@ -186,6 +186,7 @@ mod tests {
         for purpose in LinkPurpose::ALL {
             assert_eq!(LinkPurpose::from_code(purpose.code()), Some(purpose));
         }
+
         assert_eq!(LinkPurpose::from_code("reset"), None);
     }
 

@@ -31,15 +31,19 @@ fn corrupted(slug: &str) -> impl Fn(ValidationError) -> RepositoryError + '_ {
 pub(super) fn quotes(rows: Vec<TranslationRow>) -> Result<Vec<Quote>, RepositoryError> {
     let mut quotes = Vec::new();
     let mut rows = rows.into_iter().peekable();
+
     while let Some(first) = rows.next() {
         let slug = first.slug.clone();
         let original_language = first.original_language.clone();
         let mut translations = vec![first];
+
         while let Some(next) = rows.next_if(|row| row.slug == slug) {
             translations.push(next);
         }
+
         quotes.push(quote(&slug, &original_language, translations)?);
     }
+
     Ok(quotes)
 }
 
@@ -79,19 +83,24 @@ fn quote(
 pub(super) fn journey(rows: Vec<JourneyRow>) -> Result<Vec<(JourneyStep, Quote)>, RepositoryError> {
     let mut journey = Vec::new();
     let mut rows = rows.into_iter().peekable();
+
     while let Some(first) = rows.next() {
         let step = first.step.clone();
         let mut translations = vec![first.translation];
+
         while let Some(next) = rows.next_if(|row| row.step == step) {
             translations.push(next.translation);
         }
+
         let parsed = step.parse::<JourneyStep>().map_err(|error| {
             RepositoryError::CorruptedRecord(format!("journey step {step}: {error}"))
         })?;
+
         for quote in quotes(translations)? {
             journey.push((parsed, quote));
         }
     }
+
     journey.sort_by_key(|(step, _)| *step);
     Ok(journey)
 }

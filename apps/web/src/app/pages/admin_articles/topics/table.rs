@@ -32,6 +32,7 @@ pub(super) fn TopicTable(
         let Some(topic) = asking.get_untracked() else {
             return;
         };
+
         let locale = i18n.get_locale_untracked();
         let named = topic.name(locale).to_owned();
         hidden.update(|hidden| hidden.push(topic.slug.clone()));
@@ -42,6 +43,7 @@ pub(super) fn TopicTable(
                 toaster.fail(td_string!(locale, filing.failed).to_owned());
                 hidden.update(|hidden| hidden.retain(|slug| *slug != topic.slug));
             }
+
             changed.run(());
         });
     });

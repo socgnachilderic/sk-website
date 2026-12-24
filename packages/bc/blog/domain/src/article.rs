@@ -30,12 +30,14 @@ impl Draft {
     pub fn new(title: &str, summary: &str, body: Document) -> Result<Self, ValidationError> {
         let title = bounded("title", title, Self::TITLE_MAX)?;
         let summary = summary.trim().to_owned();
+
         if summary.chars().count() > Self::SUMMARY_MAX {
             return Err(ValidationError::TooLong {
                 field: "summary",
                 max: Self::SUMMARY_MAX,
             });
         }
+
         Ok(Self {
             title,
             summary,
@@ -192,7 +194,9 @@ impl Article {
         if versions.is_empty() {
             return Err(ValidationError::NoVersion);
         }
+
         versions.sort_by_key(|version| version.language);
+
         if let Some(pair) = versions
             .windows(2)
             .find(|pair| pair[0].language == pair[1].language)
@@ -201,6 +205,7 @@ impl Article {
                 language: pair[0].language,
             });
         }
+
         let mut article = Self {
             id,
             topics: Vec::new(),
@@ -391,6 +396,7 @@ impl Article {
                 });
             }
         }
+
         self.topics = topics;
         Ok(())
     }

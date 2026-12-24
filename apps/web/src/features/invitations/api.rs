@@ -151,9 +151,11 @@ pub(crate) async fn invite_recruiter(
             company: invited.company,
         })
         .await;
+
     if let Err(error) = filed {
         tracing::warn!(?error, "cannot file the recruiter for suggestions");
     }
+
     Ok(())
 }
 

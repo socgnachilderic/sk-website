@@ -20,6 +20,7 @@ impl Inline {
     /// The text alone, without its emphasis.
     pub fn plain(inlines: &[Self]) -> String {
         let mut text = String::new();
+
         for inline in inlines {
             match inline {
                 Self::Text { text: part } | Self::Code { text: part } => text.push_str(part),
@@ -28,6 +29,7 @@ impl Inline {
                 | Self::Link { children, .. } => text.push_str(&Self::plain(children)),
             }
         }
+
         text
     }
 
@@ -43,9 +45,11 @@ impl Inline {
                     || href.starts_with("mailto:")
                     || (href.starts_with('/') && !href.starts_with("//"))
                     || href.starts_with('#');
+
                 if !safe {
                     return Err(DocumentError::InvalidLink { href: href.clone() });
                 }
+
                 children.iter().try_for_each(Self::check)
             }
         }
@@ -153,9 +157,11 @@ impl Document {
                 expected: Self::VERSION,
             });
         }
+
         if self.blocks.is_empty() {
             return Err(DocumentError::Empty);
         }
+
         self.blocks.iter().try_for_each(Block::check)?;
         Ok(self)
     }
@@ -181,6 +187,7 @@ impl Document {
                 {
                     shown = visibility.admits(actor);
                 }
+
                 shown
             })
             .cloned()

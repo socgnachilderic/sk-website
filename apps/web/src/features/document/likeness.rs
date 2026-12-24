@@ -32,20 +32,24 @@ fn published(source: &str) -> String {
     let html = Owner::new().with(|| view! { <DocumentBlocks blocks /> }.to_html());
     let mut kept = String::new();
     let mut rest = html.as_str();
+
     while let Some(start) = rest.find("<!--") {
         kept.push_str(&rest[..start]);
         let end = rest[start..].find("-->").expect("a closed comment");
         rest = &rest[start + end + 3..];
     }
+
     kept.push_str(rest);
     let kept = kept.replace("<!>", "");
     let mut bare = String::new();
     let mut rest = kept.as_str();
+
     while let Some(start) = rest.find(" id=\"") {
         bare.push_str(&rest[..start]);
         let end = rest[start + 5..].find('"').expect("a closed attribute");
         rest = &rest[start + 5 + end + 1..];
     }
+
     bare.push_str(rest);
     bare
 }
@@ -55,10 +59,12 @@ fn published(source: &str) -> String {
 fn edited(source: &str) -> String {
     let document = to_document(source).expect("a document");
     let mut html = String::new();
+
     for block in blocks_of(&document, &mut Ids::default()) {
         let Content::Text { kind, inlines } = block.content else {
             panic!("only text in this document");
         };
+
         let (around, tag) = elements(kind);
         let (open, close) = around.map_or_else(Default::default, |around| {
             (format!("<{around}>"), format!("</{around}>"))
@@ -67,6 +73,7 @@ fn edited(source: &str) -> String {
         html.push_str(&["<", tag, ">", &inline_html(&inlines), "</", tag, ">"].concat());
         html.push_str(&close);
     }
+
     html.replace("</ul><ul>", "").replace("</ol><ol>", "")
 }
 

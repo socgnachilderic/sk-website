@@ -27,6 +27,7 @@ impl PagePath {
                             byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-'
                         })
                 }));
+
         if valid {
             Ok(Self(value.to_owned()))
         } else {
@@ -70,6 +71,7 @@ mod tests {
                 Ok(path.to_owned())
             );
         }
+
         for path in [
             "",
             "projects",
@@ -81,6 +83,7 @@ mod tests {
         ] {
             assert!(PagePath::parse(path).is_err(), "{path} is refused");
         }
+
         assert!(PagePath::parse(&format!("/{}", "a".repeat(LONGEST))).is_err());
     }
 }

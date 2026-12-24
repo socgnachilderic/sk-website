@@ -37,11 +37,14 @@ pub(crate) fn bounded(
     max: usize,
 ) -> Result<String, ValidationError> {
     let trimmed = value.trim();
+
     if trimmed.is_empty() {
         return Err(ValidationError::Empty { field });
     }
+
     if trimmed.chars().count() > max {
         return Err(ValidationError::TooLong { field, max });
     }
+
     Ok(trimmed.to_owned())
 }

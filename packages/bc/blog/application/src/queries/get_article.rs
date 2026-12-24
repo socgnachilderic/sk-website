@@ -27,14 +27,17 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<GetArticle> for BlogQu
                         .version(query.language)
                         .is_some_and(|version| Shown::of(version, &query.actor).is_some())
             });
+
         if let Some(article) = shown_here {
             let topics = self.blog.topics().await?;
+
             let Some(shown) = article
                 .version(query.language)
                 .and_then(|version| Shown::of(version, &query.actor))
             else {
                 return Ok(ArticleLookup::Missing);
             };
+
             let translations = article
                 .versions()
                 .iter()
@@ -56,6 +59,7 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<GetArticle> for BlogQu
                 draft: shown.draft,
             })));
         }
+
         // The address may name the article in another language, as when a
         // reader switches language on an article not told in theirs.
         for language in Language::ALL
@@ -70,6 +74,7 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<GetArticle> for BlogQu
             else {
                 continue;
             };
+
             if article
                 .version(query.language)
                 .is_some_and(|version| Shown::of(version, &query.actor).is_some())
@@ -84,6 +89,7 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<GetArticle> for BlogQu
                         .unwrap_or_default(),
                 });
             }
+
             if let Some(shown) = article
                 .version(language)
                 .and_then(|version| Shown::of(version, &query.actor))
@@ -95,6 +101,7 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<GetArticle> for BlogQu
                 });
             }
         }
+
         Ok(ArticleLookup::Missing)
     }
 }

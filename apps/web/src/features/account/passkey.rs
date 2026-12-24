@@ -44,6 +44,7 @@ mod imp {
         if !supported() {
             return Err(AccessFailure::Unsupported);
         }
+
         answer(create_passkey(options).await)
     }
 
@@ -51,6 +52,7 @@ mod imp {
         if !supported() {
             return Err(AccessFailure::Unsupported);
         }
+
         answer(get_passkey(options).await)
     }
 }

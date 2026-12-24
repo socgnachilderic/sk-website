@@ -90,10 +90,12 @@ pub(crate) fn Palette(
                 {move || {
                     let locale = i18n.get_locale();
                     let shown = shown.get();
+
                     if shown.is_empty() {
                         return view! { <li class="palette-none">{t_string!(i18n, admin.palette.none)}</li> }
                             .into_any();
                     }
+
                     shown
                         .into_iter()
                         .enumerate()
@@ -130,6 +132,7 @@ fn navigation(
 ) -> impl Fn(ev::KeyboardEvent) + 'static {
     move |event| {
         let count = shown.with(Vec::len);
+
         match event.key().as_str() {
             "ArrowDown" if count > 0 => {
                 event.prevent_default();
@@ -142,6 +145,7 @@ fn navigation(
             "Enter" => {
                 event.prevent_default();
                 let command = shown.with(|shown| shown.get(chosen.get_untracked()).copied());
+
                 if let Some(command) = command {
                     run(command);
                 }
@@ -184,6 +188,7 @@ fn runner(open: RwSignal<bool>) -> impl Fn(Command) + Copy + Send + Sync + 'stat
     move |command| {
         open.set(false);
         let locale = i18n.get_locale_untracked();
+
         match command {
             Command::Go(section) => {
                 if let Some(page) = section.page() {
@@ -203,6 +208,7 @@ fn runner(open: RwSignal<bool>) -> impl Fn(Command) + Copy + Send + Sync + 'stat
                 } else {
                     Locale::fr
                 };
+
                 go(&in_language(&pathname.get_untracked(), other));
             }
             Command::Fold => browser::click(".workshop .side-fold"),
@@ -219,7 +225,9 @@ fn shortcuts(open: RwSignal<bool>) {
         if event.default_prevented() {
             return;
         }
+
         let key = event.key();
+
         if (event.ctrl_key() || event.meta_key()) && key.eq_ignore_ascii_case("k") {
             event.prevent_default();
             open.update(|open| *open = !*open);

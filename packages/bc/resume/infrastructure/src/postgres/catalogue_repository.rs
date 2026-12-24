@@ -70,9 +70,11 @@ impl CatalogueRepository for PgCatalogueRepository {
         .fetch_all(&self.pool)
         .await
         .map_err(RepositoryError::storage)?;
+
         if rows.is_empty() {
             return Ok(None);
         }
+
         let texts = rows
             .iter()
             .map(ProfileRow::text)
@@ -84,6 +86,7 @@ impl CatalogueRepository for PgCatalogueRepository {
 
     async fn save_profile(&self, profile: &OwnerProfile) -> Result<(), RepositoryError> {
         let mut transaction = self.pool.begin().await.map_err(RepositoryError::storage)?;
+
         for (language, text) in profile.texts() {
             sqlx::query(
                 "INSERT INTO owner_profile_texts \
@@ -104,6 +107,7 @@ impl CatalogueRepository for PgCatalogueRepository {
             .await
             .map_err(RepositoryError::storage)?;
         }
+
         transaction.commit().await.map_err(RepositoryError::storage)
     }
 
@@ -135,6 +139,7 @@ impl CatalogueRepository for PgCatalogueRepository {
             .execute(&mut *transaction)
             .await
             .map_err(RepositoryError::storage)?;
+
         for (language, name) in group.names() {
             sqlx::query(
                 "INSERT INTO skill_group_names (skill_group_id, language, name) VALUES ($1, $2, $3)",
@@ -146,6 +151,7 @@ impl CatalogueRepository for PgCatalogueRepository {
             .await
             .map_err(RepositoryError::storage)?;
         }
+
         transaction.commit().await.map_err(RepositoryError::storage)
     }
 
@@ -167,6 +173,7 @@ impl CatalogueRepository for PgCatalogueRepository {
     async fn save_item(&self, item: &CatalogueItem, at: u16) -> Result<(), RepositoryError> {
         let mut transaction = self.pool.begin().await.map_err(RepositoryError::storage)?;
         let facts = item.facts();
+
         let group: Option<Uuid> = match &facts.group {
             Some(group) => Some(
                 sqlx::query_scalar("SELECT skill_group_id FROM skill_groups WHERE slug = $1")
@@ -178,6 +185,7 @@ impl CatalogueRepository for PgCatalogueRepository {
             ),
             None => None,
         };
+
         let id: Uuid = sqlx::query_scalar(
             "INSERT INTO catalogue_items \
              (slug, kind, organisation, started, ended, skill_group_id, link, position) \
@@ -211,6 +219,7 @@ impl CatalogueRepository for PgCatalogueRepository {
                 .await
                 .map_err(RepositoryError::storage)?;
         }
+
         for (language, text) in item.texts() {
             sqlx::query(
                 "INSERT INTO catalogue_item_texts \
@@ -228,6 +237,7 @@ impl CatalogueRepository for PgCatalogueRepository {
             .await
             .map_err(RepositoryError::storage)?;
         }
+
         for (index, technology) in facts.technologies.iter().enumerate() {
             sqlx::query(
                 "INSERT INTO catalogue_item_technologies (catalogue_item_id, technology, position) \
@@ -240,6 +250,7 @@ impl CatalogueRepository for PgCatalogueRepository {
             .await
             .map_err(RepositoryError::storage)?;
         }
+
         for (index, angle) in item.angles().iter().enumerate() {
             for language in sk_kernel::Language::ALL {
                 let text = angle.text(language);
@@ -259,6 +270,7 @@ impl CatalogueRepository for PgCatalogueRepository {
                 .map_err(RepositoryError::storage)?;
             }
         }
+
         transaction.commit().await.map_err(RepositoryError::storage)
     }
 }

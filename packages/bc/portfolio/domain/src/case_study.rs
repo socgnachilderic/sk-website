@@ -225,6 +225,7 @@ impl CaseStudy {
         if team_size == 0 {
             return Err(ValidationError::EmptyTeam);
         }
+
         check_technologies(&technologies)?;
         check_translations(&translations)?;
         check_diagrams(&diagrams, &translations)?;
@@ -314,12 +315,14 @@ impl CaseStudy {
     /// case study does not provide: drawings come with the import only.
     pub fn rewrite(&mut self, language: Language, body: Document) -> Result<(), ValidationError> {
         let mut translations = self.translations.clone();
+
         if let Some(translation) = translations.get_mut(&language) {
             translation.body = body;
             translation.rewritten = true;
         } else {
             return Err(ValidationError::MissingTranslation { language });
         }
+
         check_diagrams(&self.diagrams, &translations)?;
         self.translations = translations;
         Ok(())
@@ -333,26 +336,32 @@ impl CaseStudy {
     /// imported one.
     pub fn keep_rewritten(&mut self, previous: &CaseStudy) -> Vec<Language> {
         let mut kept = Vec::new();
+
         for (language, text) in &previous.translations {
             if !text.rewritten {
                 continue;
             }
+
             let mut translations = self.translations.clone();
+
             if let Some(translation) = translations.get_mut(language) {
                 translation.body = text.body.clone();
                 translation.rewritten = true;
             }
+
             if check_diagrams(&self.diagrams, &translations).is_ok() {
                 self.translations = translations;
                 kept.push(*language);
             }
         }
+
         kept
     }
 }
 
 fn check_technologies(technologies: &[UsedTechnology]) -> Result<(), ValidationError> {
     let mut seen = BTreeSet::new();
+
     for used in technologies {
         if !seen.insert(&used.technology) {
             return Err(ValidationError::DuplicateTechnology {
@@ -360,10 +369,13 @@ fn check_technologies(technologies: &[UsedTechnology]) -> Result<(), ValidationE
             });
         }
     }
+
     let main = technologies.iter().filter(|used| used.main).count();
+
     if !CaseStudy::MAIN_TECHNOLOGIES.contains(&main) {
         return Err(ValidationError::MainTechnologies { count: main });
     }
+
     Ok(())
 }
 
@@ -374,20 +386,25 @@ fn check_translations(
         let Some(translation) = translations.get(&language) else {
             return Err(ValidationError::MissingTranslation { language });
         };
+
         let count = translation.figures.len();
+
         if !CaseStudy::FIGURES.contains(&count) {
             return Err(ValidationError::Figures { language, count });
         }
     }
+
     let counts: BTreeSet<usize> = translations
         .values()
         .map(|translation| translation.figures.len())
         .collect();
+
     if counts.len() > 1 {
         return Err(ValidationError::FiguresDiffer {
             language: Language::English,
         });
     }
+
     Ok(())
 }
 
@@ -396,6 +413,7 @@ fn check_diagrams(
     translations: &BTreeMap<Language, CaseStudyTranslation>,
 ) -> Result<(), ValidationError> {
     let mut names = BTreeSet::new();
+
     for diagram in diagrams {
         if !names.insert(diagram.name.as_str()) {
             return Err(ValidationError::DuplicateDiagram {
@@ -403,6 +421,7 @@ fn check_diagrams(
             });
         }
     }
+
     for translation in translations.values() {
         if let Some(name) = translation
             .body
@@ -414,6 +433,7 @@ fn check_diagrams(
             });
         }
     }
+
     Ok(())
 }
 
@@ -442,6 +462,7 @@ mod tests {
             text: "Context".to_owned(),
             visibility: Visibility::Public,
         }];
+
         if let Some(name) = diagram {
             blocks.push(Block::Figure {
                 diagram: name.to_owned(),
@@ -449,6 +470,7 @@ mod tests {
                 caption: None,
             });
         }
+
         Document::new(blocks).expect("a document")
     }
 
@@ -577,6 +599,7 @@ mod tests {
         for kind in ProjectKind::ALL {
             assert_eq!(kind.code().parse::<ProjectKind>(), Ok(kind));
         }
+
         assert!("startup".parse::<ProjectKind>().is_err());
     }
 

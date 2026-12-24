@@ -113,6 +113,7 @@ fn ArticleSheet(article: ArticleView) -> impl IntoView {
                 let again = revised.map(|day| {
                     td_string!(locale, blog.revised_on, date = day.written(locale)).to_string()
                 });
+
                 match (first, again) {
                     (Some(first), Some(again)) => Some(format!("{first} · {again}")),
                     (first, _) => first,

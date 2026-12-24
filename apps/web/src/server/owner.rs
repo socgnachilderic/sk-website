@@ -14,6 +14,7 @@ pub(crate) async fn phone(state: &AppState, actor: &Actor) -> Option<String> {
     if !Visibility::Restricted.admits(actor) {
         return None;
     }
+
     state
         .get_owner_profile
         .handle(GetOwnerProfile)
@@ -35,6 +36,7 @@ pub(crate) async fn identity(state: &AppState) -> Result<Option<OwnerIdentity>, 
     let Some(owner) = state.get_owner_profile.handle(GetOwnerProfile).await? else {
         return Ok(None);
     };
+
     let profile = state
         .get_profile
         .handle(GetProfile)

@@ -49,22 +49,29 @@ impl ListShape {
         page: u32,
     ) -> ParamsMap {
         let mut written = address.clone();
+
         for key in ["q", "filter", "sort", "page"] {
             written.remove(key);
         }
+
         let text = text.trim();
+
         if !text.is_empty() {
             written.insert("q", text.to_owned());
         }
+
         if self.filters.first().is_some_and(|first| *first != filter) {
             written.insert("filter", filter.to_owned());
         }
+
         if !sort.is_empty() {
             written.insert("sort", sort.to_owned());
         }
+
         if page > 1 {
             written.insert("page", page.to_string());
         }
+
         written
     }
 }
@@ -126,17 +133,20 @@ impl ListAddress {
                 .with_untracked(|field| field.trim() == text_now.trim());
             let text = if agrees { text_now.clone() } else { typed };
             let moved = text.trim() != text_now.trim() || filter != filter_now || sort != sort_now;
+
             let page = if moved && page != 1 {
                 self.page.set(1);
                 1
             } else {
                 page
             };
+
             let next = address
                 .with_untracked(|current| shape.write(current, &text, filter, sort, page))
                 .to_query_string();
             let unchanged = address.with_untracked(ParamsMap::to_query_string) == next
                 || written.with_value(|written| written.as_ref() == Some(&next));
+
             if !unchanged {
                 written.set_value(Some(next.clone()));
                 navigator.go(
@@ -152,11 +162,13 @@ impl ListAddress {
 
         Effect::new(move |_| {
             let query = address.with(ParamsMap::to_query_string);
+
             // The echo of this list's own change: taken once.
             if written.with_value(|written| written.as_ref() == Some(&query)) {
                 written.set_value(None);
                 return;
             }
+
             let (text, filter, sort, page) = address.with_untracked(|address| shape.read(address));
             self.text.set(text);
             self.filter.set(filter);

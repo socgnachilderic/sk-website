@@ -113,6 +113,7 @@ impl Selection {
             Telling::OwnText(text) => Telling::OwnText(non_empty("own text", &text)?),
             telling => telling,
         };
+
         Ok(Self { subject, telling })
     }
 
@@ -151,6 +152,7 @@ impl Presentation {
         selections: Vec<Selection>,
     ) -> Result<Self, ValidationError> {
         let mut seen = BTreeSet::new();
+
         for selection in &selections {
             if !seen.insert(selection.subject()) {
                 return Err(ValidationError::DuplicateSubject {
@@ -158,6 +160,7 @@ impl Presentation {
                 });
             }
         }
+
         Ok(Self {
             id,
             language,

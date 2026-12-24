@@ -170,9 +170,11 @@ mod tests {
             .expect("previewed");
 
         assert_eq!(content.hook, None, "a blank hook is no hook");
+
         let SentSection::Project(project) = &content.sections[0] else {
             panic!("the project comes first, as in the draft");
         };
+
         assert_eq!(project.tagline, "For you.");
         assert!(matches!(content.sections[1], SentSection::Item(_)));
         assert_eq!(world.snapshots.view_count(), 0);
@@ -212,14 +214,18 @@ mod tests {
         let Reading::Readable(presentation) = reading else {
             panic!("readable expected, got {reading:?}");
         };
+
         let SentSection::Item(item) = &presentation.content.sections[0] else {
             panic!("an item comes first");
         };
+
         assert_eq!(item.started.as_deref(), Some("2022-01"));
         assert_eq!(item.highlights, ["backend work"]);
+
         let SentSection::Project(project) = &presentation.content.sections[1] else {
             panic!("a project comes second");
         };
+
         assert_eq!(project.tagline, "Payments for Acme.");
         assert_eq!(world.snapshots.view_count(), 1);
     }
@@ -322,10 +328,12 @@ mod tests {
             0,
             "the owner's downloads are not counted"
         );
+
         let Download::Ready { pdf, .. } = download(recruiter(invited), ReaderAccess::Granted).await
         else {
             panic!("an invited recruiter downloads");
         };
+
         assert_eq!(pdf, b"Backend at Acme");
         assert_eq!(download_count(&world), 1);
     }
@@ -351,6 +359,7 @@ mod tests {
         let sent = sent(&world).await;
         let invited = uuid::Uuid::new_v4();
         let handler = reader(&world, invited, ReaderAccess::Granted);
+
         for _ in 0..2 {
             handler
                 .handle(ReadSentPresentation {
@@ -409,6 +418,7 @@ mod tests {
         let sent = sent(&world).await;
         let invited = uuid::Uuid::new_v4();
         let handler = recorder(&world, invited, ReaderAccess::Granted);
+
         for report in [
             stays(&[("hook", 5), ("section-0", 12)]),
             stays(&[("section-0", 600), ("section-9", 4), ("footer", 3)]),

@@ -35,6 +35,7 @@ where
         else {
             return Ok(());
         };
+
         self.index
             .upsert(documents(&recruiter, command.company.as_deref()))
             .await?;
@@ -67,6 +68,7 @@ where
     async fn handle(&self, _: RebuildDirectory) -> Result<Rebuilt, IdentityError> {
         let mut filed = Vec::new();
         let mut seen = HashSet::new();
+
         // The latest first: a recruiter's first invitation met is their latest.
         for invitation in self.invitations.all().await? {
             if !seen.insert(invitation.account()) {
@@ -74,12 +76,15 @@ where
                 if let Some(company) = invitation.company() {
                     filed.push(super::documents::company_document(company));
                 }
+
                 continue;
             }
+
             if let Some(recruiter) = self.accounts.find(invitation.account()).await? {
                 filed.extend(documents(&recruiter, invitation.company()));
             }
         }
+
         let count = |index: &str| {
             filed
                 .iter()

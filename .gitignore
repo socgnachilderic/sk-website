@@ -12,3 +12,6 @@ sk-config.yaml
 .idea/
 # GeoNames dumps fetched by apps/cli/geonames/fetch.sh
 /apps/cli/geonames/data/
+
+# Python bytecode
+__pycache__/

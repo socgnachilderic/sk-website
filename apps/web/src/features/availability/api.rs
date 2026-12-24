@@ -62,6 +62,7 @@ pub(crate) async fn state_availability(
     use crate::server::session::{actor, app_state};
 
     let actor = actor().await?;
+
     match app_state()?
         .state_availability
         .handle(StateAvailability {

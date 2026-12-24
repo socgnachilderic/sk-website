@@ -18,6 +18,7 @@ pub(crate) fn Alert(
     } else {
         "status"
     };
+
     view! {
         <div class="alert" data-tone=tone.code() role=role>
             {move || {

@@ -22,6 +22,7 @@ impl Change {
         if before <= 0.0 {
             return if now > 0.0 { Self::New } else { Self::None };
         }
+
         let percent = ((now - before) / before * 100.0).round();
         #[allow(
             clippy::cast_possible_truncation,
@@ -29,6 +30,7 @@ impl Change {
             reason = "a rounded percentage, made positive first"
         )]
         let size = percent.abs().min(9_999.0) as u32;
+
         match percent {
             value if value >= 1.0 => Self::Up(size),
             value if value <= -1.0 => Self::Down(size),
@@ -80,6 +82,7 @@ fn Kpi(
     let i18n = use_i18n();
     let value = move || {
         let (now, _) = figure.get();
+
         if decimal {
             crate::app::pages::format::decimal(i18n.get_locale(), now)
         } else {
@@ -110,6 +113,7 @@ fn Kpi(
             ),
             Change::None => ("k-delta flat", None, "—".to_owned()),
         };
+
         view! {
             <span class=class>
                 <b>{icon.map(|icon| view! { <Icon icon /> })} {text}</b>

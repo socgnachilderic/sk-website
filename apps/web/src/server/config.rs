@@ -38,9 +38,11 @@ impl SiteConfig {
             .strip_prefix("https://")
             .or_else(|| origin.strip_prefix("http://"))
             .ok_or_else(|| InvalidOrigin(origin.to_owned()))?;
+
         if host.is_empty() || host.contains(['/', '?', '#', ' ']) {
             return Err(InvalidOrigin(origin.to_owned()));
         }
+
         Ok(Self {
             origin: origin.to_owned(),
             behind_proxy: false,

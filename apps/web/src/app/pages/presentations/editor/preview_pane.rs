@@ -60,6 +60,7 @@ pub(super) fn PreviewPane(
                             }
                                 .into_any(),
                         };
+
                         view
                     })}
                 </Transition>

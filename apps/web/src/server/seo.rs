@@ -36,15 +36,18 @@ fn robots_txt(origin: &str) -> String {
     let mut body = String::from(
         "User-agent: *\nDisallow: /api/\nDisallow: /admin/\nDisallow: /auth/\nDisallow: /presentation/\n",
     );
+
     for page in Page::ALL.into_iter().filter(|page| !page.is_public()) {
         for lang in Locale::ALL {
             _ = writeln!(body, "Disallow: {}", page.path(lang));
         }
     }
+
     // What recruiters are invited to read.
     for lang in Locale::ALL {
         _ = writeln!(body, "Disallow: {}", Detail::Presentation.path(lang, ""));
     }
+
     _ = write!(body, "\nSitemap: {origin}/sitemap.xml\n");
     body
 }
@@ -149,9 +152,11 @@ fn sitemap_xml(origin: &str, details: &[Addresses]) -> String {
         .into_iter()
         .filter(|page| page.is_public())
         .map(|page| Locale::ALL.map(|lang| (lang, page.path(lang))).to_vec());
+
     for paths in pages.chain(details.iter().cloned()) {
         for (_, path) in &paths {
             _ = writeln!(xml, "  <url>\n    <loc>{origin}{path}</loc>");
+
             for (alternate, path) in &paths {
                 _ = writeln!(
                     xml,
@@ -159,6 +164,7 @@ fn sitemap_xml(origin: &str, details: &[Addresses]) -> String {
                     alternate.code(),
                 );
             }
+
             _ = writeln!(
                 xml,
                 r#"    <xhtml:link rel="alternate" hreflang="x-default" href="{origin}/"/>"#
@@ -166,6 +172,7 @@ fn sitemap_xml(origin: &str, details: &[Addresses]) -> String {
             xml.push_str("  </url>\n");
         }
     }
+
     xml.push_str("</urlset>\n");
     xml
 }
@@ -201,6 +208,7 @@ mod tests {
     #[test]
     fn robots_keep_crawlers_out_of_private_pages() {
         let robots = robots_txt("https://example.com");
+
         for path in [
             "/admin/",
             "/en/admin",
@@ -213,6 +221,7 @@ mod tests {
         ] {
             assert!(robots.contains(&format!("Disallow: {path}\n")), "{path}");
         }
+
         assert!(!robots.contains("Disallow: /fr\n"));
         assert!(robots.ends_with("Sitemap: https://example.com/sitemap.xml\n"));
     }
