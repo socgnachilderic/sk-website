@@ -90,7 +90,7 @@ apps/
     public/                   polices, images et fichiers statiques ; `character/` est produit par la construction
   cli/                        sk-cli : migrations, seed, import des citations et des villes, lien de passkey ; geonames/fetch.sh télécharge les villes
 content-example/              exemple du fichier de citations ; le vrai, `content/`, reste hors du dépôt
-sk-deploy/                    production : Compose, Caddy, scripts, sauvegardes hors site
+sk-deploy/                    production : Compose, Caddy, scripts, sauvegardes
 .github/workflows/            intégration et livraison continues
 docs/
 ```
@@ -387,9 +387,10 @@ docs/
   JavaScript.
 - **Déploiement.** Une image Docker contient le serveur, le bundle et `sk-cli`.
   Sur le VPS, Docker Compose assemble Caddy (HTTPS automatique), le site,
-  PostgreSQL, RustFS (les images), les migrations avant chaque démarrage et une
-  sauvegarde quotidienne de la base et des images envoyée sur un stockage
-  compatible S3. Chaque push sur `main` passe les
+  PostgreSQL, les migrations avant chaque démarrage et une sauvegarde
+  quotidienne de la base. Les images et les sauvegardes vont dans un bucket
+  d'une instance RustFS partagée, hors de cet assemblage ; un autre serveur S3
+  peut recevoir les sauvegardes, avec une copie des images. Chaque push sur `main` passe les
   vérifications puis publie l'image, sous `latest` et sous son commit : un
   seul serveur, donc ni tag Git ni version. Une sauvegarde part avant chaque
   migration, qu'une ancienne image ne saurait défaire. Le pipeline compile sur la machine

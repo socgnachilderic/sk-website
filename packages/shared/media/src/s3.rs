@@ -36,26 +36,28 @@ impl std::fmt::Debug for S3Settings {
 }
 
 impl S3Settings {
-    /// The settings in `MEDIA_S3_ENDPOINT`, `MEDIA_S3_BUCKET`,
-    /// `MEDIA_S3_ACCESS_KEY` and `MEDIA_S3_SECRET_KEY` (and
-    /// `MEDIA_S3_REGION`, `us-east-1` by default), or `None` when the
-    /// endpoint is not set.
+    /// The settings in `S3_ENDPOINT_URL`, `S3_BUCKET`, `AWS_ACCESS_KEY_ID`
+    /// and `AWS_SECRET_ACCESS_KEY` (and `AWS_REGION`, `us-east-1` by
+    /// default), or `None` when the endpoint is not set. An empty variable
+    /// counts as not set.
     ///
     /// # Errors
     ///
     /// The name of a variable missing while the endpoint is set.
     pub fn from_env() -> Result<Option<Self>, String> {
-        let Ok(endpoint) = std::env::var("MEDIA_S3_ENDPOINT") else {
+        let given = |name: &str| std::env::var(name).ok().filter(|value| !value.is_empty());
+        let required = |name: &str| given(name).ok_or_else(|| name.to_owned());
+
+        let Some(endpoint) = given("S3_ENDPOINT_URL") else {
             return Ok(None);
         };
 
-        let required = |name: &str| std::env::var(name).map_err(|_| name.to_owned());
         Ok(Some(Self {
             endpoint,
-            bucket: required("MEDIA_S3_BUCKET")?,
-            region: std::env::var("MEDIA_S3_REGION").unwrap_or_else(|_| "us-east-1".to_owned()),
-            access_key: required("MEDIA_S3_ACCESS_KEY")?,
-            secret_key: required("MEDIA_S3_SECRET_KEY")?,
+            bucket: required("S3_BUCKET")?,
+            region: given("AWS_REGION").unwrap_or_else(|| "us-east-1".to_owned()),
+            access_key: required("AWS_ACCESS_KEY_ID")?,
+            secret_key: required("AWS_SECRET_ACCESS_KEY")?,
         }))
     }
 }

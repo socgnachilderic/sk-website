@@ -24,8 +24,8 @@ help:
 	@echo "  make seed                  Register the accounts of sk-config.yaml"
 	@echo "  make import                Import content/ (quotes, reading, posts, résumé, portfolio, articles)"
 	@echo
-	@echo "  make backup                Send a backup off site now (one leaves every night and before each update)"
-	@echo "  make backups               List the backups kept off site"
+	@echo "  make backup                Send a backup now (one leaves every night and before each update)"
+	@echo "  make backups               List the backups kept"
 	@echo "  make restore [FILE=name]   Replace the data with a backup, the latest by default"
 
 .PHONY: init doctor start stop restart
@@ -81,7 +81,7 @@ backup:
 	$(COMPOSE) exec backup backup.sh
 
 backups:
-	$(COMPOSE) exec backup sh -c 'rclone lsl "offsite:$$BACKUP_BUCKET/sk-website"'
+	$(COMPOSE) exec backup sh -c 'rclone lsl "backups:$$BACKUP_BUCKET/backups/database"'
 
 restore:
 	./scripts/restore.sh $(FILE)

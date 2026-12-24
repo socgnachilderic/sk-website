@@ -24,12 +24,12 @@ if [[ -f .env ]]; then
   # The last value given to a setting, without its quotes.
   setting() { sed -n "s/^$1=//p" .env | tail -n 1 | tr -d '"'; }
   for name in SITE_DOMAIN POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD \
-    MEDIA_S3_ACCESS_KEY MEDIA_S3_SECRET_KEY HOSTING_PROVIDER BACKUP_BUCKET \
-    BACKUP_S3_ENDPOINT BACKUP_S3_ACCESS_KEY_ID BACKUP_S3_SECRET_ACCESS_KEY; do
+    HOSTING_PROVIDER S3_ENDPOINT_URL S3_BUCKET AWS_ACCESS_KEY_ID \
+    AWS_SECRET_ACCESS_KEY; do
     value="$(setting "$name")"
     example="$(sed -n "s/^$name=//p" .env.example | tr -d '"')"
     case "$name" in
-      SITE_DOMAIN | HOSTING_PROVIDER) [[ "$value" != "$example" ]] || value="" ;;
+      SITE_DOMAIN | HOSTING_PROVIDER | S3_ENDPOINT_URL) [[ "$value" != "$example" ]] || value="" ;;
     esac
     if [[ -n "$value" ]]; then ok "$name is set"; else fail "$name is not filled in"; fi
   done

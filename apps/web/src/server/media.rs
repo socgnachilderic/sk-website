@@ -1,6 +1,6 @@
 //! The documents' images: `/admin/media/images` keeps the one the owner
 //! sends from the editor, `/media/{name}` hands them to the pages. Both go
-//! to the media store (RustFS), set by the `MEDIA_S3_*` variables; without
+//! to the media store (RustFS), set by the variables of `S3Settings`; without
 //! it the site runs, and says images are unavailable.
 
 use std::sync::Arc;
@@ -50,8 +50,8 @@ impl Media {
 #[error("invalid media store settings: {0}")]
 pub struct InvalidMedia(String);
 
-/// The media store named by `MEDIA_S3_*`, its bucket created if needed;
-/// `None` when `MEDIA_S3_ENDPOINT` is not set. A store that cannot be
+/// The media store named by the environment, its bucket created if needed;
+/// `None` when `S3_ENDPOINT_URL` is not set. A store that cannot be
 /// reached at start-up is kept: it may come up later.
 ///
 /// # Errors
@@ -62,7 +62,7 @@ pub async fn media_from_env() -> Result<Option<S3Store>, InvalidMedia> {
     let Some(settings) =
         S3Settings::from_env().map_err(|missing| InvalidMedia(format!("{missing} must be set")))?
     else {
-        tracing::warn!("MEDIA_S3_ENDPOINT is not set: images cannot be added or shown");
+        tracing::warn!("S3_ENDPOINT_URL is not set: images cannot be added or shown");
         return Ok(None);
     };
 
