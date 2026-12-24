@@ -21,7 +21,14 @@ const DEFAULT_FILTER: &str = "info";
 pub(super) const REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 /// Requests for these files are logged only with `RUST_LOG=debug`: they
 /// follow every page.
-const ASSETS: [&str; 5] = ["/pkg/", "/fonts/", "/character/", "/og/", "/favicon"];
+const ASSETS: [&str; 6] = [
+    "/pkg/",
+    "/fonts/",
+    "/character/",
+    "/og/",
+    "/favicon",
+    "/logo",
+];
 /// Addresses whose last segment is a secret.
 const SECRET_PATHS: [&str; 1] = ["/admin/auth/link/"];
 
