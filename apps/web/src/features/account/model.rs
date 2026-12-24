@@ -200,58 +200,6 @@ pub(crate) enum AccountView {
     },
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::i18n::Locale;
-
-    #[test]
-    fn every_failure_has_a_message() {
-        for failure in [
-            AccessFailure::LinkUsed,
-            AccessFailure::LinkExpired,
-            AccessFailure::LinkUnknown,
-            AccessFailure::SessionEnded,
-            AccessFailure::NoPasskey,
-            AccessFailure::PasskeyFailed,
-            AccessFailure::Unsupported,
-            AccessFailure::RecoveryCodeInvalid,
-            AccessFailure::IdentifierInvalid,
-            AccessFailure::InvalidCredentials,
-            AccessFailure::OneTimeCodeInvalid,
-            AccessFailure::TooManyAttempts,
-            AccessFailure::PhoneUnavailable,
-            AccessFailure::EmailUnavailable,
-            AccessFailure::DeliveryFailed,
-            AccessFailure::WeakPassword,
-            AccessFailure::Busy,
-            AccessFailure::Unexpected,
-        ] {
-            assert_ne!(failure.message(Locale::fr), "");
-        }
-    }
-
-    #[cfg(feature = "ssr")]
-    #[test]
-    fn a_refused_link_reads_back_its_reason() {
-        for failure in [
-            AccessFailure::LinkUsed,
-            AccessFailure::LinkExpired,
-            AccessFailure::LinkUnknown,
-        ] {
-            assert_eq!(
-                AccessFailure::from_link_reason(failure.link_reason()),
-                failure
-            );
-        }
-
-        assert_eq!(
-            AccessFailure::from_link_reason("forged"),
-            AccessFailure::LinkUnknown
-        );
-    }
-}
-
 /// A field of the setup sheet, to say which one is wrong.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) enum SetupField {
@@ -355,4 +303,56 @@ pub(crate) struct PhoneShape {
     pub(crate) valid: bool,
     /// A number of that country, to show the shape asked for.
     pub(crate) example: Option<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::i18n::Locale;
+
+    #[test]
+    fn every_failure_has_a_message() {
+        for failure in [
+            AccessFailure::LinkUsed,
+            AccessFailure::LinkExpired,
+            AccessFailure::LinkUnknown,
+            AccessFailure::SessionEnded,
+            AccessFailure::NoPasskey,
+            AccessFailure::PasskeyFailed,
+            AccessFailure::Unsupported,
+            AccessFailure::RecoveryCodeInvalid,
+            AccessFailure::IdentifierInvalid,
+            AccessFailure::InvalidCredentials,
+            AccessFailure::OneTimeCodeInvalid,
+            AccessFailure::TooManyAttempts,
+            AccessFailure::PhoneUnavailable,
+            AccessFailure::EmailUnavailable,
+            AccessFailure::DeliveryFailed,
+            AccessFailure::WeakPassword,
+            AccessFailure::Busy,
+            AccessFailure::Unexpected,
+        ] {
+            assert_ne!(failure.message(Locale::fr), "");
+        }
+    }
+
+    #[cfg(feature = "ssr")]
+    #[test]
+    fn a_refused_link_reads_back_its_reason() {
+        for failure in [
+            AccessFailure::LinkUsed,
+            AccessFailure::LinkExpired,
+            AccessFailure::LinkUnknown,
+        ] {
+            assert_eq!(
+                AccessFailure::from_link_reason(failure.link_reason()),
+                failure
+            );
+        }
+
+        assert_eq!(
+            AccessFailure::from_link_reason("forged"),
+            AccessFailure::LinkUnknown
+        );
+    }
 }
