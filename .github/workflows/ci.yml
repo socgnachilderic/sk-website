@@ -82,3 +82,4 @@ jobs:
       contents: read
       packages: write
     uses: ./.github/workflows/delivery.yml
+    secrets: inherit

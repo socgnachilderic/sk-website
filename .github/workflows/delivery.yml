@@ -1,6 +1,7 @@
 # Publishes what CI checked: the site's image on the GitHub registry, as
 # `latest` and under its commit. The older images are deleted, so the registry
-# does not grow. Run by hand on another branch, it stops before publishing.
+# does not grow. Dokploy is then asked to deploy it. Run by hand on another
+# branch, it stops before publishing.
 name: Delivery
 
 on:
@@ -20,6 +21,8 @@ jobs:
     name: Publish the image
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    outputs:
+      bundle: ${{ steps.build.outputs.bundle }}
     steps:
       - uses: actions/checkout@v6
       - run: rustup show active-toolchain || rustup toolchain install
@@ -40,11 +43,13 @@ jobs:
       # Built here rather than in the Dockerfile, whose layers would compile
       # every dependency again at each push.
       - name: Build the site and the CLI
+        id: build
         run: |
           cargo leptos build --release --precompress --split
           cargo build --release --locked -p sk-cli
           mkdir -p "$RUNNER_TEMP/build/out"
           cp -r target/release/sk-web target/release/hash.txt target/release/sk-cli target/site "$RUNNER_TEMP/build/out/"
+          echo "bundle=$(sed --quiet 's/^js: *//p' target/release/hash.txt)" >> "$GITHUB_OUTPUT"
 
       - name: Name the image after its commit
         run: echo "COMMIT_TAG=sha-${GITHUB_SHA::12}" >> "$GITHUB_ENV"
@@ -108,3 +113,48 @@ jobs:
             while read -r version; do
               gh api --method DELETE "$VERSIONS/$version"
             done
+
+  deploy:
+    name: Deploy
+    needs: publish
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # One deployment at a time, never cut short.
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    env:
+      WEBHOOK_URL: ${{ secrets.DOKPLOY_WEBHOOK_URL }}
+      SITE_URL: ${{ secrets.PRODUCTION_URL }}
+      BUNDLE: ${{ needs.publish.outputs.bundle }}
+    steps:
+      # The webhook only knows how to deploy this service. It expects what
+      # GitHub sends for a push, to compare the branch.
+      - name: Ask Dokploy to deploy
+        env:
+          MESSAGE: ${{ github.event.head_commit.message || 'Run by hand' }}
+        run: |
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "::warning::DOKPLOY_WEBHOOK_URL is not set: the image is published, not deployed"
+            exit 0
+          fi
+          jq --null-input --arg ref "$GITHUB_REF" --arg id "$GITHUB_SHA" --arg message "$MESSAGE" \
+            '{ref: $ref, head_commit: {id: $id, message: $message}, commits: []}' |
+            curl --fail-with-body --silent --show-error --max-time 60 --retry 3 \
+              --header "Content-Type: application/json" --header "X-GitHub-Event: push" \
+              --data @- "$WEBHOOK_URL"
+      # Dokploy answers before it deploys: the site itself says when it is done.
+      - name: Wait for the new site
+        run: |
+          if [ -z "$WEBHOOK_URL" ] || [ -z "$SITE_URL" ]; then exit 0; fi
+          test -n "$BUNDLE"
+          for _ in {1..60}; do
+            if curl --silent --max-time 10 "$SITE_URL/fr" | grep --quiet --fixed-strings -- "$BUNDLE"; then
+              echo "The site runs this delivery."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The site does not run this delivery: see the deployment's log in Dokploy"
+          exit 1
