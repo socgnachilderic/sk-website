@@ -10,7 +10,7 @@ PostgreSQL. L'architecture est décrite dans [docs/ARCHITECTURE.md](docs/ARCHITE
 
 ## Prérequis
 
-- Rust stable avec la cible WebAssembly (installée par `rust-toolchain.toml`)
+- Rust avec la cible WebAssembly (version fixée et installée par `rust-toolchain.toml`)
 - [`cargo-leptos`](https://github.com/leptos-rs/cargo-leptos) : `cargo install cargo-leptos --locked`
 - Docker, pour PostgreSQL
 
