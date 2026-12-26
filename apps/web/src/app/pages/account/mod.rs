@@ -16,7 +16,7 @@ use crate::features::account::{AccountView, PasskeyView, fetch_account, sign_out
 use crate::features::invitations::{MyInvitationView, fetch_my_invitations};
 use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::browser;
-use crate::shared::components::{Alert, PageHead, Tone};
+use crate::shared::components::{Alert, Card, PageHead, Tone};
 use crate::shared::error::AppError;
 
 type AccountResource = Resource<Result<AccountView, AppError>>;
@@ -51,10 +51,11 @@ pub(crate) fn AccountPage() -> impl IntoView {
                     let invitations = invitations.await.unwrap_or_default();
 
                     match account.await {
-                        Ok(AccountView::SignedIn { is_owner, has_password, passkeys, unused_codes }) => {
+                        Ok(AccountView::SignedIn { is_owner, is_client, has_password, passkeys, unused_codes }) => {
                             view! {
                                 <AccountDesk
                                     is_owner
+                                    is_client
                                     has_password
                                     passkeys
                                     unused_codes
@@ -113,6 +114,7 @@ fn FirstPasskey(
 #[component]
 fn AccountDesk(
     is_owner: bool,
+    is_client: bool,
     has_password: bool,
     passkeys: Vec<PasskeyView>,
     unused_codes: usize,
@@ -138,6 +140,14 @@ fn AccountDesk(
             } else {
                 view! { <MyPresentations invitations /> }.into_any()
             }}
+            {is_client.then(|| view! {
+                <Card heading=|locale| td_string!(locale, client_space.heading)>
+                    <p class="hint">{move || t_string!(i18n, client_space.from_account)}</p>
+                    <a class="btn btn-line" href=move || Page::ClientSpace.path(i18n.get_locale())>
+                        {move || t_string!(i18n, client_space.enter)}
+                    </a>
+                </Card>
+            })}
             <PasskeysCard passkeys account notice />
             {is_owner.then(|| view! { <RecoveryCard unused_codes account new_codes /> })}
         </div>

@@ -6,11 +6,12 @@ use leptos_router::{Lazy, SsrMode, path};
 use super::layout::LanguageShell;
 use super::lazy_pages::{
     AboutRoute, AccountRoute, AdminArticlesRoute, AdminCaseStudiesRoute, AdminCatalogueRoute,
-    AdminJournalRoute, AdminPagesRoute, AdminPostsRoute, AdminProfileRoute, AdminQuotesRoute,
-    AdminReadingRoute, AdminTopicsRoute, ArticleEditorRoute, ArticleRoute, ArticlesRoute,
-    AvailabilityRoute, CaseStudyEditorRoute, DashboardRoute, InvitationsRoute, LegalRoute,
-    MethodRoute, PageEditorRoute, PresentationEditorRoute, PresentationRoute, PresentationsRoute,
-    PrivacyRoute, ReadingRoute, ServicesRoute, SetUpRoute, SignInRoute, TechnologyRoute,
+    AdminClientsRoute, AdminJournalRoute, AdminPagesRoute, AdminPostsRoute, AdminProfileRoute,
+    AdminQuotesRoute, AdminReadingRoute, AdminRequestsRoute, AdminTopicsRoute, ArticleEditorRoute,
+    ArticleRoute, ArticlesRoute, AvailabilityRoute, CaseStudyEditorRoute, ClientSpaceRoute,
+    ContactRoute, DashboardRoute, InvitationsRoute, LegalRoute, MethodRoute, PageEditorRoute,
+    PresentationEditorRoute, PresentationRoute, PresentationsRoute, PrivacyRoute, ReadingRoute,
+    ServicesRoute, SetUpRoute, SignInRoute, TechnologyRoute,
 };
 use super::pages::{CaseStudyPage, HomePage, NotFoundPage, ProjectsPage, ResumePage};
 use crate::features::profile::provide_owner;
@@ -91,6 +92,8 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("reading") view={Lazy::<ReadingRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("about") view={Lazy::<AboutRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("services") view={Lazy::<ServicesRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("contact") view={Lazy::<ContactRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("client-space") view={Lazy::<ClientSpaceRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("legal") view={Lazy::<LegalRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("privacy") view={Lazy::<PrivacyRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("projects/:slug") view=CaseStudyPage ssr=SsrMode::Async />
@@ -114,6 +117,8 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("admin/posts") view={Lazy::<AdminPostsRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/pages") view={Lazy::<AdminPagesRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/pages/:slug") view={Lazy::<PageEditorRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("admin/requests") view={Lazy::<AdminRequestsRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("admin/clients") view={Lazy::<AdminClientsRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/journal") view={Lazy::<AdminJournalRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/presentations") view={Lazy::<PresentationsRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/presentations/:slug") view={Lazy::<PresentationEditorRoute>::new()} ssr=SsrMode::Async />

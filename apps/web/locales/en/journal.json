@@ -29,7 +29,9 @@
     "post": "Posts",
     "catalogue_item": "Résumé items",
     "skill_group": "Skill groups",
-    "profile": "Profile"
+    "profile": "Profile",
+    "contact_request": "Requests",
+    "organisation": "Clients"
   },
   "kind": {
     "article": "Article",
@@ -44,7 +46,9 @@
     "post": "Post",
     "catalogue_item": "Résumé item",
     "skill_group": "Skill group",
-    "profile": "Profile"
+    "profile": "Profile",
+    "contact_request": "Request",
+    "organisation": "Client"
   },
   "actions": {
     "created": "Created",
@@ -67,6 +71,11 @@
     "saved": "Saved",
     "duplicated": "Duplicated",
     "illustrated": "Quote assigned",
-    "moved": "Moved"
+    "moved": "Moved",
+    "accepted": "Accepted",
+    "declined": "Declined",
+    "invited": "Person invited",
+    "resent": "Link sent again",
+    "member_removed": "Person removed"
   }
 }

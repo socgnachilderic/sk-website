@@ -30,6 +30,8 @@ pub(crate) const JOURNAL: ListShape = ListShape {
         "catalogue_item",
         "skill_group",
         "profile",
+        "contact_request",
+        "organisation",
     ],
     sorts: &[],
 };

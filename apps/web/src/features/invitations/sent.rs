@@ -12,7 +12,7 @@ use crate::shared::error::AppError;
 
 /// The link opened in this browser, if it still works.
 #[cfg(feature = "ssr")]
-pub(super) async fn pending() -> Result<Option<super::EntryView>, AppError> {
+pub(crate) async fn pending() -> Result<Option<super::EntryView>, AppError> {
     use identity_application::invitations::PreviewLink;
     use identity_domain::access::LinkPurpose;
     use sk_kernel::QueryHandler;

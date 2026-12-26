@@ -66,6 +66,9 @@ audience_application = { workspace = true, optional = true }
 audience_infrastructure = { workspace = true, optional = true }
 blog_application = { workspace = true, optional = true }
 blog_infrastructure = { workspace = true, optional = true }
+client_application = { workspace = true, optional = true }
+client_domain = { workspace = true, optional = true }
+client_infrastructure = { workspace = true, optional = true }
 axum = { workspace = true, optional = true }
 base64 = { workspace = true, optional = true }
 dotenvy = { workspace = true, optional = true }
@@ -129,6 +132,9 @@ ssr = [
     "dep:audience_infrastructure",
     "dep:blog_application",
     "dep:blog_infrastructure",
+    "dep:client_application",
+    "dep:client_domain",
+    "dep:client_infrastructure",
     "dep:axum",
     "dep:base64",
     "dep:sha2",

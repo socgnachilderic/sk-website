@@ -38,11 +38,17 @@ pub(crate) enum Refusal {
     InvalidEmail,
     /// The owner cannot be invited as a recruiter.
     OwnerInvited,
-    /// Another rule, as the domain states it. Only the owner's workshop
     /// Something else still uses it: this thing, by its name.
     InUse(String),
     /// The group still holds skills.
     GroupInUse,
+    /// What was written is too short, or too long, to be read.
+    Unreadable,
+    /// Too many messages from the same place: later.
+    TooOften,
+    /// This person already belongs to the organisation.
+    AlreadyMember,
+    /// Another rule, as the domain states it. Only the owner's workshop
     /// shows it.
     Rule(String),
 }
@@ -65,6 +71,11 @@ impl AppError {
             Self::Refused(Refusal::GroupInUse) => {
                 td_string!(locale, errors.group_in_use).to_owned()
             }
+            Self::Refused(Refusal::Unreadable) => td_string!(locale, errors.unreadable).to_owned(),
+            Self::Refused(Refusal::TooOften) => td_string!(locale, errors.too_often).to_owned(),
+            Self::Refused(Refusal::AlreadyMember) => {
+                td_string!(locale, errors.already_member).to_owned()
+            }
             Self::Refused(Refusal::Rule(rule)) => {
                 td_string!(locale, errors.refused, rule = rule).to_string()
             }
@@ -84,6 +95,9 @@ impl fmt::Display for AppError {
             Self::Refused(Refusal::OwnerInvited) => formatter.write_str("the owner is invited"),
             Self::Refused(Refusal::InUse(by)) => write!(formatter, "used by {by}"),
             Self::Refused(Refusal::GroupInUse) => formatter.write_str("the group holds skills"),
+            Self::Refused(Refusal::Unreadable) => formatter.write_str("unreadable text"),
+            Self::Refused(Refusal::TooOften) => formatter.write_str("too many messages"),
+            Self::Refused(Refusal::AlreadyMember) => formatter.write_str("already a member"),
             Self::Refused(Refusal::Rule(rule)) => write!(formatter, "refused: {rule}"),
             Self::Undelivered => formatter.write_str("undelivered"),
             Self::Failed => formatter.write_str("failed"),

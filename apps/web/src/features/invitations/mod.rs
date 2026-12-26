@@ -18,6 +18,8 @@ pub(crate) use api::{
     revoke_invitation,
 };
 pub(crate) use directory::{RecruiterChoice, suggest_companies, suggest_recruiters};
+#[cfg(feature = "ssr")]
+pub(crate) use entry::send_link;
 pub(crate) use entry::{SendSignInLink, fetch_my_invitations, pending_entry, use_entry};
 pub(crate) use listing::SHAPE as INVITATION_LIST;
 pub(crate) use model::{
@@ -25,5 +27,7 @@ pub(crate) use model::{
 };
 pub(crate) use reading::duration;
 pub(crate) use sent::fetch_sent_presentation;
+#[cfg(feature = "ssr")]
+pub(crate) use sent::pending as pending_link;
 #[cfg(feature = "hydrate")]
 pub(crate) use sent::{RecordReading, record_reading};

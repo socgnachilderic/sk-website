@@ -4,7 +4,9 @@
 pub(crate) mod applications;
 mod auth_link;
 mod caching;
+mod clients;
 mod config;
+mod contact_guard;
 mod delivery;
 mod entry_link;
 pub(crate) mod highlight;

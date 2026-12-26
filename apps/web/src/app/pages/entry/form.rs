@@ -101,6 +101,7 @@ pub(crate) enum Entry {
     /// A month, `YYYY-MM`.
     Month,
     Url,
+    Email,
     /// A paragraph, or one thing per line, over this many lines.
     Text(u8),
 }
@@ -157,6 +158,7 @@ pub(crate) fn EntryField<F: Clone + Send + Sync + 'static>(
                         type=match kind {
                             Entry::Month => "month",
                             Entry::Url => "url",
+                            Entry::Email => "email",
                             _ => "text",
                         }
                         // Where months have no picker, the field takes text.

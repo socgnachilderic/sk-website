@@ -4,8 +4,9 @@
 
 use icondata_core::Icon;
 use icondata_lu::{
-    LuBookOpen, LuBriefcaseBusiness, LuCalendarClock, LuCpu, LuFileText, LuFolder, LuHistory,
-    LuLayoutDashboard, LuPenLine, LuQuote, LuRoute, LuShare2, LuShieldCheck, LuUser, LuUsers,
+    LuBookOpen, LuBriefcaseBusiness, LuBuilding2, LuCalendarClock, LuCpu, LuFileText, LuFolder,
+    LuHistory, LuInbox, LuLayoutDashboard, LuPenLine, LuQuote, LuRoute, LuShare2, LuShieldCheck,
+    LuUser, LuUsers,
 };
 
 use crate::app::routes::Page;
@@ -15,6 +16,7 @@ use crate::i18n::{Locale, td_string};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Group {
     Hiring,
+    Clients,
     Path,
     Portfolio,
     Contents,
@@ -23,8 +25,9 @@ pub(crate) enum Group {
 
 impl Group {
     #[cfg(test)]
-    pub(crate) const ALL: [Self; 5] = [
+    pub(crate) const ALL: [Self; 6] = [
         Self::Hiring,
+        Self::Clients,
         Self::Path,
         Self::Portfolio,
         Self::Contents,
@@ -33,12 +36,18 @@ impl Group {
 
     /// The groups the sidebar lists. The settings belong to the owner, so
     /// they open from the account menu at its foot.
-    pub(crate) const SIDEBAR: [Self; 4] =
-        [Self::Hiring, Self::Path, Self::Portfolio, Self::Contents];
+    pub(crate) const SIDEBAR: [Self; 5] = [
+        Self::Hiring,
+        Self::Clients,
+        Self::Path,
+        Self::Portfolio,
+        Self::Contents,
+    ];
 
     pub(crate) fn label(self, locale: Locale) -> &'static str {
         match self {
             Self::Hiring => td_string!(locale, admin.groups.hiring),
+            Self::Clients => td_string!(locale, admin.groups.clients),
             Self::Path => td_string!(locale, admin.groups.path),
             Self::Portfolio => td_string!(locale, admin.groups.portfolio),
             Self::Contents => td_string!(locale, admin.groups.contents),
@@ -60,6 +69,10 @@ pub(crate) enum Section {
     /// The presentations and the invitations sending them, as two tabs.
     Applications,
     Recruiters,
+    /// What prospects ask for.
+    Requests,
+    /// The organisations and their people.
+    Clients,
     Catalogue,
     Profile,
     CaseStudies,
@@ -78,10 +91,12 @@ pub(crate) enum Section {
 }
 
 impl Section {
-    pub(crate) const ALL: [Self; 15] = [
+    pub(crate) const ALL: [Self; 17] = [
         Self::Dashboard,
         Self::Applications,
         Self::Recruiters,
+        Self::Requests,
+        Self::Clients,
         Self::Catalogue,
         Self::Profile,
         Self::CaseStudies,
@@ -101,6 +116,7 @@ impl Section {
         match self {
             Self::Dashboard => None,
             Self::Applications | Self::Recruiters => Some(Group::Hiring),
+            Self::Requests | Self::Clients => Some(Group::Clients),
             Self::Catalogue | Self::Profile => Some(Group::Path),
             Self::CaseStudies | Self::Technologies => Some(Group::Portfolio),
             Self::Reading | Self::Epigraphs | Self::Posts | Self::Articles | Self::Pages => {
@@ -120,6 +136,8 @@ impl Section {
             Self::Articles => Some(Page::AdminArticles),
             Self::CaseStudies => Some(Page::AdminCaseStudies),
             Self::Journal => Some(Page::AdminJournal),
+            Self::Requests => Some(Page::AdminRequests),
+            Self::Clients => Some(Page::AdminClients),
             Self::Catalogue => Some(Page::AdminCatalogue),
             Self::Profile => Some(Page::AdminProfile),
             Self::Reading => Some(Page::AdminReading),
@@ -135,6 +153,8 @@ impl Section {
             Self::Dashboard => LuLayoutDashboard,
             Self::Applications => LuBriefcaseBusiness,
             Self::Recruiters => LuUsers,
+            Self::Requests => LuInbox,
+            Self::Clients => LuBuilding2,
             Self::Catalogue => LuRoute,
             Self::Profile => LuUser,
             Self::CaseStudies => LuFolder,
@@ -155,6 +175,8 @@ impl Section {
             Self::Dashboard => td_string!(locale, admin.sections.dashboard),
             Self::Applications => td_string!(locale, admin.sections.applications),
             Self::Recruiters => td_string!(locale, admin.sections.recruiters),
+            Self::Requests => td_string!(locale, admin.sections.requests),
+            Self::Clients => td_string!(locale, admin.sections.clients),
             Self::Catalogue => td_string!(locale, admin.sections.catalogue),
             Self::Profile => td_string!(locale, admin.sections.profile),
             Self::CaseStudies => td_string!(locale, admin.sections.case_studies),

@@ -23,7 +23,7 @@ pub(crate) async fn pending_entry() -> Result<Option<EntryView>, AppError> {
 #[server]
 pub(crate) async fn use_entry() -> Result<String, AppError> {
     use identity_application::invitations::OpenLink;
-    use sk_kernel::{CommandHandler, Language};
+    use sk_kernel::CommandHandler;
 
     use crate::app::routes::{Detail, Page};
     use crate::i18n::Locale;
@@ -47,10 +47,11 @@ pub(crate) async fn use_entry() -> Result<String, AppError> {
     session::send(&session::clear(session::ENTRY, state.site().is_secure()));
     tracing::info!("signed in by link");
 
-    let lang = match opened.language {
-        Language::French => Locale::fr,
-        Language::English => Locale::en,
-    };
+    let lang = Locale::from(opened.language);
+
+    if opened.purpose.enters_client_space() {
+        return Ok(Page::ClientSpace.path(lang));
+    }
 
     Ok(match opened.target {
         Some(target) => Detail::Presentation.path(lang, &target.to_string()),
@@ -62,15 +63,25 @@ pub(crate) async fn use_entry() -> Result<String, AppError> {
 /// the address is known.
 #[server]
 pub(crate) async fn send_sign_in_link(email: String) -> Result<(), AppError> {
+    send_link(email, false).await
+}
+
+/// Emails a sign-in link, leading to the client space or to the account.
+#[cfg(feature = "ssr")]
+pub(crate) async fn send_link(email: String, to_client_space: bool) -> Result<(), AppError> {
     use identity_application::IdentityError;
     use identity_application::invitations::SendSignInLink;
-
-    use crate::shared::error::Refusal;
     use sk_kernel::CommandHandler;
 
     use crate::server::session::app_state;
+    use crate::shared::error::Refusal;
 
-    match app_state()?.invite.handle(SendSignInLink { email }).await {
+    let asked = SendSignInLink {
+        email,
+        to_client_space,
+    };
+
+    match app_state()?.invite.handle(asked).await {
         Ok(()) => Ok(()),
         Err(IdentityError::Validation(_)) => Err(AppError::refused(Refusal::InvalidEmail)),
         Err(error) => Err(AppError::undelivered(&error, "send a sign-in link")),

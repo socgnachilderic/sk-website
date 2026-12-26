@@ -30,6 +30,7 @@ pub(crate) async fn fetch_account(language: Locale) -> Result<AccountView, AppEr
 
     if !matches!(actor, sk_kernel::Actor::Visitor) {
         let is_owner = actor.holds(Grant::Owner);
+        let is_client = actor.holds(Grant::Client);
         let overview = state
             .access_overview
             .handle(GetAccessOverview { actor })
@@ -37,6 +38,7 @@ pub(crate) async fn fetch_account(language: Locale) -> Result<AccountView, AppEr
             .map_err(|error| AppError::failed(&error, "read the account's access"))?;
         return Ok(AccountView::SignedIn {
             is_owner,
+            is_client,
             has_password: overview.has_password,
             passkeys: overview
                 .passkeys

@@ -1,0 +1,19 @@
+{
+  "title": "Contact · {{ name }}",
+  "kicker": "Your project",
+  "heading": "Describe what you need.",
+  "lede": "A few sentences are enough: what you do today, what gets in your way, what you would like to be able to do. I answer by email.",
+  "first_name": "First name",
+  "last_name": "Last name",
+  "email": "Email address",
+  "company": "Company (optional)",
+  "need": "Your need",
+  "need_hint": "In your own words, no technical terms needed. Between 20 and 5,000 characters.",
+  "send": "Send",
+  "sending": "Sending…",
+  "privacy": "Your message only serves to answer you. It is erased after a year if we do not work together.",
+  "sent_heading": "Your message has arrived.",
+  "sent_body": "I will read it and answer by email, at the address you gave.",
+  "see_projects": "See my projects in the meantime",
+  "or_email": "Would you rather write directly?"
+}

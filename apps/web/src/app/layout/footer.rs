@@ -10,7 +10,7 @@ use crate::shared::components::Logo;
 
 use super::footer_quote::FooterQuote;
 use super::header::use_section_link;
-use super::links::{GITHUB_PROFILE, LINKEDIN_PROFILE, SOURCE_REPOSITORY, mail_to};
+use super::links::{GITHUB_PROFILE, LINKEDIN_PROFILE, SOURCE_REPOSITORY};
 
 /// The foot of every page: a passage of the reading notebook, who the owner
 /// is and the workshop line, the pages to explore and where to follow
@@ -59,7 +59,10 @@ pub(crate) fn SiteFooter(owner: OwnerIdentity) -> impl IntoView {
                                 </a>
                             </li>
                             <li>
-                                <a href=mail_to()>{move || t_string!(i18n, footer.contact)}</a>
+                                <a href=page(Page::Contact)>{move || t_string!(i18n, footer.contact)}</a>
+                            </li>
+                            <li>
+                                <a href=page(Page::ClientSpace)>{move || t_string!(i18n, footer.client_space)}</a>
                             </li>
                         </ul>
                     </nav>

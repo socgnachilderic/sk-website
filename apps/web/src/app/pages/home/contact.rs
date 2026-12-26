@@ -84,6 +84,9 @@ pub(super) fn ContactCard(first_name: String) -> impl IntoView {
                                 {move || t_string!(i18n, header.contact)}
                                 <ArrowIcon />
                             </a>
+                            <a class="more-link" href=move || Page::Contact.path(i18n.get_locale())>
+                                {move || t_string!(i18n, home.contact.project)}
+                            </a>
                             <a class="more-link" href=move || Page::Resume.path(i18n.get_locale())>
                                 {move || t_string!(i18n, home.contact.resume)}
                             </a>

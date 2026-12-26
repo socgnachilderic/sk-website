@@ -6,6 +6,7 @@ pub(crate) mod audience;
 pub(crate) mod availability;
 pub(crate) mod blog;
 pub(crate) mod catalogue;
+pub(crate) mod clients;
 pub(crate) mod dashboard;
 pub(crate) mod document;
 pub(crate) mod geography;

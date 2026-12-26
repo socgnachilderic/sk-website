@@ -46,10 +46,14 @@ pub(crate) enum Page {
     About,
     /// What the owner offers clients; found once published.
     Services,
+    /// The form a prospect describes their need with.
+    Contact,
     /// Who publishes the site, who hosts it, and the rights on its work.
     Legal,
     /// What the site keeps about its visitors, and for how long.
     Privacy,
+    /// Where a client follows their project, or signs in to.
+    ClientSpace,
     /// `/admin`, the way in: it leads to the account, or to signing in.
     Admin,
     SignIn,
@@ -77,13 +81,17 @@ pub(crate) enum Page {
     AdminPosts,
     /// The site's own pages, whose words the owner writes.
     AdminPages,
+    /// What prospects asked for.
+    AdminRequests,
+    /// The organisations the owner works for, and their people.
+    AdminClients,
     /// The journal of the owner's changes.
     AdminJournal,
 }
 
 impl Page {
     #[cfg(any(test, feature = "ssr"))]
-    pub(crate) const ALL: [Self; 27] = [
+    pub(crate) const ALL: [Self; 31] = [
         Self::Home,
         Self::Projects,
         Self::Resume,
@@ -92,8 +100,10 @@ impl Page {
         Self::Reading,
         Self::About,
         Self::Services,
+        Self::Contact,
         Self::Legal,
         Self::Privacy,
+        Self::ClientSpace,
         Self::Admin,
         Self::SignIn,
         Self::SetUp,
@@ -110,6 +120,8 @@ impl Page {
         Self::AdminReading,
         Self::AdminPosts,
         Self::AdminPages,
+        Self::AdminRequests,
+        Self::AdminClients,
         Self::AdminJournal,
     ];
 
@@ -125,8 +137,10 @@ impl Page {
             Self::Reading => "reading",
             Self::About => "about",
             Self::Services => "services",
+            Self::Contact => "contact",
             Self::Legal => "legal",
             Self::Privacy => "privacy",
+            Self::ClientSpace => "client-space",
             Self::Admin => "admin",
             Self::SignIn => "admin/auth/sign-in",
             Self::SetUp => "admin/auth/setup",
@@ -143,6 +157,8 @@ impl Page {
             Self::AdminReading => "admin/reading",
             Self::AdminPosts => "admin/posts",
             Self::AdminPages => "admin/pages",
+            Self::AdminRequests => "admin/requests",
+            Self::AdminClients => "admin/clients",
             Self::AdminJournal => "admin/journal",
         }
     }
@@ -166,6 +182,7 @@ impl Page {
                 | Self::Reading
                 | Self::About
                 | Self::Services
+                | Self::Contact
                 | Self::Legal
                 | Self::Privacy
         )
@@ -343,6 +360,7 @@ mod tests {
                 Page::Reading,
                 Page::About,
                 Page::Services,
+                Page::Contact,
                 Page::Legal,
                 Page::Privacy,
             ]
@@ -425,6 +443,7 @@ mod tests {
             "/fr/admin",
             "/fr/admin/presentations/abc",
             "/en/presentation/abc",
+            "/fr/client-space",
             "/fr/projects/a/b",
             "/fr/projects/Bad",
             "/nowhere",

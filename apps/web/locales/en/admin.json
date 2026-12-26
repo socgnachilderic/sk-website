@@ -7,7 +7,8 @@
     "portfolio": "Portfolio",
     "contents": "Contents",
     "settings": "Settings",
-    "hiring": "Hiring"
+    "hiring": "Hiring",
+    "clients": "Clients"
   },
   "sections": {
     "dashboard": "Dashboard",
@@ -26,7 +27,9 @@
     "applications": "Applications",
     "journal": "Journal",
     "posts": "Posts",
-    "pages": "Pages"
+    "pages": "Pages",
+    "requests": "Requests",
+    "clients": "Clients"
   },
   "soon": "soon",
   "fold": "Fold the sidebar",

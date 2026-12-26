@@ -124,7 +124,8 @@
     "body": "I reply to recruiters and to anyone with a project, in French or in English.",
     "signoff": "Looking forward to hearing from you,",
     "signature": "Signature: {{ first_name }}",
-    "resume": "See my résumé"
+    "resume": "See my résumé",
+    "project": "Describe a project"
   },
   "drawing": {
     "interface": "interface",

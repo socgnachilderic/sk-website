@@ -5,6 +5,8 @@ use audience_infrastructure::postgres::PgTrafficRepository;
 use blog_application::commands::BlogCommandHandler;
 use blog_application::queries::BlogQueryHandler;
 use blog_infrastructure::postgres::PgBlogRepository;
+use client_application::{ClientCommandHandler, ClientQueryHandler};
+use client_infrastructure::postgres::{PgContactRequestRepository, PgOrganisationRepository};
 use geography_application::queries::{
     ResolvePlaceHandler, SearchCitiesHandler, SearchCountriesHandler,
 };
@@ -56,6 +58,8 @@ use sk_media::s3::S3Store;
 use sk_search::PgSearchIndex;
 use sqlx::PgPool;
 
+use super::clients::SiteClients;
+use super::contact_guard::ContactGuard;
 use super::media::Media;
 use super::projects::PortfolioProjects;
 use super::readers::InvitedReaders;
@@ -74,6 +78,17 @@ type Snapshots = PgSnapshotRepository;
 /// The owner's changes to their résumé, each told to the journal.
 pub(crate) type CatalogueWriter =
     Recorded<CatalogueCommandHandler<Catalogue, Presentations>, PgAuditTrail>;
+
+/// What is done about clients, each change told to the journal.
+pub(crate) type ClientWriter = Recorded<
+    ClientCommandHandler<
+        PgContactRequestRepository,
+        PgOrganisationRepository,
+        SiteClients,
+        SiteClients,
+    >,
+    PgAuditTrail,
+>;
 
 /// The case studies, answered from memory when they can be.
 pub(crate) type Portfolio = Cached<PortfolioQueryHandler<PgPortfolioRepository>>;
@@ -162,6 +177,10 @@ pub struct AppState {
     pub(crate) get_traffic: Arc<GetTrafficHandler<PgTrafficRepository>>,
     pub(crate) invitations: Arc<InvitationQueryHandler<Accounts, Access, Invitations>>,
     pub(crate) invite: Arc<InvitationCommandHandler<Accounts, Access, Invitations, LinkDelivery>>,
+    pub(crate) clients:
+        Arc<ClientQueryHandler<PgContactRequestRepository, PgOrganisationRepository>>,
+    pub(crate) client_writer: Arc<ClientWriter>,
+    pub(crate) contact_guard: ContactGuard,
     /// The recruiters and companies the invitation form suggests.
     pub(crate) directory: Arc<DirectoryQueryHandler<Accounts, Invitations, PgSearchIndex>>,
     pub(crate) file_recruiter: Arc<DirectoryCommandHandler<Accounts, Invitations, PgSearchIndex>>,
@@ -219,6 +238,8 @@ impl AppState {
         ));
         let site_pages = Arc::new(PgPageRepository::new(pool.clone()));
         let pages_desk = Arc::new(PageQueryHandler::new(site_pages.clone()));
+        let requests = Arc::new(PgContactRequestRepository::new(pool.clone()));
+        let organisations = Arc::new(PgOrganisationRepository::new(pool.clone()));
         let case_studies = Arc::new(PgPortfolioRepository::new(pool));
         let portfolio_desk = Arc::new(PortfolioQueryHandler::new(case_studies.clone()));
         let portfolio_writer = Arc::new(Recorded::new(
@@ -237,6 +258,14 @@ impl AppState {
             Arc::new(codes),
             provider.clone(),
         ));
+        let links = Arc::new(links);
+        let invite = Arc::new(InvitationCommandHandler::new(
+            accounts.clone(),
+            access.clone(),
+            invitations.clone(),
+            links.clone(),
+        ));
+        let site_clients = Arc::new(SiteClients::new(invite.clone(), accounts.clone(), links));
         let sessions = Arc::new(SessionHandler::new(access.clone()));
         Ok(Self {
             get_owner_profile: cached(GetOwnerProfileHandler::new(accounts.clone()), &cache),
@@ -330,12 +359,21 @@ impl AppState {
             readers,
             count_page_view: Arc::new(CountPageViewHandler::new(traffic.clone())),
             get_traffic: Arc::new(GetTrafficHandler::new(traffic)),
-            invite: Arc::new(InvitationCommandHandler::new(
-                accounts.clone(),
-                access.clone(),
-                invitations.clone(),
-                Arc::new(links),
+            invite,
+            clients: Arc::new(ClientQueryHandler::new(
+                requests.clone(),
+                organisations.clone(),
             )),
+            client_writer: Arc::new(Recorded::new(
+                ClientCommandHandler::new(
+                    requests,
+                    organisations,
+                    site_clients.clone(),
+                    site_clients,
+                ),
+                trail.clone(),
+            )),
+            contact_guard: ContactGuard::default(),
             directory: Arc::new(DirectoryQueryHandler::new(
                 accounts.clone(),
                 invitations.clone(),
@@ -373,6 +411,7 @@ impl AppState {
     /// is logged, and the next round tries again.
     pub(crate) async fn purge_trash(&self) {
         use blog_application::commands::PurgeTrash;
+        use client_application::EraseOldRequests;
         use resume_application::presentation::PurgePresentationTrash;
         use sk_kernel::CommandHandler;
 
@@ -396,6 +435,17 @@ impl AppState {
             }
             Ok(_) => {}
             Err(error) => tracing::error!(%error, "cannot empty the trash of presentations"),
+        }
+
+        match self
+            .client_writer
+            .inner()
+            .handle(EraseOldRequests { now })
+            .await
+        {
+            Ok(0) => {}
+            Ok(count) => tracing::info!(count, "old contact requests erased"),
+            Err(error) => tracing::error!(%error, "cannot erase the old contact requests"),
         }
     }
 

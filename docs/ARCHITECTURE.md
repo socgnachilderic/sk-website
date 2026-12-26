@@ -46,6 +46,7 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 | `portfolio` | en place | Études de cas des projets (faits, chiffres, récit structuré, schémas SVG) et technologies qui les relient. |
 | `audience` | en place | Fréquentation du site public comptée sans suivre personne : un total par jour, heure (UTC), page sans sa langue et famille de provenance ; ni cookie, ni adresse IP, ni ligne par visiteur. Le navigateur range ces heures dans son propre fuseau. |
 | `blog` | en place | Articles racontés dans chaque langue : un brouillon et le texte publié par langue, une adresse traduite, des thèmes gérés, une mise à la une sur l'accueil ; à venir : commentaires. |
+| `client` | en place | Demandes des prospects (page de contact), organisations clientes et leurs interlocuteurs ; à venir : projets, phases, échanges et factures. |
 | `workshop` | prévu | Concepts, diagrammes, extraits de code, ateliers. |
 
 ## Arborescence
@@ -279,6 +280,19 @@ docs/
   nom, et elle est refusée tant qu'autre chose l'utilise. Un import ne
   remplace pas ce qui a été modifié dans l'atelier, sauf avec
   `--replace-edited`.
+- **Un client n'est vu que de son organisation.** Un prospect écrit sur
+  `/fr/contact` ; le propriétaire en est prévenu par e-mail et répond dans
+  l'atelier (`/admin/requests`). Accepter ouvre une organisation et invite ses
+  interlocuteurs, chacun avec son compte et le droit `Client` ; décliner
+  prévient le prospect, sauf message indésirable. Les membres sont égaux : tous
+  voient l'espace (`/fr/client-space`) et peuvent y inviter un collègue. Une
+  seule règle décide de l'accès, dans le contexte `client`, et l'organisation
+  d'un autre répond comme si elle n'existait pas. Un client n'a jamais de mot
+  de passe : lien reçu par e-mail ou passkey. Son droit n'ouvre ni les contenus
+  restreints, réservés aux recruteurs, ni l'atelier. Le formulaire est protégé
+  par un champ piège, trois demandes par jour et par adresse e-mail et cinq
+  messages par heure et par adresse IP (comptés en mémoire). Une demande non
+  acceptée est effacée au bout d'un an.
 - **Un catalogue, plusieurs angles.** Chaque expérience, formation, compétence
   ou certification est saisie une fois, dans chaque langue du site, et peut se
   raconter sous plusieurs angles (`leadership`, `management`…) : un angle

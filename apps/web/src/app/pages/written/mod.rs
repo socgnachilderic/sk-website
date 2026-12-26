@@ -5,7 +5,7 @@ use leptos::prelude::*;
 
 use super::{NotFoundPage, UnavailablePage};
 use crate::app::layout::{PageMeta, SiteFooter, SiteHeader, WithOwner};
-use crate::app::routes::{HomeSection, Page};
+use crate::app::routes::Page;
 use crate::features::document::DocumentBlocks;
 use crate::features::profile::OwnerIdentity;
 use crate::features::site_pages::{PageView, WrittenPage, fetch_page};
@@ -46,13 +46,7 @@ fn Written(page: WrittenPage) -> impl IntoView {
 #[component]
 fn Sheet(page: WrittenPage, told: PageView) -> impl IntoView {
     let i18n = use_i18n();
-    let contact = move || {
-        format!(
-            "{}#{}",
-            Page::Home.path(i18n.get_locale()),
-            HomeSection::Contact.anchor()
-        )
-    };
+    let contact = move || Page::Contact.path(i18n.get_locale());
     view! {
         <WithOwner render=move |owner: OwnerIdentity| {
             let PageView { title, lede, blocks } = told.clone();

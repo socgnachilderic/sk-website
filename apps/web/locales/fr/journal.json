@@ -29,7 +29,9 @@
     "post": "Publications",
     "catalogue_item": "Catalogue du CV",
     "skill_group": "Groupes de compétences",
-    "profile": "Profil"
+    "profile": "Profil",
+    "contact_request": "Demandes",
+    "organisation": "Clients"
   },
   "kind": {
     "article": "Article",
@@ -44,7 +46,9 @@
     "post": "Publication",
     "catalogue_item": "Élément du CV",
     "skill_group": "Groupe de compétences",
-    "profile": "Profil"
+    "profile": "Profil",
+    "contact_request": "Demande",
+    "organisation": "Client"
   },
   "actions": {
     "created": "Créé",
@@ -67,6 +71,11 @@
     "saved": "Enregistré",
     "duplicated": "Dupliqué",
     "illustrated": "Citation associée",
-    "moved": "Déplacé"
+    "moved": "Déplacé",
+    "accepted": "Acceptée",
+    "declined": "Déclinée",
+    "invited": "Personne invitée",
+    "resent": "Lien renvoyé",
+    "member_removed": "Personne retirée"
   }
 }

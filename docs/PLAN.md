@@ -700,10 +700,10 @@ propose de contacter le propriétaire.
 
 ### Critères d'acceptation
 
-- [ ] Une demande de contact arrive dans l'administration et le propriétaire en est prévenu par e-mail.
-- [ ] Accepter une demande crée l'organisation et envoie les invitations ; la refuser prévient le prospect.
-- [ ] Un interlocuteur invite un collègue, qui rejoint la même organisation.
-- [ ] Un client ne voit jamais les données d'une autre organisation (tests d'autorisation).
+- [x] Une demande de contact arrive dans l'administration et le propriétaire en est prévenu par e-mail.
+- [x] Accepter une demande crée l'organisation et envoie les invitations ; la refuser prévient le prospect.
+- [x] Un interlocuteur invite un collègue, qui rejoint la même organisation.
+- [x] Un client ne voit jamais les données d'une autre organisation (tests d'autorisation).
 
 ## Bloquée par
 

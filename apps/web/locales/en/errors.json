@@ -8,5 +8,8 @@
   "failed": "Something went wrong on the server. Try again in a moment.",
   "unreachable": "The server cannot be reached. Check the connection and try again.",
   "in_use": "“{{ by }}” still uses it. Change that first.",
-  "group_in_use": "Skills are still in this group. Move them first."
+  "group_in_use": "Skills are still in this group. Move them first.",
+  "unreadable": "Check the fields: a text is empty, too short or too long.",
+  "too_often": "You have already sent several messages. Try again later, or write to me by email.",
+  "already_member": "This person already belongs to the space."
 }
