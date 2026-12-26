@@ -1,0 +1,156 @@
+//! Integration tests against a real PostgreSQL server. They need
+//! `DATABASE_URL`, so they are ignored by default.
+
+use chrono::{DateTime, TimeDelta, Utc};
+use client_domain::{
+    ContactRequest, ContactRequestRepository, Member, Need, Organisation, OrganisationRepository,
+    Person, RequestState,
+};
+use client_infrastructure::postgres::{PgContactRequestRepository, PgOrganisationRepository};
+use sk_kernel::Language;
+use sqlx::PgPool;
+use uuid::Uuid;
+
+/// A moment PostgreSQL keeps whole: it counts in microseconds.
+fn now() -> DateTime<Utc> {
+    DateTime::from_timestamp_micros(Utc::now().timestamp_micros()).expect("a moment")
+}
+
+fn request(email: &str, at: DateTime<Utc>) -> ContactRequest {
+    ContactRequest::receive(
+        Person::new("Grace", "Hopper", email).expect("a person"),
+        Some("Acme"),
+        Need::new("We need a tool to follow our stock.").expect("a need"),
+        Language::French,
+        at,
+    )
+    .expect("a request")
+}
+
+/// The identity context's account a member belongs to.
+async fn member(pool: &PgPool, email: &str) -> Member {
+    let account = Uuid::new_v4();
+    sqlx::query(
+        "INSERT INTO accounts (account_id, first_name, last_name, email, language) \
+         VALUES ($1, 'Grace', 'Hopper', $2, 'fr')",
+    )
+    .bind(account)
+    .bind(email)
+    .execute(pool)
+    .await
+    .expect("an account");
+    Member {
+        account,
+        person: Person::new("Grace", "Hopper", email).expect("a person"),
+        invited_by: None,
+        invited_at: now(),
+    }
+}
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn requests_are_kept_until_they_led_to_nothing_for_long(pool: PgPool) {
+    let repository = PgContactRequestRepository::new(pool);
+    let now = now();
+    let recent = request("grace@example.com", now);
+    let mut old = request("ada@example.com", now - TimeDelta::days(400));
+    repository.save(&recent).await.expect("saved");
+    old.decline(now).expect("declined");
+    repository.save(&old).await.expect("saved");
+
+    assert_eq!(
+        repository.find(old.id()).await.expect("read"),
+        Some(old.clone())
+    );
+    assert_eq!(repository.all().await.expect("read"), [recent.clone(), old]);
+    let since = now - TimeDelta::days(1);
+    assert_eq!(
+        repository
+            .count_from("grace@example.com", since)
+            .await
+            .expect("counted"),
+        1
+    );
+    assert_eq!(
+        repository
+            .count_from("ada@example.com", since)
+            .await
+            .expect("counted"),
+        0
+    );
+    assert_eq!(
+        repository
+            .erase_unaccepted(now - ContactRequest::KEPT)
+            .await
+            .expect("erased"),
+        1
+    );
+    assert_eq!(repository.all().await.expect("read"), [recent]);
+}
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn an_organisation_is_read_with_its_own_members_only(pool: PgPool) {
+    let organisations = PgOrganisationRepository::new(pool.clone());
+    let requests = PgContactRequestRepository::new(pool.clone());
+    let grace = member(&pool, "grace@example.com").await;
+    let hank = member(&pool, "hank@example.com").await;
+    let ada = member(&pool, "ada@example.com").await;
+    let mut opened = Vec::new();
+
+    for (name, first) in [("Globex", &hank), ("acme", &grace)] {
+        let mut organisation = Organisation::open(name, now()).expect("an organisation");
+        organisation.join(first.clone()).expect("joined");
+        let mut request = request(first.person.email(), now());
+        request.accept(organisation.id(), now()).expect("accepted");
+        organisations
+            .open_for(&organisation, &request)
+            .await
+            .expect("opened");
+        assert!(matches!(
+            requests
+                .find(request.id())
+                .await
+                .expect("read")
+                .expect("kept")
+                .state(),
+            RequestState::Accepted { organisation: Some(id), .. } if id == organisation.id()
+        ));
+        opened.push(organisation);
+    }
+
+    let acme = opened[1].id();
+    organisations.add_member(acme, &ada).await.expect("added");
+
+    let names = |list: Vec<Organisation>| {
+        list.iter()
+            .map(|one| one.name().to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        names(organisations.all().await.expect("read")),
+        ["acme", "Globex"]
+    );
+    assert_eq!(
+        names(organisations.of_account(ada.account).await.expect("read")),
+        ["acme"]
+    );
+    assert_eq!(
+        organisations
+            .find(acme)
+            .await
+            .expect("read")
+            .expect("kept")
+            .members(),
+        [grace, ada.clone()]
+    );
+
+    organisations
+        .remove_member(acme, ada.account)
+        .await
+        .expect("removed");
+    assert_eq!(
+        organisations.of_account(ada.account).await.expect("read"),
+        []
+    );
+}

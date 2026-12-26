@@ -4,7 +4,8 @@
 
 use chrono::{DateTime, Datelike, Utc};
 use identity_application::ports::{
-    CodeMessage, DeliveryError, InvitationMessage, LinkSender, OneTimeCodeSender, SignInLinkMessage,
+    ClientInvitationMessage, CodeMessage, DeliveryError, InvitationMessage, LinkSender,
+    OneTimeCodeSender, SignInLinkMessage,
 };
 use identity_domain::access::Channel;
 use lettre::message::Mailbox;
@@ -172,6 +173,33 @@ fn invitation_written(message: &InvitationMessage, url: &str) -> (String, String
     }
 }
 
+/// The email inviting someone into a client's space, in their language.
+fn client_invitation_written(message: &ClientInvitationMessage, url: &str) -> (String, String) {
+    let ClientInvitationMessage {
+        name,
+        inviter,
+        owner,
+        organisation,
+        link_valid_for_days: days,
+        ..
+    } = message;
+
+    match message.language {
+        Language::French => (
+            format!("{inviter} vous invite dans l'espace client {organisation}"),
+            format!(
+                "Bonjour {name},\n\n{inviter} vous invite dans l'espace client {organisation}, où suivre le travail mené avec {owner}.\n\nEntrez ici, sans mot de passe (le lien sert une fois et reste valable {days}\u{a0}jours)\u{a0}:\n{url}\n\nPour revenir ensuite, demandez un lien de connexion à cette adresse depuis l'espace client.\n\nSi vous ne vous attendiez pas à ce message, ignorez-le.\n"
+            ),
+        ),
+        Language::English => (
+            format!("{inviter} invites you to the space of {organisation}"),
+            format!(
+                "Hello {name},\n\n{inviter} invites you to the space of {organisation}, where to follow the work done with {owner}.\n\nEnter here, without a password (the link works once and for {days} days):\n{url}\n\nTo come back afterwards, ask for a sign-in link to this address from the client space.\n\nIf you did not expect this message, ignore it.\n"
+            ),
+        ),
+    }
+}
+
 /// The email carrying a sign-in link, in the account's language.
 fn sign_in_link_written(message: &SignInLinkMessage, url: &str) -> (String, String) {
     let SignInLinkMessage {
@@ -222,6 +250,26 @@ impl LinkDelivery {
         format!("{}/auth/link/{secret}", self.origin)
     }
 
+    /// Sends a plain message, written by whoever calls. In development
+    /// without a server, the log says it would have left.
+    ///
+    /// # Errors
+    ///
+    /// [`DeliveryError::Failed`] when it cannot be sent.
+    pub async fn send_message(
+        &self,
+        to: &str,
+        subject: String,
+        body: String,
+    ) -> Result<(), DeliveryError> {
+        self.deliver(to, (subject, body), &self.origin).await
+    }
+
+    /// The site's public origin, without a trailing slash.
+    pub fn origin(&self) -> &str {
+        &self.origin
+    }
+
     async fn deliver(
         &self,
         to: &str,
@@ -243,6 +291,15 @@ impl LinkSender for LinkDelivery {
     async fn send_invitation(&self, message: &InvitationMessage) -> Result<(), DeliveryError> {
         let url = self.url(&message.secret);
         self.deliver(&message.to, invitation_written(message, &url), &url)
+            .await
+    }
+
+    async fn send_client_invitation(
+        &self,
+        message: &ClientInvitationMessage,
+    ) -> Result<(), DeliveryError> {
+        let url = self.url(&message.secret);
+        self.deliver(&message.to, client_invitation_written(message, &url), &url)
             .await
     }
 

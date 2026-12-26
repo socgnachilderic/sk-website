@@ -793,12 +793,17 @@ impl identity_domain::InvitationRepository for InMemoryInvitations {
 #[derive(Debug, Default)]
 pub(crate) struct RecordingLinks {
     invitations: Mutex<Vec<crate::ports::InvitationMessage>>,
+    client_invitations: Mutex<Vec<crate::ports::ClientInvitationMessage>>,
     sign_in_links: Mutex<Vec<crate::ports::SignInLinkMessage>>,
 }
 
 impl RecordingLinks {
     pub(crate) fn invitations(&self) -> Vec<crate::ports::InvitationMessage> {
         lock(&self.invitations).clone()
+    }
+
+    pub(crate) fn client_invitations(&self) -> Vec<crate::ports::ClientInvitationMessage> {
+        lock(&self.client_invitations).clone()
     }
 
     pub(crate) fn sign_in_links(&self) -> Vec<crate::ports::SignInLinkMessage> {
@@ -812,6 +817,14 @@ impl crate::ports::LinkSender for RecordingLinks {
         message: &crate::ports::InvitationMessage,
     ) -> Result<(), DeliveryError> {
         lock(&self.invitations).push(message.clone());
+        Ok(())
+    }
+
+    async fn send_client_invitation(
+        &self,
+        message: &crate::ports::ClientInvitationMessage,
+    ) -> Result<(), DeliveryError> {
+        lock(&self.client_invitations).push(message.clone());
         Ok(())
     }
 

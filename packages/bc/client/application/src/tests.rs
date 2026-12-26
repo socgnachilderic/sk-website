@@ -1,0 +1,464 @@
+//! The client use cases, and who may call them.
+
+use std::sync::Arc;
+use std::sync::atomic::Ordering;
+
+use chrono::{TimeDelta, Utc};
+use client_domain::ValidationError;
+use sk_kernel::{Actor, CommandHandler, Grant, Language, QueryHandler};
+use uuid::Uuid;
+
+use crate::testing::{InMemoryAccounts, InMemoryClients, OWNER_EMAIL, RecordingMailer};
+use crate::*;
+
+struct World {
+    store: Arc<InMemoryClients>,
+    accounts: Arc<InMemoryAccounts>,
+    mailer: Arc<RecordingMailer>,
+    commands:
+        ClientCommandHandler<InMemoryClients, InMemoryClients, InMemoryAccounts, RecordingMailer>,
+    queries: ClientQueryHandler<InMemoryClients, InMemoryClients>,
+}
+
+fn world() -> World {
+    let store = Arc::new(InMemoryClients::default());
+    let accounts = Arc::new(InMemoryAccounts::default());
+    let mailer = Arc::new(RecordingMailer::default());
+    World {
+        commands: ClientCommandHandler::new(
+            store.clone(),
+            store.clone(),
+            accounts.clone(),
+            mailer.clone(),
+        ),
+        queries: ClientQueryHandler::new(store.clone(), store.clone()),
+        store,
+        accounts,
+        mailer,
+    }
+}
+
+fn owner() -> Actor {
+    Actor::Account {
+        id: Uuid::nil(),
+        grants: vec![Grant::Owner],
+    }
+}
+
+fn person(email: &str) -> NewMember {
+    NewMember {
+        first_name: "Grace".to_owned(),
+        last_name: "Hopper".to_owned(),
+        email: email.to_owned(),
+    }
+}
+
+fn need(email: &str) -> SendContactRequest {
+    SendContactRequest {
+        first_name: "Grace".to_owned(),
+        last_name: "Hopper".to_owned(),
+        email: email.to_owned(),
+        company: Some("Acme".to_owned()),
+        need: "We need a tool to follow our stock.".to_owned(),
+        language: Language::English,
+    }
+}
+
+impl World {
+    async fn asked(&self, email: &str) -> String {
+        self.commands.handle(need(email)).await.expect("asked");
+        self.store
+            .requests()
+            .last()
+            .expect("a request")
+            .id()
+            .to_string()
+    }
+
+    /// Opens an organisation with one member, and answers its identifier
+    /// and the member signed in.
+    async fn client(&self, name: &str, email: &str) -> (String, Actor) {
+        let accepted = self
+            .commands
+            .handle(AcceptRequest {
+                actor: owner(),
+                id: self.asked(email).await,
+                organisation: name.to_owned(),
+                members: vec![person(email)],
+            })
+            .await
+            .expect("accepted");
+        (accepted.organisation, self.signed_in(email))
+    }
+
+    fn signed_in(&self, email: &str) -> Actor {
+        Actor::Account {
+            id: self.accounts.account(email),
+            grants: vec![Grant::Client],
+        }
+    }
+
+    async fn invite(
+        &self,
+        actor: Actor,
+        organisation: &str,
+        email: &str,
+    ) -> Result<String, ClientError> {
+        self.commands
+            .handle(InviteMember {
+                actor,
+                organisation: organisation.to_owned(),
+                member: person(email),
+                language: Language::French,
+            })
+            .await
+    }
+}
+
+#[tokio::test]
+async fn a_request_reaches_the_owner_even_when_the_email_does_not() {
+    let world = world();
+    world.asked("grace@example.com").await;
+    world.mailer.is_down.store(true, Ordering::Relaxed);
+    world.asked("ada@example.com").await;
+
+    let listed = world
+        .queries
+        .handle(ListContactRequests { actor: owner() })
+        .await
+        .expect("listed");
+
+    assert_eq!(world.mailer.told_owner(), ["Grace Hopper"]);
+    assert_eq!(listed.len(), 2);
+    assert_eq!(listed[0].state, "received");
+}
+
+#[tokio::test]
+async fn an_address_asks_a_few_times_a_day() {
+    let world = world();
+
+    for _ in 0..3 {
+        world.asked("grace@example.com").await;
+    }
+
+    assert!(matches!(
+        world.commands.handle(need("Grace@example.com")).await,
+        Err(ClientError::TooManyRequests)
+    ));
+    world.asked("ada@example.com").await;
+}
+
+#[tokio::test]
+async fn accepting_opens_the_space_and_invites_everyone() {
+    let world = world();
+    let id = world.asked("grace@example.com").await;
+    let accept = AcceptRequest {
+        actor: owner(),
+        id,
+        organisation: "Acme".to_owned(),
+        members: vec![person("grace@example.com"), person("ada@example.com")],
+    };
+
+    let accepted = world
+        .commands
+        .handle(accept.clone())
+        .await
+        .expect("accepted");
+
+    assert_eq!(accepted.undelivered, [] as [String; 0]);
+    assert_eq!(
+        world.accounts.invited(),
+        [
+            ("grace@example.com".to_owned(), "Acme".to_owned()),
+            ("ada@example.com".to_owned(), "Acme".to_owned())
+        ]
+    );
+    assert_eq!(world.store.requests()[0].state().code(), "accepted");
+    assert!(matches!(
+        world.commands.handle(accept).await,
+        Err(ClientError::Invalid(ValidationError::AlreadyAnswered))
+    ));
+}
+
+#[tokio::test]
+async fn a_space_opens_even_when_an_invitation_does_not_leave() {
+    let world = world();
+    let id = world.asked("grace@example.com").await;
+    world.accounts.mail_is_down.store(true, Ordering::Relaxed);
+
+    let accepted = world
+        .commands
+        .handle(AcceptRequest {
+            actor: owner(),
+            id,
+            organisation: "Acme".to_owned(),
+            members: vec![person("grace@example.com")],
+        })
+        .await
+        .expect("accepted");
+    assert_eq!(accepted.undelivered, ["grace@example.com"]);
+
+    world.accounts.mail_is_down.store(false, Ordering::Relaxed);
+    world
+        .commands
+        .handle(ResendMemberInvitation {
+            actor: owner(),
+            organisation: accepted.organisation,
+            account: world.accounts.account("grace@example.com"),
+        })
+        .await
+        .expect("sent again");
+    assert_eq!(world.accounts.invited().len(), 1);
+}
+
+#[tokio::test]
+async fn a_space_is_not_opened_for_nobody_nor_for_the_owner() {
+    let world = world();
+    let id = world.asked("grace@example.com").await;
+    let accept = |members| AcceptRequest {
+        actor: owner(),
+        id: id.clone(),
+        organisation: "Acme".to_owned(),
+        members,
+    };
+
+    assert!(matches!(
+        world.commands.handle(accept(vec![])).await,
+        Err(ClientError::NobodyInvited)
+    ));
+    assert!(matches!(
+        world
+            .commands
+            .handle(accept(vec![person(OWNER_EMAIL)]))
+            .await,
+        Err(ClientError::OwnerInvited)
+    ));
+    assert_eq!(world.store.organisations(), []);
+    assert_eq!(world.store.requests()[0].state().code(), "received");
+}
+
+#[tokio::test]
+async fn declining_tells_the_prospect_before_it_is_written() {
+    let world = world();
+    let id = world.asked("grace@example.com").await;
+    let decline = DeclineRequest {
+        actor: owner(),
+        id: id.clone(),
+        tell: true,
+        note: Some("  ".to_owned()),
+    };
+
+    world.mailer.is_down.store(true, Ordering::Relaxed);
+    assert!(matches!(
+        world.commands.handle(decline.clone()).await,
+        Err(ClientError::Undelivered(_))
+    ));
+    assert_eq!(world.store.requests()[0].state().code(), "received");
+
+    world.mailer.is_down.store(false, Ordering::Relaxed);
+    world.commands.handle(decline).await.expect("declined");
+    assert_eq!(world.mailer.declined()[0].to, "grace@example.com");
+    assert_eq!(world.mailer.declined()[0].note, None);
+    assert_eq!(world.store.requests()[0].state().code(), "declined");
+}
+
+#[tokio::test]
+async fn an_unwanted_message_is_declined_without_an_answer() {
+    let world = world();
+    let id = world.asked("spam@example.com").await;
+
+    world
+        .commands
+        .handle(DeclineRequest {
+            actor: owner(),
+            id,
+            tell: false,
+            note: None,
+        })
+        .await
+        .expect("declined");
+
+    assert_eq!(world.mailer.declined().len(), 0);
+}
+
+#[tokio::test]
+async fn a_member_invites_a_colleague_into_the_same_organisation() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+
+    world
+        .invite(grace, &acme, "ada@example.com")
+        .await
+        .expect("invited");
+
+    let mine = world
+        .queries
+        .handle(MyOrganisations {
+            actor: world.signed_in("ada@example.com"),
+        })
+        .await
+        .expect("listed");
+    assert_eq!(mine.len(), 1);
+    assert_eq!(mine[0].id, acme);
+    assert_eq!(mine[0].members.len(), 2);
+}
+
+#[tokio::test]
+async fn a_client_never_reaches_another_organisation() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+    let (globex, _) = world.client("Globex", "hank@example.com").await;
+    let hank = world.accounts.account("hank@example.com");
+    let unknown = Uuid::new_v4().to_string();
+
+    // Someone else's answers as one that does not exist.
+    for id in [&globex, &unknown] {
+        assert!(matches!(
+            world
+                .queries
+                .handle(GetOrganisation {
+                    actor: grace.clone(),
+                    id: id.clone(),
+                })
+                .await,
+            Err(ClientError::UnknownOrganisation)
+        ));
+        assert!(matches!(
+            world.invite(grace.clone(), id, "ada@example.com").await,
+            Err(ClientError::UnknownOrganisation)
+        ));
+    }
+
+    let mine = world
+        .queries
+        .handle(MyOrganisations {
+            actor: grace.clone(),
+        })
+        .await
+        .expect("listed");
+    assert_eq!(mine.iter().map(|one| &one.id).collect::<Vec<_>>(), [&acme]);
+
+    // What only the owner does is refused, in one's own organisation too.
+    for (organisation, account) in [(&globex, hank), (&acme, hank)] {
+        assert!(matches!(
+            world
+                .commands
+                .handle(RemoveMember {
+                    actor: grace.clone(),
+                    organisation: organisation.clone(),
+                    account,
+                })
+                .await,
+            Err(ClientError::Denied(_))
+        ));
+        assert!(matches!(
+            world
+                .commands
+                .handle(ResendMemberInvitation {
+                    actor: grace.clone(),
+                    organisation: organisation.clone(),
+                    account,
+                })
+                .await,
+            Err(ClientError::Denied(_))
+        ));
+    }
+
+    assert_eq!(world.store.organisations()[1].members().len(), 1);
+}
+
+#[tokio::test]
+async fn only_the_owner_reads_and_answers_the_requests() {
+    let world = world();
+    let (_, grace) = world.client("Acme", "grace@example.com").await;
+    let id = world.asked("ada@example.com").await;
+
+    for actor in [Actor::Visitor, grace] {
+        assert!(
+            world
+                .queries
+                .handle(ListContactRequests {
+                    actor: actor.clone()
+                })
+                .await
+                .is_err()
+        );
+        assert!(
+            world
+                .queries
+                .handle(ListOrganisations {
+                    actor: actor.clone()
+                })
+                .await
+                .is_err()
+        );
+        assert!(
+            world
+                .commands
+                .handle(AcceptRequest {
+                    actor: actor.clone(),
+                    id: id.clone(),
+                    organisation: "Mine".to_owned(),
+                    members: vec![person("ada@example.com")],
+                })
+                .await
+                .is_err()
+        );
+        assert!(
+            world
+                .commands
+                .handle(DeclineRequest {
+                    actor,
+                    id: id.clone(),
+                    tell: true,
+                    note: None,
+                })
+                .await
+                .is_err()
+        );
+    }
+
+    assert_eq!(world.store.organisations().len(), 1);
+    assert_eq!(world.mailer.declined().len(), 0);
+}
+
+#[tokio::test]
+async fn a_member_taken_out_sees_nothing_any_more() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+
+    world
+        .commands
+        .handle(RemoveMember {
+            actor: owner(),
+            organisation: acme.clone(),
+            account: world.accounts.account("grace@example.com"),
+        })
+        .await
+        .expect("removed");
+
+    assert!(matches!(
+        world
+            .queries
+            .handle(GetOrganisation {
+                actor: grace,
+                id: acme
+            })
+            .await,
+        Err(ClientError::UnknownOrganisation)
+    ));
+}
+
+#[tokio::test]
+async fn a_request_that_led_to_nothing_is_erased_after_a_year() {
+    let world = world();
+    world.client("Acme", "grace@example.com").await;
+    world.asked("ada@example.com").await;
+    let erase = |days| EraseOldRequests {
+        now: Utc::now() + TimeDelta::days(days),
+    };
+
+    assert_eq!(world.commands.handle(erase(300)).await.expect("run"), 0);
+    assert_eq!(world.commands.handle(erase(366)).await.expect("run"), 1);
+    assert_eq!(world.store.requests()[0].state().code(), "accepted");
+}

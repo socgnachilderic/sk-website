@@ -57,6 +57,16 @@ impl Account {
     /// Registers a recruiter the owner invites, known by name and email,
     /// spoken to in `language`.
     pub fn register_recruiter(name: PersonName, email: Email, language: Language) -> Self {
+        Self::register_guest(name, email, language, Grant::Recruiter)
+    }
+
+    /// Registers someone who follows a project for a client, known by name
+    /// and email, spoken to in `language`.
+    pub fn register_client(name: PersonName, email: Email, language: Language) -> Self {
+        Self::register_guest(name, email, language, Grant::Client)
+    }
+
+    fn register_guest(name: PersonName, email: Email, language: Language, grant: Grant) -> Self {
         let mut account = Self::register(Profile {
             name,
             email,
@@ -64,7 +74,7 @@ impl Account {
             details: None,
         });
         account.language = language;
-        account.grants.insert(Grant::Recruiter);
+        account.grants.insert(grant);
         account
     }
 
@@ -107,8 +117,12 @@ impl Account {
         self.grants.iter().copied()
     }
 
+    pub fn holds(&self, grant: Grant) -> bool {
+        self.grants.contains(&grant)
+    }
+
     pub fn is_owner(&self) -> bool {
-        self.grants.contains(&Grant::Owner)
+        self.holds(Grant::Owner)
     }
 }
 

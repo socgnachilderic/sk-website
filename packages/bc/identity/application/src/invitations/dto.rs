@@ -77,5 +77,6 @@ pub struct LinkPreview {
 pub struct OpenedLink {
     pub session: IssuedSecret,
     pub language: Language,
+    pub purpose: LinkPurpose,
     pub target: Option<Uuid>,
 }
