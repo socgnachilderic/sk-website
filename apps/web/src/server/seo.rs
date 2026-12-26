@@ -8,6 +8,7 @@ use axum::http::header::{CONTENT_TYPE, VARY};
 use axum::response::{IntoResponse, Redirect, Response};
 
 use crate::app::routes::{Detail, Page};
+use crate::features::blog::Form;
 use crate::features::site_pages::WrittenPage;
 use crate::i18n::Locale;
 use crate::server::AppState;
@@ -57,8 +58,8 @@ fn robots_txt(origin: &str) -> String {
 type Addresses = Vec<(Locale, String)>;
 
 /// The sitemap, with the pages the owner published, the published case
-/// studies, the technologies they use and the published articles. When a context cannot be read, the rest is
-/// still listed.
+/// studies, the technologies they use, the published articles and workshops.
+/// When a context cannot be read, the rest is still listed.
 pub(super) async fn sitemap(state: AppState) -> Response {
     let mut details = published_details(&state).await.unwrap_or_else(|error| {
         tracing::error!(?error, "cannot list the case studies for the sitemap");
@@ -114,7 +115,7 @@ async fn published_details(
         .collect())
 }
 
-/// The published articles, each at its address in every language it is
+/// The published articles and workshops, each at its address in every language it is
 /// told in.
 async fn published_articles(
     state: &AppState,
@@ -122,23 +123,30 @@ async fn published_articles(
     use blog_application::queries::ListArticles;
     use sk_kernel::{Actor, Language, QueryHandler};
 
-    let list = state
-        .blog
-        .handle(ListArticles {
-            actor: Actor::Visitor,
-            language: Language::French,
-            topic: None,
-        })
-        .await?;
-    Ok(list
-        .articles
+    let mut cards = Vec::new();
+
+    for form in [Form::Article, Form::Workshop] {
+        let list = state
+            .blog
+            .handle(ListArticles {
+                actor: Actor::Visitor,
+                language: Language::French,
+                form: form.into(),
+                topic: None,
+            })
+            .await?;
+        cards.extend(list.articles);
+    }
+
+    Ok(cards
         .into_iter()
         .map(|card| {
+            let detail = Form::from(card.form).detail();
             card.addresses
                 .into_iter()
                 .filter_map(|(language, slug)| {
                     let lang = language.code().parse::<Locale>().ok()?;
-                    Some((lang, Detail::Article.path(lang, slug.as_str())))
+                    Some((lang, detail.path(lang, slug.as_str())))
                 })
                 .collect()
         })

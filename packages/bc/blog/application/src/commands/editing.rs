@@ -4,7 +4,8 @@
 use std::sync::Arc;
 
 use blog_domain::{
-    Article, ArticleRepository, Block, Document, Draft, Language, Slug, TopicRepository, Version,
+    Article, ArticleRepository, Block, Document, Draft, Form, Language, Slug, TopicRepository,
+    Version,
 };
 use chrono::{DateTime, Utc};
 use sk_document::FigureCheck;
@@ -13,10 +14,12 @@ use uuid::Uuid;
 
 use crate::BlogError;
 
-/// Starts an article in `language`, as a draft with a title only.
+/// Starts an article, or a workshop, in `language`, as a draft with a title
+/// only.
 #[derive(Debug, Clone)]
 pub struct CreateArticle {
     pub actor: Actor,
+    pub form: Form,
     pub language: Language,
     pub title: String,
 }
@@ -140,7 +143,8 @@ impl<R: ArticleRepository + TopicRepository> CommandHandler<CreateArticle>
         let draft = Draft::new(&command.title, "", blank())?;
         let id = Uuid::new_v4();
         let slug = self.slug_for(command.language, draft.title(), id).await?;
-        let article = Article::new(id, Version::new(command.language, slug, draft, Utc::now()));
+        let article = Article::new(id, Version::new(command.language, slug, draft, Utc::now()))
+            .told_as(command.form);
         self.blog.save(&article).await?;
         Ok(id)
     }
@@ -262,6 +266,7 @@ mod tests {
         let refused = handler
             .handle(CreateArticle {
                 actor: Actor::Visitor,
+                form: Form::Article,
                 language: Language::French,
                 title: "Titre".to_owned(),
             })
@@ -278,6 +283,7 @@ mod tests {
         let id = handler
             .handle(CreateArticle {
                 actor: owner(),
+                form: Form::Article,
                 language: Language::French,
                 title: "Le cache".to_owned(),
             })
@@ -297,6 +303,7 @@ mod tests {
         let id = handler
             .handle(CreateArticle {
                 actor: owner(),
+                form: Form::Article,
                 language: Language::French,
                 title: "Premier".to_owned(),
             })
@@ -351,6 +358,7 @@ mod tests {
         let id = handler
             .handle(CreateArticle {
                 actor: owner(),
+                form: Form::Article,
                 language: Language::French,
                 title: "Autre".to_owned(),
             })
@@ -381,6 +389,7 @@ mod tests {
         let id = handler
             .handle(CreateArticle {
                 actor: owner(),
+                form: Form::Article,
                 language: Language::French,
                 title: "Un schéma".to_owned(),
             })

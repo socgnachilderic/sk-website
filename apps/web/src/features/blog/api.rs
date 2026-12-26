@@ -5,7 +5,7 @@
 
 use leptos::prelude::*;
 
-use super::{ArticleAnswer, ArticleCardView, ArticlesView};
+use super::{ArticleAnswer, ArticleCardView, ArticlesView, Form};
 use crate::i18n::Locale;
 use crate::shared::error::AppError;
 
@@ -18,12 +18,13 @@ fn failed(error: &blog_application::BlogError) -> AppError {
     AppError::failed(error, "read the articles")
 }
 
-/// The articles for a reader of a language of the site, filed
-/// under a topic when one is given. A topic that names nothing matches
+/// The articles, or the workshops, for a reader of a language of the site,
+/// filed under a topic when one is given. A topic that names nothing matches
 /// nothing.
 #[server]
 pub(crate) async fn fetch_articles(
     language: Locale,
+    form: Form,
     topic: Option<String>,
 ) -> Result<ArticlesView, AppError> {
     use blog_application::queries::ListArticles;
@@ -38,6 +39,7 @@ pub(crate) async fn fetch_articles(
         .handle(ListArticles {
             actor: actor().await?,
             language: language.into(),
+            form: form.into(),
             topic: topic.ok().flatten(),
         })
         .await
@@ -50,10 +52,11 @@ pub(crate) async fn fetch_articles(
     Ok(list.into())
 }
 
-/// The article at `slug` for a reader of `language`.
+/// The article, or the workshop, at `slug` for a reader of `language`.
 #[server]
 pub(crate) async fn fetch_article(
     language: Locale,
+    form: Form,
     slug: String,
 ) -> Result<ArticleAnswer, AppError> {
     use blog_application::queries::GetArticle;
@@ -73,6 +76,7 @@ pub(crate) async fn fetch_article(
         .handle(GetArticle {
             actor: actor.clone(),
             language: language.into(),
+            form: form.into(),
             slug,
         })
         .await

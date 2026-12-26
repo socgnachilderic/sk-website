@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 
 use crate::app::pages::articles_language_mark;
-use crate::app::routes::{Detail, Page};
+use crate::app::routes::Page;
 use crate::features::blog::{ArticleCardView, fetch_featured_articles};
 use crate::i18n::{t_string, use_i18n};
 
@@ -38,6 +38,7 @@ pub(super) fn FeaturedArticles() -> impl IntoView {
 fn FeaturedCard(card: ArticleCardView) -> impl IntoView {
     let i18n = use_i18n();
     let ArticleCardView {
+        form,
         language,
         slug,
         title,
@@ -45,7 +46,7 @@ fn FeaturedCard(card: ArticleCardView) -> impl IntoView {
         published,
         ..
     } = card;
-    let href = Detail::Article.path(language, &slug);
+    let href = form.detail().path(language, &slug);
     let lang_attr = language.code();
     view! {
         <li class="post-card">

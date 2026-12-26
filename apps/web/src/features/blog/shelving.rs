@@ -7,6 +7,7 @@
 
 use leptos::prelude::*;
 
+use super::Form;
 use crate::features::shelf::ShelfMove;
 use crate::shared::error::AppError;
 
@@ -36,9 +37,10 @@ pub(crate) async fn shelve_article(id: String, motion: ShelfMove) -> Result<(), 
     forget()
 }
 
-/// Deletes for good every article in the trash; answers how many.
+/// Deletes for good every article, or every workshop, in the trash; answers
+/// how many.
 #[server]
-pub(crate) async fn empty_article_trash() -> Result<usize, AppError> {
+pub(crate) async fn empty_article_trash(form: Form) -> Result<usize, AppError> {
     use blog_application::commands::EmptyTrash;
     use sk_kernel::CommandHandler;
 
@@ -49,6 +51,7 @@ pub(crate) async fn empty_article_trash() -> Result<usize, AppError> {
         .blog_writer
         .handle(EmptyTrash {
             actor: actor().await?,
+            form: form.into(),
         })
         .await
         .map_err(|error| failure(error, "empty the trash"))?;

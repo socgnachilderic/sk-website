@@ -36,7 +36,7 @@ mod written;
 
 pub(crate) use access::{SetUpPage, SignInPage};
 pub(crate) use account::AccountPage;
-pub(crate) use admin_articles::{AdminArticlesPage, AdminTopicsPage};
+pub(crate) use admin_articles::{AdminArticlesPage, AdminTopicsPage, AdminWorkshopsPage};
 pub(crate) use admin_availability::AdminAvailabilityPage;
 pub(crate) use admin_case_studies::{AdminCaseStudiesPage, CaseStudyEditorPage};
 pub(crate) use admin_catalogue::{AdminCataloguePage, AdminProfilePage};
@@ -46,7 +46,9 @@ pub(crate) use admin_posts::AdminPostsPage;
 pub(crate) use admin_quotes::AdminQuotesPage;
 pub(crate) use admin_reading::AdminReadingPage;
 pub(crate) use article_editor::ArticleEditorPage;
-pub(crate) use articles::{ArticlePage, ArticlesPage, language_mark as articles_language_mark};
+pub(crate) use articles::{
+    ArticlePage, ArticlesPage, WorkshopPage, WorkshopsPage, language_mark as articles_language_mark,
+};
 pub(crate) use client_space::ClientSpacePage;
 pub(crate) use contact::ContactPage;
 pub(crate) use dashboard::DashboardPage;

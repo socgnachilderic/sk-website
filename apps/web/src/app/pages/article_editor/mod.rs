@@ -55,12 +55,13 @@ pub(crate) fn ArticleEditorPage() -> impl IntoView {
 
                     let view = match editor.await {
                         Ok(Some(article)) if article.place == ShelfPlace::Trashed => {
+                            let form = article.form;
                             let title = article.versions.first().map(|version| version.title.clone()).unwrap_or_default();
                             view! {
                                 <PageHead title=Signal::derive(move || title.clone()) />
                                 <ShelfNotice id=article.id place=article.place changed />
-                                <a class="more-link" href=move || Page::AdminArticles.path(i18n.get_locale())>
-                                    {move || t_string!(i18n, writing.back)}
+                                <a class="more-link" href=move || form.desk().path(i18n.get_locale())>
+                                    {move || form.all(i18n.get_locale())}
                                 </a>
                             }
                                 .into_any()

@@ -2,9 +2,9 @@
 //! way, the trash keeps them [`Shelf::TRASH_DAYS`] days before deleting them
 //! for good. Each move answers the article's title, which the journal keeps.
 
-use blog_domain::{Article, ArticleRepository, TopicRepository};
+use blog_domain::{Article, ArticleRepository, Form, TopicRepository};
 use chrono::{DateTime, Utc};
-use sk_kernel::{Actor, CommandHandler, Grant, Place, Shelf};
+use sk_kernel::{Actor, CommandHandler, Grant, Place};
 use uuid::Uuid;
 
 use super::BlogCommandHandler;
@@ -49,6 +49,8 @@ pub struct DeleteArticle {
 #[derive(Debug, Clone)]
 pub struct EmptyTrash {
     pub actor: Actor,
+    /// The list being emptied: the other keeps its trash.
+    pub form: Form,
 }
 
 /// Deletes the articles whose time in the trash is over at `now`; answers
@@ -74,11 +76,11 @@ impl<R: ArticleRepository + TopicRepository> BlogCommandHandler<R> {
     }
 
     /// Deletes for good the articles of the trash `due` picks.
-    async fn purge(&self, due: impl Fn(&Shelf) -> bool) -> Result<Vec<String>, BlogError> {
+    async fn purge(&self, due: impl Fn(&Article) -> bool) -> Result<Vec<String>, BlogError> {
         let mut titles = Vec::new();
 
         for article in self.blog.all().await? {
-            if article.shelf().place() == Place::Trashed && due(&article.shelf()) {
+            if article.shelf().place() == Place::Trashed && due(&article) {
                 self.blog.delete(article.id()).await?;
                 titles.push(article.title().to_owned());
             }
@@ -169,7 +171,7 @@ impl<R: ArticleRepository + TopicRepository> CommandHandler<EmptyTrash> for Blog
 
     async fn handle(&self, command: EmptyTrash) -> Result<Vec<String>, BlogError> {
         command.actor.require(Grant::Owner)?;
-        self.purge(|_| true).await
+        self.purge(|article| article.form() == command.form).await
     }
 }
 
@@ -178,7 +180,8 @@ impl<R: ArticleRepository + TopicRepository> CommandHandler<PurgeTrash> for Blog
     type Error = BlogError;
 
     async fn handle(&self, command: PurgeTrash) -> Result<Vec<String>, BlogError> {
-        self.purge(|shelf| shelf.is_due(command.now)).await
+        self.purge(|article| article.shelf().is_due(command.now))
+            .await
     }
 }
 
@@ -188,10 +191,10 @@ mod tests {
 
     use blog_domain::Language;
     use chrono::Duration;
-    use sk_kernel::QueryHandler;
+    use sk_kernel::{QueryHandler, Shelf};
 
     use super::*;
-    use crate::commands::PublishVersion;
+    use crate::commands::{CreateArticle, PublishVersion};
     use crate::queries::{BlogQueryHandler, ListArticles, OwnerArticles};
     use crate::testing::{InMemoryBlog, blog, owner, slug};
 
@@ -208,12 +211,47 @@ mod tests {
             .handle(ListArticles {
                 actor: Actor::Visitor,
                 language: Language::French,
+                form: Form::Article,
                 topic: None,
             })
             .await
             .expect("listed")
             .articles
             .len()
+    }
+
+    #[tokio::test]
+    async fn emptying_the_articles_trash_leaves_the_workshops() {
+        let blog = blog().await;
+        let handler = BlogCommandHandler::new(blog.clone(), Arc::new(sk_document::Unchecked));
+        let workshop = handler
+            .handle(CreateArticle {
+                actor: owner(),
+                form: Form::Workshop,
+                language: Language::French,
+                title: "Un serveur en Rust".to_owned(),
+            })
+            .await
+            .expect("started");
+
+        for id in [workshop, le_cache(&blog).await] {
+            handler
+                .handle(TrashArticle { actor: owner(), id })
+                .await
+                .expect("trashed");
+        }
+
+        let empty = async |form| {
+            handler
+                .handle(EmptyTrash {
+                    actor: owner(),
+                    form,
+                })
+                .await
+                .expect("emptied")
+        };
+        assert_eq!(empty(Form::Article).await, ["Le cache"]);
+        assert_eq!(empty(Form::Workshop).await, ["Un serveur en Rust"]);
     }
 
     #[tokio::test]

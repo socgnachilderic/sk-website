@@ -5,6 +5,7 @@
 
 mod api;
 mod filing;
+mod form;
 mod listing;
 mod model;
 mod shelving;
@@ -14,6 +15,7 @@ pub(crate) use api::{fetch_article, fetch_articles, fetch_featured_articles};
 pub(crate) use filing::{
     OwnerTopicView, feature_article, file_article, list_owner_topics, name_topic, remove_topic,
 };
+pub(crate) use form::Form;
 pub(crate) use listing::ARTICLE_LIST;
 pub(crate) use model::{ArticleAnswer, ArticleCardView, ArticleView, ArticlesView, TopicView};
 pub(crate) use shelving::{empty_article_trash, shelve_article};

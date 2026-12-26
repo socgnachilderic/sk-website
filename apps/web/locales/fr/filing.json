@@ -38,8 +38,8 @@
   "delete_topic_named": "Supprimer le thème «\u202f{{ name }}\u202f»",
   "topic_deleted": "Thème «\u202f{{ name }}\u202f» supprimé.",
   "settings": "Classement",
-  "settings_lead": "Ces réglages valent pour toutes les langues de l'article et s'appliquent dès qu'ils changent.",
-  "topics_label": "Thèmes de l'article",
+  "settings_lead": "Ces réglages valent pour toutes les langues et s'appliquent dès qu'ils changent.",
+  "topics_label": "Thèmes",
   "no_topics": "Aucun thème n'existe encore.",
   "manage_topics": "Gérer les thèmes",
   "feature_label": "À la une sur la page d'accueil",
@@ -49,5 +49,8 @@
   "trash": "Corbeille",
   "remove_topic_title": "Supprimer le thème «\u202f{{ name }}\u202f»\u202f?",
   "remove_topic_unused": "Aucun article n'y est classé. Il disparaît des filtres des lecteurs.",
-  "remove_topic_used": "{{ count }} article(s) y sont classés et le perdront. Les adresses filtrées sur ce thème ne mèneront plus à rien. Rien ne pourra être restauré."
+  "remove_topic_used": "{{ count }} article(s) y sont classés et le perdront. Les adresses filtrées sur ce thème ne mèneront plus à rien. Rien ne pourra être restauré.",
+  "workshops_tab": "Ateliers",
+  "no_workshop_match": "Aucun atelier ne correspond.",
+  "workshops_total": "{{ count }} atelier(s)"
 }

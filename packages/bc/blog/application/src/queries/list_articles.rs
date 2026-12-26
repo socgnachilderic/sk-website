@@ -1,15 +1,16 @@
-use blog_domain::{ArticleRepository, Language, Slug, TopicRepository};
+use blog_domain::{ArticleRepository, Form, Language, Slug, TopicRepository};
 use sk_kernel::{Actor, QueryHandler};
 
 use super::{BlogQueryHandler, card, newest_first};
 use crate::{ArticleList, BlogError, TopicDto, TopicFacet};
 
-/// The articles a reader may see, for a reader of `language`, filed under
-/// `topic` when one is given.
+/// The writings of a `form` a reader may see, for a reader of `language`,
+/// filed under `topic` when one is given.
 #[derive(Debug, Clone)]
 pub struct ListArticles {
     pub actor: Actor,
     pub language: Language,
+    pub form: Form,
     pub topic: Option<Slug>,
 }
 
@@ -18,7 +19,8 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<ListArticles> for Blog
     type Error = BlogError;
 
     async fn handle(&self, query: ListArticles) -> Result<ArticleList, BlogError> {
-        let (articles, topics) = self.readable(&query.actor).await?;
+        let (mut articles, topics) = self.readable(&query.actor).await?;
+        articles.retain(|article| article.form() == query.form);
         let facets = topics
             .iter()
             .map(|topic| TopicFacet {
@@ -51,12 +53,15 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<ListArticles> for Blog
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testing::{blog, owner, slug};
+    use crate::ArticleLookup;
+    use crate::queries::GetArticle;
+    use crate::testing::{blog, owner, slug, version};
 
     fn list(actor: Actor, language: Language, topic: Option<&str>) -> ListArticles {
         ListArticles {
             actor,
             language,
+            form: Form::Article,
             topic: topic.map(slug),
         }
     }
@@ -125,5 +130,56 @@ mod tests {
             .map(|facet| (facet.topic.name.as_str(), facet.count))
             .collect();
         assert_eq!(facets, [("Architecture", 2), ("Rust", 1)]);
+    }
+
+    #[tokio::test]
+    async fn workshops_are_listed_apart_and_found_at_their_own_address() {
+        let blog = blog().await;
+        let mut workshop = blog_domain::Article::new(
+            uuid::Uuid::new_v4(),
+            version(Language::French, "un-serveur", "Un serveur", true),
+        )
+        .told_as(Form::Workshop);
+        workshop.file_under(vec![slug("rust")]).expect("filed");
+        blog.save(&workshop).await.expect("saved");
+        let handler = BlogQueryHandler::new(blog);
+
+        let rust = |form| ListArticles {
+            form,
+            ..list(Actor::Visitor, Language::French, Some("rust"))
+        };
+        let titles = |list: ArticleList| -> Vec<String> {
+            list.articles.into_iter().map(|card| card.title).collect()
+        };
+        let articles = handler.handle(rust(Form::Article)).await.expect("listed");
+        assert_eq!(titles(articles), ["Le cache"]);
+        let workshops = handler.handle(rust(Form::Workshop)).await.expect("listed");
+        assert_eq!(workshops.topics.len(), 1);
+        assert_eq!(titles(workshops), ["Un serveur"]);
+
+        let read = |form, language| GetArticle {
+            actor: Actor::Visitor,
+            language,
+            form,
+            slug: slug("un-serveur"),
+        };
+
+        for language in Language::ALL {
+            assert_eq!(
+                handler
+                    .handle(read(Form::Article, language))
+                    .await
+                    .expect("read"),
+                ArticleLookup::Missing
+            );
+        }
+
+        assert!(matches!(
+            handler
+                .handle(read(Form::Workshop, Language::French))
+                .await
+                .expect("read"),
+            ArticleLookup::Found(_)
+        ));
     }
 }

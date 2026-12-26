@@ -1,6 +1,6 @@
 //! Pages whose code the browser downloads only when it opens them: the
 //! sign-in, the account, the administration and the recruiter's
-//! presentation, and the public pages read less often (articles, method,
+//! presentation, and the public pages read less often (articles, workshops, method,
 //! reading notebook, contact, legal notice, privacy, technology). The home page, the résumé
 //! and the projects stay in the main bundle, so their first visit never
 //! waits for a chunk. Each becomes its own WebAssembly chunk: every build of
@@ -15,10 +15,10 @@ use super::pages::{
     AboutPage, AccountPage, AdminArticlesPage, AdminAvailabilityPage, AdminCaseStudiesPage,
     AdminCataloguePage, AdminClientsPage, AdminJournalPage, AdminPagesPage, AdminPostsPage,
     AdminProfilePage, AdminQuotesPage, AdminReadingPage, AdminRequestsPage, AdminTopicsPage,
-    ArticleEditorPage, ArticlePage, ArticlesPage, CaseStudyEditorPage, ClientSpacePage,
-    ContactPage, DashboardPage, InvitationsPage, LegalPage, MethodPage, PageEditorPage,
-    PresentationEditorPage, PresentationPage, PresentationsPage, PrivacyPage, ReadingPage,
-    ServicesPage, SetUpPage, SignInPage, TechnologyPage,
+    AdminWorkshopsPage, ArticleEditorPage, ArticlePage, ArticlesPage, CaseStudyEditorPage,
+    ClientSpacePage, ContactPage, DashboardPage, InvitationsPage, LegalPage, MethodPage,
+    PageEditorPage, PresentationEditorPage, PresentationPage, PresentationsPage, PrivacyPage,
+    ReadingPage, ServicesPage, SetUpPage, SignInPage, TechnologyPage, WorkshopPage, WorkshopsPage,
 };
 
 /// A route that loads `$page` on demand. The page fetches its own data.
@@ -109,6 +109,18 @@ lazy_page!(
 lazy_page!(
     /// `/{lang}/articles/{slug}`.
     ArticleRoute => ArticlePage
+);
+lazy_page!(
+    /// `/{lang}/workshops`, filtered by `?topic=…`.
+    WorkshopsRoute => WorkshopsPage
+);
+lazy_page!(
+    /// `/{lang}/workshops/{slug}`.
+    WorkshopRoute => WorkshopPage
+);
+lazy_page!(
+    /// `/{lang}/admin/workshops`.
+    AdminWorkshopsRoute => AdminWorkshopsPage
 );
 lazy_page!(
     /// `/{lang}/method`.

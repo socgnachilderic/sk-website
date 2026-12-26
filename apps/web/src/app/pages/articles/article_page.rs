@@ -5,14 +5,23 @@ use leptos_router::hooks::use_params_map;
 use super::card::TopicLinks;
 use crate::app::layout::{PageMeta, PageTranslations, SiteFooter, SiteHeader, WithOwner};
 use crate::app::pages::{NotFoundPage, UnavailablePage};
-use crate::app::routes::{Detail, Page};
-use crate::features::blog::{ArticleAnswer, ArticleView, fetch_article};
+use crate::features::blog::{ArticleAnswer, ArticleView, Form, fetch_article};
 use crate::features::document::DocumentBlocks;
 use crate::features::profile::OwnerIdentity;
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 
 #[component]
 pub(crate) fn ArticlePage() -> impl IntoView {
+    view! { <WritingPage form=Form::Article /> }
+}
+
+#[component]
+pub(crate) fn WorkshopPage() -> impl IntoView {
+    view! { <WritingPage form=Form::Workshop /> }
+}
+
+#[component]
+fn WritingPage(form: Form) -> impl IntoView {
     let i18n = use_i18n();
     let params = use_params_map();
     let article = Resource::new(
@@ -22,7 +31,7 @@ pub(crate) fn ArticlePage() -> impl IntoView {
                 params.read().get("slug").unwrap_or_default(),
             )
         },
-        |(lang, slug)| fetch_article(lang, slug),
+        move |(lang, slug)| fetch_article(lang, form, slug),
     );
 
     view! {
@@ -32,10 +41,10 @@ pub(crate) fn ArticlePage() -> impl IntoView {
                     Ok(ArticleAnswer::Found(article)) => view! { <ArticleSheet article=*article /> }.into_any(),
                     // Told in the reader's language, at its own address.
                     Ok(ArticleAnswer::Elsewhere { language, slug, .. }) if language == i18n.get_locale_untracked() => {
-                        view! { <Redirect path=Detail::Article.path(language, &slug) /> }.into_any()
+                        view! { <Redirect path=form.detail().path(language, &slug) /> }.into_any()
                     }
                     Ok(ArticleAnswer::Elsewhere { language, slug, title }) => {
-                        view! { <Untranslated lang=language slug title /> }.into_any()
+                        view! { <Untranslated form lang=language slug title /> }.into_any()
                     }
                     Ok(ArticleAnswer::Missing) => view! { <NotFoundPage /> }.into_any(),
                     Err(_) => view! { <UnavailablePage /> }.into_any(),
@@ -54,7 +63,7 @@ fn addresses(article: &ArticleView) -> Vec<(Locale, String)> {
                 .iter()
                 .map(|(language, slug)| (*language, slug)),
         )
-        .map(|(language, slug)| (language, Detail::Article.path(language, slug)))
+        .map(|(language, slug)| (language, article.form.detail().path(language, slug)))
         .collect()
 }
 
@@ -68,6 +77,7 @@ fn read_in(lang: Locale) -> &'static str {
 
 #[component]
 fn ArticleSheet(article: ArticleView) -> impl IntoView {
+    let form = article.form;
     let i18n = use_i18n();
     let paths = addresses(&article);
     provide_context(PageTranslations(paths.clone()));
@@ -126,8 +136,8 @@ fn ArticleSheet(article: ArticleView) -> impl IntoView {
                 <main class="article-page" id="content" tabindex="-1">
                     <article class="article layout-container">
                         <header class="article-head">
-                            <a class="back-link" href=move || Page::Articles.path(i18n.get_locale())>
-                                {move || t_string!(i18n, article.back)}
+                            <a class="back-link" href=move || form.page().path(i18n.get_locale())>
+                                {move || form.all(i18n.get_locale())}
                             </a>
                             <h1>{title}</h1>
                             {(!summary.is_empty()).then(|| view! { <p class="article-lede">{summary}</p> })}
@@ -152,7 +162,7 @@ fn ArticleSheet(article: ArticleView) -> impl IntoView {
                         {has_topics.then(|| view! {
                             <footer class="article-foot">
                                 <span class="chip-row-label">{move || t_string!(i18n, article.topics)}</span>
-                                <TopicLinks topics />
+                                <TopicLinks form topics />
                             </footer>
                         })}
                     </article>
@@ -167,15 +177,15 @@ fn ArticleSheet(article: ArticleView) -> impl IntoView {
 /// the language it is told in. Kept out of search engines: the article
 /// itself is indexed at its own address.
 #[component]
-fn Untranslated(lang: Locale, slug: String, title: String) -> impl IntoView {
+fn Untranslated(form: Form, lang: Locale, slug: String, title: String) -> impl IntoView {
     let i18n = use_i18n();
     view! {
         <WithOwner render=move |owner: OwnerIdentity| {
             let name = owner.full_name();
             let page_title = Signal::derive(move || {
-                t_string!(i18n, article.untranslated_title, name = &name).to_string()
+                form.untranslated_title(i18n.get_locale(), &name)
             });
-            let path = Detail::Article.path(lang, &slug);
+            let path = form.detail().path(lang, &slug);
             let title = title.clone();
             let body = move || match lang {
                 Locale::fr => t_string!(i18n, article.untranslated_body_fr),
@@ -186,10 +196,10 @@ fn Untranslated(lang: Locale, slug: String, title: String) -> impl IntoView {
                 <SiteHeader owner=owner.clone() />
                 <main class="article-page" id="content" tabindex="-1">
                     <section class="article layout-container article-untranslated">
-                        <a class="back-link" href=move || Page::Articles.path(i18n.get_locale())>
-                            {move || t_string!(i18n, article.back)}
+                        <a class="back-link" href=move || form.page().path(i18n.get_locale())>
+                            {move || form.all(i18n.get_locale())}
                         </a>
-                        <h1>{move || t_string!(i18n, article.untranslated_heading)}</h1>
+                        <h1>{move || form.untranslated_heading(i18n.get_locale())}</h1>
                         <p>{body}</p>
                         <a class="untranslated-link" href=path hreflang=lang.code() lang=lang.code()>
                             <span class="layer">{read_in(lang)}</span>

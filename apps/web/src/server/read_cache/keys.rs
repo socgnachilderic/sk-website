@@ -33,7 +33,8 @@ impl Cacheable for ListArticles {
 
     fn key(&self) -> String {
         format!(
-            "articles/{}/{}/{}",
+            "{}s/{}/{}/{}",
+            self.form,
             Visibility::widest_for(&self.actor),
             self.language.code(),
             self.topic.as_ref().map_or("", |slug| slug.as_str()),
@@ -46,7 +47,8 @@ impl Cacheable for GetArticle {
 
     fn key(&self) -> String {
         format!(
-            "article/{}/{}/{}",
+            "{}/{}/{}/{}",
+            self.form,
             Visibility::widest_for(&self.actor),
             self.language.code(),
             self.slug.as_str()

@@ -3,7 +3,9 @@ use leptos::prelude::*;
 use super::article_row::ArticleRow;
 use crate::app::pages::lists::ListAddress;
 use crate::app::pages::shelf::{EmptyTrashButton, ShelfConfirm, ShelfKind, Shelving};
-use crate::features::blog::{ARTICLE_LIST, ArticleLineView, empty_article_trash, shelve_article};
+use crate::features::blog::{
+    ARTICLE_LIST, ArticleLineView, Form, empty_article_trash, shelve_article,
+};
 use crate::features::listing::Listing;
 use crate::features::shelf::{ARCHIVED, TRASH};
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
@@ -35,6 +37,7 @@ fn filter_label(locale: Locale, filter: &str) -> &'static str {
 /// while the server answers, so typing never loses the field.
 #[component]
 pub(super) fn ArticleTable(
+    form: Form,
     lines: Lines,
     address: ListAddress,
     /// Called once the list has changed.
@@ -92,7 +95,7 @@ pub(super) fn ArticleTable(
                     {move || {
                         let count = counts
                             .with(|counts| counts.iter().find(|(value, _)| value == TRASH).map_or(0, |(_, count)| *count));
-                        view! { <EmptyTrashButton kind=ShelfKind::Article count empty=empty_article_trash changed /> }
+                        view! { <EmptyTrashButton kind=ShelfKind::Article count empty=move || empty_article_trash(form) changed /> }
                     }}
                 </div>
             </Show>
@@ -112,17 +115,17 @@ pub(super) fn ArticleTable(
                     if nothing {
                         view! {
                             <EmptyState
-                                title=Signal::derive(move || t_string!(i18n, admin.sections.articles).to_owned())
-                                body=Signal::derive(move || t_string!(i18n, writing.empty).to_owned())
+                                title=Signal::derive(move || form.many(i18n.get_locale()).to_owned())
+                                body=Signal::derive(move || form.none_written(i18n.get_locale()).to_owned())
                             >
                                 <button class="btn btn-line" type="button" on:click=move |_| creating.set(true)>
-                                    {move || t_string!(i18n, writing.new_article)}
+                                    {move || form.start(i18n.get_locale())}
                                 </button>
                             </EmptyState>
                         }
                             .into_any()
                     } else {
-                        view! { <Rows listing address shelving changed /> }.into_any()
+                        view! { <Rows form listing address shelving changed /> }.into_any()
                     }
                 })}
             </Transition>
@@ -133,6 +136,7 @@ pub(super) fn ArticleTable(
 /// One page of the table, its count and its pages.
 #[component]
 fn Rows(
+    form: Form,
     listing: Listing<ArticleLineView>,
     address: ListAddress,
     shelving: Shelving,
@@ -189,13 +193,13 @@ fn Rows(
                         <ArticleRow line shelving changed />
                     </For>
                     <tr class="empty-row" class:hidden=move || !rows.with(Vec::is_empty)>
-                        <td colspan="5">{move || t_string!(i18n, filing.none_match)}</td>
+                        <td colspan="5">{move || form.none_match(i18n.get_locale())}</td>
                     </tr>
                 </tbody>
             </table>
         </div>
         <footer class="table-foot">
-            <span>{move || t_string!(i18n, filing.total, count = total).to_string()}</span>
+            <span>{move || form.counted(i18n.get_locale(), total)}</span>
             <Pagination
                 page=address.page
                 pages=pages

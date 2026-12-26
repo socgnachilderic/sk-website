@@ -38,8 +38,8 @@
   "delete_topic_named": "Delete the topic “{{ name }}”",
   "topic_deleted": "Topic “{{ name }}” removed.",
   "settings": "Filing",
-  "settings_lead": "These settings hold for every language of the article and apply as soon as they change.",
-  "topics_label": "The article's topics",
+  "settings_lead": "These settings apply to every language, as soon as they change.",
+  "topics_label": "Topics",
   "no_topics": "No topic exists yet.",
   "manage_topics": "Manage the topics",
   "feature_label": "Featured on the home page",
@@ -49,5 +49,8 @@
   "trash": "Trash",
   "remove_topic_title": "Remove the topic “{{ name }}”?",
   "remove_topic_unused": "No article is filed under it. It leaves the readers' filters.",
-  "remove_topic_used": "{{ count }} article(s) are filed under it and will lose it. Addresses filtered on it will lead nowhere. Nothing can be restored."
+  "remove_topic_used": "{{ count }} article(s) are filed under it and will lose it. Addresses filtered on it will lead nowhere. Nothing can be restored.",
+  "workshops_tab": "Workshops",
+  "no_workshop_match": "No workshop matches.",
+  "workshops_total": "{{ count }} workshop(s)"
 }

@@ -54,7 +54,7 @@
   "link_remove": "Remove the link",
   "link_refused": "The site does not follow this address: it follows web addresses (http or https), emails (mailto) and its own paths (/…).",
   "cancel": "Cancel",
-  "help": "Enter cuts the block · Backspace at its start joins it to the one before · Alt+Shift+↑/↓ moves it · Ctrl+Z undoes, Ctrl+Shift+Z redoes · “#”, “-”, “1.”, “>” or “```” at the start of a line change the block.",
+  "help": "Enter cuts the block · Backspace at its start joins it to the one before · Alt+Shift+↑/↓ moves it · Ctrl+Z undoes, Ctrl+Shift+Z redoes · “#”, “-”, “1.”, “>”, “$$” or “```” at the start of a line change the block.",
   "callout_placeholder": "The callout's text",
   "formula_source": "Formula in LaTeX",
   "drawing_source": "Figure in Typst",

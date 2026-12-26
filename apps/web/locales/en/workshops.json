@@ -1,0 +1,15 @@
+{
+  "title": "Workshops · {{ name }}",
+  "kicker": "Hands on",
+  "heading": "Workshops",
+  "lede": "Programming workshops to follow step by step: read, write the code, check yourself with the exercises.",
+  "filter_label": "Filter the workshops",
+  "shown": "Workshops shown: {{ count }}",
+  "empty_heading": "No workshop under this topic.",
+  "empty_body": "Nothing is broken: this topic holds no workshop for now.",
+  "none_yet": "No workshop is published for now.",
+  "unavailable": "The workshops cannot be read right now. Try again in a moment.",
+  "back": "All workshops",
+  "untranslated_title": "Workshop not translated · {{ name }}",
+  "untranslated_heading": "This workshop is not available in English."
+}

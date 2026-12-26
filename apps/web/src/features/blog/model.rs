@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use super::Form;
 use crate::features::document::BlockView;
 use crate::i18n::Locale;
 use crate::shared::i18n::Date;
@@ -14,6 +15,7 @@ pub(crate) struct TopicView {
 /// An article as a card of a list.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct ArticleCardView {
+    pub(crate) form: Form,
     /// The reader's language, unless the article is not told in it.
     pub(crate) language: Locale,
     pub(crate) slug: String,
@@ -36,6 +38,7 @@ pub(crate) struct ArticlesView {
 /// A whole article in the reader's language.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct ArticleView {
+    pub(crate) form: Form,
     pub(crate) language: Locale,
     pub(crate) slug: String,
     pub(crate) title: String,
@@ -68,7 +71,7 @@ pub(crate) enum ArticleAnswer {
 mod from_dto {
     use blog_application::{ArticleCard, ArticleDto, ArticleList, ArticleLookup, TopicDto};
 
-    use super::{ArticleAnswer, ArticleCardView, ArticleView, ArticlesView, TopicView};
+    use super::{ArticleAnswer, ArticleCardView, ArticleView, ArticlesView, Form, TopicView};
     use crate::features::document::shown_blocks;
 
     impl From<TopicDto> for TopicView {
@@ -83,6 +86,7 @@ mod from_dto {
     impl From<ArticleCard> for ArticleCardView {
         fn from(dto: ArticleCard) -> Self {
             Self {
+                form: dto.form.into(),
                 language: dto.language.into(),
                 slug: dto.slug.to_string(),
                 title: dto.title,
@@ -112,13 +116,15 @@ mod from_dto {
 
     impl From<ArticleDto> for ArticleView {
         fn from(dto: ArticleDto) -> Self {
+            let form = Form::from(dto.form);
             Self {
+                form,
                 language: dto.language.into(),
                 slug: dto.slug.to_string(),
                 title: dto.title,
                 summary: dto.summary,
-                // Articles show no drawings yet.
-                blocks: shown_blocks(&dto.body, sk_document::ContentKind::Articles, |_| None),
+                // No imported drawings here: figures are blocks.
+                blocks: shown_blocks(&dto.body, form.content(), |_| None),
                 published: dto.published.map(Into::into),
                 revised: dto.revised.map(Into::into),
                 topics: dto.topics.into_iter().map(TopicView::from).collect(),

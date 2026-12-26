@@ -1,10 +1,9 @@
 use leptos::prelude::*;
-use sk_document::ContentKind;
 
 use super::autosave::{Version, autosave};
 use super::filing::Filing;
 use super::publish_bar::PublishBar;
-use crate::app::routes::{Detail, Page};
+use crate::app::routes::Detail;
 use crate::features::blog::{ArticleEditorView, OwnerTopicView, Standing, VersionView};
 use crate::features::document::editor::{BlockEditor, Editing, PlainField};
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
@@ -91,9 +90,10 @@ pub(super) fn ArticleDesk(
     leaf: RwSignal<String>,
 ) -> impl IntoView {
     let i18n = use_i18n();
+    let form = article.form;
     let language = language.unwrap_or(article.versions[0].language);
     let (opened, saved) = version_of(&article, language);
-    let editing = Editing::new(ContentKind::Articles, &opened.body, Vec::new());
+    let editing = Editing::new(form.content(), &opened.body, Vec::new());
     let version = Version::new(
         article.id.clone(),
         language,
@@ -107,7 +107,7 @@ pub(super) fn ArticleDesk(
     let tabs = language_tabs(i18n, &article, language, version.saved);
     let address = move || {
         let slug = version.slug.get();
-        (!slug.is_empty()).then(|| Detail::Article.path(language, &slug))
+        (!slug.is_empty()).then(|| form.detail().path(language, &slug))
     };
     let to_text = Callback::new(move |()| {
         if let Some(first) = editing
@@ -161,8 +161,8 @@ pub(super) fn ArticleDesk(
             <BlockEditor editing />
         </article>
         <SaveStatus version />
-        <a class="more-link" href=move || Page::AdminArticles.path(i18n.get_locale())>
-            {move || t_string!(i18n, writing.back)}
+        <a class="more-link" href=move || form.desk().path(i18n.get_locale())>
+            {move || form.all(i18n.get_locale())}
         </a>
     }
 }

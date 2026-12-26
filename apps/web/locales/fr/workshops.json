@@ -1,0 +1,15 @@
+{
+  "title": "Ateliers · {{ name }}",
+  "kicker": "À faire soi-même",
+  "heading": "Ateliers",
+  "lede": "Des ateliers de programmation à suivre pas à pas\u00a0: on lit, on code, on vérifie avec les exercices.",
+  "filter_label": "Filtrer les ateliers",
+  "shown": "Ateliers affichés\u00a0: {{ count }}",
+  "empty_heading": "Aucun atelier dans ce thème.",
+  "empty_body": "La liste n'est pas en panne\u00a0: ce thème ne retient aucun atelier pour l'instant.",
+  "none_yet": "Aucun atelier n'est publié pour l'instant.",
+  "unavailable": "Les ateliers ne peuvent pas être lus pour l'instant. Réessayez dans un moment.",
+  "back": "Tous les ateliers",
+  "untranslated_title": "Atelier non traduit · {{ name }}",
+  "untranslated_heading": "Cet atelier n'existe pas en français."
+}

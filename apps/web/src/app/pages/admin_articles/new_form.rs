@@ -2,7 +2,7 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 
 use crate::app::routes::Detail;
-use crate::features::blog::create_article;
+use crate::features::blog::{Form, create_article};
 use crate::i18n::{Locale, t_string, use_i18n};
 use crate::shared::components::{Alert, Segmented};
 use crate::shared::hydration::use_hydrated;
@@ -12,6 +12,7 @@ use crate::shared::navigation::use_navigator;
 /// editor. Shown in a dialog, from the page's action.
 #[component]
 pub(super) fn NewArticleForm(
+    form: Form,
     /// Closes the dialog.
     close: Callback<()>,
 ) -> impl IntoView {
@@ -32,7 +33,7 @@ pub(super) fn NewArticleForm(
             // The choices are the site's languages.
             let language = language.get_untracked().parse().unwrap_or_default();
 
-            if let Ok(id) = create_article(title.get_untracked(), language).await {
+            if let Ok(id) = create_article(form, title.get_untracked(), language).await {
                 let path =
                     Detail::AdminArticle.path_in_text(i18n.get_locale_untracked(), &id, language);
                 navigator.go(&path, leptos_router::NavigateOptions::default());

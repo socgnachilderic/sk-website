@@ -38,6 +38,8 @@ pub(crate) enum Page {
     Resume,
     /// The articles, filtered by `?topic=…`.
     Articles,
+    /// The programming workshops, filtered by `?topic=…`.
+    Workshops,
     /// How the owner leads a project, from the need to production.
     Method,
     /// The reading notebook: books and the passage kept from each.
@@ -64,6 +66,8 @@ pub(crate) enum Page {
     AdminPresentations,
     /// The owner's articles, drafts included.
     AdminArticles,
+    /// The owner's workshops, drafts included.
+    AdminWorkshops,
     /// The topics articles are filed under.
     AdminTopics,
     AdminInvitations,
@@ -91,11 +95,12 @@ pub(crate) enum Page {
 
 impl Page {
     #[cfg(any(test, feature = "ssr"))]
-    pub(crate) const ALL: [Self; 31] = [
+    pub(crate) const ALL: [Self; 33] = [
         Self::Home,
         Self::Projects,
         Self::Resume,
         Self::Articles,
+        Self::Workshops,
         Self::Method,
         Self::Reading,
         Self::About,
@@ -111,6 +116,7 @@ impl Page {
         Self::AdminAvailability,
         Self::AdminPresentations,
         Self::AdminArticles,
+        Self::AdminWorkshops,
         Self::AdminTopics,
         Self::AdminInvitations,
         Self::AdminCaseStudies,
@@ -133,6 +139,7 @@ impl Page {
             Self::Projects => "projects",
             Self::Resume => "resume",
             Self::Articles => "articles",
+            Self::Workshops => "workshops",
             Self::Method => "method",
             Self::Reading => "reading",
             Self::About => "about",
@@ -148,6 +155,7 @@ impl Page {
             Self::AdminAvailability => "admin/availability",
             Self::AdminPresentations => "admin/presentations",
             Self::AdminArticles => "admin/articles",
+            Self::AdminWorkshops => "admin/workshops",
             Self::AdminTopics => "admin/topics",
             Self::AdminInvitations => "admin/invitations",
             Self::AdminCaseStudies => "admin/case-studies",
@@ -178,6 +186,7 @@ impl Page {
                 | Self::Projects
                 | Self::Resume
                 | Self::Articles
+                | Self::Workshops
                 | Self::Method
                 | Self::Reading
                 | Self::About
@@ -206,8 +215,10 @@ pub(crate) enum Detail {
     /// An article in one language: its slug differs from one language to
     /// the other.
     Article,
+    /// A workshop in one language, like an article.
+    Workshop,
     AdminPresentation,
-    /// An article in the editor, by its identifier.
+    /// An article or a workshop in the editor, by its identifier.
     AdminArticle,
     /// The text of a case study in the editor.
     AdminCaseStudy,
@@ -219,10 +230,11 @@ pub(crate) enum Detail {
 
 impl Detail {
     #[cfg(all(test, feature = "ssr"))]
-    pub(crate) const ALL: [Self; 8] = [
+    pub(crate) const ALL: [Self; 9] = [
         Self::CaseStudy,
         Self::Technology,
         Self::Article,
+        Self::Workshop,
         Self::AdminPresentation,
         Self::AdminArticle,
         Self::AdminCaseStudy,
@@ -236,6 +248,7 @@ impl Detail {
             Self::CaseStudy => "projects",
             Self::Technology => "technologies",
             Self::Article => "articles",
+            Self::Workshop => "workshops",
             Self::AdminPresentation => "admin/presentations",
             Self::AdminArticle => "admin/articles",
             Self::AdminCaseStudy => "admin/case-studies",
@@ -301,11 +314,12 @@ pub(crate) fn projects_filtered(
     path
 }
 
-/// The articles filed under a topic, or all of them.
-pub(crate) fn articles_filtered(lang: Locale, topic: Option<&str>) -> String {
+/// A list of writings (`Articles`, `Workshops`), those filed under a topic or
+/// all of them.
+pub(crate) fn filed_under(list: Page, lang: Locale, topic: Option<&str>) -> String {
     match topic {
-        Some(topic) => format!("{}?topic={topic}", Page::Articles.path(lang)),
-        None => Page::Articles.path(lang),
+        Some(topic) => format!("{}?topic={topic}", list.path(lang)),
+        None => list.path(lang),
     }
 }
 
@@ -335,7 +349,10 @@ pub(crate) fn counted_page(path: &str) -> Option<String> {
         && slug
             .bytes()
             .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-');
-    (matches!(section, "projects" | "technologies" | "articles") && slug_like)
+    (matches!(
+        section,
+        "projects" | "technologies" | "articles" | "workshops"
+    ) && slug_like)
         .then(|| format!("/{segments}"))
 }
 
@@ -356,6 +373,7 @@ mod tests {
                 Page::Projects,
                 Page::Resume,
                 Page::Articles,
+                Page::Workshops,
                 Page::Method,
                 Page::Reading,
                 Page::About,
@@ -414,11 +432,14 @@ mod tests {
     }
 
     #[test]
-    fn the_article_list_keeps_its_topic() {
-        assert_eq!(articles_filtered(Locale::fr, None), "/fr/articles");
+    fn a_list_of_writings_keeps_its_topic() {
         assert_eq!(
-            articles_filtered(Locale::en, Some("rust")),
-            "/en/articles?topic=rust"
+            filed_under(Page::Articles, Locale::fr, None),
+            "/fr/articles"
+        );
+        assert_eq!(
+            filed_under(Page::Workshops, Locale::en, Some("rust")),
+            "/en/workshops?topic=rust"
         );
     }
 
@@ -437,6 +458,11 @@ mod tests {
         assert_eq!(
             counted_page("/en/articles/bounded-contexts-as-crates").as_deref(),
             Some("/articles/bounded-contexts-as-crates")
+        );
+
+        assert_eq!(
+            counted_page("/fr/workshops/un-serveur").as_deref(),
+            Some("/workshops/un-serveur")
         );
 
         for private in [

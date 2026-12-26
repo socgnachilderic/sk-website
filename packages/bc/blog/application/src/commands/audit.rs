@@ -227,7 +227,10 @@ mod tests {
             .await
             .expect("trashed");
         handler
-            .handle(EmptyTrash { actor: owner() })
+            .handle(EmptyTrash {
+                actor: owner(),
+                form: blog_domain::Form::Article,
+            })
             .await
             .expect("emptied");
 

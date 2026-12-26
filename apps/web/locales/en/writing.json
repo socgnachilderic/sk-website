@@ -25,7 +25,7 @@
   "add_en": "Add English",
   "translating": "New translation: it starts from the other language's text and is saved as soon as you change it.",
   "address": "Address",
-  "address_note": "It follows the title until the article is published.",
+  "address_note": "It follows the title until first published.",
   "saving": "Saving…",
   "saved": "Saved at {{ time }}",
   "save_failed": "Not saved: {{ reason }}",
@@ -38,5 +38,8 @@
   "view": "See the page",
   "published_toast": "Article published.",
   "unpublished_toast": "Article unpublished.",
-  "publish_failed": "Publishing failed. Please try again in a moment."
+  "publish_failed": "Publishing failed. Please try again in a moment.",
+  "workshops_lead": "Write your programming workshops, in the same editor as the articles. Only you see a draft.",
+  "new_workshop": "New workshop",
+  "workshops_empty": "No workshop yet. Start with a title."
 }

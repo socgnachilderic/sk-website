@@ -26,6 +26,7 @@ pub struct InvalidImageName(pub String);
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ContentKind {
     Articles,
+    Workshops,
     Projects,
     /// The pages the owner tells: about, services.
     Pages,
@@ -37,12 +38,13 @@ pub enum ContentKind {
 pub struct UnknownContentKind(pub String);
 
 impl ContentKind {
-    pub const ALL: [Self; 3] = [Self::Articles, Self::Projects, Self::Pages];
+    pub const ALL: [Self; 4] = [Self::Articles, Self::Workshops, Self::Projects, Self::Pages];
 
     /// The name of its folder.
     pub fn folder(self) -> &'static str {
         match self {
             Self::Articles => "articles",
+            Self::Workshops => "workshops",
             Self::Projects => "projects",
             Self::Pages => "pages",
         }

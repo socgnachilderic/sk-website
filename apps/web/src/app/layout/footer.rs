@@ -102,6 +102,9 @@ fn Explore() -> impl IntoView {
                     <a href=page(Page::Articles)>{move || t_string!(i18n, header.articles)}</a>
                 </li>
                 <li>
+                    <a href=page(Page::Workshops)>{move || t_string!(i18n, header.workshops)}</a>
+                </li>
+                <li>
                     <a href=move || section(HomeSection::Path)>{move || t_string!(i18n, header.path)}</a>
                 </li>
                 <li>
