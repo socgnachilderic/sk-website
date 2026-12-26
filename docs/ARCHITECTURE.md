@@ -45,9 +45,8 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 | `geography` | en place | Pays (keshvar : noms en français et en anglais, drapeaux, indicatifs) et villes de GeoNames, cherchés par le début de leur nom. |
 | `portfolio` | en place | Études de cas des projets (faits, chiffres, récit structuré, schémas SVG) et technologies qui les relient. |
 | `audience` | en place | Fréquentation du site public comptée sans suivre personne : un total par jour, heure (UTC), page sans sa langue et famille de provenance ; ni cookie, ni adresse IP, ni ligne par visiteur. Le navigateur range ces heures dans son propre fuseau. |
-| `blog` | en place | Articles racontés dans chaque langue : un brouillon et le texte publié par langue, une adresse traduite, des thèmes gérés, une mise à la une sur l'accueil ; à venir : commentaires. |
+| `blog` | en place | Ateliers de programmation compris. Articles racontés dans chaque langue : un brouillon et le texte publié par langue, une adresse traduite, des thèmes gérés, une mise à la une sur l'accueil ; à venir : commentaires. |
 | `client` | en place | Demandes des prospects (page de contact), organisations clientes et leurs interlocuteurs ; à venir : projets, phases, échanges et factures. |
-| `workshop` | prévu | Concepts, diagrammes, extraits de code, ateliers. |
 
 ## Arborescence
 
@@ -242,6 +241,20 @@ docs/
   s'enregistre à la demande (bouton ou Ctrl/⌘ S), jamais tout seul, à
   l'inverse d'un brouillon d'article. Un nouvel import le remplace : les
   fichiers restent la source tant que l'atelier ne gère pas le reste.
+- **Une formule ou une figure garde sa source.** L'éditeur écrit une formule en
+  LaTeX et une figure en Typst ; le serveur en tire du MathML et un SVG dont le
+  noir suit la couleur du texte, montrés pendant l'édition tels que les lecteurs
+  les recevront. Rien n'est exécuté dans le navigateur, et le document ne garde
+  que la source. Une source qui ne se dessine pas, ou une figure de plus de
+  200 Ko, est signalée sous le bloc, et la publication est refusée par le cas
+  d'usage lui-même (port `FigureCheck`) ; une étude de cas ou une page en ligne
+  refuse de même l'enregistrement. Encadrés, chiffre clé, décision, avant/après,
+  chronologie et carte de technologie s'écrivent à leur place, dans le dessin
+  de la page publiée.
+- **Un atelier est une forme d'article.** Il partage avec lui l'éditeur, les
+  thèmes, les traductions, la publication et la corbeille ; seules changent sa
+  liste (`/fr/workshops`) et ses adresses. Un contexte à part aurait recopié tout
+  `blog` : la forme (`blog_domain::Form`), choisie à la création, suffit.
 - **Thèmes gérés, adresses stables.** Les thèmes des articles se nomment dans
   chaque langue depuis l'atelier ; leur adresse vient du nom anglais et ne
   change plus, pour que les liens filtrés déjà partagés tiennent. Supprimer un

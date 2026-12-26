@@ -564,10 +564,11 @@ comme les articles.
 
 ### Critères d'acceptation
 
-- [ ] Chaque bloc technique garde sa source et montre son rendu pendant l'édition.
-- [ ] Une figure au-delà du seuil de poids est signalée et ne peut pas être publiée en l'état.
-- [ ] Les études de cas utilisent les blocs dédiés.
-- [ ] Les ateliers se parcourent par thème, comme les articles.
+- [x] Chaque bloc technique garde sa source et montre son rendu pendant l'édition.
+- [x] Une figure au-delà du seuil de poids est signalée et ne peut pas être publiée en l'état.
+- [x] Les études de cas utilisent les blocs dédiés (disponibles dans leur
+  éditeur ; les textes déjà en ligne restent au propriétaire de les reprendre).
+- [x] Les ateliers se parcourent par thème, comme les articles.
 
 ## Bloquée par
 
