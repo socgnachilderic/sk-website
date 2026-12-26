@@ -9,6 +9,7 @@ mod config;
 mod contact_guard;
 mod delivery;
 mod entry_link;
+pub(crate) mod figures;
 pub(crate) mod highlight;
 mod identity_provider;
 mod language;

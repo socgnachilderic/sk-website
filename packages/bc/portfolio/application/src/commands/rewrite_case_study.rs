@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use portfolio_domain::{Document, PortfolioRepository, Slug};
+use sk_document::FigureCheck;
 use sk_kernel::{Actor, AuditNote, Audited, CommandHandler, Grant, Language, Subject};
 
 use crate::PortfolioError;
@@ -30,11 +31,13 @@ impl Audited<()> for RewriteCaseStudy {
 #[derive(Debug)]
 pub struct PortfolioCommandHandler<R> {
     portfolio: Arc<R>,
+    /// Whether readers can be given a text's formulas and figures.
+    figures: Arc<dyn FigureCheck>,
 }
 
 impl<R> PortfolioCommandHandler<R> {
-    pub fn new(portfolio: Arc<R>) -> Self {
-        Self { portfolio }
+    pub fn new(portfolio: Arc<R>, figures: Arc<dyn FigureCheck>) -> Self {
+        Self { portfolio, figures }
     }
 }
 
@@ -49,6 +52,8 @@ impl<R: PortfolioRepository> CommandHandler<RewriteCaseStudy> for PortfolioComma
             return Err(PortfolioError::UnknownCaseStudy(command.slug));
         };
 
+        // The text is live as soon as it is saved.
+        self.figures.check(&command.body)?;
         case_study.rewrite(command.language, command.body)?;
         self.portfolio.save_case_study(&case_study).await?;
         Ok(())
@@ -58,6 +63,7 @@ impl<R: PortfolioRepository> CommandHandler<RewriteCaseStudy> for PortfolioComma
 #[cfg(test)]
 mod tests {
     use portfolio_domain::{Block, ValidationError};
+    use sk_document::Unchecked;
     use sk_kernel::Visibility;
 
     use super::*;
@@ -83,7 +89,7 @@ mod tests {
     #[tokio::test]
     async fn the_owner_rewrites_one_language_and_keeps_the_other() {
         let portfolio = with(&[("booking", &["rust", "leptos", "sql"], Visibility::Public)]).await;
-        let handler = PortfolioCommandHandler::new(Arc::clone(&portfolio));
+        let handler = PortfolioCommandHandler::new(Arc::clone(&portfolio), Arc::new(Unchecked));
 
         handler
             .handle(rewrite(owner(), "booking", vec![heading("Why")]))
@@ -112,7 +118,7 @@ mod tests {
     #[tokio::test]
     async fn nobody_else_rewrites_and_drawings_come_with_the_import() {
         let portfolio = with(&[("booking", &["rust", "leptos", "sql"], Visibility::Public)]).await;
-        let handler = PortfolioCommandHandler::new(portfolio);
+        let handler = PortfolioCommandHandler::new(portfolio, Arc::new(Unchecked));
 
         let recruiter = handler
             .handle(rewrite(recruiter(), "booking", vec![heading("Why")]))

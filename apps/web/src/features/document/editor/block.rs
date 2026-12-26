@@ -7,12 +7,14 @@ use leptos::web_sys::Element;
 use sk_kernel::Visibility;
 
 use super::dom;
+use super::facts::FieldsBlock;
 use super::keys::{on_code_key, on_figure_key, on_text_key};
 use super::model::{
     Content, EditBlock, Picture, Shortcut, TextKind, elements, inline_html, safe_links, shortcut,
     split,
 };
 use super::state::{Editing, Menu, Turn};
+use crate::features::document::view::tone_name;
 use crate::i18n::{t_string, use_i18n};
 
 /// The element an event happened on.
@@ -35,6 +37,7 @@ pub(super) fn BlockView(block: EditBlock) -> impl IntoView {
             caption,
         } => view! { <FigureBlock id=block.id diagram alt caption /> }.into_any(),
         Content::Image(picture) => view! { <ImageBlock id=block.id picture /> }.into_any(),
+        Content::Fields(fields) => view! { <FieldsBlock id=block.id block=fields /> }.into_any(),
     }
 }
 
@@ -64,6 +67,7 @@ fn on_input(editing: Editing, id: u32, kind: TextKind, element: &Element, pasted
             let turn = match found {
                 Shortcut::Text(kind) => Turn::Text(kind),
                 Shortcut::Code => Turn::Code,
+                Shortcut::Fields(kind) => Turn::Fields(kind),
             };
 
             editing.menu.set(None);
@@ -106,6 +110,7 @@ fn TextBlock(id: u32, kind: TextKind, html: String) -> impl IntoView {
         TextKind::Heading { .. } => t_string!(i18n, editor.heading_placeholder),
         TextKind::Item { .. } => t_string!(i18n, editor.item_placeholder),
         TextKind::Quote => t_string!(i18n, editor.quote_placeholder),
+        TextKind::Callout(_) => t_string!(i18n, editor.callout_placeholder),
     };
     let field = move || {
         view! {
@@ -117,6 +122,23 @@ fn TextBlock(id: u32, kind: TextKind, html: String) -> impl IntoView {
         None => field().into_any(),
         Some("ul") => view! { <ul>{field()}</ul> }.into_any(),
         Some("ol") => view! { <ol start=move || editing.ordinal(id)>{field()}</ol> }.into_any(),
+        Some("aside") => {
+            let TextKind::Callout(tone) = kind else {
+                return ().into_any();
+            };
+
+            // Its name stands above its first paragraph only (the sheet).
+            view! {
+                <aside
+                    class="callout"
+                    data-tone=tone.code()
+                    data-name=move || tone_name(tone, i18n.get_locale())
+                >
+                    {field()}
+                </aside>
+            }
+            .into_any()
+        }
         Some(_) => view! { <blockquote>{field()}</blockquote> }.into_any(),
     }
 }

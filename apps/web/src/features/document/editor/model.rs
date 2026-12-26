@@ -3,8 +3,10 @@
 //! paragraph; saving puts consecutive items back into one list. Every block
 //! has an identifier that lives as long as its element on screen.
 
-use sk_document::{Block, Document, DocumentError, ImageName, Inline};
+use sk_document::{Block, Document, DocumentError, ImageName, Inline, Tone};
 use sk_kernel::Visibility;
+
+use super::fields::{self, FieldKind};
 
 /// What a block of text is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -21,6 +23,8 @@ pub(crate) enum TextKind {
         ordered: bool,
     },
     Quote,
+    /// A paragraph of a callout; consecutive ones of a tone make one.
+    Callout(Tone),
 }
 
 /// What a block holds.
@@ -43,6 +47,9 @@ pub(crate) enum Content {
     /// An image the owner sent: its text alternative and caption are
     /// written here.
     Image(Picture),
+    /// A block written in fields of its own, kept as the document has it:
+    /// a formula, a figure, a block of a case study.
+    Fields(Block),
 }
 
 /// An image of the media store, as a block shows it.
@@ -184,6 +191,25 @@ pub(crate) fn blocks_of(document: &Document, ids: &mut Ids) -> Vec<EditBlock> {
                     height: *height,
                 }),
             }),
+            Block::Callout { tone, paragraphs } => {
+                for paragraph in paragraphs {
+                    blocks.push(EditBlock::text(
+                        ids.next(),
+                        TextKind::Callout(*tone),
+                        paragraph.clone(),
+                    ));
+                }
+            }
+            Block::Formula { .. }
+            | Block::Drawing { .. }
+            | Block::KeyFigure { .. }
+            | Block::Decision { .. }
+            | Block::BeforeAfter { .. }
+            | Block::Timeline { .. }
+            | Block::Technology { .. } => blocks.push(EditBlock {
+                id: ids.next(),
+                content: Content::Fields(block.clone()),
+            }),
         }
     }
 
@@ -237,6 +263,16 @@ pub(crate) fn document_of(blocks: &[EditBlock]) -> Result<Document, DocumentErro
                             items: vec![inlines],
                         }),
                     },
+                    TextKind::Callout(tone) => match written.last_mut() {
+                        Some(Block::Callout {
+                            tone: same,
+                            paragraphs,
+                        }) if *same == tone => paragraphs.push(inlines),
+                        _ => written.push(Block::Callout {
+                            tone,
+                            paragraphs: vec![inlines],
+                        }),
+                    },
                 }
             }
             Content::Code { language, source } => {
@@ -272,6 +308,7 @@ pub(crate) fn document_of(blocks: &[EditBlock]) -> Result<Document, DocumentErro
                 width: picture.width,
                 height: picture.height,
             }),
+            Content::Fields(block) => written.extend(fields::tidy(block)),
         }
     }
 
@@ -518,11 +555,12 @@ pub(crate) fn link_at(inlines: &[Inline], start: usize) -> Option<String> {
 }
 
 /// What a Markdown habit typed at the start of an empty block turns it
-/// into: `# `, `## `, `- `, `* `, `1. `, `> `, or ```` ``` ````.
+/// into: `# `, `## `, `- `, `* `, `1. `, `> `, `$$`, or ```` ``` ````.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Shortcut {
     Text(TextKind),
     Code,
+    Fields(FieldKind),
 }
 
 /// The shortcut `text` starts with, and how many characters it spans.
@@ -543,6 +581,7 @@ pub(crate) fn shortcut(text: &str) -> Option<(Shortcut, usize)> {
         ("1. ", Shortcut::Text(TextKind::Item { ordered: true })),
         ("> ", Shortcut::Text(TextKind::Quote)),
         ("```", Shortcut::Code),
+        ("$$", Shortcut::Fields(FieldKind::Formula)),
     ]
     .into_iter()
     .find(|(prefix, _)| text.starts_with(prefix))
@@ -560,6 +599,7 @@ pub(crate) fn elements(kind: TextKind) -> (Option<&'static str>, &'static str) {
         TextKind::Item { ordered: false } => (Some("ul"), "li"),
         TextKind::Item { ordered: true } => (Some("ol"), "li"),
         TextKind::Quote => (Some("blockquote"), "p"),
+        TextKind::Callout(_) => (Some("aside"), "p"),
     }
 }
 
@@ -680,6 +720,27 @@ mod tests {
                 height: 900,
             }]
         );
+    }
+
+    #[test]
+    fn a_callout_is_written_a_paragraph_at_a_time() {
+        let callout = |tone, words: &[&str]| Block::Callout {
+            tone,
+            paragraphs: words.iter().map(|words| vec![text(words)]).collect(),
+        };
+        let document = Document::new(vec![
+            callout(Tone::Note, &["One.", "Two."]),
+            callout(Tone::Exercise, &["Try it."]),
+            Block::Formula {
+                source: "x^2".to_owned(),
+                caption: None,
+            },
+        ])
+        .expect("a document");
+        let blocks = blocks_of(&document, &mut Ids::default());
+
+        assert_eq!(blocks.len(), 4);
+        assert_eq!(document_of(&blocks).expect("still a document"), document);
     }
 
     #[test]

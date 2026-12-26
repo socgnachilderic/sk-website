@@ -13,7 +13,7 @@ use std::sync::Arc;
 use portfolio_domain::{CaseStudy, PortfolioRepository};
 use sk_kernel::Actor;
 
-pub use editing::{EditCaseStudy, OwnerCaseStudies};
+pub use editing::{EditCaseStudy, OwnerCaseStudies, OwnerTechnologies};
 pub use get_case_study::GetCaseStudy;
 pub use get_technology::GetTechnology;
 pub use list_case_studies::ListCaseStudies;

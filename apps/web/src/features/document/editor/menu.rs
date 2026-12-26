@@ -2,9 +2,11 @@
 //! Ctrl+/; the arrows choose, Enter applies, Escape closes.
 
 use leptos::prelude::*;
+use sk_document::Tone;
 use sk_kernel::{Visibility, search_key};
 
 use super::dom;
+use super::fields::FieldKind;
 use super::model::{TextKind, inline_html, split};
 use super::state::{Editing, Menu, Turn};
 use crate::i18n::{Locale, td_string, use_i18n};
@@ -32,6 +34,14 @@ impl Choice {
                 td_string!(locale, editor.blocks.numbers)
             }
             Turn::Text(TextKind::Quote) => td_string!(locale, editor.blocks.quote),
+            Turn::Text(TextKind::Callout(Tone::Note)) => td_string!(locale, editor.blocks.note),
+            Turn::Text(TextKind::Callout(Tone::Warning)) => {
+                td_string!(locale, editor.blocks.warning)
+            }
+            Turn::Text(TextKind::Callout(Tone::Exercise)) => {
+                td_string!(locale, editor.blocks.exercise)
+            }
+            Turn::Fields(kind) => kind.label(locale),
             Turn::Code => td_string!(locale, editor.blocks.code),
             Turn::Image => td_string!(locale, editor.blocks.image),
             Turn::Kept(Visibility::Public) => td_string!(locale, editor.blocks.kept_public),
@@ -87,6 +97,15 @@ pub(super) fn choices(kind: Option<TextKind>, query: &str) -> Vec<Choice> {
         },
     ];
 
+    all.extend(Tone::ALL.map(|tone| Choice {
+        turn: Turn::Text(TextKind::Callout(tone)),
+        hint: "",
+    }));
+    all.extend(FieldKind::ALL.map(|kind| Choice {
+        turn: Turn::Fields(kind),
+        hint: if kind == FieldKind::Formula { "$$" } else { "" },
+    }));
+
     if let Some(TextKind::Heading { level: 2, .. }) = kind {
         all.extend(
             [
@@ -136,17 +155,19 @@ pub(super) fn choose(editing: Editing, menu: &Menu, kind: Option<TextKind>, inde
         inlines
     };
 
-    if choice.turn == Turn::Image {
+    if matches!(choice.turn, Turn::Image | Turn::Fields(_)) {
         if menu.typed {
             if let Some(element) = dom::block_element(menu.block) {
                 element.set_inner_html(&inline_html(&inlines));
             }
 
-            editing.keep_inlines(menu.block, inlines);
+            editing.keep_inlines(menu.block, inlines.clone());
         }
 
-        editing.pick_image(menu.block);
-        return;
+        if choice.turn == Turn::Image {
+            editing.pick_image(menu.block);
+            return;
+        }
     }
 
     editing.turn(menu.block, choice.turn, &inlines);

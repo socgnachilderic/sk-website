@@ -38,5 +38,8 @@ pub enum SiteError {
     Invalid(#[from] ValidationError),
 
     #[error(transparent)]
+    Figure(#[from] sk_document::FigureProblem),
+
+    #[error(transparent)]
     Repository(#[from] RepositoryError),
 }

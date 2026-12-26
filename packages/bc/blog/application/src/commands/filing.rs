@@ -166,7 +166,7 @@ mod tests {
     #[tokio::test]
     async fn an_article_is_filed_under_known_topics_only() {
         let blog = blog().await;
-        let handler = BlogCommandHandler::new(Arc::clone(&blog));
+        let handler = BlogCommandHandler::new(Arc::clone(&blog), Arc::new(sk_document::Unchecked));
         let id = first_id(&blog).await;
 
         handler
@@ -201,7 +201,7 @@ mod tests {
     #[tokio::test]
     async fn only_the_owner_files_features_and_trashes() {
         let blog = blog().await;
-        let handler = BlogCommandHandler::new(Arc::clone(&blog));
+        let handler = BlogCommandHandler::new(Arc::clone(&blog), Arc::new(sk_document::Unchecked));
         let id = first_id(&blog).await;
 
         let feature = handler
@@ -234,7 +234,7 @@ mod tests {
     #[tokio::test]
     async fn an_article_leaves_the_home_page() {
         let blog = blog().await;
-        let handler = BlogCommandHandler::new(Arc::clone(&blog));
+        let handler = BlogCommandHandler::new(Arc::clone(&blog), Arc::new(sk_document::Unchecked));
         let id = first_id(&blog).await;
 
         handler
@@ -258,7 +258,7 @@ mod tests {
     #[tokio::test]
     async fn a_topic_is_named_renamed_and_removed() {
         let blog = blog().await;
-        let handler = BlogCommandHandler::new(Arc::clone(&blog));
+        let handler = BlogCommandHandler::new(Arc::clone(&blog), Arc::new(sk_document::Unchecked));
         let queries = BlogQueryHandler::new(Arc::clone(&blog));
 
         let made = handler

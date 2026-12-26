@@ -2,9 +2,10 @@
 //! where the caret goes next, the menu and the link being written.
 
 use leptos::prelude::*;
-use sk_document::{ContentKind, Document, DocumentError, Inline};
+use sk_document::{Block, ContentKind, Document, DocumentError, Inline};
 use sk_kernel::Visibility;
 
+use super::fields::{FieldKind, source_of};
 use super::history::{History, Snapshot};
 use super::model::{
     Content, EditBlock, Ids, Picture, TextKind, blocks_of, document_of, split, text_len,
@@ -42,6 +43,9 @@ pub(crate) enum Turn {
     Kept(Visibility),
     /// An image the owner picks, in place of an empty block or after it.
     Image,
+    /// A block with fields of its own, blank, in place of an empty block or
+    /// after it; a formula or a figure starts from the block's text.
+    Fields(FieldKind),
     Remove,
 }
 
@@ -329,6 +333,47 @@ impl Editing {
         self.changed();
     }
 
+    /// Keeps what `write` changes in the fields of block `id`.
+    pub(crate) fn keep_fields(&self, id: u32, write: impl FnOnce(&mut Block)) {
+        self.typing(id);
+        self.blocks.update(|blocks| {
+            if let Some(EditBlock {
+                content: Content::Fields(block),
+                ..
+            }) = blocks.iter_mut().find(|block| block.id == id)
+            {
+                write(block);
+            }
+        });
+        self.changed();
+    }
+
+    /// Changes which fields block `id` has: it is drawn anew.
+    pub(crate) fn reshape(&self, id: u32, write: impl FnOnce(&mut Block)) {
+        let Some(EditBlock {
+            content: Content::Fields(mut block),
+            ..
+        }) = self.block(id)
+        else {
+            return;
+        };
+
+        write(&mut block);
+        let new = self.next_id();
+        self.replace(
+            id,
+            vec![EditBlock {
+                id: new,
+                content: Content::Fields(block),
+            }],
+            Some(Caret {
+                block: new,
+                start: usize::MAX,
+                end: usize::MAX,
+            }),
+        );
+    }
+
     /// Opens the file chooser for an image that goes at block `id`.
     pub(crate) fn pick_image(&self, id: u32) {
         self.picking.set(Some(id));
@@ -405,14 +450,17 @@ impl Editing {
         let (before, _) = split(inlines, start);
         let (_, after) = split(inlines, end);
 
-        // Enter on an empty item leaves the list.
-        if matches!(kind, TextKind::Item { .. }) && before.is_empty() && after.is_empty() {
+        // Enter on an empty item leaves the list, and so for a callout.
+        if matches!(kind, TextKind::Item { .. } | TextKind::Callout(_))
+            && before.is_empty()
+            && after.is_empty()
+        {
             self.turn(id, Turn::Text(TextKind::Paragraph), &[]);
             return;
         }
 
         let next_kind = match kind {
-            TextKind::Item { .. } => kind,
+            TextKind::Item { .. } | TextKind::Callout(_) => kind,
             _ => TextKind::Paragraph,
         };
 
@@ -508,6 +556,28 @@ impl Editing {
                     end: usize::MAX,
                 }),
             ),
+            Turn::Fields(kind) => {
+                let fresh = EditBlock {
+                    id: new,
+                    content: Content::Fields(kind.blank(&text)),
+                };
+
+                // Text a field cannot take stays, the new block after it.
+                let with = if inlines.is_empty() || kind.takes_text() {
+                    vec![fresh]
+                } else {
+                    vec![block, fresh]
+                };
+
+                (
+                    with,
+                    Some(Caret {
+                        block: new,
+                        start: usize::MAX,
+                        end: usize::MAX,
+                    }),
+                )
+            }
             Turn::Text(kind) => {
                 let at = text_len(inlines);
 
@@ -521,6 +591,9 @@ impl Editing {
                             text: source.clone(),
                         }])
                     }
+                    (Content::Fields(block), _) => super::model::normalized(vec![Inline::Text {
+                        text: source_of(block),
+                    }]),
                     _ => inlines.to_vec(),
                 };
 

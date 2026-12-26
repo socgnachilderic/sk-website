@@ -93,6 +93,7 @@ sk_search = { workspace = true, optional = true }
 sk_audit = { workspace = true, optional = true }
 sk_media = { workspace = true, optional = true, features = ["s3"] }
 sk_pdf = { workspace = true, optional = true }
+pulldown-latex = { workspace = true, optional = true }
 moka = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 sqlx = { workspace = true, optional = true }
@@ -160,6 +161,7 @@ ssr = [
     "dep:sk_audit",
     "dep:sk_media",
     "dep:sk_pdf",
+    "dep:pulldown-latex",
     "dep:moka",
     "dep:serde_json",
     "dep:syntect",

@@ -1,7 +1,10 @@
-//! Typesets a document into a PDF with Typst. The world it compiles in holds
+//! Typesets a document into a PDF with Typst, and draws the figures written
+//! in it as SVG ([`draw`]). The world a document compiles in holds
 //! three things only: the template, the data it reads as `data.json`, and
 //! the fonts it is given. No file is read from disk, no package is fetched
 //! and no system font is looked up, so a document always comes out the same.
+
+mod figure;
 
 use typst::diag::{FileError, FileResult, SourceDiagnostic};
 use typst::foundations::{Bytes, Datetime, Duration};
@@ -10,6 +13,8 @@ use typst::text::{Font, FontBook};
 use typst::utils::LazyHash;
 use typst::{Library, LibraryExt, World};
 use typst_layout::PagedDocument;
+
+pub use figure::draw;
 
 /// What a document is made from.
 #[derive(Debug, Clone, Copy)]
@@ -29,6 +34,8 @@ pub enum PdfError {
     Template(String),
     #[error("the document cannot be written as PDF: {0}")]
     Export(String),
+    #[error("{0}")]
+    Figure(String),
 }
 
 /// Typesets `document` into the bytes of a PDF file.

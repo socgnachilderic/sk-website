@@ -59,22 +59,31 @@ pub(crate) async fn fetch_article(
     use blog_application::queries::GetArticle;
     use sk_kernel::QueryHandler;
 
+    use crate::features::document::name_technologies;
     use crate::server::session::{actor, app_state};
 
     let Ok(slug) = slug.parse() else {
         return Ok(ArticleAnswer::Missing);
     };
 
-    let lookup = app_state()?
+    let state = app_state()?;
+    let actor = actor().await?;
+    let lookup = state
         .blog
         .handle(GetArticle {
-            actor: actor().await?,
+            actor: actor.clone(),
             language: language.into(),
             slug,
         })
         .await
         .map_err(|error| failed(&error))?;
-    Ok(lookup.into())
+    let mut answer = ArticleAnswer::from(lookup);
+
+    if let ArticleAnswer::Found(article) = &mut answer {
+        name_technologies(&mut article.blocks, &state, &actor, language).await;
+    }
+
+    Ok(answer)
 }
 
 /// The published articles the owner put forward, for the home page.

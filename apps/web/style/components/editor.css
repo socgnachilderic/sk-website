@@ -332,3 +332,111 @@
     margin-right: 14px;
   }
 }
+
+/* Blocks written in fields: each field where the published page shows its
+   text, in the same type, with a rule under the one being written. */
+@layer components {
+  .editor-prose aside.callout {
+    padding-block: 14px;
+  }
+  .editor-prose aside.callout::before {
+    content: attr(data-name);
+    display: block;
+    margin-bottom: .5em;
+    font: 500 11px/1.4 var(--font-mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  /* Paragraphs of one callout read as one box. */
+  .editor-prose aside[data-tone="note"]:has(+ aside[data-tone="note"]),
+  .editor-prose aside[data-tone="warning"]:has(+ aside[data-tone="warning"]),
+  .editor-prose aside[data-tone="exercise"]:has(+ aside[data-tone="exercise"]) {
+    padding-bottom: 0;
+    border-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .editor-prose aside[data-tone="note"] + aside[data-tone="note"],
+  .editor-prose aside[data-tone="warning"] + aside[data-tone="warning"],
+  .editor-prose aside[data-tone="exercise"] + aside[data-tone="exercise"] {
+    margin-top: 0;
+    padding-top: .7em;
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+  .editor-prose aside[data-tone="note"] + aside[data-tone="note"]::before,
+  .editor-prose aside[data-tone="warning"] + aside[data-tone="warning"]::before,
+  .editor-prose aside[data-tone="exercise"] + aside[data-tone="exercise"]::before {
+    content: none;
+  }
+
+  .editor-fields:focus {
+    outline: 1px dashed var(--accent);
+    outline-offset: 6px;
+  }
+  :where(.editor-field) {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    outline: none;
+    resize: none;
+    field-sizing: content;
+  }
+  input.editor-field {
+    min-width: 100%;
+    max-width: 100%;
+  }
+  .editor-field::placeholder,
+  .editor-source::placeholder {
+    color: currentColor;
+    opacity: .5;
+  }
+  .editor-field:focus {
+    box-shadow: 0 1px 0 var(--accent);
+  }
+  .editor-fields .editor-source {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    resize: none;
+    outline: none;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .editor-fields .editor-caption {
+    margin-top: 10px;
+    font: 500 11.5px/1.4 var(--font-mono);
+    color: var(--ink-2);
+  }
+  .editor-preview > * {
+    margin-block: 0 12px;
+  }
+  .editor-problem:not(:empty) {
+    margin-block: 0 12px;
+    font: 500 12px/1.5 var(--font-mono);
+    color: var(--accent-ink);
+  }
+  .editor-timeline .timeline li {
+    padding-right: 40px;
+  }
+  .editor-timeline .timeline .ghost {
+    position: absolute;
+    top: -6px;
+    right: 0;
+  }
+  .editor-timeline .btn {
+    margin-top: 16px;
+  }
+}

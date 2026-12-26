@@ -60,6 +60,7 @@ use sqlx::PgPool;
 
 use super::clients::SiteClients;
 use super::contact_guard::ContactGuard;
+use super::figures::SiteFigures;
 use super::media::Media;
 use super::projects::PortfolioProjects;
 use super::readers::InvitedReaders;
@@ -232,8 +233,9 @@ impl AppState {
         let blog = cached(BlogQueryHandler::new(articles.clone()), &cache);
         let blog_desk = Arc::new(BlogQueryHandler::new(articles.clone()));
         let trail = Arc::new(PgAuditTrail::new(pool.clone()));
+        let figures = Arc::new(SiteFigures);
         let blog_writer = Arc::new(Recorded::new(
-            BlogCommandHandler::new(articles),
+            BlogCommandHandler::new(articles, figures.clone()),
             trail.clone(),
         ));
         let site_pages = Arc::new(PgPageRepository::new(pool.clone()));
@@ -243,7 +245,7 @@ impl AppState {
         let case_studies = Arc::new(PgPortfolioRepository::new(pool));
         let portfolio_desk = Arc::new(PortfolioQueryHandler::new(case_studies.clone()));
         let portfolio_writer = Arc::new(Recorded::new(
-            PortfolioCommandHandler::new(case_studies),
+            PortfolioCommandHandler::new(case_studies, figures.clone()),
             trail.clone(),
         ));
         let portfolio = Arc::new(Cached::new(portfolio_desk.clone(), cache.clone()));
@@ -285,7 +287,7 @@ impl AppState {
             pages: Arc::new(Cached::new(pages_desk.clone(), cache.clone())),
             pages_desk,
             page_writer: Arc::new(Recorded::new(
-                PageCommandHandler::new(site_pages),
+                PageCommandHandler::new(site_pages, figures),
                 trail.clone(),
             )),
             get_journey_quotes: cached(GetJourneyQuotesHandler::new(quotes), &cache),

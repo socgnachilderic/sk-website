@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use site_domain::{CopyLine, CopySpot, PageName, PageRepository, PageText};
-use sk_document::Document;
+use sk_document::{Document, FigureCheck};
 use sk_kernel::{Actor, AuditNote, Audited, CommandHandler, Grant, Language, Subject};
 
 use crate::SiteError;
@@ -70,11 +70,13 @@ impl Audited<()> for PublishPage {
 #[derive(Debug)]
 pub struct PageCommandHandler<P> {
     pages: Arc<P>,
+    /// Whether readers can be given a text's formulas and figures.
+    figures: Arc<dyn FigureCheck>,
 }
 
 impl<P> PageCommandHandler<P> {
-    pub fn new(pages: Arc<P>) -> Self {
-        Self { pages }
+    pub fn new(pages: Arc<P>, figures: Arc<dyn FigureCheck>) -> Self {
+        Self { pages, figures }
     }
 }
 
@@ -107,6 +109,12 @@ impl<P: PageRepository> CommandHandler<WritePage> for PageCommandHandler<P> {
         command.actor.require(Grant::Owner)?;
         let text = PageText::new(&command.title, command.lede.as_deref(), command.body)?;
         let mut page = self.pages.page(command.name).await?;
+
+        // A published page shows the text at once.
+        if page.is_published() {
+            self.figures.check(text.body())?;
+        }
+
         page.write(command.language, text);
         self.pages.save_page(&page).await?;
         Ok(())
@@ -122,6 +130,10 @@ impl<P: PageRepository> CommandHandler<PublishPage> for PageCommandHandler<P> {
         let mut page = self.pages.page(command.name).await?;
 
         if command.published {
+            for text in page.texts().values() {
+                self.figures.check(text.body())?;
+            }
+
             page.publish()?;
         } else {
             page.unpublish();
@@ -155,7 +167,7 @@ mod tests {
     #[tokio::test]
     async fn a_line_is_rewritten_then_given_back_to_the_code() {
         let pages = Arc::new(InMemoryPages::default());
-        let write = PageCommandHandler::new(pages.clone());
+        let write = PageCommandHandler::new(pages.clone(), Arc::new(sk_document::Unchecked));
         let read = PageQueryHandler::new(pages);
 
         write
@@ -177,7 +189,7 @@ mod tests {
     #[tokio::test]
     async fn a_page_is_read_once_published_in_every_language() {
         let pages = Arc::new(InMemoryPages::default());
-        let write = PageCommandHandler::new(pages.clone());
+        let write = PageCommandHandler::new(pages.clone(), Arc::new(sk_document::Unchecked));
         let read = PageQueryHandler::new(pages);
         let text = |language| WritePage {
             actor: owner(),

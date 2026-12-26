@@ -127,10 +127,15 @@ rusty-s3 = { version = "0.12.0", default-features = false, features = ["rustcryp
 pulldown-cmark = { version = "0.13", default-features = false }
 syntect = { version = "5.3", default-features = false, features = ["default-fancy"] }
 # Typesetting of the presentations as PDF, on the server
-moka = { version = "0.12.16", features = ["future"] }
+moka = { version = "0.12.16", features = ["future", "sync"] }
 typst = "0.15.1"
 typst-layout = "0.15.1"
 typst-pdf = "0.15.1"
+typst-svg = "0.15.1"
+# Typst's cache, emptied after each figure
+comemo = "0.5.1"
+# Formulas: LaTeX read into MathML
+pulldown-latex = { version = "0.8.0", default-features = false }
 leptos-use = { version = "0.19.3", default-features = false, features = [
     "on_click_outside",
     "signal_debounced",

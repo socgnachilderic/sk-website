@@ -581,6 +581,7 @@ version = "0.1.0"
 dependencies = [
  "blog_domain",
  "chrono",
+ "sk_document",
  "sk_kernel",
  "thiserror 2.0.21",
  "tokio",
@@ -1809,7 +1810,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -4984,6 +4985,7 @@ version = "0.1.0"
 dependencies = [
  "portfolio_domain",
  "serde",
+ "sk_document",
  "sk_kernel",
  "thiserror 2.0.21",
  "tokio",
@@ -5152,6 +5154,15 @@ dependencies = [
  "bitflags",
  "memchr",
  "unicase",
+]
+
+[[package]]
+name = "pulldown-latex"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1cf850381ae0dbb131f36e31d6090f55363d079ab3e518ad0323b9cb6a96d115"
+dependencies = [
+ "bumpalo",
 ]
 
 [[package]]
@@ -6433,6 +6444,7 @@ dependencies = [
  "portfolio_application",
  "portfolio_domain",
  "portfolio_infrastructure",
+ "pulldown-latex",
  "resume_application",
  "resume_domain",
  "resume_infrastructure",
@@ -6521,10 +6533,12 @@ dependencies = [
 name = "sk_pdf"
 version = "0.1.0"
 dependencies = [
+ "comemo",
  "thiserror 2.0.21",
  "typst",
  "typst-layout",
  "typst-pdf",
+ "typst-svg",
 ]
 
 [[package]]

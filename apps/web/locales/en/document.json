@@ -1,4 +1,16 @@
 {
   "kept_restricted": "For recruiters",
-  "kept_private": "Private"
+  "kept_private": "Private",
+  "tones": {
+    "note": "Note",
+    "warning": "Warning",
+    "exercise": "Exercise"
+  },
+  "decision": "Decision",
+  "reason": "Why",
+  "alternatives": "Ruled out",
+  "before": "Before",
+  "after": "After",
+  "technology": "Technology",
+  "projects": "See its projects ({{ count }})"
 }

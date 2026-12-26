@@ -5,11 +5,17 @@ use portfolio_domain::{PortfolioRepository, Slug};
 use sk_kernel::{Actor, Grant, Language, QueryHandler};
 
 use super::PortfolioQueryHandler;
-use crate::{CaseStudyLine, EditableCaseStudy, PortfolioError};
+use crate::{CaseStudyLine, EditableCaseStudy, PortfolioError, TechnologyDto};
 
 /// Every case study, the latest started first.
 #[derive(Debug, Clone)]
 pub struct OwnerCaseStudies {
+    pub actor: Actor,
+}
+
+/// Every technology, by name, for a text to point at one.
+#[derive(Debug, Clone)]
+pub struct OwnerTechnologies {
     pub actor: Actor,
 }
 
@@ -43,6 +49,24 @@ impl<R: PortfolioRepository> QueryHandler<OwnerCaseStudies> for PortfolioQueryHa
                 slug: case_study.slug().clone(),
             })
             .collect())
+    }
+}
+
+impl<R: PortfolioRepository> QueryHandler<OwnerTechnologies> for PortfolioQueryHandler<R> {
+    type Output = Vec<TechnologyDto>;
+    type Error = PortfolioError;
+
+    async fn handle(&self, query: OwnerTechnologies) -> Result<Vec<TechnologyDto>, PortfolioError> {
+        query.actor.require(Grant::Owner)?;
+        let mut technologies: Vec<TechnologyDto> = self
+            .portfolio
+            .technologies()
+            .await?
+            .iter()
+            .map(TechnologyDto::from)
+            .collect();
+        technologies.sort_by_key(|technology| technology.name.to_lowercase());
+        Ok(technologies)
     }
 }
 

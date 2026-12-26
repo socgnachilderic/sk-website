@@ -1,8 +1,10 @@
 use leptos::prelude::*;
-use sk_document::Inline;
+use sk_document::{Block, Inline, Tone};
 
 use super::BlockView;
-use crate::i18n::{t_string, use_i18n};
+use super::model::TechnologyCard;
+use crate::app::routes::Detail;
+use crate::i18n::{Locale, t_string, td_string, use_i18n};
 
 /// The blocks of a document, in order. Put them in a `.prose` element.
 #[component]
@@ -86,6 +88,152 @@ fn block(block: BlockView) -> AnyView {
             </blockquote>
         }
         .into_any(),
+        // The server drew it from the owner's LaTeX, every text escaped.
+        BlockView::Formula { mathml, caption } => view! {
+            <figure class="formula">
+                <div class="formula-art" inner_html=mathml></div>
+                {caption.map(|caption| view! { <figcaption>{caption}</figcaption> })}
+            </figure>
+        }
+        .into_any(),
+        // The server drew it from the owner's Typst: shapes only.
+        BlockView::Drawing { svg, alt, caption } => view! {
+            <figure class="diagram typeset">
+                <div class="diagram-art" role="img" aria-label=alt inner_html=svg></div>
+                {caption.map(|caption| view! { <figcaption>{caption}</figcaption> })}
+            </figure>
+        }
+        .into_any(),
+        BlockView::Plain(block) => plain(block),
+        BlockView::Technology(card) => view! { <TechnologyBlock card /> }.into_any(),
+    }
+}
+
+/// The blocks shown as they are written.
+fn plain(block: Block) -> AnyView {
+    match block {
+        Block::Callout { tone, paragraphs } => {
+            view! { <CalloutBlock tone paragraphs /> }.into_any()
+        }
+        Block::KeyFigure { value, label } => view! {
+            <p class="key-figure">
+                <strong>{value}</strong>
+                <span>{label}</span>
+            </p>
+        }
+        .into_any(),
+        Block::Decision {
+            choice,
+            reason,
+            alternatives,
+        } => view! { <DecisionBlock choice reason alternatives /> }.into_any(),
+        Block::BeforeAfter { before, after } => {
+            view! { <BeforeAfterBlock before after /> }.into_any()
+        }
+        Block::Timeline { steps } => {
+            let steps = steps
+                .into_iter()
+                .map(|step| {
+                    view! {
+                        <li>
+                            <span class="timeline-when">{step.when}</span>
+                            <p>{step.what}</p>
+                        </li>
+                    }
+                })
+                .collect_view();
+            view! { <ol class="timeline">{steps}</ol> }.into_any()
+        }
+        // The other blocks have a view of their own.
+        _ => ().into_any(),
+    }
+}
+
+/// What a callout is, told above it.
+pub(super) fn tone_name(tone: Tone, locale: Locale) -> &'static str {
+    match tone {
+        Tone::Note => td_string!(locale, document.tones.note),
+        Tone::Warning => td_string!(locale, document.tones.warning),
+        Tone::Exercise => td_string!(locale, document.tones.exercise),
+    }
+}
+
+#[component]
+fn CalloutBlock(tone: Tone, paragraphs: Vec<Vec<Inline>>) -> impl IntoView {
+    let i18n = use_i18n();
+    view! {
+        <aside class="callout" data-tone=tone.code()>
+            <span class="callout-name">{move || tone_name(tone, i18n.get_locale())}</span>
+            {paragraphs
+                .into_iter()
+                .map(|paragraph| view! { <p>{inlines(paragraph)}</p> })
+                .collect_view()}
+        </aside>
+    }
+}
+
+#[component]
+fn DecisionBlock(choice: String, reason: String, alternatives: Option<String>) -> impl IntoView {
+    let i18n = use_i18n();
+    view! {
+        <section class="decision">
+            <span class="fact-name">{move || t_string!(i18n, document.decision)}</span>
+            <p class="decision-choice">{choice}</p>
+            <dl>
+                <div>
+                    <dt>{move || t_string!(i18n, document.reason)}</dt>
+                    <dd>{reason}</dd>
+                </div>
+                {alternatives.map(|alternatives| view! {
+                    <div>
+                        <dt>{move || t_string!(i18n, document.alternatives)}</dt>
+                        <dd>{alternatives}</dd>
+                    </div>
+                })}
+            </dl>
+        </section>
+    }
+}
+
+#[component]
+fn BeforeAfterBlock(before: String, after: String) -> impl IntoView {
+    let i18n = use_i18n();
+    view! {
+        <dl class="before-after">
+            <div>
+                <dt>{move || t_string!(i18n, document.before)}</dt>
+                <dd>{before}</dd>
+            </div>
+            <div class="after">
+                <dt>{move || t_string!(i18n, document.after)}</dt>
+                <dd>{after}</dd>
+            </div>
+        </dl>
+    }
+}
+
+/// A technology, leading to the projects that use it when the reader may
+/// see some.
+#[component]
+fn TechnologyBlock(card: TechnologyCard) -> impl IntoView {
+    let i18n = use_i18n();
+    let TechnologyCard {
+        slug,
+        name,
+        note,
+        projects,
+    } = card;
+    view! {
+        <section class="technology-card">
+            <span class="fact-name">{move || t_string!(i18n, document.technology)}</span>
+            <p class="technology-name">{name}</p>
+            {note.map(|note| view! { <p>{note}</p> })}
+            {(projects > 0).then(|| view! {
+                <a href=move || Detail::Technology.path(i18n.get_locale(), &slug)>
+                    {move || t_string!(i18n, document.projects, count = projects).to_string()}
+                </a>
+            })}
+        </section>
     }
 }
 

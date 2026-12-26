@@ -8,12 +8,15 @@
 
 mod block;
 mod dom;
+mod facts;
+mod fields;
 mod history;
 mod keys;
 mod link;
 mod menu;
 pub(crate) mod model;
 mod plain_field;
+mod preview;
 mod state;
 mod toolbar;
 pub(crate) mod upload;

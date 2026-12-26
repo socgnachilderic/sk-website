@@ -353,3 +353,58 @@ pub(super) fn on_figure_key(editing: Editing, id: u32, event: &KeyboardEvent) {
         _ => {}
     }
 }
+
+/// Keys in a field of a block: Enter goes on writing after the block, the
+/// arrows leave it, Backspace in a blank block makes it a paragraph again.
+/// A field of several `lines` keeps Enter and the arrows for its text.
+pub(super) fn on_field_key(
+    editing: Editing,
+    id: u32,
+    lines: bool,
+    blank: bool,
+    event: &KeyboardEvent,
+) {
+    if event.is_composing() || menu_key(editing, id, None, event) {
+        return;
+    }
+
+    let key = event.key();
+    let command = event.ctrl_key() || event.meta_key();
+
+    if command && key == "/" {
+        event.prevent_default();
+        open_menu(editing, id);
+        return;
+    }
+
+    if event.alt_key() && event.shift_key() && matches!(key.as_str(), "ArrowUp" | "ArrowDown") {
+        event.prevent_default();
+        editing.shift(id, if key == "ArrowUp" { -1 } else { 1 });
+        editing.place(id, 0, 0);
+        return;
+    }
+
+    match key.as_str() {
+        "Enter" if !lines || command => {
+            event.prevent_default();
+            editing.add_after(id, Vec::new());
+        }
+        "Backspace" if blank => {
+            event.prevent_default();
+            editing.turn(id, Turn::Text(TextKind::Paragraph), &[]);
+        }
+        "ArrowUp" if !lines => {
+            if let Some(previous) = editing.neighbour(id, -1) {
+                event.prevent_default();
+                editing.place(previous.id, usize::MAX, usize::MAX);
+            }
+        }
+        "ArrowDown" if !lines => {
+            if let Some(next) = editing.neighbour(id, 1) {
+                event.prevent_default();
+                editing.place(next.id, 0, 0);
+            }
+        }
+        _ => {}
+    }
+}

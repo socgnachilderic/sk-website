@@ -219,7 +219,7 @@ mod tests {
     #[tokio::test]
     async fn archived_or_in_the_trash_an_article_leaves_the_site_and_comes_back() {
         let blog = blog().await;
-        let handler = BlogCommandHandler::new(blog.clone());
+        let handler = BlogCommandHandler::new(blog.clone(), Arc::new(sk_document::Unchecked));
         let id = le_cache(&blog).await;
         let on_site = read(&blog).await;
 
@@ -260,7 +260,7 @@ mod tests {
     #[tokio::test]
     async fn only_the_trash_deletes_for_good() {
         let blog = blog().await;
-        let handler = BlogCommandHandler::new(blog.clone());
+        let handler = BlogCommandHandler::new(blog.clone(), Arc::new(sk_document::Unchecked));
         let id = le_cache(&blog).await;
 
         assert!(
@@ -294,7 +294,7 @@ mod tests {
     #[tokio::test]
     async fn the_trash_deletes_what_it_held_thirty_days() {
         let blog = blog().await;
-        let handler = BlogCommandHandler::new(blog.clone());
+        let handler = BlogCommandHandler::new(blog.clone(), Arc::new(sk_document::Unchecked));
         let id = le_cache(&blog).await;
         handler
             .handle(TrashArticle { actor: owner(), id })

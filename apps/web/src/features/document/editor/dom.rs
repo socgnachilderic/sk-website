@@ -178,8 +178,17 @@ mod imp {
             _ = area.set_selection_range(units(start), units(end));
         } else if element.get_attribute("contenteditable").is_some() {
             select_in(element, start, end);
-        } else if let Some(element) = element.dyn_ref::<web_sys::HtmlElement>() {
-            _ = element.focus();
+        } else {
+            // A block written in fields: the first of them.
+            let field = element
+                .query_selector("[data-first]")
+                .ok()
+                .flatten()
+                .unwrap_or_else(|| element.clone());
+
+            if let Some(field) = field.dyn_ref::<web_sys::HtmlElement>() {
+                _ = field.focus();
+            }
         }
     }
 

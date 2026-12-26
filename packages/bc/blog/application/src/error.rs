@@ -30,5 +30,8 @@ pub enum BlogError {
     UnnamedTopic,
 
     #[error(transparent)]
+    Figure(#[from] sk_document::FigureProblem),
+
+    #[error(transparent)]
     Repository(#[from] RepositoryError),
 }

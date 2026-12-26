@@ -92,6 +92,7 @@ pub(super) fn failure(error: blog_application::BlogError, doing: &'static str) -
     match error {
         BlogError::Denied(_) => AppError::forbidden(),
         BlogError::UnknownArticle(_) => AppError::not_found(),
+        BlogError::Figure(problem) => AppError::figure(problem),
         BlogError::Repository(error) => AppError::failed(&error, doing),
         refused => AppError::rule(&refused),
     }

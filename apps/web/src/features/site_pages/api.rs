@@ -42,6 +42,7 @@ pub(crate) fn failure(error: site_application::SiteError, doing: &'static str) -
         SiteError::Denied(_) => AppError::forbidden(),
         SiteError::Unknown(_) => AppError::not_found(),
         SiteError::QuoteInUse { book } => AppError::refused(Refusal::InUse(book)),
+        SiteError::Figure(problem) => AppError::figure(problem),
         SiteError::Repository(error) => AppError::failed(&error, doing),
         refused => AppError::rule(&refused),
     }
@@ -89,10 +90,11 @@ pub(crate) async fn fetch_page(
     use sk_document::ContentKind;
     use sk_kernel::QueryHandler;
 
-    use crate::features::document::shown_blocks;
-    use crate::server::session::app_state;
+    use crate::features::document::{name_technologies, shown_blocks};
+    use crate::server::session::{actor, app_state};
 
-    let told = app_state()?
+    let state = app_state()?;
+    let told = state
         .pages
         .handle(GetPage {
             name: page.into(),
@@ -100,8 +102,15 @@ pub(crate) async fn fetch_page(
         })
         .await
         .map_err(|error| failure(error, "read the page"))?;
-    Ok(told.map(|told| PageView {
-        blocks: shown_blocks(&told.body, ContentKind::Pages, |_| None),
+
+    let Some(told) = told else {
+        return Ok(None);
+    };
+
+    let mut blocks = shown_blocks(&told.body, ContentKind::Pages, |_| None);
+    name_technologies(&mut blocks, &state, &actor().await?, language).await;
+    Ok(Some(PageView {
+        blocks,
         title: told.title,
         lede: told.lede,
     }))

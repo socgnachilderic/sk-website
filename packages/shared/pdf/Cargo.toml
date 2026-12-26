@@ -1,6 +1,6 @@
 [package]
 name = "sk_pdf"
-description = "Typesets a Typst template over JSON data into a PDF, with embedded fonts only"
+description = "Typesets a Typst template over JSON data into a PDF, and draws figures as SVG, with embedded fonts only"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,10 +9,12 @@ license-file.workspace = true
 publish.workspace = true
 
 [dependencies]
+comemo.workspace = true
 thiserror.workspace = true
 typst.workspace = true
 typst-layout.workspace = true
 typst-pdf.workspace = true
+typst-svg.workspace = true
 
 [lints]
 workspace = true

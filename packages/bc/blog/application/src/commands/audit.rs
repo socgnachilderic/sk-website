@@ -208,7 +208,10 @@ mod tests {
     async fn the_journal_names_what_went_to_the_trash_and_what_left_it() {
         let blog = blog().await;
         let trail = Arc::new(MemoryTrail::default());
-        let handler = Recorded::new(BlogCommandHandler::new(blog.clone()), trail.clone());
+        let handler = Recorded::new(
+            BlogCommandHandler::new(blog.clone(), Arc::new(sk_document::Unchecked)),
+            trail.clone(),
+        );
         let id = blog_domain::ArticleRepository::find_by_slug(
             blog.as_ref(),
             Language::French,
