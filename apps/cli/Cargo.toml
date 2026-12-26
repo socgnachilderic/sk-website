@@ -30,6 +30,7 @@ resume_infrastructure.workspace = true
 site_application.workspace = true
 site_domain.workspace = true
 site_infrastructure.workspace = true
+sk_audit.workspace = true
 sk_document = { workspace = true, features = ["markdown"] }
 sk_kernel.workspace = true
 sk_search.workspace = true

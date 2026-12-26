@@ -6294,15 +6294,18 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "site_domain",
+ "sk_document",
  "sk_kernel",
  "thiserror 2.0.21",
  "tokio",
+ "uuid",
 ]
 
 [[package]]
 name = "site_domain"
 version = "0.1.0"
 dependencies = [
+ "sk_document",
  "sk_kernel",
  "thiserror 2.0.21",
 ]
@@ -6313,6 +6316,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "site_domain",
+ "sk_document",
  "sk_kernel",
  "sqlx",
  "thiserror 2.0.21",
@@ -6347,6 +6351,7 @@ dependencies = [
  "site_application",
  "site_domain",
  "site_infrastructure",
+ "sk_audit",
  "sk_document",
  "sk_kernel",
  "sk_search",
@@ -6397,6 +6402,7 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "site_application",
+ "site_domain",
  "site_infrastructure",
  "sk_audit",
  "sk_document",

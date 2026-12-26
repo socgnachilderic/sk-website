@@ -1,9 +1,9 @@
 //! Resume bounded context — application layer.
 //!
 //! Visitors read the owner's availability, profile and résumé; only the
-//! owner states the availability and prepares presentations (the grant is
-//! checked here, not only in the interface), and the catalogue is imported
-//! from content files.
+//! owner states the availability, edits the catalogue and prepares
+//! presentations (the grant is checked here, not only in the interface). The
+//! catalogue may also be imported from content files.
 
 mod availability;
 pub mod catalogue;
@@ -42,6 +42,18 @@ pub enum ResumeError {
 
     #[error("the skill `{skill}` is in the unknown group `{group}`")]
     UnknownGroup { skill: String, group: String },
+
+    #[error("nothing in the catalogue has the name `{slug}`")]
+    UnknownEntry { slug: String },
+
+    #[error("the presentation “{presentation}” uses it: change the presentation first")]
+    EntryInUse { presentation: String },
+
+    #[error("skills are still in the group: move them first")]
+    GroupInUse,
+
+    #[error("a name needs a letter or a digit")]
+    Nameless,
 
     #[error("no presentation has this identifier")]
     PresentationNotFound,
