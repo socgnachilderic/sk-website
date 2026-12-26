@@ -266,9 +266,19 @@ docs/
   simples liens sortants en https avec un court texte par langue : jamais de
   widget ni de script d'un réseau, donc aucun pistage ; la section disparaît
   tant qu'il n'y en a pas. La page Méthode (`/fr/method`) suit la démarche du
-  propriétaire, de la vision à la supervision ; son texte vit dans les
-  traductions, comme celui de l'accueil, jusqu'au CMS. Ces contenus
-  deviendront éditables dans l'administration.
+  propriétaire, de la vision à la supervision.
+- **Les pages du site s'éditent sans perdre leur structure.** Le texte de
+  l'accueil et de la Méthode a une version d'origine dans les traductions ;
+  l'atelier (`/admin/pages`) en réécrit les lignes, langue par langue, et une
+  ligne vidée reprend l'original. Les étapes, leur ordre et le circuit restent
+  dans le code. À propos et Services sont des documents écrits dans l'éditeur
+  par blocs : absents du site (404, ni pied de page ni plan du site) tant
+  qu'ils ne sont pas publiés dans les deux langues. Citations, carnet de
+  lecture, publications et CV se gèrent aussi dans l'atelier ; une fiche exige
+  ses deux langues, sa suppression est définitive et se confirme en tapant son
+  nom, et elle est refusée tant qu'autre chose l'utilise. Un import ne
+  remplace pas ce qui a été modifié dans l'atelier, sauf avec
+  `--replace-edited`.
 - **Un catalogue, plusieurs angles.** Chaque expérience, formation, compétence
   ou certification est saisie une fois, dans chaque langue du site, et peut se
   raconter sous plusieurs angles (`leadership`, `management`…) : un angle

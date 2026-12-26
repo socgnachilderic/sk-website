@@ -587,11 +587,15 @@ dans l'administration (texte, auteur, œuvre, date, traduction), et chaque
 citation peut être associée à une étape de l'accueil. Le carnet de lecture et
 les publications sociales deviennent éditables.
 
+S'y ajoute la saisie du CV dans l'administration (demandée au lancement de la
+phase) : profil, expériences, formations, compétences, groupes, certifications
+et angles, dans les deux langues.
+
 ### Critères d'acceptation
 
-- [ ] Modifier le texte d'une étape de l'accueil le met à jour sans déploiement.
-- [ ] Une citation se crée, se traduit et s'associe à une étape depuis l'administration.
-- [ ] La structure du voyage (étapes, circuit) reste fixée par le code ; seul le contenu est éditable.
+- [x] Modifier le texte d'une étape de l'accueil le met à jour sans déploiement.
+- [x] Une citation se crée, se traduit et s'associe à une étape depuis l'administration.
+- [x] La structure du voyage (étapes, circuit) reste fixée par le code ; seul le contenu est éditable.
 
 ## Bloquée par
 
