@@ -97,7 +97,7 @@ mod tests {
     #[test]
     fn each_level_admits_a_narrower_audience() {
         let visitor = Actor::Visitor;
-        let client = account(&[]);
+        let client = account(&[Grant::Client]);
         let recruiter = account(&[Grant::Recruiter]);
         let owner = account(&[Grant::Owner]);
         let admitted = |visibility: Visibility| {

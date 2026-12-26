@@ -45,6 +45,7 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<OwnerArticles> for Blo
             .iter()
             .map(|article| ArticleLine {
                 id: article.id(),
+                form: article.form(),
                 versions: article
                     .versions()
                     .iter()
@@ -78,6 +79,7 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<EditArticle> for BlogQ
 
         Ok(Some(EditableArticle {
             id: article.id(),
+            form: article.form(),
             versions: article
                 .versions()
                 .iter()

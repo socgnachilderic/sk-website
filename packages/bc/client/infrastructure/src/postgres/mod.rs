@@ -1,0 +1,14 @@
+//! `PostgreSQL` persistence.
+
+mod organisation_repository;
+mod request_repository;
+
+pub use organisation_repository::PgOrganisationRepository;
+pub use request_repository::PgContactRequestRepository;
+
+use client_domain::ValidationError;
+use sk_kernel::RepositoryError;
+
+fn corrupted(error: &ValidationError) -> RepositoryError {
+    RepositoryError::CorruptedRecord(error.to_string())
+}

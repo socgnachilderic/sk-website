@@ -1,4 +1,4 @@
-use blog_domain::{Document, Language, Slug, Topic};
+use blog_domain::{Document, Form, Language, Slug, Topic};
 use chrono::{DateTime, Utc};
 use sk_kernel::Place;
 use uuid::Uuid;
@@ -30,6 +30,7 @@ pub struct TopicFacet {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ArticleCard {
     pub id: Uuid,
+    pub form: Form,
     /// The language it is shown in: the reader's when the article is told
     /// in it, the other one otherwise.
     pub language: Language,
@@ -59,6 +60,7 @@ pub struct ArticleList {
 #[derive(Debug, Clone, PartialEq)]
 pub struct ArticleDto {
     pub id: Uuid,
+    pub form: Form,
     pub language: Language,
     pub slug: Slug,
     pub title: String,
@@ -104,6 +106,7 @@ pub struct LineVersion {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ArticleLine {
     pub id: Uuid,
+    pub form: Form,
     pub versions: Vec<LineVersion>,
     pub topics: Vec<Slug>,
     pub featured: bool,
@@ -131,6 +134,7 @@ pub struct EditableVersion {
 #[derive(Debug, Clone, PartialEq)]
 pub struct EditableArticle {
     pub id: Uuid,
+    pub form: Form,
     pub versions: Vec<EditableVersion>,
     pub topics: Vec<Slug>,
     pub featured: bool,

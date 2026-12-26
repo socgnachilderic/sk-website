@@ -8,9 +8,14 @@ use site_infrastructure::postgres::PgQuoteRepository;
 use sk_kernel::CommandHandler;
 use sqlx::PgPool;
 
+use crate::edited::may_import;
 use crate::quotes_file::QuotesFile;
 
-pub(crate) async fn run(pool: PgPool, path: &Path) -> anyhow::Result<()> {
+pub(crate) async fn run(pool: PgPool, path: &Path, replace: bool) -> anyhow::Result<()> {
+    if !may_import(&pool, &["quote", "journey_step"], replace).await? {
+        return Ok(());
+    }
+
     let command = QuotesFile::read(path)?.into_command()?;
     let report = ImportQuotesHandler::new(Arc::new(PgQuoteRepository::new(pool)))
         .handle(command)

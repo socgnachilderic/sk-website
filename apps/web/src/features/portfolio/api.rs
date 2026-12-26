@@ -60,22 +60,31 @@ pub(crate) async fn fetch_case_study(
     use portfolio_application::queries::GetCaseStudy;
     use sk_kernel::QueryHandler;
 
+    use crate::features::document::name_technologies;
     use crate::server::session::{actor, app_state};
 
     let Ok(slug) = slug.parse() else {
         return Ok(None);
     };
 
-    let case_study = app_state()?
+    let state = app_state()?;
+    let actor = actor().await?;
+    let case_study = state
         .portfolio
         .handle(GetCaseStudy {
-            actor: actor().await?,
+            actor: actor.clone(),
             language: language.into(),
             slug,
         })
         .await
         .map_err(|error| failed(&error))?;
-    Ok(case_study.map(CaseStudyView::from))
+    let mut case_study = case_study.map(CaseStudyView::from);
+
+    if let Some(case_study) = &mut case_study {
+        name_technologies(&mut case_study.blocks, &state, &actor, language).await;
+    }
+
+    Ok(case_study)
 }
 
 /// A technology, the projects that use it and the résumé's skill for it,

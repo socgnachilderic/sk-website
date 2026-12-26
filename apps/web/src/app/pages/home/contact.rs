@@ -8,6 +8,7 @@ use leptos_use::{UseIntersectionObserverOptions, use_intersection_observer_with_
 use crate::app::layout::mail_to;
 use crate::app::routes::{HomeSection, Page};
 use crate::features::availability::AvailabilityBoard;
+use crate::features::site_pages::{SiteCopy, Spot};
 use crate::i18n::{t_string, use_i18n};
 use crate::shared::browser;
 use crate::shared::components::ArrowIcon;
@@ -21,6 +22,7 @@ const SIGN_WHEN_VISIBLE: f64 = 0.6;
 #[component]
 pub(super) fn ContactCard(first_name: String) -> impl IntoView {
     let i18n = use_i18n();
+    let copy = SiteCopy::use_copy();
     let card = NodeRef::<Section>::new();
     let signed = RwSignal::new(false);
     let done = RwSignal::new(false);
@@ -59,8 +61,8 @@ pub(super) fn ContactCard(first_name: String) -> impl IntoView {
                 <div class="contact-card">
                     <div class="contact-copy">
                         <span class="layer">{move || t_string!(i18n, home.contact.layer)}</span>
-                        <h2 id="contact-title">{move || t_string!(i18n, home.contact.heading)}</h2>
-                        <p>{move || t_string!(i18n, home.contact.body)}</p>
+                        <h2 id="contact-title">{move || copy.text(Spot::ContactHeading, i18n.get_locale())}</h2>
+                        <p>{move || copy.text(Spot::ContactBody, i18n.get_locale())}</p>
                         <div class="signoff">
                             <p>{move || t_string!(i18n, home.contact.signoff)}</p>
                             <svg
@@ -81,6 +83,9 @@ pub(super) fn ContactCard(first_name: String) -> impl IntoView {
                             <a class="btn" href=mail_to()>
                                 {move || t_string!(i18n, header.contact)}
                                 <ArrowIcon />
+                            </a>
+                            <a class="more-link" href=move || Page::Contact.path(i18n.get_locale())>
+                                {move || t_string!(i18n, home.contact.project)}
                             </a>
                             <a class="more-link" href=move || Page::Resume.path(i18n.get_locale())>
                                 {move || t_string!(i18n, home.contact.resume)}

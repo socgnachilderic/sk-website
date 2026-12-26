@@ -9,6 +9,7 @@
 //! sk-cli import-resume --file content/resume.yaml   # import the profile and the career catalogue
 //! sk-cli import-reading --file content/reading.yaml # replace the reading notebook (after the quotes)
 //! sk-cli import-posts --file content/posts.yaml     # replace the posts put forward on the home page
+//!                                                   # (these four leave what the workshop edited, unless --replace-edited)
 //! sk-cli import-cities --cities cities5000.txt --regions admin1CodesASCII.txt
 //!                                                   # import GeoNames' cities
 //! sk-cli passkey-link                               # print a link to register the owner's passkey
@@ -16,6 +17,7 @@
 //! ```
 
 mod article_files;
+mod edited;
 mod import_articles;
 mod import_cities;
 mod import_portfolio;
@@ -66,6 +68,9 @@ enum Command {
         /// Path to the YAML file (see `content-example/quotes.yaml`).
         #[arg(long)]
         file: PathBuf,
+        /// Replace what was edited in the workshop too.
+        #[arg(long)]
+        replace_edited: bool,
     },
     /// Import technologies and case studies from a content folder. Those
     /// with the same slug are replaced, so importing again updates them; a
@@ -92,6 +97,9 @@ enum Command {
         /// Path to the YAML file (see `content-example/resume.yaml`).
         #[arg(long)]
         file: PathBuf,
+        /// Replace what was edited in the workshop too.
+        #[arg(long)]
+        replace_edited: bool,
     },
     /// Replace the reading notebook with a YAML file: each book and the
     /// quote kept from it, which must already be imported.
@@ -99,6 +107,9 @@ enum Command {
         /// Path to the YAML file (see `content-example/reading.yaml`).
         #[arg(long)]
         file: PathBuf,
+        /// Replace what was edited in the workshop too.
+        #[arg(long)]
+        replace_edited: bool,
     },
     /// Replace the publications put forward on the home page with a YAML
     /// file: links out to the owner's social networks.
@@ -106,6 +117,9 @@ enum Command {
         /// Path to the YAML file (see `content-example/posts.yaml`).
         #[arg(long)]
         file: PathBuf,
+        /// Replace what was edited in the workshop too.
+        #[arg(long)]
+        replace_edited: bool,
     },
     /// Replace the cities offered by the city field with GeoNames' dumps
     /// (fetched by `apps/cli/geonames/fetch.sh`).
@@ -156,7 +170,10 @@ async fn main() -> anyhow::Result<()> {
         Command::Seed { config } => seed::run(pool, &config)
             .await
             .map(|()| Some(ContentTopic::Identity)),
-        Command::ImportQuotes { file } => import_quotes::run(pool, &file)
+        Command::ImportQuotes {
+            file,
+            replace_edited,
+        } => import_quotes::run(pool, &file, replace_edited)
             .await
             .map(|()| Some(ContentTopic::Site)),
         Command::ImportPortfolio {
@@ -168,13 +185,22 @@ async fn main() -> anyhow::Result<()> {
         Command::ImportArticles { folder } => import_articles::run(pool, &folder)
             .await
             .map(|()| Some(ContentTopic::Blog)),
-        Command::ImportResume { file } => import_resume::run(pool, &file)
+        Command::ImportResume {
+            file,
+            replace_edited,
+        } => import_resume::run(pool, &file, replace_edited)
             .await
             .map(|()| Some(ContentTopic::Resume)),
-        Command::ImportReading { file } => import_site::reading(pool, &file)
+        Command::ImportReading {
+            file,
+            replace_edited,
+        } => import_site::reading(pool, &file, replace_edited)
             .await
             .map(|()| Some(ContentTopic::Site)),
-        Command::ImportPosts { file } => import_site::posts(pool, &file)
+        Command::ImportPosts {
+            file,
+            replace_edited,
+        } => import_site::posts(pool, &file, replace_edited)
             .await
             .map(|()| Some(ContentTopic::Site)),
         Command::ImportCities { cities, regions } => import_cities::run(pool, &cities, &regions)

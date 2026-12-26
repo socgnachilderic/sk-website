@@ -1,8 +1,10 @@
 use std::future::Future;
 
-use sk_kernel::RepositoryError;
+use sk_kernel::{Language, RepositoryError};
 
-use crate::{Book, JourneyStep, NotablePost, Quote, QuoteSlug};
+use crate::{
+    Book, CopyLine, CopySpot, JourneyStep, NotablePost, PageName, Quote, QuoteSlug, SitePage,
+};
 
 /// Persistence port for [`Quote`]s and the journey steps they illustrate.
 pub trait QuoteRepository: Send + Sync {
@@ -13,6 +15,13 @@ pub trait QuoteRepository: Send + Sync {
         &self,
         slug: &QuoteSlug,
     ) -> impl Future<Output = Result<Option<Quote>, RepositoryError>> + Send;
+
+    /// The whole library, by slug.
+    fn all(&self) -> impl Future<Output = Result<Vec<Quote>, RepositoryError>> + Send;
+
+    /// Removes a quote, and the journey steps' links to it. No book may keep
+    /// it.
+    fn delete(&self, slug: &QuoteSlug) -> impl Future<Output = Result<(), RepositoryError>> + Send;
 
     /// Replaces the whole journey: each step listed gets its quote, the
     /// others get none. Every slug must name a saved quote.
@@ -50,4 +59,29 @@ pub trait NotablePostRepository: Send + Sync {
 
     /// The publications in their order.
     fn posts(&self) -> impl Future<Output = Result<Vec<NotablePost>, RepositoryError>> + Send;
+}
+
+/// Persistence port for what the owner writes of the site's own pages.
+pub trait PageRepository: Send + Sync {
+    /// Every line the owner rewrote.
+    fn copy(&self) -> impl Future<Output = Result<Vec<CopyLine>, RepositoryError>> + Send;
+
+    /// Keeps `lines` and gives the spots of `reset` back to the code, all or
+    /// nothing.
+    fn save_copy(
+        &self,
+        lines: &[CopyLine],
+        reset: &[(CopySpot, Language)],
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// A page, blank until something is written of it.
+    fn page(
+        &self,
+        name: PageName,
+    ) -> impl Future<Output = Result<SitePage, RepositoryError>> + Send;
+
+    fn save_page(
+        &self,
+        page: &SitePage,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
 }

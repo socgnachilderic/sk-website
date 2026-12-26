@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use blog_domain::{Article, ArticleRepository, Slug, Topic, TopicRepository, Version};
+use blog_domain::{Article, ArticleRepository, Form, Slug, Topic, TopicRepository, Version};
 use sk_kernel::CommandHandler;
 use uuid::Uuid;
 
@@ -85,7 +85,9 @@ impl<R: ArticleRepository + TopicRepository> ImportArticlesHandler<R> {
                 imported.featured,
                 imported.versions.clone(),
                 created,
-            )?;
+            )?
+            // A file does not say its form: a workshop stays one.
+            .told_as(existing.as_ref().map_or_else(Form::default, Article::form));
 
             for version in article.versions() {
                 let taken = articles.iter().any(|other| {

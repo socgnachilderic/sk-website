@@ -26,7 +26,15 @@ fn link(locale: Locale, line: &JournalLineView) -> Option<String> {
         "article" => Some(Detail::AdminArticle.path(locale, &line.id)),
         "case_study" => Some(Detail::AdminCaseStudy.path(locale, &line.id)),
         "presentation" => Some(Detail::AdminPresentation.path(locale, &line.id)),
+        "page" => Some(Detail::AdminPage.path(locale, &line.id)),
         "topic" => Some(Page::AdminTopics.path(locale)),
+        "quote" | "journey_step" => Some(Page::AdminQuotes.path(locale)),
+        "book" => Some(Page::AdminReading.path(locale)),
+        "post" => Some(Page::AdminPosts.path(locale)),
+        "catalogue_item" | "skill_group" => Some(Page::AdminCatalogue.path(locale)),
+        "contact_request" => Some(Page::AdminRequests.path(locale)),
+        "organisation" => Some(Page::AdminClients.path(locale)),
+        "profile" => Some(Page::AdminProfile.path(locale)),
         _ => None,
     }
 }
@@ -118,10 +126,11 @@ fn Rows(listing: Listing<JournalLineView>, address: ListAddress) -> impl IntoVie
                 let line = line.clone();
                 move || {
                     let locale = i18n.get_locale();
+                    let name = words::subject(locale, &line);
 
                     match link(locale, &line) {
-                        Some(href) => view! { <a class="t-title" href=href>{line.label.clone()}</a> }.into_any(),
-                        None => view! { <span class="t-title">{line.label.clone()}</span> }.into_any(),
+                        Some(href) => view! { <a class="t-title" href=href>{name}</a> }.into_any(),
+                        None => view! { <span class="t-title">{name}</span> }.into_any(),
                     }
                 }
             };

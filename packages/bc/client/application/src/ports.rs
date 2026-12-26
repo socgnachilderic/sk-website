@@ -1,0 +1,68 @@
+use std::future::Future;
+
+use client_domain::{ContactRequest, Person};
+use sk_kernel::{Actor, Language, RepositoryError};
+use uuid::Uuid;
+
+/// An email that did not leave.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("the email could not be sent: {0}")]
+pub struct MailError(pub String);
+
+/// Why someone could not be given an account, or invited.
+#[derive(Debug, thiserror::Error)]
+pub enum ClientAccountError {
+    #[error("the owner of the site cannot be a client")]
+    Owner,
+    #[error("the address cannot be given an account")]
+    Refused,
+    #[error(transparent)]
+    Undelivered(#[from] MailError),
+    #[error(transparent)]
+    Repository(#[from] RepositoryError),
+}
+
+/// The accounts of the people who follow a project: the identity context,
+/// behind a port.
+pub trait ClientAccounts: Send + Sync {
+    /// The account of `person`, opened when there is none, as a client's.
+    fn open(
+        &self,
+        actor: &Actor,
+        person: &Person,
+        language: Language,
+    ) -> impl Future<Output = Result<Uuid, ClientAccountError>> + Send;
+
+    /// Emails `account` the link into the space of `organisation`, in the
+    /// name of `actor`.
+    fn invite(
+        &self,
+        actor: &Actor,
+        account: Uuid,
+        organisation: &str,
+    ) -> impl Future<Output = Result<(), ClientAccountError>> + Send;
+}
+
+/// What a prospect is told when the owner does not take their project.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DeclinedMessage {
+    pub to: String,
+    pub first_name: String,
+    /// A word from the owner.
+    pub note: Option<String>,
+    pub language: Language,
+}
+
+/// The emails around a request.
+pub trait ClientMailer: Send + Sync {
+    /// Tells the owner a request arrived.
+    fn tell_owner(
+        &self,
+        request: &ContactRequest,
+    ) -> impl Future<Output = Result<(), MailError>> + Send;
+
+    fn tell_declined(
+        &self,
+        message: &DeclinedMessage,
+    ) -> impl Future<Output = Result<(), MailError>> + Send;
+}

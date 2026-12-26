@@ -25,7 +25,7 @@
   "add_en": "Ajouter l'anglais",
   "translating": "Nouvelle traduction\u00a0: elle part du texte de l'autre langue et sera enregistrée dès votre première modification.",
   "address": "Adresse",
-  "address_note": "Elle suit le titre tant que l'article n'est pas publié.",
+  "address_note": "Elle suit le titre jusqu'à la première publication.",
   "saving": "Enregistrement…",
   "saved": "Enregistré à {{ time }}",
   "save_failed": "Non enregistré\u00a0: {{ reason }}",
@@ -38,5 +38,8 @@
   "view": "Voir la page",
   "published_toast": "Article publié.",
   "unpublished_toast": "Article retiré de la publication.",
-  "publish_failed": "La publication a échoué. Réessayez dans un moment."
+  "publish_failed": "La publication a échoué. Réessayez dans un moment.",
+  "workshops_lead": "Écrivez vos ateliers de programmation, dans le même éditeur que les articles. Un brouillon n'est visible que de vous.",
+  "new_workshop": "Nouvel atelier",
+  "workshops_empty": "Aucun atelier pour l'instant. Commencez par un titre."
 }

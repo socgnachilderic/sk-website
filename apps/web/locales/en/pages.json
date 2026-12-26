@@ -1,0 +1,30 @@
+{
+  "title": "Pages · {{ name }}",
+  "lead": "The words of the site's pages. What you save is live at once, without a deployment.",
+  "page": "Page",
+  "state": "State",
+  "online": "Live",
+  "draft": "Draft",
+  "back": "All pages",
+  "not_found": "This page does not exist.",
+  "hero": "Opening",
+  "copy_lead": "The structure of the page stays as it is. A field left blank goes back to the site's own text.",
+  "saved": "Page saved.",
+  "untold": "Write and save the page in both languages to be able to publish it.",
+  "lede_placeholder": "Introduction (optional)",
+  "publish": "Publish",
+  "withdraw": "Withdraw",
+  "published_toast": "Page published, it now shows in the footer.",
+  "withdrawn_toast": "Page withdrawn from readers.",
+  "parts": {
+    "heading": "Heading",
+    "lede": "Introduction",
+    "body": "Text",
+    "phrase": "Phrase written in pencil",
+    "years": "Years",
+    "role": "Role",
+    "value": "Figure",
+    "label": "Label",
+    "output": "What comes out"
+  }
+}

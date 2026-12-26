@@ -1,0 +1,19 @@
+{
+  "title": "Me contacter · {{ name }}",
+  "kicker": "Votre projet",
+  "heading": "Décrivez votre besoin.",
+  "lede": "Quelques phrases suffisent\u00a0: ce que vous faites aujourd'hui, ce qui vous gêne, ce que vous voudriez pouvoir faire. Je réponds par e-mail.",
+  "first_name": "Prénom",
+  "last_name": "Nom",
+  "email": "Adresse e-mail",
+  "company": "Entreprise (facultatif)",
+  "need": "Votre besoin",
+  "need_hint": "Avec vos mots, sans vocabulaire technique. Entre 20 et 5 000 caractères.",
+  "send": "Envoyer",
+  "sending": "Envoi…",
+  "privacy": "Votre message sert seulement à vous répondre. Il est effacé au bout d'un an si nous ne travaillons pas ensemble.",
+  "sent_heading": "Votre message est bien arrivé.",
+  "sent_body": "Je le lis et je vous réponds par e-mail, à l'adresse que vous avez indiquée.",
+  "see_projects": "Voir mes projets en attendant",
+  "or_email": "Vous préférez écrire directement\u202f?"
+}

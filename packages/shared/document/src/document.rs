@@ -56,6 +56,38 @@ impl Inline {
     }
 }
 
+/// What a callout says to the reader.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Tone {
+    /// Something worth knowing, beside the text.
+    Note,
+    /// A mistake to avoid.
+    Warning,
+    /// Something to try.
+    Exercise,
+}
+
+impl Tone {
+    pub const ALL: [Self; 3] = [Self::Note, Self::Warning, Self::Exercise];
+
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::Note => "note",
+            Self::Warning => "warning",
+            Self::Exercise => "exercise",
+        }
+    }
+}
+
+/// A moment of a timeline.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Step {
+    /// The date or the period, as it reads: `2024`, `March 2025`.
+    pub when: String,
+    pub what: String,
+}
+
 /// A block of a document.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -98,6 +130,46 @@ pub enum Block {
     Quote {
         children: Vec<Inline>,
     },
+    /// Paragraphs set apart from the text.
+    Callout {
+        tone: Tone,
+        paragraphs: Vec<Vec<Inline>>,
+    },
+    /// A formula in LaTeX, drawn by the server as `MathML`.
+    Formula {
+        source: String,
+        caption: Option<String>,
+    },
+    /// A figure or a diagram in Typst, drawn by the server as SVG.
+    Drawing {
+        source: String,
+        alt: String,
+        caption: Option<String>,
+    },
+    /// A figure that sums a result up: `-40 %`, and what it measures.
+    KeyFigure {
+        value: String,
+        label: String,
+    },
+    /// A technical decision: what was chosen, why, and what was not.
+    Decision {
+        choice: String,
+        reason: String,
+        alternatives: Option<String>,
+    },
+    /// The same thing before the work, and after.
+    BeforeAfter {
+        before: String,
+        after: String,
+    },
+    Timeline {
+        steps: Vec<Step>,
+    },
+    /// A technology of the portfolio, by its slug, and what it did here.
+    Technology {
+        technology: String,
+        note: Option<String>,
+    },
 }
 
 impl Block {
@@ -114,7 +186,10 @@ impl Block {
             Self::Paragraph { children } | Self::Quote { children } => {
                 children.iter().try_for_each(Inline::check)
             }
-            Self::List { items, .. } => items.iter().flatten().try_for_each(Inline::check),
+            Self::List { items, .. }
+            | Self::Callout {
+                paragraphs: items, ..
+            } => items.iter().flatten().try_for_each(Inline::check),
             _ => Ok(()),
         }
     }
@@ -349,6 +424,25 @@ mod tests {
             }]);
             assert!(document.is_err(), "{href}");
         }
+    }
+
+    #[test]
+    fn a_callout_follows_safe_links_only() {
+        let callout = |href: &str| {
+            Document::new(vec![Block::Callout {
+                tone: Tone::Warning,
+                paragraphs: vec![
+                    vec![text("Mind this.")],
+                    vec![Inline::Link {
+                        href: href.to_owned(),
+                        children: vec![text("here")],
+                    }],
+                ],
+            }])
+        };
+
+        assert!(callout("/en/method").is_ok());
+        assert!(callout("javascript:alert(1)").is_err());
     }
 
     #[test]

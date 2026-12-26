@@ -265,6 +265,22 @@ pub struct SignInLinkMessage {
     pub valid_for_minutes: i64,
 }
 
+/// The email inviting someone into a client's space.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClientInvitationMessage {
+    pub to: String,
+    /// The first name of the person invited, to greet them.
+    pub name: String,
+    /// The full name of who invites: the owner, or a colleague.
+    pub inviter: String,
+    /// The owner's full name, who does the work.
+    pub owner: String,
+    pub organisation: String,
+    pub secret: String,
+    pub language: sk_kernel::Language,
+    pub link_valid_for_days: i64,
+}
+
 /// Sends invitations and sign-in links by email: an outside service behind
 /// a port. The adapter knows the site's address, and builds the link from
 /// the secret.
@@ -272,6 +288,11 @@ pub trait LinkSender: Send + Sync {
     fn send_invitation(
         &self,
         message: &InvitationMessage,
+    ) -> impl std::future::Future<Output = Result<(), DeliveryError>> + Send;
+
+    fn send_client_invitation(
+        &self,
+        message: &ClientInvitationMessage,
     ) -> impl std::future::Future<Output = Result<(), DeliveryError>> + Send;
 
     fn send_sign_in_link(

@@ -4,6 +4,10 @@
 # uses, as TrueType files embedded in the server. The latin-ext subsets get
 # their own family names, listed after the latin ones as fallbacks.
 #
+# `fonts/new-cm-math-regular.otf` (New Computer Modern Math, GUST Font License)
+# is not made here: it comes as is from the `typst-assets` crate, and sets the
+# formulas of the figures.
+#
 # Needs Python with fonttools and brotli:
 #   python3 -m venv /tmp/fontenv && /tmp/fontenv/bin/pip install fonttools brotli
 #   PYTHON=/tmp/fontenv/bin/python apps/web/pdf/fonts.sh

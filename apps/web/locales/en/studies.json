@@ -13,9 +13,6 @@
   "back": "Every case study",
   "languages": "Languages of the case study",
   "view": "View the page",
-  "save": "Save",
   "import_note": "Only the text changes here; figures, technologies and drawings come from the import. A new import replaces this text too.",
-  "unsaved": "Unsaved changes: they are lost if you switch language or leave the page.",
-  "saved": "Saved and live at {{ time }}",
   "saved_toast": "Case study saved."
 }

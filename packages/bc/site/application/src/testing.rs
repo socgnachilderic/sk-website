@@ -9,10 +9,12 @@ use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use site_domain::{
-    Book, BookText, JourneyStep, Network, NotablePost, NotablePostRepository, PostText, Quote,
-    QuoteRepository, QuoteSlug, QuoteTranslation, ReadingRepository,
+    Book, BookText, CopyLine, CopySpot, JourneyStep, Network, NotablePost, NotablePostRepository,
+    PageName, PageRepository, PostText, Quote, QuoteRepository, QuoteSlug, QuoteTranslation,
+    ReadingRepository, SitePage,
 };
-use sk_kernel::{Language, RepositoryError};
+use sk_document::{Block, Document, Inline};
+use sk_kernel::{Actor, Grant, Language, RepositoryError};
 
 /// Keeps quotes and the journey in memory; enough to exercise the use cases
 /// without a database.
@@ -48,6 +50,16 @@ impl QuoteRepository for InMemoryQuoteRepository {
 
     async fn find(&self, slug: &QuoteSlug) -> Result<Option<Quote>, RepositoryError> {
         Ok(lock(&self.quotes).get(slug).cloned())
+    }
+
+    async fn all(&self) -> Result<Vec<Quote>, RepositoryError> {
+        Ok(lock(&self.quotes).values().cloned().collect())
+    }
+
+    async fn delete(&self, slug: &QuoteSlug) -> Result<(), RepositoryError> {
+        lock(&self.quotes).remove(slug);
+        lock(&self.journey).retain(|_, carried| carried != slug);
+        Ok(())
     }
 
     async fn set_journey(&self, steps: &[(JourneyStep, QuoteSlug)]) -> Result<(), RepositoryError> {
@@ -166,4 +178,65 @@ pub(crate) fn post(slug: &str) -> NotablePost {
         in_every_language(&text),
     )
     .expect("a post")
+}
+
+/// Keeps the site's own pages in memory.
+#[derive(Debug, Default)]
+pub(crate) struct InMemoryPages {
+    copy: Mutex<BTreeMap<(CopySpot, Language), CopyLine>>,
+    pages: Mutex<BTreeMap<PageName, SitePage>>,
+}
+
+impl PageRepository for InMemoryPages {
+    async fn copy(&self) -> Result<Vec<CopyLine>, RepositoryError> {
+        Ok(lock(&self.copy).values().cloned().collect())
+    }
+
+    async fn save_copy(
+        &self,
+        lines: &[CopyLine],
+        reset: &[(CopySpot, Language)],
+    ) -> Result<(), RepositoryError> {
+        let mut copy = lock(&self.copy);
+
+        for line in lines {
+            copy.insert((line.spot().clone(), line.language()), line.clone());
+        }
+
+        for spot in reset {
+            copy.remove(spot);
+        }
+
+        Ok(())
+    }
+
+    async fn page(&self, name: PageName) -> Result<SitePage, RepositoryError> {
+        Ok(lock(&self.pages)
+            .get(&name)
+            .cloned()
+            .unwrap_or_else(|| SitePage::blank(name)))
+    }
+
+    async fn save_page(&self, page: &SitePage) -> Result<(), RepositoryError> {
+        lock(&self.pages).insert(page.name(), page.clone());
+        Ok(())
+    }
+}
+
+/// The owner of the site.
+pub(crate) fn owner() -> Actor {
+    Actor::Account {
+        id: uuid::Uuid::nil(),
+        grants: vec![Grant::Owner],
+    }
+}
+
+/// A document of one paragraph.
+pub(crate) fn paragraph(text: &str) -> Document {
+    Document::new(vec![Block::Paragraph {
+        children: vec![Inline::Text {
+            text: text.to_owned(),
+        }],
+    }])
+    .expect("a document")
 }

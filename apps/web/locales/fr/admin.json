@@ -7,7 +7,8 @@
     "portfolio": "Portfolio",
     "contents": "Contenus",
     "settings": "Réglages",
-    "hiring": "Recrutement"
+    "hiring": "Recrutement",
+    "clients": "Clients"
   },
   "sections": {
     "dashboard": "Tableau de bord",
@@ -24,7 +25,11 @@
     "availability": "Disponibilités",
     "security": "Compte et sécurité",
     "applications": "Candidatures",
-    "journal": "Journal"
+    "journal": "Journal",
+    "posts": "Publications",
+    "pages": "Pages",
+    "requests": "Demandes",
+    "clients": "Clients"
   },
   "soon": "bientôt",
   "fold": "Replier la barre latérale",

@@ -1,14 +1,16 @@
-use blog_domain::{ArticleRepository, Language, Slug, TopicRepository};
+use blog_domain::{ArticleRepository, Form, Language, Slug, TopicRepository};
 use sk_kernel::{Actor, QueryHandler};
 
 use super::{BlogQueryHandler, Shown, topics_of};
 use crate::{ArticleDto, ArticleLookup, BlogError};
 
-/// The article at `slug` for a reader of `language`.
+/// The writing of a `form` at `slug` for a reader of `language`: an article's
+/// address never leads to a workshop.
 #[derive(Debug, Clone)]
 pub struct GetArticle {
     pub actor: Actor,
     pub language: Language,
+    pub form: Form,
     pub slug: Slug,
 }
 
@@ -23,6 +25,7 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<GetArticle> for BlogQu
             .await?
             .filter(|article| {
                 article.is_on_site()
+                    && article.form() == query.form
                     && article
                         .version(query.language)
                         .is_some_and(|version| Shown::of(version, &query.actor).is_some())
@@ -47,6 +50,7 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<GetArticle> for BlogQu
                 .collect();
             return Ok(ArticleLookup::Found(Box::new(ArticleDto {
                 id: article.id(),
+                form: article.form(),
                 language: query.language,
                 slug: query.slug,
                 title: shown.text.title().to_owned(),
@@ -70,7 +74,7 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<GetArticle> for BlogQu
                 .blog
                 .find_by_slug(language, &query.slug)
                 .await?
-                .filter(blog_domain::Article::is_on_site)
+                .filter(|article| article.is_on_site() && article.form() == query.form)
             else {
                 continue;
             };
@@ -115,6 +119,7 @@ mod tests {
         GetArticle {
             actor,
             language,
+            form: Form::Article,
             slug: slug(at),
         }
     }

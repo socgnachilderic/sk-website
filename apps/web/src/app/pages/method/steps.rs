@@ -1,102 +1,66 @@
 use leptos::prelude::*;
 
-use crate::i18n::{Locale, scope_locale, td_string, use_i18n};
+use crate::features::site_pages::{SiteCopy, Spot};
+use crate::i18n::{td_string, use_i18n};
 
-/// The steps of the method, in order; each names its strings in
-/// `method.steps`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Step {
-    Vision,
-    ImpactMapping,
-    Personas,
-    EventStorming,
-    StoryMapping,
-    ExampleMapping,
-    Delivery,
-    Monitoring,
-}
-
-impl Step {
-    const ALL: [Self; 8] = [
-        Self::Vision,
-        Self::ImpactMapping,
-        Self::Personas,
-        Self::EventStorming,
-        Self::StoryMapping,
-        Self::ExampleMapping,
-        Self::Delivery,
-        Self::Monitoring,
-    ];
-
-    /// `(title, what happens, what comes out)` in `locale`.
-    fn text(self, locale: Locale) -> [&'static str; 3] {
-        let locale = scope_locale!(locale, method.steps);
-
-        match self {
-            Self::Vision => [
-                td_string!(locale, vision.title),
-                td_string!(locale, vision.body),
-                td_string!(locale, vision.output),
-            ],
-            Self::ImpactMapping => [
-                td_string!(locale, impact_mapping.title),
-                td_string!(locale, impact_mapping.body),
-                td_string!(locale, impact_mapping.output),
-            ],
-            Self::Personas => [
-                td_string!(locale, personas.title),
-                td_string!(locale, personas.body),
-                td_string!(locale, personas.output),
-            ],
-            Self::EventStorming => [
-                td_string!(locale, event_storming.title),
-                td_string!(locale, event_storming.body),
-                td_string!(locale, event_storming.output),
-            ],
-            Self::StoryMapping => [
-                td_string!(locale, story_mapping.title),
-                td_string!(locale, story_mapping.body),
-                td_string!(locale, story_mapping.output),
-            ],
-            Self::ExampleMapping => [
-                td_string!(locale, example_mapping.title),
-                td_string!(locale, example_mapping.body),
-                td_string!(locale, example_mapping.output),
-            ],
-            Self::Delivery => [
-                td_string!(locale, delivery.title),
-                td_string!(locale, delivery.body),
-                td_string!(locale, delivery.output),
-            ],
-            Self::Monitoring => [
-                td_string!(locale, monitoring.title),
-                td_string!(locale, monitoring.body),
-                td_string!(locale, monitoring.output),
-            ],
-        }
-    }
-}
+/// The steps of the method, in order: the title, what happens, what comes
+/// out. The owner may rewrite each line, not add a step.
+const STEPS: [[Spot; 3]; 8] = [
+    [Spot::VisionTitle, Spot::VisionBody, Spot::VisionOutput],
+    [Spot::ImpactTitle, Spot::ImpactBody, Spot::ImpactOutput],
+    [
+        Spot::PersonasTitle,
+        Spot::PersonasBody,
+        Spot::PersonasOutput,
+    ],
+    [
+        Spot::EventStormingTitle,
+        Spot::EventStormingBody,
+        Spot::EventStormingOutput,
+    ],
+    [
+        Spot::StoryMappingTitle,
+        Spot::StoryMappingBody,
+        Spot::StoryMappingOutput,
+    ],
+    [
+        Spot::ExampleMappingTitle,
+        Spot::ExampleMappingBody,
+        Spot::ExampleMappingOutput,
+    ],
+    [
+        Spot::DeliveryTitle,
+        Spot::DeliveryBody,
+        Spot::DeliveryOutput,
+    ],
+    [
+        Spot::MonitoringTitle,
+        Spot::MonitoringBody,
+        Spot::MonitoringOutput,
+    ],
+];
 
 /// The steps as a numbered list, each with what it yields.
 #[component]
 pub(super) fn Steps() -> impl IntoView {
     let i18n = use_i18n();
+    let copy = SiteCopy::use_copy();
+    let said = move |spot: Spot| move || copy.text(spot, i18n.get_locale());
     view! {
         <ol class="method-steps">
-            {Step::ALL
+            {STEPS
                 .into_iter()
                 .enumerate()
-                .map(|(index, step)| {
-                    let text = move |part: usize| step.text(i18n.get_locale())[part];
+                .map(|(index, [title, body, output])| {
                     view! {
                         <li class="method-step">
                             <span class="method-number" aria-hidden="true">{format!("{:02}", index + 1)}</span>
                             <div>
-                                <h2>{move || text(0)}</h2>
-                                <p>{move || text(1)}</p>
+                                <h2>{said(title)}</h2>
+                                <p>{said(body)}</p>
                                 <p class="method-output">
                                     <span>{move || td_string!(i18n.get_locale(), method.output)}</span>
-                                    {move || text(2)}
+                                    {said(output)}
                                 </p>
                             </div>
                         </li>

@@ -163,3 +163,59 @@ async fn a_skill_of_an_unknown_group_is_refused(pool: PgPool) {
     assert_eq!(repository.items().await.expect("read"), []);
     assert_eq!(repository.profile().await.expect("read"), None);
 }
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn items_and_groups_are_ordered_and_deleted(pool: PgPool) {
+    let repository = PgCatalogueRepository::new(pool);
+    let skill = skill();
+    let experience = experience("First");
+    let group = skill.facts().group.clone().expect("a group");
+    let named = |slug: &Slug| {
+        SkillGroup::new(
+            slug.clone(),
+            &Language::ALL
+                .map(|language| (language, "Named".to_owned()))
+                .into(),
+        )
+        .expect("a group")
+    };
+    let other: Slug = "other".parse().expect("a slug");
+    repository
+        .save_skill_group(&named(&group), 0)
+        .await
+        .expect("saved");
+    repository
+        .save_skill_group(&named(&other), 1)
+        .await
+        .expect("saved");
+    repository.save_item(&experience, 0).await.expect("saved");
+    repository.save_item(&skill, 1).await.expect("saved");
+
+    repository
+        .order_items(&[skill.slug().clone(), experience.slug().clone()])
+        .await
+        .expect("ordered");
+    repository
+        .order_skill_groups(&[other.clone(), group.clone()])
+        .await
+        .expect("ordered");
+
+    assert_eq!(
+        repository.items().await.expect("read"),
+        [skill, experience.clone()]
+    );
+    let groups = repository.skill_groups().await.expect("read");
+    assert_eq!(groups[0].slug(), &other);
+
+    repository
+        .delete_item(experience.slug())
+        .await
+        .expect("deleted");
+    repository
+        .delete_skill_group(&other)
+        .await
+        .expect("deleted");
+    assert_eq!(repository.items().await.expect("read").len(), 1);
+    assert_eq!(repository.skill_groups().await.expect("read").len(), 1);
+}

@@ -14,16 +14,28 @@ pub enum LinkPurpose {
     SignIn,
     /// Open what the owner invited a recruiter to read, signing them in.
     Invitation,
+    /// Come back to the client space, signing in.
+    ClientSignIn,
+    /// Enter the client space for the first time, signing in.
+    ClientInvitation,
 }
 
 impl LinkPurpose {
-    pub const ALL: [Self; 3] = [Self::EnrolPasskey, Self::SignIn, Self::Invitation];
+    pub const ALL: [Self; 5] = [
+        Self::EnrolPasskey,
+        Self::SignIn,
+        Self::Invitation,
+        Self::ClientSignIn,
+        Self::ClientInvitation,
+    ];
 
     pub fn code(self) -> &'static str {
         match self {
             Self::EnrolPasskey => "enrol-passkey",
             Self::SignIn => "sign-in",
             Self::Invitation => "invitation",
+            Self::ClientSignIn => "client-sign-in",
+            Self::ClientInvitation => "client-invitation",
         }
     }
 
@@ -31,12 +43,17 @@ impl LinkPurpose {
         Self::ALL.into_iter().find(|purpose| purpose.code() == code)
     }
 
+    /// Whether the link opens the client space.
+    pub fn enters_client_space(self) -> bool {
+        matches!(self, Self::ClientSignIn | Self::ClientInvitation)
+    }
+
     /// How long a link works: a quarter of an hour, but a fortnight for an
     /// invitation, which waits in a mailbox.
     pub fn lifetime(self) -> TimeDelta {
         match self {
-            Self::EnrolPasskey | Self::SignIn => LoginLink::LIFETIME,
-            Self::Invitation => TimeDelta::days(14),
+            Self::EnrolPasskey | Self::SignIn | Self::ClientSignIn => LoginLink::LIFETIME,
+            Self::Invitation | Self::ClientInvitation => TimeDelta::days(14),
         }
     }
 }

@@ -194,6 +194,8 @@ pub(crate) enum AccountView {
     Enrolling,
     SignedIn {
         is_owner: bool,
+        /// Whether a client space is theirs to enter.
+        is_client: bool,
         has_password: bool,
         passkeys: Vec<PasskeyView>,
         unused_codes: usize,

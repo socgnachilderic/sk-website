@@ -1,64 +1,15 @@
 use leptos::prelude::*;
-use sk_document::ContentKind;
 
 use super::autosave::{Version, autosave};
 use super::filing::Filing;
 use super::publish_bar::PublishBar;
-use crate::app::routes::{Detail, Page};
+use crate::app::routes::Detail;
 use crate::features::blog::{ArticleEditorView, OwnerTopicView, Standing, VersionView};
-use crate::features::document::editor::{BlockEditor, Editing};
+use crate::features::document::editor::{BlockEditor, Editing, PlainField};
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::components::{Tab, Tabs};
 use crate::shared::error::AppError;
 use crate::shared::saving::Saving;
-
-/// A field of plain text written in place: the title or the summary.
-#[component]
-fn PlainField(
-    value: RwSignal<String>,
-    /// The element's class, as the published page draws it.
-    class: &'static str,
-    placeholder: Signal<&'static str>,
-    /// The heading level, for the title; a paragraph otherwise.
-    #[prop(optional)]
-    heading: bool,
-    /// What Enter does instead of a new line.
-    enter: Callback<()>,
-) -> impl IntoView {
-    let initial = value.get_untracked();
-    let input = move |event: leptos::ev::Event| {
-        use leptos::wasm_bindgen::JsCast;
-
-        if let Some(element) = event
-            .current_target()
-            .and_then(|target| target.dyn_into::<leptos::web_sys::Element>().ok())
-        {
-            value.set(element.text_content().unwrap_or_default());
-        }
-    };
-    let keydown = move |event: leptos::ev::KeyboardEvent| {
-        if event.key() == "Enter" {
-            event.prevent_default();
-            enter.run(());
-        }
-    };
-
-    if heading {
-        view! {
-            <h1 class=class contenteditable="plaintext-only" data-placeholder=placeholder on:input=input on:keydown=keydown>
-                {initial}
-            </h1>
-        }
-        .into_any()
-    } else {
-        view! {
-            <p class=class contenteditable="plaintext-only" data-placeholder=placeholder on:input=input on:keydown=keydown>
-                {initial}
-            </p>
-        }
-        .into_any()
-    }
-}
 
 /// One language of the article, as written, or as a new translation from
 /// the other one.
@@ -139,9 +90,10 @@ pub(super) fn ArticleDesk(
     leaf: RwSignal<String>,
 ) -> impl IntoView {
     let i18n = use_i18n();
+    let form = article.form;
     let language = language.unwrap_or(article.versions[0].language);
     let (opened, saved) = version_of(&article, language);
-    let editing = Editing::new(ContentKind::Articles, &opened.body, Vec::new());
+    let editing = Editing::new(form.content(), &opened.body, Vec::new());
     let version = Version::new(
         article.id.clone(),
         language,
@@ -155,7 +107,7 @@ pub(super) fn ArticleDesk(
     let tabs = language_tabs(i18n, &article, language, version.saved);
     let address = move || {
         let slug = version.slug.get();
-        (!slug.is_empty()).then(|| Detail::Article.path(language, &slug))
+        (!slug.is_empty()).then(|| form.detail().path(language, &slug))
     };
     let to_text = Callback::new(move |()| {
         if let Some(first) = editing
@@ -209,8 +161,8 @@ pub(super) fn ArticleDesk(
             <BlockEditor editing />
         </article>
         <SaveStatus version />
-        <a class="more-link" href=move || Page::AdminArticles.path(i18n.get_locale())>
-            {move || t_string!(i18n, writing.back)}
+        <a class="more-link" href=move || form.desk().path(i18n.get_locale())>
+            {move || form.all(i18n.get_locale())}
         </a>
     }
 }

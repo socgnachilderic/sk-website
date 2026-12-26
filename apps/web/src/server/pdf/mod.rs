@@ -16,7 +16,8 @@ use sheet::Sheet;
 
 const TEMPLATE: &str = include_str!("../../../pdf/presentation.typ");
 
-const FONTS: &[&[u8]] = &[
+/// The site's own type, as fonts Typst reads.
+pub(super) const FONTS: &[&[u8]] = &[
     include_bytes!("../../../pdf/fonts/albert-sans-latin-400.ttf"),
     include_bytes!("../../../pdf/fonts/albert-sans-latin-600.ttf"),
     include_bytes!("../../../pdf/fonts/albert-sans-latin-700.ttf"),

@@ -1,0 +1,98 @@
+/* Requests and clients in the workshop, and the client's own space: cards
+   one under the other, people as a ruled list. */
+
+@layer components {
+  /* The section's card gives way to a card per request or client. */
+  :where(.desk) .table-card:has(> .request-list) {
+    background: none;
+    outline: 0;
+  }
+  .request-list {
+    display: grid;
+    gap: 20px;
+  }
+  :where(.desk) .request .card-head h2 small {
+    margin-left: 10px;
+    font: 500 14px/1.3 var(--font-sans);
+    color: var(--ink-2);
+  }
+  .request.answered .request-need {
+    color: var(--ink-2);
+  }
+  .request-need {
+    max-width: 72ch;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .request-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 22px;
+    border-top: 1px solid var(--line);
+  }
+
+  .people li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 14px 22px;
+  }
+  .people li + li {
+    border-top: 1px solid var(--line);
+  }
+  .people li > div {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+  .people .t-sub {
+    overflow-wrap: anywhere;
+  }
+
+  /* The forms of a dialog on the client's side, and the way in. */
+  :where(.desk) .modal-form .two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 16px;
+  }
+  :where(.desk) .modal-form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    font: 500 15px/1.5 var(--font-sans);
+    box-shadow: inset 0 0 0 1px var(--line);
+    resize: vertical;
+  }
+  :where(.desk) .modal-form textarea:focus {
+    outline: 0;
+    box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 4px var(--tint);
+  }
+  :where(.desk) .modal-form .choice-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 500 15px/1.4 var(--font-sans);
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--ink);
+  }
+  .client-door .modal-form {
+    display: grid;
+    gap: 16px;
+    width: 100%;
+  }
+  .client-door .hint a {
+    display: inline;
+  }
+  .client-door .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}

@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use sk_document::Inline;
+use sk_document::{Block, Inline};
 
 /// A block of a document, ready to show: what the browser cannot work out by
 /// itself (the colours of code, the drawings) comes done from the server.
@@ -38,6 +38,30 @@ pub(crate) enum BlockView {
         height: u32,
     },
     Quote(Vec<Inline>),
+    /// A formula, as `MathML`.
+    Formula {
+        mathml: String,
+        caption: Option<String>,
+    },
+    /// A figure drawn from its source: as large as its content.
+    Drawing {
+        svg: String,
+        alt: String,
+        caption: Option<String>,
+    },
+    /// A callout or a block of a case study: shown as it is written.
+    Plain(Block),
+    Technology(TechnologyCard),
+}
+
+/// A technology of the portfolio, and what it did here.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct TechnologyCard {
+    pub(crate) slug: String,
+    pub(crate) name: String,
+    pub(crate) note: Option<String>,
+    /// How many projects of its page the reader may see: none, no link.
+    pub(crate) projects: usize,
 }
 
 /// An anchor for a heading: its words, lowercase, joined by hyphens.

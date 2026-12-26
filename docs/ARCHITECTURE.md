@@ -45,8 +45,8 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 | `geography` | en place | Pays (keshvar : noms en français et en anglais, drapeaux, indicatifs) et villes de GeoNames, cherchés par le début de leur nom. |
 | `portfolio` | en place | Études de cas des projets (faits, chiffres, récit structuré, schémas SVG) et technologies qui les relient. |
 | `audience` | en place | Fréquentation du site public comptée sans suivre personne : un total par jour, heure (UTC), page sans sa langue et famille de provenance ; ni cookie, ni adresse IP, ni ligne par visiteur. Le navigateur range ces heures dans son propre fuseau. |
-| `blog` | en place | Articles racontés dans chaque langue : un brouillon et le texte publié par langue, une adresse traduite, des thèmes gérés, une mise à la une sur l'accueil ; à venir : commentaires. |
-| `workshop` | prévu | Concepts, diagrammes, extraits de code, ateliers. |
+| `blog` | en place | Ateliers de programmation compris. Articles racontés dans chaque langue : un brouillon et le texte publié par langue, une adresse traduite, des thèmes gérés, une mise à la une sur l'accueil ; à venir : commentaires. |
+| `client` | en place | Demandes des prospects (page de contact), organisations clientes et leurs interlocuteurs ; à venir : projets, phases, échanges et factures. |
 
 ## Arborescence
 
@@ -241,6 +241,20 @@ docs/
   s'enregistre à la demande (bouton ou Ctrl/⌘ S), jamais tout seul, à
   l'inverse d'un brouillon d'article. Un nouvel import le remplace : les
   fichiers restent la source tant que l'atelier ne gère pas le reste.
+- **Une formule ou une figure garde sa source.** L'éditeur écrit une formule en
+  LaTeX et une figure en Typst ; le serveur en tire du MathML et un SVG dont le
+  noir suit la couleur du texte, montrés pendant l'édition tels que les lecteurs
+  les recevront. Rien n'est exécuté dans le navigateur, et le document ne garde
+  que la source. Une source qui ne se dessine pas, ou une figure de plus de
+  200 Ko, est signalée sous le bloc, et la publication est refusée par le cas
+  d'usage lui-même (port `FigureCheck`) ; une étude de cas ou une page en ligne
+  refuse de même l'enregistrement. Encadrés, chiffre clé, décision, avant/après,
+  chronologie et carte de technologie s'écrivent à leur place, dans le dessin
+  de la page publiée.
+- **Un atelier est une forme d'article.** Il partage avec lui l'éditeur, les
+  thèmes, les traductions, la publication et la corbeille ; seules changent sa
+  liste (`/fr/workshops`) et ses adresses. Un contexte à part aurait recopié tout
+  `blog` : la forme (`blog_domain::Form`), choisie à la création, suffit.
 - **Thèmes gérés, adresses stables.** Les thèmes des articles se nomment dans
   chaque langue depuis l'atelier ; leur adresse vient du nom anglais et ne
   change plus, pour que les liens filtrés déjà partagés tiennent. Supprimer un
@@ -266,9 +280,32 @@ docs/
   simples liens sortants en https avec un court texte par langue : jamais de
   widget ni de script d'un réseau, donc aucun pistage ; la section disparaît
   tant qu'il n'y en a pas. La page Méthode (`/fr/method`) suit la démarche du
-  propriétaire, de la vision à la supervision ; son texte vit dans les
-  traductions, comme celui de l'accueil, jusqu'au CMS. Ces contenus
-  deviendront éditables dans l'administration.
+  propriétaire, de la vision à la supervision.
+- **Les pages du site s'éditent sans perdre leur structure.** Le texte de
+  l'accueil et de la Méthode a une version d'origine dans les traductions ;
+  l'atelier (`/admin/pages`) en réécrit les lignes, langue par langue, et une
+  ligne vidée reprend l'original. Les étapes, leur ordre et le circuit restent
+  dans le code. À propos et Services sont des documents écrits dans l'éditeur
+  par blocs : absents du site (404, ni pied de page ni plan du site) tant
+  qu'ils ne sont pas publiés dans les deux langues. Citations, carnet de
+  lecture, publications et CV se gèrent aussi dans l'atelier ; une fiche exige
+  ses deux langues, sa suppression est définitive et se confirme en tapant son
+  nom, et elle est refusée tant qu'autre chose l'utilise. Un import ne
+  remplace pas ce qui a été modifié dans l'atelier, sauf avec
+  `--replace-edited`.
+- **Un client n'est vu que de son organisation.** Un prospect écrit sur
+  `/fr/contact` ; le propriétaire en est prévenu par e-mail et répond dans
+  l'atelier (`/admin/requests`). Accepter ouvre une organisation et invite ses
+  interlocuteurs, chacun avec son compte et le droit `Client` ; décliner
+  prévient le prospect, sauf message indésirable. Les membres sont égaux : tous
+  voient l'espace (`/fr/client-space`) et peuvent y inviter un collègue. Une
+  seule règle décide de l'accès, dans le contexte `client`, et l'organisation
+  d'un autre répond comme si elle n'existait pas. Un client n'a jamais de mot
+  de passe : lien reçu par e-mail ou passkey. Son droit n'ouvre ni les contenus
+  restreints, réservés aux recruteurs, ni l'atelier. Le formulaire est protégé
+  par un champ piège, trois demandes par jour et par adresse e-mail et cinq
+  messages par heure et par adresse IP (comptés en mémoire). Une demande non
+  acceptée est effacée au bout d'un an.
 - **Un catalogue, plusieurs angles.** Chaque expérience, formation, compétence
   ou certification est saisie une fois, dans chaque langue du site, et peut se
   raconter sous plusieurs angles (`leadership`, `management`…) : un angle

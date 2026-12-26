@@ -1,5 +1,5 @@
-use site_domain::{JourneyStep, QuoteSlug};
-use sk_kernel::RepositoryError;
+use site_domain::{JourneyStep, QuoteSlug, ValidationError};
+use sk_kernel::{AccessDenied, RepositoryError};
 
 /// Why a site use case could not complete.
 #[derive(Debug, thiserror::Error)]
@@ -21,6 +21,24 @@ pub enum SiteError {
 
     #[error("the post `{0}` is listed twice")]
     DuplicatePost(String),
+
+    #[error("nothing has the name `{0}`")]
+    Unknown(String),
+
+    #[error("the quote is kept from the book `{book}`: change the book first")]
+    QuoteInUse { book: String },
+
+    #[error("a name needs a letter or a digit")]
+    Nameless,
+
+    #[error(transparent)]
+    Denied(#[from] AccessDenied),
+
+    #[error(transparent)]
+    Invalid(#[from] ValidationError),
+
+    #[error(transparent)]
+    Figure(#[from] sk_document::FigureProblem),
 
     #[error(transparent)]
     Repository(#[from] RepositoryError),

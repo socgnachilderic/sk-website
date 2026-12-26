@@ -4,18 +4,22 @@
 use std::sync::Arc;
 
 use blog_domain::{
-    Article, ArticleRepository, Block, Document, Draft, Language, Slug, TopicRepository, Version,
+    Article, ArticleRepository, Block, Document, Draft, Form, Language, Slug, TopicRepository,
+    Version,
 };
 use chrono::{DateTime, Utc};
+use sk_document::FigureCheck;
 use sk_kernel::{Actor, CommandHandler, Grant};
 use uuid::Uuid;
 
 use crate::BlogError;
 
-/// Starts an article in `language`, as a draft with a title only.
+/// Starts an article, or a workshop, in `language`, as a draft with a title
+/// only.
 #[derive(Debug, Clone)]
 pub struct CreateArticle {
     pub actor: Actor,
+    pub form: Form,
     pub language: Language,
     pub title: String,
 }
@@ -62,11 +66,13 @@ pub struct Written {
 #[derive(Debug)]
 pub struct BlogCommandHandler<R> {
     pub(super) blog: Arc<R>,
+    /// Whether readers can be given a text's formulas and figures.
+    figures: Arc<dyn FigureCheck>,
 }
 
 impl<R> BlogCommandHandler<R> {
-    pub fn new(blog: Arc<R>) -> Self {
-        Self { blog }
+    pub fn new(blog: Arc<R>, figures: Arc<dyn FigureCheck>) -> Self {
+        Self { blog, figures }
     }
 }
 
@@ -137,7 +143,8 @@ impl<R: ArticleRepository + TopicRepository> CommandHandler<CreateArticle>
         let draft = Draft::new(&command.title, "", blank())?;
         let id = Uuid::new_v4();
         let slug = self.slug_for(command.language, draft.title(), id).await?;
-        let article = Article::new(id, Version::new(command.language, slug, draft, Utc::now()));
+        let article = Article::new(id, Version::new(command.language, slug, draft, Utc::now()))
+            .told_as(command.form);
         self.blog.save(&article).await?;
         Ok(id)
     }
@@ -192,6 +199,11 @@ impl<R: ArticleRepository + TopicRepository> CommandHandler<PublishVersion>
     async fn handle(&self, command: PublishVersion) -> Result<String, BlogError> {
         command.actor.require(Grant::Owner)?;
         let mut article = self.editable(command.id).await?;
+
+        if let Some(version) = article.version(command.language) {
+            self.figures.check(version.draft().body())?;
+        }
+
         article.publish(command.language, Utc::now())?;
         self.blog.save(&article).await?;
         Ok(title_in(&article, command.language))
@@ -217,6 +229,8 @@ impl<R: ArticleRepository + TopicRepository> CommandHandler<UnpublishVersion>
 #[cfg(test)]
 mod tests {
     use blog_domain::Inline;
+
+    use sk_document::FigureProblem;
 
     use super::*;
     use crate::testing::{InMemoryBlog, blog, owner, slug};
@@ -244,11 +258,15 @@ mod tests {
 
     #[tokio::test]
     async fn only_the_owner_writes() {
-        let handler = BlogCommandHandler::new(Arc::new(InMemoryBlog::default()));
+        let handler = BlogCommandHandler::new(
+            Arc::new(InMemoryBlog::default()),
+            Arc::new(sk_document::Unchecked),
+        );
 
         let refused = handler
             .handle(CreateArticle {
                 actor: Actor::Visitor,
+                form: Form::Article,
                 language: Language::French,
                 title: "Titre".to_owned(),
             })
@@ -260,11 +278,12 @@ mod tests {
     #[tokio::test]
     async fn a_new_article_gets_a_free_address_from_its_title() {
         let blog = blog().await;
-        let handler = BlogCommandHandler::new(Arc::clone(&blog));
+        let handler = BlogCommandHandler::new(Arc::clone(&blog), Arc::new(sk_document::Unchecked));
 
         let id = handler
             .handle(CreateArticle {
                 actor: owner(),
+                form: Form::Article,
                 language: Language::French,
                 title: "Le cache".to_owned(),
             })
@@ -280,10 +299,11 @@ mod tests {
     #[tokio::test]
     async fn a_draft_and_its_translation_stay_private_until_published() {
         let blog = Arc::new(InMemoryBlog::default());
-        let handler = BlogCommandHandler::new(Arc::clone(&blog));
+        let handler = BlogCommandHandler::new(Arc::clone(&blog), Arc::new(sk_document::Unchecked));
         let id = handler
             .handle(CreateArticle {
                 actor: owner(),
+                form: Form::Article,
                 language: Language::French,
                 title: "Premier".to_owned(),
             })
@@ -334,10 +354,11 @@ mod tests {
     #[tokio::test]
     async fn an_address_another_article_holds_is_refused() {
         let blog = blog().await;
-        let handler = BlogCommandHandler::new(Arc::clone(&blog));
+        let handler = BlogCommandHandler::new(Arc::clone(&blog), Arc::new(sk_document::Unchecked));
         let id = handler
             .handle(CreateArticle {
                 actor: owner(),
+                form: Form::Article,
                 language: Language::French,
                 title: "Autre".to_owned(),
             })
@@ -349,5 +370,48 @@ mod tests {
             .await;
 
         assert!(matches!(taken, Err(BlogError::SlugTaken { .. })));
+    }
+
+    /// Finds every document too heavy for readers.
+    #[derive(Debug)]
+    struct Heavy;
+
+    impl FigureCheck for Heavy {
+        fn check(&self, _document: &Document) -> Result<(), FigureProblem> {
+            Err(FigureProblem::TooHeavy { weight: 300_000 })
+        }
+    }
+
+    #[tokio::test]
+    async fn a_figure_too_heavy_keeps_the_article_a_draft() {
+        let blog = Arc::new(InMemoryBlog::default());
+        let handler = BlogCommandHandler::new(Arc::clone(&blog), Arc::new(Heavy));
+        let id = handler
+            .handle(CreateArticle {
+                actor: owner(),
+                form: Form::Article,
+                language: Language::French,
+                title: "Un schéma".to_owned(),
+            })
+            .await
+            .expect("created");
+
+        let refused = handler
+            .handle(PublishVersion {
+                actor: owner(),
+                id,
+                language: Language::French,
+            })
+            .await;
+
+        assert!(matches!(refused, Err(BlogError::Figure(_))));
+        let article = blog.find(id).await.expect("read").expect("found");
+        assert!(
+            article
+                .version(Language::French)
+                .expect("told")
+                .publication()
+                .is_none()
+        );
     }
 }

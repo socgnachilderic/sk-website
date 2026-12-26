@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use resume_domain::{CatalogueItem, CatalogueRepository, OwnerProfile, SkillGroup};
-use sk_kernel::RepositoryError;
+use sk_kernel::{RepositoryError, Slug};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -59,6 +59,10 @@ impl PgCatalogueRepository {
 
 fn position(value: usize) -> i16 {
     i16::try_from(value).unwrap_or(i16::MAX)
+}
+
+fn names(slugs: &[Slug]) -> Vec<&str> {
+    slugs.iter().map(Slug::as_str).collect()
 }
 
 impl CatalogueRepository for PgCatalogueRepository {
@@ -272,5 +276,47 @@ impl CatalogueRepository for PgCatalogueRepository {
         }
 
         transaction.commit().await.map_err(RepositoryError::storage)
+    }
+
+    async fn delete_item(&self, slug: &Slug) -> Result<(), RepositoryError> {
+        sqlx::query("DELETE FROM catalogue_items WHERE slug = $1")
+            .bind(slug.as_str())
+            .execute(&self.pool)
+            .await
+            .map_err(RepositoryError::storage)?;
+        Ok(())
+    }
+
+    async fn delete_skill_group(&self, slug: &Slug) -> Result<(), RepositoryError> {
+        sqlx::query("DELETE FROM skill_groups WHERE slug = $1")
+            .bind(slug.as_str())
+            .execute(&self.pool)
+            .await
+            .map_err(RepositoryError::storage)?;
+        Ok(())
+    }
+
+    async fn order_items(&self, slugs: &[Slug]) -> Result<(), RepositoryError> {
+        sqlx::query(
+            "UPDATE catalogue_items i SET position = o.place - 1 \
+             FROM unnest($1::text[]) WITH ORDINALITY AS o (slug, place) WHERE i.slug = o.slug",
+        )
+        .bind(names(slugs))
+        .execute(&self.pool)
+        .await
+        .map_err(RepositoryError::storage)?;
+        Ok(())
+    }
+
+    async fn order_skill_groups(&self, slugs: &[Slug]) -> Result<(), RepositoryError> {
+        sqlx::query(
+            "UPDATE skill_groups g SET position = o.place - 1 \
+             FROM unnest($1::text[]) WITH ORDINALITY AS o (slug, place) WHERE g.slug = o.slug",
+        )
+        .bind(names(slugs))
+        .execute(&self.pool)
+        .await
+        .map_err(RepositoryError::storage)?;
+        Ok(())
     }
 }

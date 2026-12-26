@@ -5,14 +5,18 @@ use leptos_router::{Lazy, SsrMode, path};
 
 use super::layout::LanguageShell;
 use super::lazy_pages::{
-    AccountRoute, AdminArticlesRoute, AdminCaseStudiesRoute, AdminJournalRoute, AdminTopicsRoute,
+    AboutRoute, AccountRoute, AdminArticlesRoute, AdminCaseStudiesRoute, AdminCatalogueRoute,
+    AdminClientsRoute, AdminJournalRoute, AdminPagesRoute, AdminPostsRoute, AdminProfileRoute,
+    AdminQuotesRoute, AdminReadingRoute, AdminRequestsRoute, AdminTopicsRoute, AdminWorkshopsRoute,
     ArticleEditorRoute, ArticleRoute, ArticlesRoute, AvailabilityRoute, CaseStudyEditorRoute,
-    DashboardRoute, InvitationsRoute, LegalRoute, MethodRoute, PresentationEditorRoute,
-    PresentationRoute, PresentationsRoute, PrivacyRoute, ReadingRoute, SetUpRoute, SignInRoute,
-    TechnologyRoute,
+    ClientSpaceRoute, ContactRoute, DashboardRoute, InvitationsRoute, LegalRoute, MethodRoute,
+    PageEditorRoute, PresentationEditorRoute, PresentationRoute, PresentationsRoute, PrivacyRoute,
+    ReadingRoute, ServicesRoute, SetUpRoute, SignInRoute, TechnologyRoute, WorkshopRoute,
+    WorkshopsRoute,
 };
 use super::pages::{CaseStudyPage, HomePage, NotFoundPage, ProjectsPage, ResumePage};
 use crate::features::profile::provide_owner;
+use crate::features::site_pages::SiteCopy;
 use crate::i18n::{I18nContextProvider, Locale};
 
 /// Runs before the first paint:
@@ -67,6 +71,7 @@ pub fn shell(options: LeptosOptions) -> impl IntoView {
 pub fn App() -> impl IntoView {
     provide_meta_context();
     provide_owner();
+    SiteCopy::provide();
 
     // Pages wait for their data before they show: meanwhile, a line says so.
     let (loading, set_loading) = signal(false);
@@ -84,13 +89,19 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("projects") view=ProjectsPage ssr=SsrMode::Async />
                     <Route path=path!("resume") view=ResumePage ssr=SsrMode::Async />
                     <Route path=path!("articles") view={Lazy::<ArticlesRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("workshops") view={Lazy::<WorkshopsRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("method") view={Lazy::<MethodRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("reading") view={Lazy::<ReadingRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("about") view={Lazy::<AboutRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("services") view={Lazy::<ServicesRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("contact") view={Lazy::<ContactRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("client-space") view={Lazy::<ClientSpaceRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("legal") view={Lazy::<LegalRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("privacy") view={Lazy::<PrivacyRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("projects/:slug") view=CaseStudyPage ssr=SsrMode::Async />
                     <Route path=path!("technologies/:slug") view={Lazy::<TechnologyRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("articles/:slug") view={Lazy::<ArticleRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("workshops/:slug") view={Lazy::<WorkshopRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("presentation/:slug") view={Lazy::<PresentationRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin") view={Lazy::<DashboardRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/auth/sign-in") view={Lazy::<SignInRoute>::new()} ssr=SsrMode::Async />
@@ -98,10 +109,20 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("admin/account") view={Lazy::<AccountRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/availability") view={Lazy::<AvailabilityRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/articles") view={Lazy::<AdminArticlesRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("admin/workshops") view={Lazy::<AdminWorkshopsRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/articles/:slug") view={Lazy::<ArticleEditorRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/topics") view={Lazy::<AdminTopicsRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/case-studies") view={Lazy::<AdminCaseStudiesRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/case-studies/:slug") view={Lazy::<CaseStudyEditorRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("admin/catalogue") view={Lazy::<AdminCatalogueRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("admin/profile") view={Lazy::<AdminProfileRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("admin/quotes") view={Lazy::<AdminQuotesRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("admin/reading") view={Lazy::<AdminReadingRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("admin/posts") view={Lazy::<AdminPostsRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("admin/pages") view={Lazy::<AdminPagesRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("admin/pages/:slug") view={Lazy::<PageEditorRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("admin/requests") view={Lazy::<AdminRequestsRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("admin/clients") view={Lazy::<AdminClientsRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/journal") view={Lazy::<AdminJournalRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/presentations") view={Lazy::<PresentationsRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/presentations/:slug") view={Lazy::<PresentationEditorRoute>::new()} ssr=SsrMode::Async />

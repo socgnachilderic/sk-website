@@ -61,6 +61,10 @@
     overflow: auto;
     padding: 0 22px 22px;
   }
+  /* The actions stay in sight, however long the form. */
+  :where(.workshop) .side-panel-body:has(.side-panel-foot) {
+    padding-bottom: 0;
+  }
   :where(.workshop) .side-panel form {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -70,7 +74,7 @@
     display: grid;
     gap: 6px;
   }
-  :where(.workshop) .side-panel label {
+  :where(.workshop) .side-panel :is(label, .field-label, legend) {
     font-weight: 600;
     font-size: 13px;
   }
@@ -84,7 +88,19 @@
     color: var(--ink);
     font: inherit;
   }
-  :where(.workshop) .side-panel :where(input, select):focus {
+  :where(.workshop) .side-panel textarea {
+    width: 100%;
+    min-height: 0;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  :where(.workshop) .side-panel :where(input, select, textarea):focus {
     border-color: var(--ink);
     outline: 0;
   }
@@ -101,11 +117,16 @@
     display: none;
   }
   :where(.workshop) .side-panel-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
     display: flex;
     justify-content: flex-end;
     gap: 10px;
-    margin: 4px -22px -22px;
+    margin: 4px -22px 0;
     padding: 16px 22px;
+    background: var(--surface);
+    border-radius: 0 0 22px 22px;
     border-top: 1px solid var(--line);
   }
 

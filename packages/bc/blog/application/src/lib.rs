@@ -17,6 +17,7 @@ pub mod queries;
 #[cfg(test)]
 mod testing;
 
+pub use blog_domain::Form;
 pub use dto::{
     ArticleCard, ArticleDto, ArticleLine, ArticleList, ArticleLookup, EditableArticle,
     EditableVersion, LineVersion, OwnerTopic, TopicDto, TopicFacet,

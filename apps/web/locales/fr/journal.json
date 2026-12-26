@@ -21,14 +21,34 @@
     "article": "Articles",
     "topic": "Thèmes",
     "case_study": "Études de cas",
-    "presentation": "Présentations"
+    "presentation": "Présentations",
+    "page": "Pages",
+    "quote": "Citations",
+    "journey_step": "Étapes du voyage",
+    "book": "Livres",
+    "post": "Publications",
+    "catalogue_item": "Catalogue du CV",
+    "skill_group": "Groupes de compétences",
+    "profile": "Profil",
+    "contact_request": "Demandes",
+    "organisation": "Clients"
   },
   "kind": {
     "article": "Article",
     "topic": "Thème",
     "case_study": "Étude de cas",
     "presentation": "Présentation",
-    "other": "Élément"
+    "other": "Élément",
+    "page": "Page",
+    "quote": "Citation",
+    "journey_step": "Étape du voyage",
+    "book": "Livre",
+    "post": "Publication",
+    "catalogue_item": "Élément du CV",
+    "skill_group": "Groupe de compétences",
+    "profile": "Profil",
+    "contact_request": "Demande",
+    "organisation": "Client"
   },
   "actions": {
     "created": "Créé",
@@ -49,6 +69,13 @@
     "removed": "Supprimé",
     "rewritten": "Texte réécrit",
     "saved": "Enregistré",
-    "duplicated": "Dupliqué"
+    "duplicated": "Dupliqué",
+    "illustrated": "Citation associée",
+    "moved": "Déplacé",
+    "accepted": "Acceptée",
+    "declined": "Déclinée",
+    "invited": "Personne invitée",
+    "resent": "Lien renvoyé",
+    "member_removed": "Personne retirée"
   }
 }

@@ -1,0 +1,7 @@
+{
+  "received_subject": "Nouvelle demande de {{ name }}",
+  "received_body": "{{ name }} ({{ email }}) vous écrit\u00a0:\n\n{{ need }}\n\nAccepter ou décliner la demande\u00a0:\n{{ url }}\n",
+  "declined_subject": "Votre demande à {{ owner }}",
+  "declined_body": "Bonjour {{ name }},\n\nMerci pour votre message. Je ne peux pas prendre votre projet pour le moment.\n\n{{ owner }}\n",
+  "declined_body_note": "Bonjour {{ name }},\n\nMerci pour votre message. Je ne peux pas prendre votre projet pour le moment.\n\n{{ note }}\n\n{{ owner }}\n"
+}

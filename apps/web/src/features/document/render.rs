@@ -1,10 +1,17 @@
-use sk_document::{Block, ContentKind, Document};
+use std::sync::Arc;
 
-use super::model::{BlockView, anchor};
+use portfolio_application::queries::GetTechnology;
+use sk_document::{Block, ContentKind, Document};
+use sk_kernel::{Actor, QueryHandler};
+
+use super::model::{BlockView, TechnologyCard, anchor};
+use crate::i18n::Locale;
 use crate::server::highlight::highlight;
+use crate::server::{AppState, figures};
 
 /// The blocks of `document`, a content of `kind`, ready to show. `drawing` gives the SVG of a
-/// drawing by its name; a figure whose drawing is missing is left out.
+/// drawing by its name; a figure that cannot be drawn is left out. The
+/// technologies still need [`name_technologies`].
 pub(crate) fn shown_blocks(
     document: &Document,
     kind: ContentKind,
@@ -57,7 +64,77 @@ pub(crate) fn shown_blocks(
                     height: *height,
                 },
                 Block::Quote { children } => BlockView::Quote(children.clone()),
+                Block::Formula { source, caption } => BlockView::Formula {
+                    mathml: drawn(figures::formula(source))?,
+                    caption: caption.clone(),
+                },
+                Block::Drawing {
+                    source,
+                    alt,
+                    caption,
+                } => BlockView::Drawing {
+                    svg: drawn(figures::drawing(source))?,
+                    alt: alt.clone(),
+                    caption: caption.clone(),
+                },
+                Block::Callout { .. }
+                | Block::KeyFigure { .. }
+                | Block::Decision { .. }
+                | Block::BeforeAfter { .. }
+                | Block::Timeline { .. } => BlockView::Plain(block.clone()),
+                Block::Technology { technology, note } => BlockView::Technology(TechnologyCard {
+                    slug: technology.clone(),
+                    name: technology.clone(),
+                    note: note.clone(),
+                    projects: 0,
+                }),
             })
         })
         .collect()
+}
+
+/// What was drawn; checked when published, a drawing only fails if the way
+/// it is drawn changed since.
+fn drawn(result: Result<Arc<str>, String>) -> Option<String> {
+    result
+        .inspect_err(|why| tracing::error!(why, "a published figure cannot be drawn"))
+        .ok()
+        .map(|drawn| drawn.to_string())
+}
+
+/// Names the technologies of `blocks`, and links those whose page has
+/// something for `actor` to see.
+pub(crate) async fn name_technologies(
+    blocks: &mut [BlockView],
+    state: &AppState,
+    actor: &Actor,
+    language: Locale,
+) {
+    for block in blocks {
+        let BlockView::Technology(card) = block else {
+            continue;
+        };
+
+        let Ok(slug) = card.slug.parse() else {
+            continue;
+        };
+
+        let page = state
+            .portfolio
+            .handle(GetTechnology {
+                actor: actor.clone(),
+                language: language.into(),
+                slug,
+            })
+            .await;
+
+        match page {
+            Ok(Some(page)) => {
+                card.name = page.technology.name;
+                card.projects = page.case_studies.len();
+            }
+            Ok(None) => {}
+            Err(error) => tracing::error!(%error, "cannot read a technology of a document"),
+        }
+    }
 }

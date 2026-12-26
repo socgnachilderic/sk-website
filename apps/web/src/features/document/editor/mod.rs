@@ -8,11 +8,15 @@
 
 mod block;
 mod dom;
+mod facts;
+mod fields;
 mod history;
 mod keys;
 mod link;
 mod menu;
 pub(crate) mod model;
+mod plain_field;
+mod preview;
 mod state;
 mod toolbar;
 pub(crate) mod upload;
@@ -24,6 +28,7 @@ use self::block::BlockView;
 use self::link::LinkDialog;
 use self::menu::BlockMenu;
 use self::model::Picture;
+pub(crate) use self::plain_field::PlainField;
 pub(crate) use self::state::Editing;
 use self::state::Sending;
 use self::toolbar::Toolbar;

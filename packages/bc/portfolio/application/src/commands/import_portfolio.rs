@@ -230,7 +230,7 @@ mod tests {
                 text: "Told again".to_owned(),
             }],
         }];
-        PortfolioCommandHandler::new(portfolio.clone())
+        PortfolioCommandHandler::new(portfolio.clone(), Arc::new(sk_document::Unchecked))
             .handle(RewriteCaseStudy {
                 actor: owner(),
                 slug: "booking".parse().expect("a slug"),

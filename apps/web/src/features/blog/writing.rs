@@ -11,6 +11,7 @@ use leptos::prelude::*;
 use serde::{Deserialize, Serialize};
 use sk_document::Document;
 
+use super::Form;
 use crate::features::listing::{ListQuery, Listing};
 use crate::features::shelf::ShelfPlace;
 use crate::i18n::Locale;
@@ -61,6 +62,7 @@ pub(crate) struct VersionView {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub(crate) struct ArticleEditorView {
     pub(crate) id: String,
+    pub(crate) form: Form,
     pub(crate) versions: Vec<VersionView>,
     /// The slugs of its topics, in its order.
     pub(crate) topics: Vec<String>,
@@ -92,6 +94,7 @@ pub(super) fn failure(error: blog_application::BlogError, doing: &'static str) -
     match error {
         BlogError::Denied(_) => AppError::forbidden(),
         BlogError::UnknownArticle(_) => AppError::not_found(),
+        BlogError::Figure(problem) => AppError::figure(problem),
         BlogError::Repository(error) => AppError::failed(&error, doing),
         refused => AppError::rule(&refused),
     }
@@ -111,12 +114,13 @@ pub(super) fn forget() -> Result<(), AppError> {
     Ok(())
 }
 
-/// A page of the owner's articles, drafts included, titled in `language`
+/// A page of the owner's articles or workshops, drafts included, titled in `language`
 /// when they are told in it, filtered and sorted as `query` asks.
 // JSON carries the query as one value.
 #[server(input = leptos::server_fn::codec::Json)]
 pub(crate) async fn list_article_lines(
     language: Locale,
+    form: Form,
     query: ListQuery,
 ) -> Result<Listing<ArticleLineView>, AppError> {
     use blog_application::queries::{OwnerArticles, OwnerTopics};
@@ -141,6 +145,7 @@ pub(crate) async fn list_article_lines(
         .map_err(|error| failure(error, "list the topics"))?;
     let lines = lines
         .into_iter()
+        .filter(|line| Form::from(line.form) == form)
         .map(|line| {
             let title = line
                 .versions
@@ -178,9 +183,13 @@ pub(crate) async fn list_article_lines(
     Ok(query.serve(lines, &RULES, PageRequest::DEFAULT_SIZE))
 }
 
-/// Starts an article in `language`, then answers its identifier.
+/// Starts an article or a workshop in `language`, then answers its identifier.
 #[server]
-pub(crate) async fn create_article(title: String, language: Locale) -> Result<String, AppError> {
+pub(crate) async fn create_article(
+    form: Form,
+    title: String,
+    language: Locale,
+) -> Result<String, AppError> {
     use blog_application::commands::CreateArticle;
     use sk_kernel::CommandHandler;
 
@@ -190,6 +199,7 @@ pub(crate) async fn create_article(title: String, language: Locale) -> Result<St
         .blog_writer
         .handle(CreateArticle {
             actor: actor().await?,
+            form: form.into(),
             language: language.into(),
             title,
         })
@@ -223,6 +233,7 @@ pub(crate) async fn fetch_article_editor(
         .map_err(|error| failure(error, "open the article"))?;
     Ok(article.map(|article| ArticleEditorView {
         id: article.id.to_string(),
+        form: article.form.into(),
         topics: article.topics.iter().map(ToString::to_string).collect(),
         featured: article.featured,
         place: article.place.into(),

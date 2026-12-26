@@ -94,6 +94,26 @@ impl QuoteRepository for PgQuoteRepository {
         Ok(quote_rows::quotes(rows)?.into_iter().next())
     }
 
+    async fn all(&self) -> Result<Vec<Quote>, RepositoryError> {
+        let rows = sqlx::query_as::<_, TranslationRow>(select_translations!(
+            "",
+            "quotes q JOIN quote_translations t USING (quote_id) ORDER BY q.slug, t.language"
+        ))
+        .fetch_all(&self.pool)
+        .await
+        .map_err(RepositoryError::storage)?;
+        quote_rows::quotes(rows)
+    }
+
+    async fn delete(&self, slug: &QuoteSlug) -> Result<(), RepositoryError> {
+        sqlx::query("DELETE FROM quotes WHERE slug = $1")
+            .bind(slug.as_str())
+            .execute(&self.pool)
+            .await
+            .map_err(RepositoryError::storage)?;
+        Ok(())
+    }
+
     async fn set_journey(&self, steps: &[(JourneyStep, QuoteSlug)]) -> Result<(), RepositoryError> {
         let mut transaction = self.pool.begin().await.map_err(RepositoryError::storage)?;
 

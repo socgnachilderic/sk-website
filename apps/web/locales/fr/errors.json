@@ -6,5 +6,12 @@
   "refused": "Refusé\u00a0: {{ rule }}",
   "undelivered": "L'e-mail n'a pas pu partir. Réessayez dans un instant.",
   "failed": "Le serveur a rencontré un problème. Réessayez dans un instant.",
-  "unreachable": "Le serveur ne répond pas. Vérifiez la connexion et réessayez."
+  "unreachable": "Le serveur ne répond pas. Vérifiez la connexion et réessayez.",
+  "in_use": "«\u202f{{ by }}\u202f» l'utilise encore. Modifiez-le d'abord.",
+  "group_in_use": "Des compétences sont encore dans ce groupe. Déplacez-les d'abord.",
+  "unreadable": "Vérifiez les champs\u00a0: un texte est vide, trop court ou trop long.",
+  "too_often": "Vous avez déjà envoyé plusieurs messages. Réessayez plus tard, ou écrivez-moi par e-mail.",
+  "already_member": "Cette personne fait déjà partie de l'espace.",
+  "broken_figure": "Une formule ou une figure ne se dessine pas, corrigez-la avant de publier. {{ why }}",
+  "heavy_figure": "Une figure pèse {{ weight }} Ko, le maximum est de 200 Ko. Simplifiez-la avant de publier."
 }

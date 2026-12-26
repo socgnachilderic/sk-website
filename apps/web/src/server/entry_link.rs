@@ -1,5 +1,5 @@
 //! `/auth/link/{secret}`: the link of an invitation, or a sign-in link a
-//! recruiter asked for. It carries no language: the site answers in the
+//! recruiter or a client asked for. It carries no language: the site answers in the
 //! account's.
 //!
 //! Opening it does not use it (a mail scanner may follow links): the secret
@@ -14,7 +14,7 @@ use chrono::{TimeDelta, Utc};
 use identity_application::invitations::PreviewLink;
 use identity_application::{IdentityError, Secret};
 use identity_domain::access::LoginLinkError;
-use sk_kernel::{Language, QueryHandler};
+use sk_kernel::QueryHandler;
 
 use super::{AppState, session};
 use crate::app::routes::{Detail, Page};
@@ -50,10 +50,7 @@ pub(super) async fn open(
             Ok(preview) => {
                 tracing::info!("sign-in link opened");
 
-                let lang = match preview.language {
-                    Language::French => Locale::fr,
-                    Language::English => Locale::en,
-                };
+                let lang = Locale::from(preview.language);
 
                 let cookie = session::set(
                     session::ENTRY,
@@ -64,6 +61,9 @@ pub(super) async fn open(
 
                 let to = match preview.target {
                     Some(target) => Detail::Presentation.path(lang, &target.to_string()),
+                    None if preview.purpose.enters_client_space() => {
+                        format!("{}?entry=ready", Page::ClientSpace.path(lang))
+                    }
                     None => format!("{}?entry=ready", Page::SignIn.path(lang)),
                 };
 

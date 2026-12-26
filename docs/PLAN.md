@@ -564,10 +564,11 @@ comme les articles.
 
 ### Critères d'acceptation
 
-- [ ] Chaque bloc technique garde sa source et montre son rendu pendant l'édition.
-- [ ] Une figure au-delà du seuil de poids est signalée et ne peut pas être publiée en l'état.
-- [ ] Les études de cas utilisent les blocs dédiés.
-- [ ] Les ateliers se parcourent par thème, comme les articles.
+- [x] Chaque bloc technique garde sa source et montre son rendu pendant l'édition.
+- [x] Une figure au-delà du seuil de poids est signalée et ne peut pas être publiée en l'état.
+- [x] Les études de cas utilisent les blocs dédiés (disponibles dans leur
+  éditeur ; les textes déjà en ligne restent au propriétaire de les reprendre).
+- [x] Les ateliers se parcourent par thème, comme les articles.
 
 ## Bloquée par
 
@@ -587,11 +588,15 @@ dans l'administration (texte, auteur, œuvre, date, traduction), et chaque
 citation peut être associée à une étape de l'accueil. Le carnet de lecture et
 les publications sociales deviennent éditables.
 
+S'y ajoute la saisie du CV dans l'administration (demandée au lancement de la
+phase) : profil, expériences, formations, compétences, groupes, certifications
+et angles, dans les deux langues.
+
 ### Critères d'acceptation
 
-- [ ] Modifier le texte d'une étape de l'accueil le met à jour sans déploiement.
-- [ ] Une citation se crée, se traduit et s'associe à une étape depuis l'administration.
-- [ ] La structure du voyage (étapes, circuit) reste fixée par le code ; seul le contenu est éditable.
+- [x] Modifier le texte d'une étape de l'accueil le met à jour sans déploiement.
+- [x] Une citation se crée, se traduit et s'associe à une étape depuis l'administration.
+- [x] La structure du voyage (étapes, circuit) reste fixée par le code ; seul le contenu est éditable.
 
 ## Bloquée par
 
@@ -696,10 +701,10 @@ propose de contacter le propriétaire.
 
 ### Critères d'acceptation
 
-- [ ] Une demande de contact arrive dans l'administration et le propriétaire en est prévenu par e-mail.
-- [ ] Accepter une demande crée l'organisation et envoie les invitations ; la refuser prévient le prospect.
-- [ ] Un interlocuteur invite un collègue, qui rejoint la même organisation.
-- [ ] Un client ne voit jamais les données d'une autre organisation (tests d'autorisation).
+- [x] Une demande de contact arrive dans l'administration et le propriétaire en est prévenu par e-mail.
+- [x] Accepter une demande crée l'organisation et envoie les invitations ; la refuser prévient le prospect.
+- [x] Un interlocuteur invite un collègue, qui rejoint la même organisation.
+- [x] Un client ne voit jamais les données d'une autre organisation (tests d'autorisation).
 
 ## Bloquée par
 

@@ -3,12 +3,14 @@
 //! email (or a passkey), and reads only what they were invited to, while
 //! the access lasts.
 
+mod clients;
 mod dto;
 mod invite;
 mod links;
 mod manage;
 mod read;
 
+pub use clients::{InviteClient, OpenClientAccount};
 pub use dto::{InvitationAccess, InvitationDto, LinkPreview, OpenedLink, RecruiterInvitationDto};
 pub use invite::{InviteRecruiter, ResendInvitation};
 pub use links::{OpenLink, PreviewLink, SendSignInLink};
@@ -321,6 +323,7 @@ mod tests {
             .expect("invited");
         let ask = |email: &str| SendSignInLink {
             email: email.to_owned(),
+            to_client_space: false,
         };
 
         for _ in 0..5 {
@@ -353,5 +356,111 @@ mod tests {
             .await
             .expect("opened");
         assert_eq!(opened.target, None);
+    }
+
+    #[tokio::test]
+    async fn a_client_enters_by_the_link_and_comes_back_by_another() {
+        let world = world();
+        let account = world
+            .commands
+            .handle(OpenClientAccount {
+                actor: world.owner.clone(),
+                first_name: "Grace".to_owned(),
+                last_name: "Hopper".to_owned(),
+                email: "grace@example.com".to_owned(),
+                language: Language::English,
+            })
+            .await
+            .expect("opened");
+        world
+            .commands
+            .handle(InviteClient {
+                actor: world.owner.clone(),
+                account,
+                organisation: "Acme".to_owned(),
+            })
+            .await
+            .expect("invited");
+
+        let message = world.sent.client_invitations().remove(0);
+        assert_eq!(message.organisation, "Acme");
+        let link = Secret::parse(&message.secret).expect("a secret");
+        let opened = world.commands.handle(OpenLink { link }).await.expect("in");
+        assert!(opened.purpose.enters_client_space());
+
+        world
+            .commands
+            .handle(SendSignInLink {
+                email: "grace@example.com".to_owned(),
+                to_client_space: true,
+            })
+            .await
+            .expect("asked");
+        let link = Secret::parse(&world.sent.sign_in_links()[0].secret).expect("a secret");
+        let preview = world
+            .queries
+            .handle(PreviewLink { link })
+            .await
+            .expect("known");
+        assert_eq!(preview.purpose, LinkPurpose::ClientSignIn);
+    }
+
+    #[tokio::test]
+    async fn a_known_person_becomes_a_client_with_the_account_they_have() {
+        let world = world();
+        world
+            .commands
+            .handle(invite(
+                world.owner.clone(),
+                "grace@example.com",
+                Uuid::new_v4(),
+            ))
+            .await
+            .expect("invited");
+        let recruiter = reader(&world, "grace@example.com").await;
+        let open = |actor: Actor, email: &str| OpenClientAccount {
+            actor,
+            first_name: "G.".to_owned(),
+            last_name: "H.".to_owned(),
+            email: email.to_owned(),
+            language: Language::French,
+        };
+
+        // A client's link is not sent to someone who is only a recruiter.
+        world
+            .commands
+            .handle(SendSignInLink {
+                email: "grace@example.com".to_owned(),
+                to_client_space: true,
+            })
+            .await
+            .expect("asked");
+        assert_eq!(world.sent.sign_in_links().len(), 0);
+
+        let account = world
+            .commands
+            .handle(open(world.owner.clone(), "grace@example.com"))
+            .await
+            .expect("opened");
+        assert_eq!(account, recruiter);
+
+        assert!(matches!(
+            world
+                .commands
+                .handle(open(world.owner.clone(), "owner@example.com"))
+                .await,
+            Err(IdentityError::OwnerInvited)
+        ));
+        let someone = Actor::Account {
+            id: recruiter,
+            grants: vec![Grant::Recruiter],
+        };
+        assert!(matches!(
+            world
+                .commands
+                .handle(open(someone, "ada@example.com"))
+                .await,
+            Err(IdentityError::AccessDenied(_))
+        ));
     }
 }

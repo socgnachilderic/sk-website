@@ -1,13 +1,14 @@
 use leptos::prelude::*;
 
-use crate::app::routes::articles_filtered;
-use crate::features::blog::TopicView;
+use crate::app::routes::filed_under;
+use crate::features::blog::{Form, TopicView};
 use crate::i18n::{t_string, use_i18n};
 
 /// One row of chips: every topic and « All ». Each chip is a link, so the
 /// filter lives in the address, can be shared and works without JavaScript.
 #[component]
 pub(super) fn TopicFilter(
+    form: Form,
     /// The topic applied, as the address names it.
     current: Option<String>,
     topics: Vec<(TopicView, usize)>,
@@ -39,7 +40,7 @@ pub(super) fn TopicFilter(
                 <li>
                     <a
                         class="filter-chip"
-                        href=move || articles_filtered(i18n.get_locale(), Some(&slug))
+                        href=move || filed_under(form.page(), i18n.get_locale(), Some(&slug))
                         aria-current=here.then_some("true")
                     >
                         {topic.name}
@@ -51,14 +52,14 @@ pub(super) fn TopicFilter(
         .collect_view();
 
     view! {
-        <nav class="filters" aria-label=move || t_string!(i18n, blog.filter_label)>
+        <nav class="filters" aria-label=move || form.filter_label(i18n.get_locale())>
             <div class="chip-row">
                 <span class="chip-row-label">{move || t_string!(i18n, blog.topic)}</span>
                 <ul>
                     <li>
                         <a
                             class="filter-chip"
-                            href=move || articles_filtered(i18n.get_locale(), None)
+                            href=move || filed_under(form.page(), i18n.get_locale(), None)
                             aria-current=all_current.then_some("true")
                         >
                             {move || t_string!(i18n, blog.all)}

@@ -4,9 +4,12 @@
 pub(crate) mod applications;
 mod auth_link;
 mod caching;
+mod clients;
 mod config;
+mod contact_guard;
 mod delivery;
 mod entry_link;
+pub(crate) mod figures;
 pub(crate) mod highlight;
 mod identity_provider;
 mod language;
@@ -45,6 +48,7 @@ pub use media::{InvalidMedia, media_from_env};
 pub use read_cache::{ReadCache, listen as listen_for_content_changes};
 pub use shutdown::asked_to_stop;
 pub use state::AppState;
+pub(crate) use state::CatalogueWriter;
 pub use trash::empty_trash_on_time;
 
 /// The whole site: pages, server functions, static files and the answers for

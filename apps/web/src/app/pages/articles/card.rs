@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 
-use crate::app::routes::{Detail, articles_filtered};
-use crate::features::blog::{ArticleCardView, TopicView};
+use crate::app::routes::filed_under;
+use crate::features::blog::{ArticleCardView, Form, TopicView};
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 
 /// « En anglais » on an article shown in the other language, which its
@@ -19,6 +19,7 @@ pub(crate) fn language_mark(locale: Locale, language: Locale) -> Option<&'static
 pub(crate) fn ArticleRow(card: ArticleCardView) -> impl IntoView {
     let i18n = use_i18n();
     let ArticleCardView {
+        form,
         language,
         slug,
         title,
@@ -26,7 +27,7 @@ pub(crate) fn ArticleRow(card: ArticleCardView) -> impl IntoView {
         published,
         topics,
     } = card;
-    let href = Detail::Article.path(language, &slug);
+    let href = form.detail().path(language, &slug);
     let day = move || published.map(|day| day.written(i18n.get_locale()));
     let lang_attr = language.code();
     let mark = move || language_mark(i18n.get_locale(), language);
@@ -46,7 +47,7 @@ pub(crate) fn ArticleRow(card: ArticleCardView) -> impl IntoView {
                 {(!summary.is_empty()).then(|| view! { <p lang=lang_attr class="article-summary">{summary}</p> })}
                 <p class="article-meta">
                     {move || mark().map(|mark| view! { <span class="language-mark">{mark}</span> })}
-                    <TopicLinks topics />
+                    <TopicLinks form topics />
                 </p>
             </div>
         </article>
@@ -55,14 +56,14 @@ pub(crate) fn ArticleRow(card: ArticleCardView) -> impl IntoView {
 
 /// The topics of an article, each leading to its list.
 #[component]
-pub(super) fn TopicLinks(topics: Vec<TopicView>) -> impl IntoView {
+pub(super) fn TopicLinks(form: Form, topics: Vec<TopicView>) -> impl IntoView {
     let i18n = use_i18n();
     topics
         .into_iter()
         .map(|topic| {
             let slug = topic.slug;
             view! {
-                <a class="topic-tag" href=move || articles_filtered(i18n.get_locale(), Some(&slug))>
+                <a class="topic-tag" href=move || filed_under(form.page(), i18n.get_locale(), Some(&slug))>
                     {topic.name}
                 </a>
             }

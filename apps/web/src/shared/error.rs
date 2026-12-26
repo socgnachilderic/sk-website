@@ -38,6 +38,20 @@ pub(crate) enum Refusal {
     InvalidEmail,
     /// The owner cannot be invited as a recruiter.
     OwnerInvited,
+    /// Something else still uses it: this thing, by its name.
+    InUse(String),
+    /// The group still holds skills.
+    GroupInUse,
+    /// What was written is too short, or too long, to be read.
+    Unreadable,
+    /// Too many messages from the same place: later.
+    TooOften,
+    /// This person already belongs to the organisation.
+    AlreadyMember,
+    /// A formula or a figure cannot be drawn: why.
+    BrokenFigure(String),
+    /// A figure weighs more than a page can carry, in kilobytes.
+    HeavyFigure(usize),
     /// Another rule, as the domain states it. Only the owner's workshop
     /// shows it.
     Rule(String),
@@ -54,6 +68,23 @@ impl AppError {
             }
             Self::Refused(Refusal::OwnerInvited) => {
                 td_string!(locale, errors.owner_invited).to_owned()
+            }
+            Self::Refused(Refusal::InUse(by)) => {
+                td_string!(locale, errors.in_use, by = by).to_string()
+            }
+            Self::Refused(Refusal::GroupInUse) => {
+                td_string!(locale, errors.group_in_use).to_owned()
+            }
+            Self::Refused(Refusal::Unreadable) => td_string!(locale, errors.unreadable).to_owned(),
+            Self::Refused(Refusal::TooOften) => td_string!(locale, errors.too_often).to_owned(),
+            Self::Refused(Refusal::AlreadyMember) => {
+                td_string!(locale, errors.already_member).to_owned()
+            }
+            Self::Refused(Refusal::BrokenFigure(why)) => {
+                td_string!(locale, errors.broken_figure, why = why).to_string()
+            }
+            Self::Refused(Refusal::HeavyFigure(weight)) => {
+                td_string!(locale, errors.heavy_figure, weight = weight).to_string()
             }
             Self::Refused(Refusal::Rule(rule)) => {
                 td_string!(locale, errors.refused, rule = rule).to_string()
@@ -72,6 +103,15 @@ impl fmt::Display for AppError {
             Self::NotFound => formatter.write_str("not found"),
             Self::Refused(Refusal::InvalidEmail) => formatter.write_str("invalid email"),
             Self::Refused(Refusal::OwnerInvited) => formatter.write_str("the owner is invited"),
+            Self::Refused(Refusal::InUse(by)) => write!(formatter, "used by {by}"),
+            Self::Refused(Refusal::GroupInUse) => formatter.write_str("the group holds skills"),
+            Self::Refused(Refusal::Unreadable) => formatter.write_str("unreadable text"),
+            Self::Refused(Refusal::TooOften) => formatter.write_str("too many messages"),
+            Self::Refused(Refusal::AlreadyMember) => formatter.write_str("already a member"),
+            Self::Refused(Refusal::BrokenFigure(why)) => write!(formatter, "broken figure: {why}"),
+            Self::Refused(Refusal::HeavyFigure(weight)) => {
+                write!(formatter, "figure of {weight} kB")
+            }
             Self::Refused(Refusal::Rule(rule)) => write!(formatter, "refused: {rule}"),
             Self::Undelivered => formatter.write_str("undelivered"),
             Self::Failed => formatter.write_str("failed"),
@@ -142,6 +182,16 @@ impl AppError {
     /// `422`: what was sent breaks the rule `error` states.
     pub(crate) fn rule(error: &impl fmt::Display) -> Self {
         Self::refused(Refusal::Rule(error.to_string()))
+    }
+
+    /// `422`: a formula or a figure readers cannot be given.
+    pub(crate) fn figure(problem: sk_document::FigureProblem) -> Self {
+        use sk_document::FigureProblem;
+
+        Self::refused(match problem {
+            FigureProblem::Broken(why) => Refusal::BrokenFigure(why),
+            FigureProblem::TooHeavy { weight } => Refusal::HeavyFigure(weight / 1000),
+        })
     }
 
     /// `502`: an email could not be sent while `doing`.

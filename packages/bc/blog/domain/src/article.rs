@@ -3,8 +3,8 @@ use sk_document::Document;
 use sk_kernel::{Language, Shelf, ShelfError, Slug};
 use uuid::Uuid;
 
-use crate::ValidationError;
 use crate::error::bounded;
+use crate::{Form, ValidationError};
 
 /// The text of a version: its title, the summary shown on cards and in link
 /// previews, and its body.
@@ -155,6 +155,7 @@ impl Version {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Article {
     id: Uuid,
+    form: Form,
     topics: Vec<Slug>,
     featured: bool,
     versions: Vec<Version>,
@@ -168,6 +169,7 @@ impl Article {
         let created = first.written;
         Self {
             id,
+            form: Form::default(),
             topics: Vec::new(),
             featured: false,
             versions: vec![first],
@@ -208,6 +210,7 @@ impl Article {
 
         let mut article = Self {
             id,
+            form: Form::default(),
             topics: Vec::new(),
             featured,
             versions,
@@ -216,6 +219,13 @@ impl Article {
         };
         article.file_under(topics)?;
         Ok(article)
+    }
+
+    /// The same text, as a piece of `form`: settled when it is started.
+    #[must_use]
+    pub fn told_as(mut self, form: Form) -> Self {
+        self.form = form;
+        self
     }
 
     /// The same article, put where storage says it stands.
@@ -227,6 +237,11 @@ impl Article {
 
     pub fn id(&self) -> Uuid {
         self.id
+    }
+
+    /// Whether it is an article to read or a workshop to do.
+    pub fn form(&self) -> Form {
+        self.form
     }
 
     pub fn topics(&self) -> &[Slug] {

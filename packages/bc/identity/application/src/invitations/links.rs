@@ -2,7 +2,7 @@ use chrono::{TimeDelta, Utc};
 use identity_domain::access::{AccessRepository, LinkPurpose, LoginLink, LoginLinkError, Secret};
 use identity_domain::value_objects::Email;
 use identity_domain::{AccountRepository, InvitationRepository};
-use sk_kernel::{CommandHandler, QueryHandler};
+use sk_kernel::{CommandHandler, Grant, QueryHandler};
 
 use super::{InvitationCommandHandler, InvitationQueryHandler, LinkPreview, OpenedLink};
 use crate::IdentityError;
@@ -12,9 +12,10 @@ use crate::ports::{LinkSender, SignInLinkMessage};
 /// How many sign-in links an address may ask for in an hour.
 const LINKS_PER_HOUR: usize = 3;
 
-/// The purposes of the links a recruiter is sent.
+/// Whether a link signs its holder in: all do but the owner's first, which
+/// registers a passkey.
 fn signs_in(purpose: LinkPurpose) -> bool {
-    matches!(purpose, LinkPurpose::SignIn | LinkPurpose::Invitation)
+    purpose != LinkPurpose::EnrolPasskey
 }
 
 /// What a sign-in or invitation link would do, without using it.
@@ -106,17 +107,20 @@ where
         Ok(OpenedLink {
             session: open_session(self.access.as_ref(), account.id()).await?,
             language: account.language(),
+            purpose: link.purpose(),
             target: link.target(),
         })
     }
 }
 
-/// Emails a sign-in link to a recruiter who asks for one. The answer is the
+/// Emails a sign-in link to a recruiter, or a client, who asks for one. The answer is the
 /// same whether the address is known or not, and past a few links an hour
 /// nothing more is sent. The owner signs in otherwise.
 #[derive(Debug, Clone)]
 pub struct SendSignInLink {
     pub email: String,
+    /// Whether it leads back to the client space.
+    pub to_client_space: bool,
 }
 
 impl<A, X, I, L> CommandHandler<SendSignInLink> for InvitationCommandHandler<A, X, I, L>
@@ -140,18 +144,34 @@ where
             return Ok(());
         }
 
+        // A client's link is for a client: who is not one gets nothing, and
+        // is not told.
+        if command.to_client_space && !account.holds(Grant::Client) {
+            return Ok(());
+        }
+
         let now = Utc::now();
-        let recent = self
-            .access
-            .count_login_links(account.id(), LinkPurpose::SignIn, now - TimeDelta::hours(1))
-            .await?;
+        let mut recent = 0;
+
+        for purpose in [LinkPurpose::SignIn, LinkPurpose::ClientSignIn] {
+            recent += self
+                .access
+                .count_login_links(account.id(), purpose, now - TimeDelta::hours(1))
+                .await?;
+        }
 
         if recent >= LINKS_PER_HOUR {
             tracing::warn!("sign-in links asked for too often: none sent");
             return Ok(());
         }
 
-        let (secret, link) = LoginLink::issue(account.id(), LinkPurpose::SignIn, now);
+        let purpose = if command.to_client_space {
+            LinkPurpose::ClientSignIn
+        } else {
+            LinkPurpose::SignIn
+        };
+
+        let (secret, link) = LoginLink::issue(account.id(), purpose, now);
         self.access.insert_login_link(&link).await?;
         self.sender
             .send_sign_in_link(&SignInLinkMessage {

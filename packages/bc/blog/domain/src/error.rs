@@ -24,6 +24,9 @@ pub enum ValidationError {
     #[error("the article is filed twice under `{slug}`")]
     DuplicateTopic { slug: String },
 
+    #[error("`{0}` is no form of writing")]
+    UnknownForm(String),
+
     #[error(transparent)]
     Shelf(#[from] sk_kernel::ShelfError),
     #[error(transparent)]

@@ -16,7 +16,23 @@ use crate::shared::i18n::Moment;
 
 /// Every line, or those about one kind of thing; newest first, always.
 pub(crate) const JOURNAL: ListShape = ListShape {
-    filters: &["all", "article", "topic", "case_study", "presentation"],
+    filters: &[
+        "all",
+        "article",
+        "topic",
+        "case_study",
+        "presentation",
+        "page",
+        "quote",
+        "journey_step",
+        "book",
+        "post",
+        "catalogue_item",
+        "skill_group",
+        "profile",
+        "contact_request",
+        "organisation",
+    ],
     sorts: &[],
 };
 

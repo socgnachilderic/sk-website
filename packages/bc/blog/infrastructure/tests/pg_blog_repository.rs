@@ -6,7 +6,7 @@
 //! ```
 
 use blog_domain::{
-    Article, ArticleRepository, Block, Document, Draft, Inline, Language, Slug, Topic,
+    Article, ArticleRepository, Block, Document, Draft, Form, Inline, Language, Slug, Topic,
     TopicRepository, Version,
 };
 use blog_infrastructure::postgres::PgBlogRepository;
@@ -65,7 +65,8 @@ async fn an_article_reads_back_with_its_versions_and_topics(pool: PgPool) {
     let mut article = Article::new(
         Uuid::new_v4(),
         Version::new(Language::French, slug("le-cache"), draft("Le cache"), at(1)),
-    );
+    )
+    .told_as(Form::Workshop);
     article.publish(Language::French, at(2)).expect("published");
     article.write(
         Language::French,

@@ -1,6 +1,7 @@
 //! How a line of the journal reads.
 
-use crate::features::journal::Author;
+use crate::features::journal::{Author, JournalLineView};
+use crate::features::site_pages::{CopyPage, WrittenPage};
 use crate::i18n::{Locale, td_string};
 
 pub(super) fn author(locale: Locale, author: Author) -> &'static str {
@@ -11,6 +12,26 @@ pub(super) fn author(locale: Locale, author: Author) -> &'static str {
     }
 }
 
+/// What the line is about. A page goes by its name on the site, not by the
+/// one the address carries.
+pub(super) fn subject(locale: Locale, line: &JournalLineView) -> String {
+    if line.kind != "page" || line.label != line.id {
+        return line.label.clone();
+    }
+
+    let copy = [CopyPage::Home, CopyPage::Method]
+        .into_iter()
+        .find(|page| page.code() == line.id)
+        .map(|page| page.label(locale));
+    let written = WrittenPage::ALL
+        .into_iter()
+        .find(|page| page.code() == line.id)
+        .map(|page| page.label(locale));
+
+    copy.or(written)
+        .map_or_else(|| line.label.clone(), str::to_owned)
+}
+
 /// A filter's name.
 pub(super) fn kinds(locale: Locale, filter: &str) -> &'static str {
     match filter {
@@ -18,6 +39,16 @@ pub(super) fn kinds(locale: Locale, filter: &str) -> &'static str {
         "topic" => td_string!(locale, journal.kinds.topic),
         "case_study" => td_string!(locale, journal.kinds.case_study),
         "presentation" => td_string!(locale, journal.kinds.presentation),
+        "page" => td_string!(locale, journal.kinds.page),
+        "quote" => td_string!(locale, journal.kinds.quote),
+        "journey_step" => td_string!(locale, journal.kinds.journey_step),
+        "book" => td_string!(locale, journal.kinds.book),
+        "post" => td_string!(locale, journal.kinds.post),
+        "catalogue_item" => td_string!(locale, journal.kinds.catalogue_item),
+        "skill_group" => td_string!(locale, journal.kinds.skill_group),
+        "profile" => td_string!(locale, journal.kinds.profile),
+        "contact_request" => td_string!(locale, journal.kinds.contact_request),
+        "organisation" => td_string!(locale, journal.kinds.organisation),
         _ => td_string!(locale, journal.kinds.all),
     }
 }
@@ -29,6 +60,16 @@ pub(super) fn kind(locale: Locale, kind: &str) -> &'static str {
         "topic" => td_string!(locale, journal.kind.topic),
         "case_study" => td_string!(locale, journal.kind.case_study),
         "presentation" => td_string!(locale, journal.kind.presentation),
+        "page" => td_string!(locale, journal.kind.page),
+        "quote" => td_string!(locale, journal.kind.quote),
+        "journey_step" => td_string!(locale, journal.kind.journey_step),
+        "book" => td_string!(locale, journal.kind.book),
+        "post" => td_string!(locale, journal.kind.post),
+        "catalogue_item" => td_string!(locale, journal.kind.catalogue_item),
+        "skill_group" => td_string!(locale, journal.kind.skill_group),
+        "profile" => td_string!(locale, journal.kind.profile),
+        "contact_request" => td_string!(locale, journal.kind.contact_request),
+        "organisation" => td_string!(locale, journal.kind.organisation),
         _ => td_string!(locale, journal.kind.other),
     }
 }
@@ -54,6 +95,13 @@ pub(super) fn action(locale: Locale, action: &str) -> String {
         "removed" => td_string!(locale, journal.actions.removed),
         "rewritten" => td_string!(locale, journal.actions.rewritten),
         "saved" => td_string!(locale, journal.actions.saved),
+        "illustrated" => td_string!(locale, journal.actions.illustrated),
+        "moved" => td_string!(locale, journal.actions.moved),
+        "accepted" => td_string!(locale, journal.actions.accepted),
+        "declined" => td_string!(locale, journal.actions.declined),
+        "invited" => td_string!(locale, journal.actions.invited),
+        "resent" => td_string!(locale, journal.actions.resent),
+        "member_removed" => td_string!(locale, journal.actions.member_removed),
         "duplicated" => td_string!(locale, journal.actions.duplicated),
         other => return other.to_owned(),
     };

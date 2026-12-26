@@ -581,6 +581,7 @@ version = "0.1.0"
 dependencies = [
  "blog_domain",
  "chrono",
+ "sk_document",
  "sk_kernel",
  "thiserror 2.0.21",
  "tokio",
@@ -870,6 +871,41 @@ name = "clap_lex"
 version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e0921b3876b3a1df8a1c9f912e7f94342458022c2e84288015893d83c4d62a79"
+
+[[package]]
+name = "client_application"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "client_domain",
+ "sk_kernel",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "client_domain"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "sk_kernel",
+ "thiserror 2.0.21",
+ "uuid",
+]
+
+[[package]]
+name = "client_infrastructure"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "client_domain",
+ "sk_kernel",
+ "sqlx",
+ "tokio",
+ "uuid",
+]
 
 [[package]]
 name = "cmake"
@@ -1774,7 +1810,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -4949,6 +4985,7 @@ version = "0.1.0"
 dependencies = [
  "portfolio_domain",
  "serde",
+ "sk_document",
  "sk_kernel",
  "thiserror 2.0.21",
  "tokio",
@@ -5117,6 +5154,15 @@ dependencies = [
  "bitflags",
  "memchr",
  "unicase",
+]
+
+[[package]]
+name = "pulldown-latex"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1cf850381ae0dbb131f36e31d6090f55363d079ab3e518ad0323b9cb6a96d115"
+dependencies = [
+ "bumpalo",
 ]
 
 [[package]]
@@ -6294,15 +6340,18 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "site_domain",
+ "sk_document",
  "sk_kernel",
  "thiserror 2.0.21",
  "tokio",
+ "uuid",
 ]
 
 [[package]]
 name = "site_domain"
 version = "0.1.0"
 dependencies = [
+ "sk_document",
  "sk_kernel",
  "thiserror 2.0.21",
 ]
@@ -6313,6 +6362,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "site_domain",
+ "sk_document",
  "sk_kernel",
  "sqlx",
  "thiserror 2.0.21",
@@ -6347,6 +6397,7 @@ dependencies = [
  "site_application",
  "site_domain",
  "site_infrastructure",
+ "sk_audit",
  "sk_document",
  "sk_kernel",
  "sk_search",
@@ -6368,6 +6419,9 @@ dependencies = [
  "blog_application",
  "blog_infrastructure",
  "chrono",
+ "client_application",
+ "client_domain",
+ "client_infrastructure",
  "console_error_panic_hook",
  "dotenvy",
  "geography_application",
@@ -6390,6 +6444,7 @@ dependencies = [
  "portfolio_application",
  "portfolio_domain",
  "portfolio_infrastructure",
+ "pulldown-latex",
  "resume_application",
  "resume_domain",
  "resume_infrastructure",
@@ -6397,6 +6452,7 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "site_application",
+ "site_domain",
  "site_infrastructure",
  "sk_audit",
  "sk_document",
@@ -6477,10 +6533,12 @@ dependencies = [
 name = "sk_pdf"
 version = "0.1.0"
 dependencies = [
+ "comemo",
  "thiserror 2.0.21",
  "typst",
  "typst-layout",
  "typst-pdf",
+ "typst-svg",
 ]
 
 [[package]]

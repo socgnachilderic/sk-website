@@ -66,6 +66,9 @@ audience_application = { workspace = true, optional = true }
 audience_infrastructure = { workspace = true, optional = true }
 blog_application = { workspace = true, optional = true }
 blog_infrastructure = { workspace = true, optional = true }
+client_application = { workspace = true, optional = true }
+client_domain = { workspace = true, optional = true }
+client_infrastructure = { workspace = true, optional = true }
 axum = { workspace = true, optional = true }
 base64 = { workspace = true, optional = true }
 dotenvy = { workspace = true, optional = true }
@@ -84,11 +87,13 @@ resume_domain = { workspace = true, optional = true }
 resume_infrastructure = { workspace = true, optional = true }
 thiserror = { workspace = true, optional = true }
 site_application = { workspace = true, optional = true }
+site_domain = { workspace = true, optional = true }
 site_infrastructure = { workspace = true, optional = true }
 sk_search = { workspace = true, optional = true }
 sk_audit = { workspace = true, optional = true }
 sk_media = { workspace = true, optional = true, features = ["s3"] }
 sk_pdf = { workspace = true, optional = true }
+pulldown-latex = { workspace = true, optional = true }
 moka = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 sqlx = { workspace = true, optional = true }
@@ -128,6 +133,9 @@ ssr = [
     "dep:audience_infrastructure",
     "dep:blog_application",
     "dep:blog_infrastructure",
+    "dep:client_application",
+    "dep:client_domain",
+    "dep:client_infrastructure",
     "dep:axum",
     "dep:base64",
     "dep:sha2",
@@ -146,12 +154,14 @@ ssr = [
     "dep:resume_domain",
     "dep:resume_infrastructure",
     "dep:site_application",
+    "dep:site_domain",
     "dep:thiserror",
     "dep:site_infrastructure",
     "dep:sk_search",
     "dep:sk_audit",
     "dep:sk_media",
     "dep:sk_pdf",
+    "dep:pulldown-latex",
     "dep:moka",
     "dep:serde_json",
     "dep:syntect",

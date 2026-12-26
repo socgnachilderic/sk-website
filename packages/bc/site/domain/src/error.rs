@@ -41,6 +41,18 @@ pub enum ValidationError {
 
     #[error("`{value}` is not a known network: linkedin, github, x, mastodon, youtube or blog")]
     UnknownNetwork { value: String },
+
+    #[error("`{value}` names no spot of the site's copy")]
+    InvalidSpot { value: String },
+
+    #[error("{field} is longer than {most} characters")]
+    TooLong { field: &'static str, most: usize },
+
+    #[error("`{value}` is not a page the owner writes")]
+    UnknownPage { value: String },
+
+    #[error("the drawing `{name}` does not exist")]
+    UnknownDrawing { name: String },
 }
 
 /// Every language of the site has a value in `texts`.

@@ -5,6 +5,7 @@ use super::autosave::Version;
 use crate::features::blog::{Standing, publish_article};
 use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::components::Toaster;
+use crate::shared::error::AppError;
 use crate::shared::i18n::{Date, Moment};
 
 /// Where publishing stands, and the buttons that change it. Publishing
@@ -38,19 +39,28 @@ pub(super) fn PublishBar(
         pending.set(true);
         spawn_local(async move {
             let ready = !version.dirty() || version.save().await;
-            let done = ready
-                && publish_article(
+
+            let done = if ready {
+                publish_article(
                     version.id.get_value(),
                     version.language.get_value(),
                     publish,
                 )
                 .await
-                .is_ok();
+                .map_err(Some)
+            } else {
+                Err(None)
+            };
+
             pending.set(false);
             let locale = i18n.get_locale_untracked();
 
-            if !done {
-                toaster.fail(td_string!(locale, writing.publish_failed).to_owned());
+            if let Err(error) = done {
+                // What the owner can correct is told; the rest only failed.
+                toaster.fail(match error {
+                    Some(error @ AppError::Refused(_)) => error.message(locale),
+                    _ => td_string!(locale, writing.publish_failed).to_owned(),
+                });
                 return;
             }
 

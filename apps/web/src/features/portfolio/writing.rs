@@ -45,6 +45,7 @@ fn failure(error: portfolio_application::PortfolioError, doing: &'static str) ->
     match error {
         PortfolioError::Denied(_) => AppError::forbidden(),
         PortfolioError::UnknownCaseStudy(_) => AppError::not_found(),
+        PortfolioError::Figure(problem) => AppError::figure(problem),
         PortfolioError::Repository(error) => AppError::failed(&error, doing),
         refused => AppError::rule(&refused),
     }

@@ -143,3 +143,153 @@
     color: #FFE27A;
   }
 }
+
+/* The blocks beyond text: callouts, formulas, figures drawn from their
+   source, and the facts of a case study. The editor draws the same ones. */
+@layer components {
+  .callout {
+    padding: 16px 20px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  .callout > * + * {
+    margin-top: .7em;
+  }
+  .callout-name,
+  .fact-name,
+  .prose :is(.decision, .before-after) dt {
+    display: block;
+    font: 500 11px/1.4 var(--font-mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .callout[data-tone="warning"] {
+    border-color: color-mix(in oklab, var(--accent) 45%, var(--line));
+  }
+  .callout[data-tone="warning"] .callout-name {
+    color: var(--accent-ink);
+  }
+  .callout[data-tone="exercise"] {
+    border-style: dashed;
+    border-color: color-mix(in oklab, var(--ink) 40%, var(--line));
+    background: none;
+  }
+
+  .formula {
+    margin-block: 1.6em;
+    text-align: center;
+  }
+  .formula-art {
+    overflow-x: auto;
+    padding-block: 6px;
+    font-size: 1.25rem;
+  }
+  .formula figcaption {
+    margin-top: 8px;
+    font: 500 11.5px/1.4 var(--font-mono);
+    color: var(--ink-2);
+  }
+  /* A figure keeps the size it was drawn at, and shrinks if it must. */
+  .diagram.typeset .diagram-art svg {
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .prose .key-figure {
+    display: grid;
+    gap: 4px;
+    padding-block: 14px;
+    border-block: 1px solid var(--line);
+    font-size: 1.06rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .key-figure strong,
+  .key-figure-value {
+    font: 700 clamp(2.2rem, 5vw, 3rem)/1.05 var(--font-display);
+    color: var(--ink);
+  }
+
+  .decision,
+  .technology-card {
+    display: grid;
+    gap: 8px;
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  .prose .decision-choice,
+  .prose .technology-name {
+    font: 700 1.25rem/1.3 var(--font-display);
+  }
+  .decision dl {
+    display: grid;
+    gap: 14px;
+    margin-top: 8px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .prose :is(.decision, .before-after) dd {
+    margin: 4px 0 0;
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+  .technology-card a {
+    justify-self: start;
+    font-weight: 600;
+  }
+
+  .before-after {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .before-after > div {
+    padding: 18px 20px;
+  }
+  .before-after .after {
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .prose .before-after .after dt {
+    color: var(--ok);
+  }
+
+  /* The dimension line of the drawings, stood up. */
+  .prose .timeline {
+    display: grid;
+    gap: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .timeline li {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    padding: 0 0 22px 26px;
+    border-left: 1px solid var(--line);
+  }
+  .timeline li:last-child {
+    padding-bottom: 0;
+  }
+  .timeline li::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: -5px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .timeline-when {
+    font: 500 12px/1.6 var(--font-mono);
+    color: var(--ink-2);
+  }
+}

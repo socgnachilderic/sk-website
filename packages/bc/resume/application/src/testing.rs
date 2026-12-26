@@ -12,7 +12,7 @@ use resume_domain::{
     OwnerProfile, Presentation, PresentationId, PresentationRepository, PresentationSnapshot,
     ReadingEvent, SkillGroup, SnapshotId, SnapshotRepository, SpotReading, ViewEvent,
 };
-use sk_kernel::{Language, RepositoryError};
+use sk_kernel::{Language, RepositoryError, Slug};
 
 use crate::presentation::{ProjectCard, ProjectDirectory};
 use crate::sent::{
@@ -122,6 +122,40 @@ impl CatalogueRepository for InMemoryCatalogue {
         catalogue.items.push((position, item.clone()));
         Ok(())
     }
+
+    async fn delete_item(&self, slug: &Slug) -> Result<(), RepositoryError> {
+        self.lock().items.retain(|(_, item)| item.slug() != slug);
+        Ok(())
+    }
+
+    async fn delete_skill_group(&self, slug: &Slug) -> Result<(), RepositoryError> {
+        self.lock().groups.retain(|(_, group)| group.slug() != slug);
+        Ok(())
+    }
+
+    async fn order_items(&self, slugs: &[Slug]) -> Result<(), RepositoryError> {
+        for (position, item) in &mut self.lock().items {
+            *position = place(slugs, item.slug());
+        }
+
+        Ok(())
+    }
+
+    async fn order_skill_groups(&self, slugs: &[Slug]) -> Result<(), RepositoryError> {
+        for (position, group) in &mut self.lock().groups {
+            *position = place(slugs, group.slug());
+        }
+
+        Ok(())
+    }
+}
+
+fn place(slugs: &[Slug], slug: &Slug) -> u16 {
+    slugs
+        .iter()
+        .position(|named| named == slug)
+        .and_then(|place| u16::try_from(place).ok())
+        .unwrap_or(u16::MAX)
 }
 
 /// The presentations, in memory, the latest saved first.

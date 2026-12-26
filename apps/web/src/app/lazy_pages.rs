@@ -1,7 +1,7 @@
 //! Pages whose code the browser downloads only when it opens them: the
 //! sign-in, the account, the administration and the recruiter's
-//! presentation, and the public pages read less often (articles, method,
-//! reading notebook, legal notice, privacy, technology). The home page, the résumé
+//! presentation, and the public pages read less often (articles, workshops, method,
+//! reading notebook, contact, legal notice, privacy, technology). The home page, the résumé
 //! and the projects stay in the main bundle, so their first visit never
 //! waits for a chunk. Each becomes its own WebAssembly chunk: every build of
 //! the browser side needs `cargo leptos … --split`, in development too, since
@@ -12,11 +12,13 @@ use leptos::prelude::*;
 use leptos_router::{LazyRoute, lazy_route};
 
 use super::pages::{
-    AccountPage, AdminArticlesPage, AdminAvailabilityPage, AdminCaseStudiesPage, AdminJournalPage,
-    AdminTopicsPage, ArticleEditorPage, ArticlePage, ArticlesPage, CaseStudyEditorPage,
-    DashboardPage, InvitationsPage, LegalPage, MethodPage, PresentationEditorPage,
-    PresentationPage, PresentationsPage, PrivacyPage, ReadingPage, SetUpPage, SignInPage,
-    TechnologyPage,
+    AboutPage, AccountPage, AdminArticlesPage, AdminAvailabilityPage, AdminCaseStudiesPage,
+    AdminCataloguePage, AdminClientsPage, AdminJournalPage, AdminPagesPage, AdminPostsPage,
+    AdminProfilePage, AdminQuotesPage, AdminReadingPage, AdminRequestsPage, AdminTopicsPage,
+    AdminWorkshopsPage, ArticleEditorPage, ArticlePage, ArticlesPage, CaseStudyEditorPage,
+    ClientSpacePage, ContactPage, DashboardPage, InvitationsPage, LegalPage, MethodPage,
+    PageEditorPage, PresentationEditorPage, PresentationPage, PresentationsPage, PrivacyPage,
+    ReadingPage, ServicesPage, SetUpPage, SignInPage, TechnologyPage, WorkshopPage, WorkshopsPage,
 };
 
 /// A route that loads `$page` on demand. The page fetches its own data.
@@ -109,6 +111,18 @@ lazy_page!(
     ArticleRoute => ArticlePage
 );
 lazy_page!(
+    /// `/{lang}/workshops`, filtered by `?topic=…`.
+    WorkshopsRoute => WorkshopsPage
+);
+lazy_page!(
+    /// `/{lang}/workshops/{slug}`.
+    WorkshopRoute => WorkshopPage
+);
+lazy_page!(
+    /// `/{lang}/admin/workshops`.
+    AdminWorkshopsRoute => AdminWorkshopsPage
+);
+lazy_page!(
     /// `/{lang}/method`.
     MethodRoute => MethodPage
 );
@@ -127,4 +141,56 @@ lazy_page!(
 lazy_page!(
     /// `/{lang}/technologies/{slug}`.
     TechnologyRoute => TechnologyPage
+);
+lazy_page!(
+    /// `/{lang}/about`.
+    AboutRoute => AboutPage
+);
+lazy_page!(
+    /// `/{lang}/services`.
+    ServicesRoute => ServicesPage
+);
+lazy_page!(
+    /// `/{lang}/admin/catalogue`.
+    AdminCatalogueRoute => AdminCataloguePage
+);
+lazy_page!(
+    /// `/{lang}/admin/profile`.
+    AdminProfileRoute => AdminProfilePage
+);
+lazy_page!(
+    /// `/{lang}/admin/quotes`.
+    AdminQuotesRoute => AdminQuotesPage
+);
+lazy_page!(
+    /// `/{lang}/admin/reading`.
+    AdminReadingRoute => AdminReadingPage
+);
+lazy_page!(
+    /// `/{lang}/admin/posts`.
+    AdminPostsRoute => AdminPostsPage
+);
+lazy_page!(
+    /// `/{lang}/admin/pages`.
+    AdminPagesRoute => AdminPagesPage
+);
+lazy_page!(
+    /// `/{lang}/admin/pages/{name}`.
+    PageEditorRoute => PageEditorPage
+);
+lazy_page!(
+    /// `/{lang}/contact`.
+    ContactRoute => ContactPage
+);
+lazy_page!(
+    /// `/{lang}/client-space`.
+    ClientSpaceRoute => ClientSpacePage
+);
+lazy_page!(
+    /// `/{lang}/admin/requests`.
+    AdminRequestsRoute => AdminRequestsPage
+);
+lazy_page!(
+    /// `/{lang}/admin/clients`.
+    AdminClientsRoute => AdminClientsPage
 );

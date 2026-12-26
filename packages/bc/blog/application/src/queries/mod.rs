@@ -128,6 +128,7 @@ pub(crate) fn card(
     let shown = Shown::in_language(article, language, actor)?;
     Some(ArticleCard {
         id: article.id(),
+        form: article.form(),
         language: shown.version.language(),
         slug: shown.version.slug().clone(),
         title: shown.text.title().to_owned(),

@@ -1,0 +1,89 @@
+/* The contact page: the form is a sheet on the paper, its fields ruled as
+   in the workshop. */
+
+@layer components {
+  .contact-page {
+    padding-block: 48px 96px;
+  }
+  .contact-sheet {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    max-width: 760px;
+    padding: clamp(22px, 4vw, 40px);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--surface);
+  }
+  .contact-sheet > :is(.field, .contact-two) {
+    width: 100%;
+  }
+  .contact-two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 20px;
+  }
+  .contact-sheet .field {
+    display: grid;
+    gap: 8px;
+  }
+  .contact-sheet label {
+    font: 500 11px/1.2 var(--font-mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .contact-sheet :is(input:not([type="hidden"]), textarea) {
+    width: 100%;
+    padding: 13px 14px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 500 16px/1.5 var(--font-sans);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: box-shadow .2s;
+  }
+  .contact-sheet textarea {
+    min-height: 180px;
+    resize: vertical;
+  }
+  .contact-sheet :is(input, textarea):focus {
+    outline: 0;
+    box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 4px var(--tint);
+  }
+  .contact-sheet .hint {
+    max-width: 60ch;
+    font-size: .92rem;
+    color: var(--ink-2);
+  }
+  .contact-sheet .hint a {
+    display: inline;
+    color: var(--ink);
+  }
+  .contact-refused {
+    font-weight: 600;
+    color: var(--accent-ink);
+  }
+  .contact-refused:empty {
+    display: none;
+  }
+  .contact-thanks h2 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+  }
+  .contact-else {
+    margin-top: 28px;
+    color: var(--ink-2);
+  }
+  .contact-else a {
+    color: var(--ink);
+  }
+  /* Out of sight and out of reach, but a robot fills it. */
+  .contact-trap {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

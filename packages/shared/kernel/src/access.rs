@@ -9,16 +9,20 @@ pub enum Grant {
     Owner,
     /// Invited by the owner to read a presentation.
     Recruiter,
+    /// Follows a project in the name of an organisation. Which one is the
+    /// client context's to say: the grant alone opens nothing.
+    Client,
 }
 
 impl Grant {
-    pub const ALL: [Self; 2] = [Self::Owner, Self::Recruiter];
+    pub const ALL: [Self; 3] = [Self::Owner, Self::Recruiter, Self::Client];
 
     /// The name stored in the database.
     pub fn code(self) -> &'static str {
         match self {
             Self::Owner => "owner",
             Self::Recruiter => "recruiter",
+            Self::Client => "client",
         }
     }
 }

@@ -1,6 +1,6 @@
 use std::future::Future;
 
-use sk_kernel::RepositoryError;
+use sk_kernel::{RepositoryError, Slug};
 
 use crate::{
     Availability, CatalogueItem, DownloadEvent, OwnerProfile, Presentation, PresentationId,
@@ -51,6 +51,26 @@ pub trait CatalogueRepository: Send + Sync {
         &self,
         item: &CatalogueItem,
         position: u16,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    fn delete_item(&self, slug: &Slug) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// Removes a group no skill is in.
+    fn delete_skill_group(
+        &self,
+        slug: &Slug,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// Puts the items in the order of `slugs`, which names them all.
+    fn order_items(
+        &self,
+        slugs: &[Slug],
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// Puts the skill groups in the order of `slugs`, which names them all.
+    fn order_skill_groups(
+        &self,
+        slugs: &[Slug],
     ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
 }
 

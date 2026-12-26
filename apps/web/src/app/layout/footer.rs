@@ -4,12 +4,13 @@ use leptos_router::hooks::use_location;
 
 use crate::app::routes::{HomeSection, Page};
 use crate::features::profile::OwnerIdentity;
+use crate::features::site_pages::{SiteCopy, WrittenPage};
 use crate::i18n::{t_string, use_i18n};
 use crate::shared::components::Logo;
 
 use super::footer_quote::FooterQuote;
 use super::header::use_section_link;
-use super::links::{GITHUB_PROFILE, LINKEDIN_PROFILE, SOURCE_REPOSITORY, mail_to};
+use super::links::{GITHUB_PROFILE, LINKEDIN_PROFILE, SOURCE_REPOSITORY};
 
 /// The foot of every page: a passage of the reading notebook, who the owner
 /// is and the workshop line, the pages to explore and where to follow
@@ -58,7 +59,10 @@ pub(crate) fn SiteFooter(owner: OwnerIdentity) -> impl IntoView {
                                 </a>
                             </li>
                             <li>
-                                <a href=mail_to()>{move || t_string!(i18n, footer.contact)}</a>
+                                <a href=page(Page::Contact)>{move || t_string!(i18n, footer.contact)}</a>
+                            </li>
+                            <li>
+                                <a href=page(Page::ClientSpace)>{move || t_string!(i18n, footer.client_space)}</a>
                             </li>
                         </ul>
                     </nav>
@@ -85,6 +89,7 @@ pub(crate) fn SiteFooter(owner: OwnerIdentity) -> impl IntoView {
 fn Explore() -> impl IntoView {
     let i18n = use_i18n();
     let section = use_section_link();
+    let copy = SiteCopy::use_copy();
     let page = move |page: Page| move || page.path(i18n.get_locale());
     view! {
         <nav aria-labelledby="footer-explore">
@@ -97,6 +102,9 @@ fn Explore() -> impl IntoView {
                     <a href=page(Page::Articles)>{move || t_string!(i18n, header.articles)}</a>
                 </li>
                 <li>
+                    <a href=page(Page::Workshops)>{move || t_string!(i18n, header.workshops)}</a>
+                </li>
+                <li>
                     <a href=move || section(HomeSection::Path)>{move || t_string!(i18n, header.path)}</a>
                 </li>
                 <li>
@@ -105,6 +113,18 @@ fn Explore() -> impl IntoView {
                 <li>
                     <a href=page(Page::Resume)>{move || t_string!(i18n, header.resume)}</a>
                 </li>
+                // The pages the owner writes, once published.
+                {WrittenPage::ALL
+                    .map(|written| {
+                        view! {
+                            <Show when=move || copy.is_published(written)>
+                                <li>
+                                    <a href=page(written.page())>{move || written.label(i18n.get_locale())}</a>
+                                </li>
+                            </Show>
+                        }
+                    })
+                    .collect_view()}
             </ul>
         </nav>
     }

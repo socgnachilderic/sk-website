@@ -11,9 +11,14 @@ use site_infrastructure::postgres::{
 use sk_kernel::CommandHandler;
 use sqlx::PgPool;
 
+use crate::edited::may_import;
 use crate::site_files::{PostsFile, ReadingFile};
 
-pub(crate) async fn reading(pool: PgPool, path: &Path) -> anyhow::Result<()> {
+pub(crate) async fn reading(pool: PgPool, path: &Path, replace: bool) -> anyhow::Result<()> {
+    if !may_import(&pool, &["book"], replace).await? {
+        return Ok(());
+    }
+
     let command = ReadingFile::read(path)?.into_command()?;
     let books = ImportReadingHandler::new(
         Arc::new(PgQuoteRepository::new(pool.clone())),
@@ -25,7 +30,11 @@ pub(crate) async fn reading(pool: PgPool, path: &Path) -> anyhow::Result<()> {
     Ok(())
 }
 
-pub(crate) async fn posts(pool: PgPool, path: &Path) -> anyhow::Result<()> {
+pub(crate) async fn posts(pool: PgPool, path: &Path, replace: bool) -> anyhow::Result<()> {
+    if !may_import(&pool, &["post"], replace).await? {
+        return Ok(());
+    }
+
     let command = PostsFile::read(path)?.into_command()?;
     let posts = ImportPostsHandler::new(Arc::new(PgNotablePostRepository::new(pool)))
         .handle(command)
