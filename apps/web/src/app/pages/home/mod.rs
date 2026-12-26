@@ -34,6 +34,7 @@ use crate::app::routes::{HomeSection, Page};
 use crate::features::availability::{provide_availabilities, share_line};
 use crate::features::profile::OwnerIdentity;
 use crate::features::quotes::{QuoteView, fetch_journey_quotes};
+use crate::features::site_pages::{SiteCopy, Spot};
 use crate::i18n::{scope_locale, t_string, td_string, use_i18n};
 use crate::shared::browser::{self, Point, bounds};
 use crate::shared::error::AppError;
@@ -74,13 +75,14 @@ pub(super) struct Journey {
 impl Journey {
     fn new(first_name: String) -> Self {
         let i18n = use_i18n();
+        let copy = SiteCopy::use_copy();
         let phrases = Signal::derive(move || {
-            let locale = scope_locale!(i18n.get_locale(), home.phrases);
+            let locale = i18n.get_locale();
             vec![
-                td_string!(locale, greeting, first_name = &first_name).to_string(),
-                td_string!(locale, design).to_owned(),
-                td_string!(locale, code).to_owned(),
-                td_string!(locale, run).to_owned(),
+                td_string!(locale, home.phrases.greeting, first_name = &first_name).to_string(),
+                copy.text(Spot::PhraseDesign, locale),
+                copy.text(Spot::PhraseCode, locale),
+                copy.text(Spot::PhraseRun, locale),
             ]
         });
         let written = phrases.with_untracked(|phrases| phrases[0].chars().count());

@@ -6,5 +6,7 @@
   "refused": "Refused: {{ rule }}",
   "undelivered": "The email could not be sent. Try again in a moment.",
   "failed": "Something went wrong on the server. Try again in a moment.",
-  "unreachable": "The server cannot be reached. Check the connection and try again."
+  "unreachable": "The server cannot be reached. Check the connection and try again.",
+  "in_use": "“{{ by }}” still uses it. Change that first.",
+  "group_in_use": "Skills are still in this group. Move them first."
 }

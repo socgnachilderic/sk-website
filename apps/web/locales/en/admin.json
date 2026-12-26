@@ -24,7 +24,9 @@
     "availability": "Availability",
     "security": "Account and security",
     "applications": "Applications",
-    "journal": "Journal"
+    "journal": "Journal",
+    "posts": "Posts",
+    "pages": "Pages"
   },
   "soon": "soon",
   "fold": "Fold the sidebar",

@@ -7,7 +7,9 @@ use blog_application::queries::{FeaturedArticles, GetArticle, ListArticles};
 use identity_application::queries::GetOwnerProfile;
 use portfolio_application::queries::{GetCaseStudy, GetTechnology, ListCaseStudies};
 use resume_application::catalogue::{GetProfile, GetResume};
-use site_application::queries::{GetJourneyQuotes, GetNotablePosts, GetReadingNotebook};
+use site_application::queries::{
+    GetCopy, GetJourneyQuotes, GetNotablePosts, GetPage, GetReadingNotebook, PublishedPages,
+};
 use sk_kernel::{ContentTopic, Visibility};
 
 use super::Cacheable;
@@ -135,6 +137,30 @@ impl Cacheable for GetNotablePosts {
 
     fn key(&self) -> String {
         self.language.code().to_owned()
+    }
+}
+
+impl Cacheable for GetCopy {
+    const TOPIC: ContentTopic = ContentTopic::Site;
+
+    fn key(&self) -> String {
+        String::new()
+    }
+}
+
+impl Cacheable for GetPage {
+    const TOPIC: ContentTopic = ContentTopic::Site;
+
+    fn key(&self) -> String {
+        format!("page/{}/{}", self.name, self.language.code())
+    }
+}
+
+impl Cacheable for PublishedPages {
+    const TOPIC: ContentTopic = ContentTopic::Site;
+
+    fn key(&self) -> String {
+        String::new()
     }
 }
 

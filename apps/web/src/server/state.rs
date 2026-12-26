@@ -30,7 +30,9 @@ use portfolio_application::queries::PortfolioQueryHandler;
 
 use super::read_cache::{Cached, ReadCache};
 use portfolio_infrastructure::postgres::PgPortfolioRepository;
-use resume_application::catalogue::{GetProfileHandler, GetResumeHandler};
+use resume_application::catalogue::{
+    CatalogueCommandHandler, GetCatalogueHandler, GetProfileHandler, GetResumeHandler,
+};
 use resume_application::presentation::{PresentationCommandHandler, PresentationQueryHandler};
 use resume_application::sent::{
     FreezePresentationHandler, PreviewPresentationHandler, ReadSentPresentationHandler,
@@ -40,12 +42,13 @@ use resume_application::{GetAvailabilitiesHandler, StateAvailabilityHandler};
 use resume_infrastructure::postgres::{
     PgAvailabilityRepository, PgCatalogueRepository, PgPresentationRepository, PgSnapshotRepository,
 };
+use site_application::commands::{LibraryCommandHandler, PageCommandHandler, PostCommandHandler};
 use site_application::queries::{
     GetFooterQuoteHandler, GetJourneyQuotesHandler, GetNotablePostsHandler,
-    GetReadingNotebookHandler,
+    GetReadingNotebookHandler, LibraryQueryHandler, PageQueryHandler,
 };
 use site_infrastructure::postgres::{
-    PgNotablePostRepository, PgQuoteRepository, PgReadingRepository,
+    PgNotablePostRepository, PgPageRepository, PgQuoteRepository, PgReadingRepository,
 };
 use sk_audit::{JournalHandler, PgAuditTrail};
 use sk_kernel::Recorded;
@@ -68,6 +71,10 @@ type Catalogue = PgCatalogueRepository;
 type Invitations = PgInvitationRepository;
 type Snapshots = PgSnapshotRepository;
 
+/// The owner's changes to their résumé, each told to the journal.
+pub(crate) type CatalogueWriter =
+    Recorded<CatalogueCommandHandler<Catalogue, Presentations>, PgAuditTrail>;
+
 /// The case studies, answered from memory when they can be.
 pub(crate) type Portfolio = Cached<PortfolioQueryHandler<PgPortfolioRepository>>;
 pub(crate) type Blog = Cached<BlogQueryHandler<PgBlogRepository>>;
@@ -86,6 +93,18 @@ pub struct AppState {
     pub(crate) get_reading_notebook: Arc<Cached<GetReadingNotebookHandler<PgReadingRepository>>>,
     pub(crate) get_footer_quote: Arc<GetFooterQuoteHandler<PgReadingRepository>>,
     pub(crate) get_notable_posts: Arc<Cached<GetNotablePostsHandler<PgNotablePostRepository>>>,
+    /// The owner's reads of the quotes, books and publications, whole.
+    pub(crate) library:
+        Arc<LibraryQueryHandler<PgQuoteRepository, PgReadingRepository, PgNotablePostRepository>>,
+    pub(crate) librarian:
+        Arc<Recorded<LibraryCommandHandler<PgQuoteRepository, PgReadingRepository>, PgAuditTrail>>,
+    pub(crate) post_writer:
+        Arc<Recorded<PostCommandHandler<PgNotablePostRepository>, PgAuditTrail>>,
+    /// The site's own pages: the lines the owner rewrote, the pages they tell.
+    pub(crate) pages: Arc<Cached<PageQueryHandler<PgPageRepository>>>,
+    /// The owner's reads of the pages, unpublished ones included.
+    pub(crate) pages_desk: Arc<PageQueryHandler<PgPageRepository>>,
+    pub(crate) page_writer: Arc<Recorded<PageCommandHandler<PgPageRepository>, PgAuditTrail>>,
     pub(crate) access: Arc<AccessQueryHandler<Accounts, Access>>,
     pub(crate) access_overview: Arc<GetAccessOverviewHandler<Access>>,
     pub(crate) enrolment: Arc<PasskeyEnrolmentHandler<Accounts, Access, WebauthnCeremony>>,
@@ -105,6 +124,9 @@ pub struct AppState {
     pub(crate) state_availability: Arc<StateAvailabilityHandler<PgAvailabilityRepository>>,
     pub(crate) get_profile: Arc<Cached<GetProfileHandler<PgCatalogueRepository>>>,
     pub(crate) get_resume: Arc<Cached<GetResumeHandler<PgCatalogueRepository>>>,
+    /// The owner's reads of their profile and catalogue, whole.
+    pub(crate) get_catalogue: Arc<GetCatalogueHandler<Catalogue>>,
+    pub(crate) catalogue_writer: Arc<CatalogueWriter>,
     pub(crate) search_countries: Arc<SearchCountriesHandler<KeshvarCountries>>,
     pub(crate) search_cities: Arc<SearchCitiesHandler<PgCityRepository>>,
     pub(crate) resolve_place: Arc<ResolvePlaceHandler<KeshvarCountries, PgCityRepository>>,
@@ -195,6 +217,8 @@ impl AppState {
             BlogCommandHandler::new(articles),
             trail.clone(),
         ));
+        let site_pages = Arc::new(PgPageRepository::new(pool.clone()));
+        let pages_desk = Arc::new(PageQueryHandler::new(site_pages.clone()));
         let case_studies = Arc::new(PgPortfolioRepository::new(pool));
         let portfolio_desk = Arc::new(PortfolioQueryHandler::new(case_studies.clone()));
         let portfolio_writer = Arc::new(Recorded::new(
@@ -216,6 +240,25 @@ impl AppState {
         let sessions = Arc::new(SessionHandler::new(access.clone()));
         Ok(Self {
             get_owner_profile: cached(GetOwnerProfileHandler::new(accounts.clone()), &cache),
+            library: Arc::new(LibraryQueryHandler::new(
+                quotes.clone(),
+                reading.clone(),
+                posts.clone(),
+            )),
+            librarian: Arc::new(Recorded::new(
+                LibraryCommandHandler::new(quotes.clone(), reading.clone()),
+                trail.clone(),
+            )),
+            post_writer: Arc::new(Recorded::new(
+                PostCommandHandler::new(posts.clone()),
+                trail.clone(),
+            )),
+            pages: Arc::new(Cached::new(pages_desk.clone(), cache.clone())),
+            pages_desk,
+            page_writer: Arc::new(Recorded::new(
+                PageCommandHandler::new(site_pages),
+                trail.clone(),
+            )),
             get_journey_quotes: cached(GetJourneyQuotesHandler::new(quotes), &cache),
             get_reading_notebook: cached(GetReadingNotebookHandler::new(reading.clone()), &cache),
             get_footer_quote: Arc::new(GetFooterQuoteHandler::new(reading)),
@@ -247,6 +290,11 @@ impl AppState {
             state_availability: Arc::new(StateAvailabilityHandler::new(availabilities)),
             get_profile: cached(GetProfileHandler::new(catalogue.clone()), &cache),
             get_resume: cached(GetResumeHandler::new(catalogue.clone()), &cache),
+            get_catalogue: Arc::new(GetCatalogueHandler::new(catalogue.clone())),
+            catalogue_writer: Arc::new(Recorded::new(
+                CatalogueCommandHandler::new(catalogue.clone(), presentations.clone()),
+                trail.clone(),
+            )),
             presentations: Arc::new(PresentationQueryHandler::new(
                 presentations.clone(),
                 catalogue.clone(),

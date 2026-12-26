@@ -24,7 +24,9 @@
     "availability": "Disponibilités",
     "security": "Compte et sécurité",
     "applications": "Candidatures",
-    "journal": "Journal"
+    "journal": "Journal",
+    "posts": "Publications",
+    "pages": "Pages"
   },
   "soon": "bientôt",
   "fold": "Replier la barre latérale",

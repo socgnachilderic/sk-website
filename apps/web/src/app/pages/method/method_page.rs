@@ -4,12 +4,15 @@ use super::steps::Steps;
 use crate::app::layout::{PageMeta, SiteFooter, SiteHeader, WithOwner};
 use crate::app::routes::{HomeSection, Page};
 use crate::features::profile::OwnerIdentity;
+use crate::features::site_pages::{SiteCopy, Spot};
 use crate::i18n::{t_string, use_i18n};
 
 /// The method page: from the need to production, and back.
 #[component]
 pub(crate) fn MethodPage() -> impl IntoView {
     let i18n = use_i18n();
+    let copy = SiteCopy::use_copy();
+    let said = move |spot: Spot| move || copy.text(spot, i18n.get_locale());
     view! {
         <WithOwner render=move |owner: OwnerIdentity| {
             let name = owner.full_name();
@@ -21,13 +24,13 @@ pub(crate) fn MethodPage() -> impl IntoView {
                 <main class="method layout-container" id="content" tabindex="-1">
                     <header class="projects-intro">
                         <span class="layer">{move || t_string!(i18n, method.kicker)}</span>
-                        <h1>{move || t_string!(i18n, method.heading)}</h1>
-                        <p>{move || t_string!(i18n, method.lede)}</p>
+                        <h1>{said(Spot::MethodHeading)}</h1>
+                        <p>{said(Spot::MethodLede)}</p>
                     </header>
                     <Steps />
                     <section class="method-loop" aria-labelledby="method-loop">
-                        <h2 id="method-loop">{move || t_string!(i18n, method.loop_heading)}</h2>
-                        <p>{move || t_string!(i18n, method.loop_body)}</p>
+                        <h2 id="method-loop">{said(Spot::LoopHeading)}</h2>
+                        <p>{said(Spot::LoopBody)}</p>
                         <div class="projects-links">
                             <a class="btn" href=move || Page::Projects.path(i18n.get_locale())>
                                 {move || t_string!(i18n, method.projects)}

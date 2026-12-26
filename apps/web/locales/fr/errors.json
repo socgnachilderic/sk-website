@@ -6,5 +6,7 @@
   "refused": "Refusé\u00a0: {{ rule }}",
   "undelivered": "L'e-mail n'a pas pu partir. Réessayez dans un instant.",
   "failed": "Le serveur a rencontré un problème. Réessayez dans un instant.",
-  "unreachable": "Le serveur ne répond pas. Vérifiez la connexion et réessayez."
+  "unreachable": "Le serveur ne répond pas. Vérifiez la connexion et réessayez.",
+  "in_use": "«\u202f{{ by }}\u202f» l'utilise encore. Modifiez-le d'abord.",
+  "group_in_use": "Des compétences sont encore dans ce groupe. Déplacez-les d'abord."
 }

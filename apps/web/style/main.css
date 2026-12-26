@@ -21,6 +21,7 @@
 @import "./components/prose.css";
 @import "./components/editor.css";
 @import "./components/side-panel.css";
+@import "./components/entries.css";
 @import "./components/controls.css";
 @import "./components/palette.css";
 @import "./pages/desk.css";

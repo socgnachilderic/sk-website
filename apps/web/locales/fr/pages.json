@@ -1,0 +1,30 @@
+{
+  "title": "Pages · {{ name }}",
+  "lead": "Les textes des pages du site. Un enregistrement est en ligne aussitôt, sans déploiement.",
+  "page": "Page",
+  "state": "État",
+  "online": "En ligne",
+  "draft": "Brouillon",
+  "back": "Toutes les pages",
+  "not_found": "Cette page n'existe pas.",
+  "hero": "En-tête",
+  "copy_lead": "La structure de la page reste fixe. Un champ vidé reprend le texte d'origine du site.",
+  "saved": "Page enregistrée.",
+  "untold": "Écrivez et enregistrez la page dans les deux langues pour pouvoir la publier.",
+  "lede_placeholder": "Chapeau (facultatif)",
+  "publish": "Publier",
+  "withdraw": "Retirer",
+  "published_toast": "Page publiée, elle apparaît dans le pied de page.",
+  "withdrawn_toast": "Page retirée des lecteurs.",
+  "parts": {
+    "heading": "Titre",
+    "lede": "Chapeau",
+    "body": "Texte",
+    "phrase": "Phrase écrite au crayon",
+    "years": "Années",
+    "role": "Rôle",
+    "value": "Chiffre",
+    "label": "Légende",
+    "output": "Ce qui en sort"
+  }
+}

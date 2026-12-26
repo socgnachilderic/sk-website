@@ -6,59 +6,11 @@ use super::filing::Filing;
 use super::publish_bar::PublishBar;
 use crate::app::routes::{Detail, Page};
 use crate::features::blog::{ArticleEditorView, OwnerTopicView, Standing, VersionView};
-use crate::features::document::editor::{BlockEditor, Editing};
+use crate::features::document::editor::{BlockEditor, Editing, PlainField};
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::components::{Tab, Tabs};
 use crate::shared::error::AppError;
 use crate::shared::saving::Saving;
-
-/// A field of plain text written in place: the title or the summary.
-#[component]
-fn PlainField(
-    value: RwSignal<String>,
-    /// The element's class, as the published page draws it.
-    class: &'static str,
-    placeholder: Signal<&'static str>,
-    /// The heading level, for the title; a paragraph otherwise.
-    #[prop(optional)]
-    heading: bool,
-    /// What Enter does instead of a new line.
-    enter: Callback<()>,
-) -> impl IntoView {
-    let initial = value.get_untracked();
-    let input = move |event: leptos::ev::Event| {
-        use leptos::wasm_bindgen::JsCast;
-
-        if let Some(element) = event
-            .current_target()
-            .and_then(|target| target.dyn_into::<leptos::web_sys::Element>().ok())
-        {
-            value.set(element.text_content().unwrap_or_default());
-        }
-    };
-    let keydown = move |event: leptos::ev::KeyboardEvent| {
-        if event.key() == "Enter" {
-            event.prevent_default();
-            enter.run(());
-        }
-    };
-
-    if heading {
-        view! {
-            <h1 class=class contenteditable="plaintext-only" data-placeholder=placeholder on:input=input on:keydown=keydown>
-                {initial}
-            </h1>
-        }
-        .into_any()
-    } else {
-        view! {
-            <p class=class contenteditable="plaintext-only" data-placeholder=placeholder on:input=input on:keydown=keydown>
-                {initial}
-            </p>
-        }
-        .into_any()
-    }
-}
 
 /// One language of the article, as written, or as a new translation from
 /// the other one.

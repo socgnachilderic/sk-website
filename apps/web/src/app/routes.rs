@@ -42,6 +42,10 @@ pub(crate) enum Page {
     Method,
     /// The reading notebook: books and the passage kept from each.
     Reading,
+    /// The owner, told at length; found once published.
+    About,
+    /// What the owner offers clients; found once published.
+    Services,
     /// Who publishes the site, who hosts it, and the rights on its work.
     Legal,
     /// What the site keeps about its visitors, and for how long.
@@ -61,19 +65,33 @@ pub(crate) enum Page {
     AdminInvitations,
     /// The case studies, whose text the owner rewrites.
     AdminCaseStudies,
+    /// The catalogue the résumé is drawn from.
+    AdminCatalogue,
+    /// The owner's profile, at the head of the résumé.
+    AdminProfile,
+    /// The quotes, and the step of the journey each illustrates.
+    AdminQuotes,
+    /// The books of the reading notebook.
+    AdminReading,
+    /// The publications put forward on the home page.
+    AdminPosts,
+    /// The site's own pages, whose words the owner writes.
+    AdminPages,
     /// The journal of the owner's changes.
     AdminJournal,
 }
 
 impl Page {
     #[cfg(any(test, feature = "ssr"))]
-    pub(crate) const ALL: [Self; 19] = [
+    pub(crate) const ALL: [Self; 27] = [
         Self::Home,
         Self::Projects,
         Self::Resume,
         Self::Articles,
         Self::Method,
         Self::Reading,
+        Self::About,
+        Self::Services,
         Self::Legal,
         Self::Privacy,
         Self::Admin,
@@ -86,6 +104,12 @@ impl Page {
         Self::AdminTopics,
         Self::AdminInvitations,
         Self::AdminCaseStudies,
+        Self::AdminCatalogue,
+        Self::AdminProfile,
+        Self::AdminQuotes,
+        Self::AdminReading,
+        Self::AdminPosts,
+        Self::AdminPages,
         Self::AdminJournal,
     ];
 
@@ -99,6 +123,8 @@ impl Page {
             Self::Articles => "articles",
             Self::Method => "method",
             Self::Reading => "reading",
+            Self::About => "about",
+            Self::Services => "services",
             Self::Legal => "legal",
             Self::Privacy => "privacy",
             Self::Admin => "admin",
@@ -111,6 +137,12 @@ impl Page {
             Self::AdminTopics => "admin/topics",
             Self::AdminInvitations => "admin/invitations",
             Self::AdminCaseStudies => "admin/case-studies",
+            Self::AdminCatalogue => "admin/catalogue",
+            Self::AdminProfile => "admin/profile",
+            Self::AdminQuotes => "admin/quotes",
+            Self::AdminReading => "admin/reading",
+            Self::AdminPosts => "admin/posts",
+            Self::AdminPages => "admin/pages",
             Self::AdminJournal => "admin/journal",
         }
     }
@@ -132,6 +164,8 @@ impl Page {
                 | Self::Articles
                 | Self::Method
                 | Self::Reading
+                | Self::About
+                | Self::Services
                 | Self::Legal
                 | Self::Privacy
         )
@@ -160,19 +194,22 @@ pub(crate) enum Detail {
     AdminArticle,
     /// The text of a case study in the editor.
     AdminCaseStudy,
+    /// One of the site's own pages in its editor, by its name.
+    AdminPage,
     /// A presentation as it was sent, read by the recruiter invited to it.
     Presentation,
 }
 
 impl Detail {
     #[cfg(all(test, feature = "ssr"))]
-    pub(crate) const ALL: [Self; 7] = [
+    pub(crate) const ALL: [Self; 8] = [
         Self::CaseStudy,
         Self::Technology,
         Self::Article,
         Self::AdminPresentation,
         Self::AdminArticle,
         Self::AdminCaseStudy,
+        Self::AdminPage,
         Self::Presentation,
     ];
 
@@ -185,6 +222,7 @@ impl Detail {
             Self::AdminPresentation => "admin/presentations",
             Self::AdminArticle => "admin/articles",
             Self::AdminCaseStudy => "admin/case-studies",
+            Self::AdminPage => "admin/pages",
             Self::Presentation => "presentation",
         }
     }
@@ -303,6 +341,8 @@ mod tests {
                 Page::Articles,
                 Page::Method,
                 Page::Reading,
+                Page::About,
+                Page::Services,
                 Page::Legal,
                 Page::Privacy,
             ]

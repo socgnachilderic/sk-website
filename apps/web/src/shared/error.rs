@@ -39,6 +39,10 @@ pub(crate) enum Refusal {
     /// The owner cannot be invited as a recruiter.
     OwnerInvited,
     /// Another rule, as the domain states it. Only the owner's workshop
+    /// Something else still uses it: this thing, by its name.
+    InUse(String),
+    /// The group still holds skills.
+    GroupInUse,
     /// shows it.
     Rule(String),
 }
@@ -54,6 +58,12 @@ impl AppError {
             }
             Self::Refused(Refusal::OwnerInvited) => {
                 td_string!(locale, errors.owner_invited).to_owned()
+            }
+            Self::Refused(Refusal::InUse(by)) => {
+                td_string!(locale, errors.in_use, by = by).to_string()
+            }
+            Self::Refused(Refusal::GroupInUse) => {
+                td_string!(locale, errors.group_in_use).to_owned()
             }
             Self::Refused(Refusal::Rule(rule)) => {
                 td_string!(locale, errors.refused, rule = rule).to_string()
@@ -72,6 +82,8 @@ impl fmt::Display for AppError {
             Self::NotFound => formatter.write_str("not found"),
             Self::Refused(Refusal::InvalidEmail) => formatter.write_str("invalid email"),
             Self::Refused(Refusal::OwnerInvited) => formatter.write_str("the owner is invited"),
+            Self::Refused(Refusal::InUse(by)) => write!(formatter, "used by {by}"),
+            Self::Refused(Refusal::GroupInUse) => formatter.write_str("the group holds skills"),
             Self::Refused(Refusal::Rule(rule)) => write!(formatter, "refused: {rule}"),
             Self::Undelivered => formatter.write_str("undelivered"),
             Self::Failed => formatter.write_str("failed"),

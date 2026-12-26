@@ -11,6 +11,7 @@ use super::{Journey, JourneyQuotes};
 use crate::app::routes::{HomeSection, Page};
 use crate::features::availability::AvailabilityHeadline;
 use crate::features::quotes::Epigraph;
+use crate::features::site_pages::{Part, SiteCopy, Spot, SpotGroup};
 use crate::i18n::{Locale, scope_locale, t_string, td_string, use_i18n};
 use crate::shared::components::ArrowIcon;
 
@@ -108,31 +109,31 @@ pub(super) fn Chapters(
     view! {
         <div class="chapters">
             {chapter(0, "hello", None, greeting(journey).into_any(), None)}
-            {chapter(1, "c1", None, step_text(1, lines!(interface), Some(interface_sketch())).into_any(), None)}
-            {chapter(2, "c2", None, step_text(2, lines!(api), Some(gherkin())).into_any(), None)}
-            {chapter(3, "c3", None, step_text(3, lines!(domain), Some(domain_extras())).into_any(), None)}
+            {chapter(1, "c1", None, step_text(1, SpotGroup::Interface, Some(interface_sketch())).into_any(), None)}
+            {chapter(2, "c2", None, step_text(2, SpotGroup::Api, Some(gherkin())).into_any(), None)}
+            {chapter(3, "c3", None, step_text(3, SpotGroup::Domain, Some(domain_extras())).into_any(), None)}
             {chapter(
                 4,
                 "c4",
                 Some(HomeSection::Work),
-                step_text(4, lines!(data), Some(view! { <ProjectRail /> }.into_any())).into_any(),
+                step_text(4, SpotGroup::Data, Some(view! { <ProjectRail /> }.into_any())).into_any(),
                 None,
             )}
             {chapter(
                 5,
                 "c5",
                 Some(HomeSection::Path),
-                step_text(5, lines!(back), Some(log())).into_any(),
+                step_text(5, SpotGroup::Back, Some(log())).into_any(),
                 Some(further(Page::Resume, |locale| td_string!(locale, home.back.further))),
             )}
             {chapter(
                 6,
                 "c6",
                 Some(HomeSection::Method),
-                step_text(6, lines!(long_loop), Some(method_steps())).into_any(),
+                step_text(6, SpotGroup::LongLoop, Some(method_steps())).into_any(),
                 Some(further(Page::Method, |locale| td_string!(locale, home.long_loop.further))),
             )}
-            {chapter(7, "c7", None, step_text(7, lines!(response), None).into_any(), None)}
+            {chapter(7, "c7", None, step_text(7, SpotGroup::Response, None).into_any(), None)}
         </div>
     }
 }
@@ -140,11 +141,12 @@ pub(super) fn Chapters(
 /// The first screen: the pencil heading, who the owner is, and the way in.
 fn greeting(journey: Journey) -> impl IntoView {
     let i18n = use_i18n();
+    let copy = SiteCopy::use_copy();
     let projects = format!("#{}", HomeSection::Work.anchor());
     let contact = format!("#{}", HomeSection::Contact.anchor());
     view! {
         <Typewriter journey />
-        <p class="lede">{move || t_string!(i18n, home.lede)}</p>
+        <p class="lede">{move || copy.text(Spot::HomeLede, i18n.get_locale())}</p>
         <AvailabilityHeadline />
         <div class="actions">
             <a class="btn" href=projects>
@@ -174,33 +176,22 @@ fn further(page: Page, label: fn(Locale) -> &'static str) -> AnyView {
     .into_any()
 }
 
-/// A step chapter's layer, heading and text, in a language.
-type Lines = fn(Locale) -> [&'static str; 3];
-
-/// The [`Lines`] of the chapter keyed `home.$chapter` in the locale files.
-macro_rules! lines {
-    ($chapter:ident) => {
-        |locale: Locale| {
-            let locale = scope_locale!(locale, home.$chapter);
-            [
-                td_string!(locale, layer),
-                td_string!(locale, heading),
-                td_string!(locale, body),
-            ]
+/// A step's layer, heading and text, then what illustrates it.
+fn step_text(number: usize, chapter: SpotGroup, extra: Option<AnyView>) -> impl IntoView {
+    let i18n = use_i18n();
+    let copy = SiteCopy::use_copy();
+    let id = format!("c{number}");
+    let said = move |part: Part| {
+        move || {
+            chapter
+                .spot(part)
+                .map(|spot| copy.text(spot, i18n.get_locale()))
         }
     };
-}
-use lines;
-
-/// A step's layer, heading and text, then what illustrates it.
-fn step_text(number: usize, lines: Lines, extra: Option<AnyView>) -> impl IntoView {
-    let i18n = use_i18n();
-    let id = format!("c{number}");
-    let line = move |index: usize| move || lines(i18n.get_locale())[index];
     view! {
-        <span class="layer">{line(0)}</span>
-        <h2 id=id>{line(1)}</h2>
-        <p>{line(2)}</p>
+        <span class="layer">{move || chapter.label(i18n.get_locale())}</span>
+        <h2 id=id>{said(Part::Heading)}</h2>
+        <p>{said(Part::Body)}</p>
         {extra}
     }
 }
@@ -281,19 +272,10 @@ fn gherkin() -> AnyView {
 }
 
 /// The domain step's figures, value then label.
-fn figures(locale: Locale) -> [(&'static str, &'static str); 2] {
-    let locale = scope_locale!(locale, home.figures);
-    [
-        (
-            td_string!(locale, years.value),
-            td_string!(locale, years.label),
-        ),
-        (
-            td_string!(locale, team.value),
-            td_string!(locale, team.label),
-        ),
-    ]
-}
+const FIGURES: [[Spot; 2]; 2] = [
+    [Spot::YearsValue, Spot::YearsLabel],
+    [Spot::TeamValue, Spot::TeamLabel],
+];
 
 /// The practices of the domain step.
 fn practices(locale: Locale) -> [&'static str; 5] {
@@ -310,13 +292,14 @@ fn practices(locale: Locale) -> [&'static str; 5] {
 /// The domain step's figures and practices.
 fn domain_extras() -> AnyView {
     let i18n = use_i18n();
-    let figures = (0..2)
-        .map(|index| {
-            let figure = move || figures(i18n.get_locale())[index];
+    let copy = SiteCopy::use_copy();
+    let figures = FIGURES
+        .into_iter()
+        .map(|[value, label]| {
             view! {
                 <div>
-                    <b>{move || figure().0}</b>
-                    <span>{move || figure().1}</span>
+                    <b>{move || copy.text(value, i18n.get_locale())}</b>
+                    <span>{move || copy.text(label, i18n.get_locale())}</span>
                 </div>
             }
         })
@@ -332,42 +315,25 @@ fn domain_extras() -> AnyView {
 }
 
 /// The owner's path, years then role.
-fn log_entries(locale: Locale) -> [(&'static str, &'static str); 5] {
-    let locale = scope_locale!(locale, home.log);
-    [
-        (
-            td_string!(locale, degree.years),
-            td_string!(locale, degree.role),
-        ),
-        (
-            td_string!(locale, frontend.years),
-            td_string!(locale, frontend.role),
-        ),
-        (
-            td_string!(locale, lead.years),
-            td_string!(locale, lead.role),
-        ),
-        (
-            td_string!(locale, full_stack.years),
-            td_string!(locale, full_stack.role),
-        ),
-        (
-            td_string!(locale, consultant.years),
-            td_string!(locale, consultant.role),
-        ),
-    ]
-}
+const LOG: [[Spot; 2]; 5] = [
+    [Spot::DegreeYears, Spot::DegreeRole],
+    [Spot::FrontendYears, Spot::FrontendRole],
+    [Spot::LeadYears, Spot::LeadRole],
+    [Spot::FullStackYears, Spot::FullStackRole],
+    [Spot::ConsultantYears, Spot::ConsultantRole],
+];
 
 /// The way back: the owner's path, read like a log.
 fn log() -> AnyView {
     let i18n = use_i18n();
-    let entries = (0..5)
-        .map(|index| {
-            let entry = move || log_entries(i18n.get_locale())[index];
+    let copy = SiteCopy::use_copy();
+    let entries = LOG
+        .into_iter()
+        .map(|[years, role]| {
             view! {
                 <li>
-                    <time>{move || entry().0}</time>
-                    {move || entry().1}
+                    <time>{move || copy.text(years, i18n.get_locale())}</time>
+                    {move || copy.text(role, i18n.get_locale())}
                 </li>
             }
         })

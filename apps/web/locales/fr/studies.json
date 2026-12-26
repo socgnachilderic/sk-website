@@ -13,9 +13,6 @@
   "back": "Toutes les études de cas",
   "languages": "Langues de l'étude de cas",
   "view": "Voir la page",
-  "save": "Enregistrer",
   "import_note": "Seul le texte se modifie ici\u202f; chiffres, technologies et schémas viennent de l'import. Un nouvel import remplace aussi ce texte.",
-  "unsaved": "Modifications non enregistrées\u00a0: elles seront perdues si vous changez de langue ou quittez la page.",
-  "saved": "Enregistré et en ligne à {{ time }}",
   "saved_toast": "Étude de cas enregistrée."
 }

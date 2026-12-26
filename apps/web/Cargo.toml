@@ -84,6 +84,7 @@ resume_domain = { workspace = true, optional = true }
 resume_infrastructure = { workspace = true, optional = true }
 thiserror = { workspace = true, optional = true }
 site_application = { workspace = true, optional = true }
+site_domain = { workspace = true, optional = true }
 site_infrastructure = { workspace = true, optional = true }
 sk_search = { workspace = true, optional = true }
 sk_audit = { workspace = true, optional = true }
@@ -146,6 +147,7 @@ ssr = [
     "dep:resume_domain",
     "dep:resume_infrastructure",
     "dep:site_application",
+    "dep:site_domain",
     "dep:thiserror",
     "dep:site_infrastructure",
     "dep:sk_search",

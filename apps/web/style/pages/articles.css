@@ -250,4 +250,13 @@
       padding-top: 0;
     }
   }
+
+  /* What a page told as a document ends on: the way to write. */
+  .written-end {
+    margin-top: 40px;
+  }
+  /* No way back above its title: the room is kept. */
+  .article-page:has(.written-end) {
+    padding-top: 88px;
+  }
 }

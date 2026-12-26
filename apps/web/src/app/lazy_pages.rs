@@ -12,11 +12,12 @@ use leptos::prelude::*;
 use leptos_router::{LazyRoute, lazy_route};
 
 use super::pages::{
-    AccountPage, AdminArticlesPage, AdminAvailabilityPage, AdminCaseStudiesPage, AdminJournalPage,
-    AdminTopicsPage, ArticleEditorPage, ArticlePage, ArticlesPage, CaseStudyEditorPage,
-    DashboardPage, InvitationsPage, LegalPage, MethodPage, PresentationEditorPage,
-    PresentationPage, PresentationsPage, PrivacyPage, ReadingPage, SetUpPage, SignInPage,
-    TechnologyPage,
+    AboutPage, AccountPage, AdminArticlesPage, AdminAvailabilityPage, AdminCaseStudiesPage,
+    AdminCataloguePage, AdminJournalPage, AdminPagesPage, AdminPostsPage, AdminProfilePage,
+    AdminQuotesPage, AdminReadingPage, AdminTopicsPage, ArticleEditorPage, ArticlePage,
+    ArticlesPage, CaseStudyEditorPage, DashboardPage, InvitationsPage, LegalPage, MethodPage,
+    PageEditorPage, PresentationEditorPage, PresentationPage, PresentationsPage, PrivacyPage,
+    ReadingPage, ServicesPage, SetUpPage, SignInPage, TechnologyPage,
 };
 
 /// A route that loads `$page` on demand. The page fetches its own data.
@@ -127,4 +128,40 @@ lazy_page!(
 lazy_page!(
     /// `/{lang}/technologies/{slug}`.
     TechnologyRoute => TechnologyPage
+);
+lazy_page!(
+    /// `/{lang}/about`.
+    AboutRoute => AboutPage
+);
+lazy_page!(
+    /// `/{lang}/services`.
+    ServicesRoute => ServicesPage
+);
+lazy_page!(
+    /// `/{lang}/admin/catalogue`.
+    AdminCatalogueRoute => AdminCataloguePage
+);
+lazy_page!(
+    /// `/{lang}/admin/profile`.
+    AdminProfileRoute => AdminProfilePage
+);
+lazy_page!(
+    /// `/{lang}/admin/quotes`.
+    AdminQuotesRoute => AdminQuotesPage
+);
+lazy_page!(
+    /// `/{lang}/admin/reading`.
+    AdminReadingRoute => AdminReadingPage
+);
+lazy_page!(
+    /// `/{lang}/admin/posts`.
+    AdminPostsRoute => AdminPostsPage
+);
+lazy_page!(
+    /// `/{lang}/admin/pages`.
+    AdminPagesRoute => AdminPagesPage
+);
+lazy_page!(
+    /// `/{lang}/admin/pages/{name}`.
+    PageEditorRoute => PageEditorPage
 );
