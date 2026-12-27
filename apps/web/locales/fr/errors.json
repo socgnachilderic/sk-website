@@ -12,6 +12,8 @@
   "unreadable": "Vérifiez les champs\u00a0: un texte est vide, trop court ou trop long.",
   "too_often": "Vous avez déjà envoyé plusieurs messages. Réessayez plus tard, ou écrivez-moi par e-mail.",
   "already_member": "Cette personne fait déjà partie de l'espace.",
+  "outdated": "Le projet a changé depuis que vous avez ouvert la page. Rechargez-la, puis recommencez.",
+  "invalid_link": "Le lien doit être une adresse web complète, avec https en tête.",
   "broken_figure": "Une formule ou une figure ne se dessine pas, corrigez-la avant de publier. {{ why }}",
   "heavy_figure": "Une figure pèse {{ weight }} Ko, le maximum est de 200 Ko. Simplifiez-la avant de publier."
 }

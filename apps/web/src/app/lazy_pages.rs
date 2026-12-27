@@ -14,11 +14,12 @@ use leptos_router::{LazyRoute, lazy_route};
 use super::pages::{
     AboutPage, AccountPage, AdminArticlesPage, AdminAvailabilityPage, AdminCaseStudiesPage,
     AdminCataloguePage, AdminClientsPage, AdminJournalPage, AdminPagesPage, AdminPostsPage,
-    AdminProfilePage, AdminQuotesPage, AdminReadingPage, AdminRequestsPage, AdminTopicsPage,
-    AdminWorkshopsPage, ArticleEditorPage, ArticlePage, ArticlesPage, CaseStudyEditorPage,
-    ClientSpacePage, ContactPage, DashboardPage, InvitationsPage, LegalPage, MethodPage,
-    PageEditorPage, PresentationEditorPage, PresentationPage, PresentationsPage, PrivacyPage,
-    ReadingPage, ServicesPage, SetUpPage, SignInPage, TechnologyPage, WorkshopPage, WorkshopsPage,
+    AdminProfilePage, AdminProjectPage, AdminQuotesPage, AdminReadingPage, AdminRequestsPage,
+    AdminTopicsPage, AdminWorkshopsPage, ArticleEditorPage, ArticlePage, ArticlesPage,
+    CaseStudyEditorPage, ClientProjectPage, ClientSpacePage, ContactPage, DashboardPage,
+    InvitationsPage, LegalPage, MethodPage, PageEditorPage, PresentationEditorPage,
+    PresentationPage, PresentationsPage, PrivacyPage, ReadingPage, ServicesPage, SetUpPage,
+    SignInPage, TechnologyPage, WorkshopPage, WorkshopsPage,
 };
 
 /// A route that loads `$page` on demand. The page fetches its own data.
@@ -193,4 +194,12 @@ lazy_page!(
 lazy_page!(
     /// `/{lang}/admin/clients`.
     AdminClientsRoute => AdminClientsPage
+);
+lazy_page!(
+    /// `/{lang}/admin/clients/{id}`.
+    AdminProjectRoute => AdminProjectPage
+);
+lazy_page!(
+    /// `/{lang}/client-space/{id}`.
+    ClientProjectRoute => ClientProjectPage
 );

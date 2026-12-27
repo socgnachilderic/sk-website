@@ -1,5 +1,5 @@
 //! The client's space: the way in for a visitor, and for a client their
-//! organisation, its project and its people.
+//! organisation, its projects and its people.
 
 mod entrance;
 mod invite;
@@ -11,15 +11,30 @@ use self::entrance::Entrance;
 use self::organisation::OrganisationSheet;
 use crate::app::layout::Desk;
 use crate::app::routes::Page;
-use crate::features::clients::{OrganisationView, SpaceView, fetch_client_space};
+use crate::features::clients::{
+    OrganisationView, ProjectView, SpaceView, fetch_client_space, list_projects,
+};
 use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::components::PageHead;
+use crate::shared::error::AppError;
 
 /// `/{lang}/client-space`.
 #[component]
 pub(crate) fn ClientSpacePage() -> impl IntoView {
     let i18n = use_i18n();
-    let space = Resource::new(|| (), |()| fetch_client_space());
+    let space = Resource::new(
+        || (),
+        async |()| {
+            let space = fetch_client_space().await?;
+
+            let projects = match space {
+                SpaceView::Open(_) => list_projects().await?,
+                _ => Vec::new(),
+            };
+
+            Ok::<_, AppError>((space, projects))
+        },
+    );
     let changed = Callback::new(move |()| space.refetch());
 
     view! {
@@ -30,10 +45,10 @@ pub(crate) fn ClientSpacePage() -> impl IntoView {
             <Transition>
                 {move || Suspend::new(async move {
                     match space.await {
-                        Ok(SpaceView::Visitor(entry)) => view! { <Entrance entry /> }.into_any(),
-                        Ok(SpaceView::Owner) => view! { <OwnersWay /> }.into_any(),
-                        Ok(SpaceView::Open(organisations)) => {
-                            view! { <Organisations organisations changed /> }.into_any()
+                        Ok((SpaceView::Visitor(entry), _)) => view! { <Entrance entry /> }.into_any(),
+                        Ok((SpaceView::Owner, _)) => view! { <OwnersWay /> }.into_any(),
+                        Ok((SpaceView::Open(organisations), projects)) => {
+                            view! { <Organisations organisations projects changed /> }.into_any()
                         }
                         Err(error) => {
                             view! {
@@ -65,7 +80,11 @@ fn OwnersWay() -> impl IntoView {
 }
 
 #[component]
-fn Organisations(organisations: Vec<OrganisationView>, changed: Callback<()>) -> impl IntoView {
+fn Organisations(
+    organisations: Vec<OrganisationView>,
+    projects: Vec<ProjectView>,
+    changed: Callback<()>,
+) -> impl IntoView {
     let i18n = use_i18n();
 
     if organisations.is_empty() {
@@ -93,7 +112,14 @@ fn Organisations(organisations: Vec<OrganisationView>, changed: Callback<()>) ->
         </PageHead>
         {organisations
             .into_iter()
-            .map(|organisation| view! { <OrganisationSheet organisation changed /> })
+            .map(|organisation| {
+                let projects = projects
+                    .iter()
+                    .filter(|project| project.organisation == organisation.id)
+                    .cloned()
+                    .collect();
+                view! { <OrganisationSheet organisation projects changed /> }
+            })
             .collect_view()}
     }
     .into_any()

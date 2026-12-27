@@ -5,6 +5,8 @@
 
 mod api;
 mod model;
+mod project;
+mod project_api;
 mod space;
 
 pub(crate) use api::{
@@ -13,5 +15,13 @@ pub(crate) use api::{
 };
 pub(crate) use model::{
     AcceptEntry, MemberView, OrganisationView, PersonEntry, RequestState, RequestView, SpaceView,
+};
+pub(crate) use project::{
+    AnswerEntry, DeliverableEntry, EventKind, EventView, Phase, ProjectEntry, ProjectView, Stage,
+    Standing, StepEntry,
+};
+pub(crate) use project_api::{
+    answer_phase, fetch_project, list_projects, move_project, open_project, remove_project,
+    rename_project,
 };
 pub(crate) use space::{SendClientLink, fetch_client_space, invite_member};

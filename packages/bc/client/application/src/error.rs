@@ -13,6 +13,10 @@ pub enum ClientError {
     #[error("no such organisation")]
     UnknownOrganisation,
 
+    /// Also the answer about a project of someone else's.
+    #[error("no such project")]
+    UnknownProject,
+
     #[error("no such member")]
     UnknownMember,
 

@@ -46,7 +46,7 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 | `portfolio` | en place | Études de cas des projets (faits, chiffres, récit structuré, schémas SVG) et technologies qui les relient. |
 | `audience` | en place | Fréquentation du site public comptée sans suivre personne : un total par jour, heure (UTC), page sans sa langue et famille de provenance ; ni cookie, ni adresse IP, ni ligne par visiteur. Le navigateur range ces heures dans son propre fuseau. |
 | `blog` | en place | Ateliers de programmation compris. Articles racontés dans chaque langue : un brouillon et le texte publié par langue, une adresse traduite, des thèmes gérés, une mise à la une sur l'accueil ; à venir : commentaires. |
-| `client` | en place | Demandes des prospects (page de contact), organisations clientes et leurs interlocuteurs ; à venir : projets, phases, échanges et factures. |
+| `client` | en place | Demandes des prospects (page de contact), organisations clientes et leurs interlocuteurs, projets suivis phase par phase ; à venir : échanges, documents et factures. |
 
 ## Arborescence
 
@@ -306,6 +306,14 @@ docs/
   par un champ piège, trois demandes par jour et par adresse e-mail et cinq
   messages par heure et par adresse IP (comptés en mémoire). Une demande non
   acceptée est effacée au bout d'un an.
+- **Un projet client est son historique.** Chaque décision (phase commencée,
+  livrables remis, changements demandés, phase validée, arrêt, reprise, état
+  des lieux) ajoute une ligne datée qu'on ne modifie plus ; la phase en cours
+  et la frise se lisent dans ces lignes. Le propriétaire mène le projet, mais il ne
+  clôt rien seul : une phase se termine quand un membre de
+  l'organisation valide les livrables qu'il a sous les yeux (une validation
+  faite sur une page dépassée est refusée). Après un arrêt, la reprise passe
+  par un état des lieux, que le client lit.
 - **Un catalogue, plusieurs angles.** Chaque expérience, formation, compétence
   ou certification est saisie une fois, dans chaque langue du site, et peut se
   raconter sous plusieurs angles (`leadership`, `management`…) : un angle
@@ -331,6 +339,12 @@ docs/
   arrive en JSON, jamais comme du balisage, et le modèle ne peut lire aucun
   autre fichier. Chaque téléchargement d'un recruteur est noté et paraît dans
   l'historique de son invitation.
+- **Un article ou un atelier en PDF.** `/{langue}/articles/{slug}/pdf` compose
+  la page telle que le lecteur a le droit de la lire : les sections
+  restreintes ou privées en sont absentes pour les autres. Les formules
+  LaTeX y sont composées par les mathématiques de Typst, à partir du même
+  analyseur que la page, et les figures reprennent le même dessin. Un PDF
+  déjà composé est gardé en mémoire tant que son contenu ne change pas.
 - **Comptes et droits.** Les utilisateurs sont des comptes ; le propriétaire est
   le compte qui détient le droit `owner` (un seul, garanti par un index unique).
   Les droits sont vérifiés dans les cas d'usage : chacun reçoit un `Actor`

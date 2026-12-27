@@ -4,7 +4,7 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use chrono::{TimeDelta, Utc};
-use client_domain::ValidationError;
+use client_domain::{Phase, ValidationError};
 use sk_kernel::{Actor, CommandHandler, Grant, Language, QueryHandler};
 use uuid::Uuid;
 
@@ -18,6 +18,8 @@ struct World {
     commands:
         ClientCommandHandler<InMemoryClients, InMemoryClients, InMemoryAccounts, RecordingMailer>,
     queries: ClientQueryHandler<InMemoryClients, InMemoryClients>,
+    projects: ProjectCommandHandler<InMemoryClients, InMemoryClients>,
+    project_reads: ProjectQueryHandler<InMemoryClients, InMemoryClients>,
 }
 
 fn world() -> World {
@@ -32,6 +34,8 @@ fn world() -> World {
             mailer.clone(),
         ),
         queries: ClientQueryHandler::new(store.clone(), store.clone()),
+        projects: ProjectCommandHandler::new(store.clone(), store.clone()),
+        project_reads: ProjectQueryHandler::new(store.clone(), store.clone()),
         store,
         accounts,
         mailer,
@@ -461,4 +465,187 @@ async fn a_request_that_led_to_nothing_is_erased_after_a_year() {
     assert_eq!(world.commands.handle(erase(300)).await.expect("run"), 0);
     assert_eq!(world.commands.handle(erase(366)).await.expect("run"), 1);
     assert_eq!(world.store.requests()[0].state().code(), "accepted");
+}
+
+impl World {
+    async fn project(&self, organisation: &str) -> ProjectDto {
+        self.projects
+            .handle(OpenProject {
+                actor: owner(),
+                organisation: organisation.to_owned(),
+                name: "Stock".to_owned(),
+                summary: None,
+                phase: Phase::Needs,
+            })
+            .await
+            .expect("opened")
+    }
+
+    async fn step(
+        &self,
+        actor: Actor,
+        project: &ProjectDto,
+        step: Step,
+    ) -> Result<String, ClientError> {
+        self.projects
+            .handle(MoveProject {
+                actor,
+                project: project.id.clone(),
+                step,
+            })
+            .await
+    }
+
+    async fn seen(&self, actor: Actor, id: &str) -> Result<ProjectDto, ClientError> {
+        self.project_reads
+            .handle(GetProject {
+                actor,
+                id: id.to_owned(),
+            })
+            .await
+    }
+}
+
+fn specification() -> Step {
+    Step::Submit(vec![DeliverableDto {
+        title: "Specification".to_owned(),
+        link: None,
+    }])
+}
+
+#[tokio::test]
+async fn a_phase_closes_when_a_member_approves_it_and_no_one_else() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+    let project = world.project(&acme).await;
+    world
+        .step(owner(), &project, specification())
+        .await
+        .expect("submitted");
+    let answer = |actor: Actor, seen| AnswerPhase {
+        actor,
+        project: project.id.clone(),
+        answer: Answer::Approve,
+        seen,
+    };
+    let waiting = world.seen(grace.clone(), &project.id).await.expect("read");
+    assert_eq!((waiting.stage, waiting.phase), ("submitted", Some("needs")));
+    let seen = waiting.history.len();
+
+    assert!(matches!(
+        world.projects.handle(answer(owner(), seen)).await,
+        Err(ClientError::UnknownMember)
+    ));
+    assert!(matches!(
+        world.projects.handle(answer(grace.clone(), seen - 1)).await,
+        Err(ClientError::Invalid(ValidationError::ChangedSince))
+    ));
+    world
+        .projects
+        .handle(answer(grace.clone(), seen))
+        .await
+        .expect("approved");
+
+    let approved = world.seen(grace, &project.id).await.expect("read");
+    let last = approved.history.last().expect("a line");
+    assert_eq!((last.kind, last.phase), ("approved", Some("needs")));
+    assert_eq!(last.client.as_deref(), Some("Grace Hopper"));
+    assert_eq!(approved.phases[0].approved_at, Some(last.at));
+    assert_eq!(approved.suggested, "analysis");
+}
+
+#[tokio::test]
+async fn a_member_leads_nothing() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+    let project = world.project(&acme).await;
+
+    for step in [specification(), Step::Stop(None), Step::Resume] {
+        assert!(matches!(
+            world.step(grace.clone(), &project, step).await,
+            Err(ClientError::Denied(_))
+        ));
+    }
+
+    let remove = RemoveProject {
+        actor: grace,
+        project: project.id.clone(),
+    };
+    assert!(matches!(
+        world.projects.handle(remove).await,
+        Err(ClientError::Denied(_))
+    ));
+}
+
+#[tokio::test]
+async fn someone_else_s_project_does_not_exist() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+    let (_, ada) = world.client("Other", "ada@example.com").await;
+    let project = world.project(&acme).await;
+
+    assert!(matches!(
+        world.seen(ada.clone(), &project.id).await,
+        Err(ClientError::UnknownProject)
+    ));
+    assert!(matches!(
+        world
+            .projects
+            .handle(AnswerPhase {
+                actor: ada.clone(),
+                project: project.id.clone(),
+                answer: Answer::Approve,
+                seen: 2,
+            })
+            .await,
+        Err(ClientError::UnknownProject)
+    ));
+    assert!(world.seen(Actor::Visitor, &project.id).await.is_err());
+
+    for (actor, count) in [(grace, 1), (ada, 0), (owner(), 1)] {
+        let listed = world
+            .project_reads
+            .handle(ListProjects { actor })
+            .await
+            .expect("read");
+        assert_eq!(listed.len(), count);
+    }
+}
+
+#[tokio::test]
+async fn a_resumed_project_tells_its_review() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+    let project = world.project(&acme).await;
+
+    for step in [
+        Step::Stop(Some("The budget".to_owned())),
+        Step::Resume,
+        Step::Review {
+            findings: "Two pages were added".to_owned(),
+            phase: Phase::Development,
+        },
+    ] {
+        world.step(owner(), &project, step).await.expect("done");
+    }
+
+    let read = world.seen(grace, &project.id).await.expect("read");
+    let told: Vec<_> = read
+        .history
+        .iter()
+        .map(|event| (event.kind, event.note.as_deref()))
+        .collect();
+    assert_eq!(
+        told,
+        [
+            ("opened", None),
+            ("started", None),
+            ("stopped", Some("The budget")),
+            ("resumed", None),
+            ("reviewed", Some("Two pages were added")),
+            ("started", None),
+        ]
+    );
+    assert_eq!(read.phase, Some("development"));
+    assert_eq!(read.phases[0].standing, "interrupted");
 }

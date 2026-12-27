@@ -11,7 +11,8 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use chrono::{DateTime, Utc};
 use client_domain::{
     ContactRequest, ContactRequestRepository, Member, Organisation, OrganisationId,
-    OrganisationRepository, Person, RequestId, RequestState,
+    OrganisationRepository, Person, Project, ProjectId, ProjectRepository, RequestId, RequestState,
+    Saved,
 };
 use sk_kernel::{Actor, Language, RepositoryError};
 use uuid::Uuid;
@@ -27,6 +28,7 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 pub(crate) struct InMemoryClients {
     requests: Mutex<Vec<ContactRequest>>,
     organisations: Mutex<Vec<Organisation>>,
+    projects: Mutex<Vec<Project>>,
 }
 
 impl InMemoryClients {
@@ -104,7 +106,7 @@ impl OrganisationRepository for InMemoryClients {
         request: &ContactRequest,
     ) -> Result<(), RepositoryError> {
         lock(&self.organisations).push(organisation.clone());
-        self.save(request).await
+        ContactRequestRepository::save(self, request).await
     }
 
     async fn add_member(
@@ -144,6 +146,47 @@ impl OrganisationRepository for InMemoryClients {
 
     async fn all(&self) -> Result<Vec<Organisation>, RepositoryError> {
         Ok(self.organisations())
+    }
+}
+
+impl ProjectRepository for InMemoryClients {
+    async fn save(&self, project: &Project, known: usize) -> Result<Saved, RepositoryError> {
+        let mut projects = lock(&self.projects);
+        let kept = projects.iter().position(|kept| kept.id() == project.id());
+
+        if kept.map_or(0, |at| projects[at].history().len()) != known {
+            return Ok(Saved::Outdated);
+        }
+
+        match kept {
+            Some(at) => projects[at] = project.clone(),
+            None => projects.push(project.clone()),
+        }
+
+        Ok(Saved::Kept)
+    }
+
+    async fn remove(&self, id: ProjectId) -> Result<(), RepositoryError> {
+        lock(&self.projects).retain(|project| project.id() != id);
+        Ok(())
+    }
+
+    async fn find(&self, id: ProjectId) -> Result<Option<Project>, RepositoryError> {
+        Ok(lock(&self.projects)
+            .iter()
+            .find(|project| project.id() == id)
+            .cloned())
+    }
+
+    async fn of_organisations(
+        &self,
+        organisations: &[OrganisationId],
+    ) -> Result<Vec<Project>, RepositoryError> {
+        Ok(lock(&self.projects)
+            .iter()
+            .filter(|project| organisations.contains(&project.organisation()))
+            .cloned()
+            .collect())
     }
 }
 

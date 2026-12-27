@@ -12,6 +12,7 @@ mod admin_reading;
 mod application_tabs;
 mod article_editor;
 mod articles;
+mod client_projects;
 mod client_space;
 mod contact;
 mod dashboard;
@@ -49,6 +50,7 @@ pub(crate) use article_editor::ArticleEditorPage;
 pub(crate) use articles::{
     ArticlePage, ArticlesPage, WorkshopPage, WorkshopsPage, language_mark as articles_language_mark,
 };
+pub(crate) use client_projects::{AdminProjectPage, ClientProjectPage};
 pub(crate) use client_space::ClientSpacePage;
 pub(crate) use contact::ContactPage;
 pub(crate) use dashboard::DashboardPage;

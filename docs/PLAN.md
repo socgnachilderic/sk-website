@@ -729,9 +729,9 @@ la fin de chaque phase.
 
 ### Critères d'acceptation
 
-- [ ] La frise montre la phase en cours et l'historique des arrêts et des reprises.
-- [ ] Une reprise commence par un état des lieux.
-- [ ] Une phase ne se clôt qu'après la validation de ses livrables par le client, qui reste datée dans l'historique.
+- [x] La frise montre la phase en cours et l'historique des arrêts et des reprises.
+- [x] Une reprise commence par un état des lieux.
+- [x] Une phase ne se clôt qu'après la validation de ses livrables par le client, qui reste datée dans l'historique.
 
 ## Bloquée par
 

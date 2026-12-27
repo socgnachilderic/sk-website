@@ -1,9 +1,11 @@
 //! `PostgreSQL` persistence.
 
 mod organisation_repository;
+mod project_repository;
 mod request_repository;
 
 pub use organisation_repository::PgOrganisationRepository;
+pub use project_repository::PgProjectRepository;
 pub use request_repository::PgContactRequestRepository;
 
 use client_domain::ValidationError;

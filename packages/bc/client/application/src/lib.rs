@@ -4,12 +4,14 @@
 //! organisation's space and invites its people, or declines; a member
 //! invites colleagues. Who may see an organisation is decided here, by one
 //! rule (`organisation_for`): the owner, and its members. Anyone else gets
-//! the answer an organisation that does not exist gets.
+//! the answer an organisation that does not exist gets. The projects follow
+//! the same rule: the owner leads them, the members approve their phases.
 
 mod commands;
 mod dto;
 mod error;
 mod ports;
+mod projects;
 mod queries;
 #[cfg(test)]
 mod testing;
@@ -22,9 +24,16 @@ pub use commands::{
     AcceptRequest, DeclineRequest, EraseOldRequests, InviteMember, NewMember, RemoveMember,
     ResendMemberInvitation, SendContactRequest,
 };
-pub use dto::{AcceptedDto, ContactRequestDto, MemberDto, OrganisationDto};
+pub use dto::{
+    AcceptedDto, ContactRequestDto, DeliverableDto, EventDto, MemberDto, OrganisationDto, PhaseDto,
+    ProjectDto,
+};
 pub use error::ClientError;
 pub use ports::{ClientAccountError, ClientAccounts, ClientMailer, DeclinedMessage, MailError};
+pub use projects::{
+    Answer, AnswerPhase, GetProject, ListProjects, MoveProject, OpenProject, ProjectCommandHandler,
+    ProjectQueryHandler, RemoveProject, RenameProject, Step,
+};
 pub use queries::{GetOrganisation, ListContactRequests, ListOrganisations, MyOrganisations};
 
 /// The client commands, over the requests, the organisations, the accounts

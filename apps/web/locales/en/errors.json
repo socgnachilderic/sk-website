@@ -12,6 +12,8 @@
   "unreadable": "Check the fields: a text is empty, too short or too long.",
   "too_often": "You have already sent several messages. Try again later, or write to me by email.",
   "already_member": "This person already belongs to the space.",
+  "outdated": "The project changed since you opened the page. Reload it, then try again.",
+  "invalid_link": "The link must be a complete web address, starting with https.",
   "broken_figure": "A formula or a figure cannot be drawn, correct it before publishing. {{ why }}",
   "heavy_figure": "A figure weighs {{ weight }} kB, the limit is 200 kB. Make it simpler before publishing."
 }

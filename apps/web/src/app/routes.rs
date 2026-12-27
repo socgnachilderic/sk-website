@@ -224,13 +224,17 @@ pub(crate) enum Detail {
     AdminCaseStudy,
     /// One of the site's own pages in its editor, by its name.
     AdminPage,
+    /// A client's project, led by the owner, by its identifier.
+    AdminProject,
+    /// The same project, followed by the organisation it is done for.
+    ClientProject,
     /// A presentation as it was sent, read by the recruiter invited to it.
     Presentation,
 }
 
 impl Detail {
     #[cfg(all(test, feature = "ssr"))]
-    pub(crate) const ALL: [Self; 9] = [
+    pub(crate) const ALL: [Self; 11] = [
         Self::CaseStudy,
         Self::Technology,
         Self::Article,
@@ -239,6 +243,8 @@ impl Detail {
         Self::AdminArticle,
         Self::AdminCaseStudy,
         Self::AdminPage,
+        Self::AdminProject,
+        Self::ClientProject,
         Self::Presentation,
     ];
 
@@ -253,6 +259,8 @@ impl Detail {
             Self::AdminArticle => "admin/articles",
             Self::AdminCaseStudy => "admin/case-studies",
             Self::AdminPage => "admin/pages",
+            Self::AdminProject => "admin/clients",
+            Self::ClientProject => "client-space",
             Self::Presentation => "presentation",
         }
     }
