@@ -18,6 +18,15 @@ impl Form {
         }
     }
 
+    /// What one of them is: « Article ». Its PDF says it.
+    #[cfg(feature = "ssr")]
+    pub(crate) fn one(self, locale: Locale) -> &'static str {
+        match self {
+            Self::Article => td_string!(locale, blog.one),
+            Self::Workshop => td_string!(locale, workshops.one),
+        }
+    }
+
     pub(super) fn heading(self, locale: Locale) -> &'static str {
         match self {
             Self::Article => td_string!(locale, blog.heading),

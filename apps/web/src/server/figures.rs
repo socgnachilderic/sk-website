@@ -25,7 +25,8 @@ const KEPT_BYTES: u64 = 32 * 1024 * 1024;
 
 static FORMULAS: LazyLock<Cache<String, Drawn>> = LazyLock::new(kept);
 static DRAWINGS: LazyLock<Cache<String, Drawn>> = LazyLock::new(kept);
-static FIGURE_FONTS: LazyLock<Vec<&'static [u8]>> =
+/// The site's type, and the mathematics of New Computer Modern.
+pub(super) static FONTS_WITH_MATH: LazyLock<Vec<&'static [u8]>> =
     LazyLock::new(|| FONTS.iter().copied().chain([MATH_FONT]).collect());
 
 fn kept() -> Cache<String, Drawn> {
@@ -70,7 +71,7 @@ pub(crate) fn formula(source: &str) -> Drawn {
 /// What is wrong with the source, as Typst says it.
 pub(crate) fn drawing(source: &str) -> Drawn {
     DRAWINGS.get_with(source.to_owned(), || {
-        sk_pdf::draw(source, FAMILY, &FIGURE_FONTS)
+        sk_pdf::draw(source, FAMILY, &FONTS_WITH_MATH)
             .map(Arc::from)
             .map_err(|error| error.to_string())
     })

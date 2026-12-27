@@ -1,6 +1,7 @@
 {
   "title": "Articles · {{ name }}",
   "kicker": "Carnet d'atelier",
+  "one": "Article",
   "heading": "Articles",
   "lede": "Ce que j'apprends en concevant et en codant\u00a0: les décisions, leurs raisons et ce qu'elles ont donné.",
   "filter_label": "Filtrer les articles",

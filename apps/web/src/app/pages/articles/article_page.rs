@@ -84,6 +84,8 @@ fn ArticleSheet(article: ArticleView) -> impl IntoView {
     view! {
         <WithOwner render=move |owner: OwnerIdentity| {
             let ArticleView {
+                language,
+                slug,
                 title,
                 summary,
                 blocks,
@@ -130,6 +132,7 @@ fn ArticleSheet(article: ArticleView) -> impl IntoView {
                 }
             };
             let has_topics = !topics.is_empty();
+            let pdf = form.pdf(language, &slug);
             view! {
                 <PageMeta title=page_title page=None addresses=paths.clone() share />
                 <SiteHeader owner=owner.clone() />
@@ -151,6 +154,9 @@ fn ArticleSheet(article: ArticleView) -> impl IntoView {
                                         </a>
                                     })
                                     .collect_view()}
+                                <a class="article-pdf" href=pdf download>
+                                    {move || t_string!(i18n, article.download)}
+                                </a>
                             </p>
                             {draft.then(|| view! {
                                 <p class="draft-note" role="note">{move || t_string!(i18n, article.draft_note)}</p>

@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 use sk_document::ContentKind;
 
 use crate::app::routes::{Detail, Page};
+use crate::i18n::Locale;
 
 /// What a piece of writing is for: an article to read, or a workshop to do.
 /// Each form has its list and its addresses; the rest is shared.
@@ -26,6 +27,11 @@ impl Form {
             Self::Article => Detail::Article,
             Self::Workshop => Detail::Workshop,
         }
+    }
+
+    /// The file of one of them, beside its page.
+    pub(crate) fn pdf(self, lang: Locale, slug: &str) -> String {
+        format!("{}/pdf", self.detail().path(lang, slug))
     }
 
     /// The owner's list.

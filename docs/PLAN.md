@@ -675,9 +675,9 @@ partir du même document de blocs, formules et figures compris.
 
 ### Critères d'acceptation
 
-- [ ] Le PDF contient tous les blocs de l'article, formules et figures compris.
-- [ ] Il est produit dans la langue de la page.
-- [ ] Un contenu restreint n'est téléchargeable que par qui peut le lire.
+- [x] Le PDF contient tous les blocs de l'article, formules et figures compris.
+- [x] Il est produit dans la langue de la page.
+- [x] Un contenu restreint n'est téléchargeable que par qui peut le lire.
 
 ## Bloquée par
 

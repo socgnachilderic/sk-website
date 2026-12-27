@@ -1,9 +1,11 @@
-//! Sent presentations as PDF files: the Typst template of `apps/web/pdf/`
-//! over the presentation as its page shows it, in the site's own type
+//! Sent presentations and articles as PDF files: the Typst templates of
+//! `apps/web/pdf/` over the content as its page shows it, in the site's own type
 //! (`apps/web/pdf/fonts.sh` makes the fonts), and the address that hands
 //! the file to its reader.
 
+mod article;
 mod download;
+mod formula;
 mod sheet;
 
 use resume_application::sent::{PresentationTypesetter, SentPresentationDto, TypesetError};
@@ -11,10 +13,14 @@ use sk_kernel::Language;
 
 use crate::features::invitations::SentPresentationView;
 use crate::i18n::Locale;
+pub(super) use article::routes as article_routes;
 pub(super) use download::download;
 use sheet::Sheet;
 
-const TEMPLATE: &str = include_str!("../../../pdf/presentation.typ");
+const TEMPLATE: &str = concat!(
+    include_str!("../../../pdf/base.typ"),
+    include_str!("../../../pdf/presentation.typ"),
+);
 
 /// The site's own type, as fonts Typst reads.
 pub(super) const FONTS: &[&[u8]] = &[
@@ -67,6 +73,7 @@ impl PresentationTypesetter for TypstPresentation {
             sk_pdf::typeset(sk_pdf::Document {
                 template: TEMPLATE,
                 data: &data,
+                images: &[],
                 fonts: FONTS,
             })
         })

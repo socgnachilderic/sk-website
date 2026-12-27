@@ -162,6 +162,10 @@
     text-transform: uppercase;
     color: var(--ink-2);
   }
+  .article-pdf {
+    color: var(--accent-ink);
+    text-underline-offset: 3px;
+  }
   .article-translation {
     padding: 5px 10px;
     border: 1px solid var(--accent);

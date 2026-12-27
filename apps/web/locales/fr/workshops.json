@@ -1,6 +1,7 @@
 {
   "title": "Ateliers · {{ name }}",
   "kicker": "À faire soi-même",
+  "one": "Atelier",
   "heading": "Ateliers",
   "lede": "Des ateliers de programmation à suivre pas à pas\u00a0: on lit, on code, on vérifie avec les exercices.",
   "filter_label": "Filtrer les ateliers",

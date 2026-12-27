@@ -2,6 +2,7 @@
   "title": "{{ article }} · {{ name }}",
   "back": "All articles",
   "topics": "Topics",
+  "download": "Download as PDF",
   "draft_note": "Draft: this version is not published, only you can see it.",
   "read_fr": "Lire en français",
   "read_en": "Read in English",

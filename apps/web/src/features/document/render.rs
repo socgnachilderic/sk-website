@@ -115,26 +115,31 @@ pub(crate) async fn name_technologies(
             continue;
         };
 
-        let Ok(slug) = card.slug.parse() else {
-            continue;
-        };
-
-        let page = state
-            .portfolio
-            .handle(GetTechnology {
-                actor: actor.clone(),
-                language: language.into(),
-                slug,
-            })
-            .await;
-
-        match page {
-            Ok(Some(page)) => {
-                card.name = page.technology.name;
-                card.projects = page.case_studies.len();
-            }
-            Ok(None) => {}
-            Err(error) => tracing::error!(%error, "cannot read a technology of a document"),
+        if let Some((name, projects)) = technology_named(state, actor, language, &card.slug).await {
+            card.name = name;
+            card.projects = projects;
         }
     }
+}
+
+/// The name of the technology at `slug`, and how many projects its page
+/// shows `actor`.
+pub(crate) async fn technology_named(
+    state: &AppState,
+    actor: &Actor,
+    language: Locale,
+    slug: &str,
+) -> Option<(String, usize)> {
+    state
+        .portfolio
+        .handle(GetTechnology {
+            actor: actor.clone(),
+            language: language.into(),
+            slug: slug.parse().ok()?,
+        })
+        .await
+        .inspect_err(|error| tracing::error!(%error, "cannot read a technology of a document"))
+        .ok()
+        .flatten()
+        .map(|page| (page.technology.name, page.case_studies.len()))
 }
