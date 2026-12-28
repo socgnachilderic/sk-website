@@ -112,6 +112,7 @@ pub(super) fn action(locale: Locale, action: &str) -> String {
         "reviewed" => td_string!(locale, journal.actions.reviewed),
         "approved" => td_string!(locale, journal.actions.approved),
         "changes_asked" => td_string!(locale, journal.actions.changes_asked),
+        "tasks_changed" => td_string!(locale, journal.actions.tasks_changed),
         other => return other.to_owned(),
     };
 

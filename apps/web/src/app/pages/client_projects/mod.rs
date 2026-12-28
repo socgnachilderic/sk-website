@@ -4,6 +4,7 @@
 //! phases and the same history.
 
 mod answer;
+mod board;
 mod client_page;
 mod deliverables;
 mod desk_page;

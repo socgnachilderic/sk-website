@@ -5,6 +5,7 @@
 //! followed phase by phase, each closed by the client's approval. Pure
 //! rules, no I/O.
 
+mod board;
 mod error;
 mod organisation;
 mod person;
@@ -12,6 +13,7 @@ mod project;
 mod repository;
 mod request;
 
+pub use board::{Board, Column, Task, TaskId, UnknownColumn};
 pub use error::ValidationError;
 pub use organisation::{Member, Organisation, OrganisationId};
 pub use person::Person;
@@ -19,5 +21,7 @@ pub use project::{
     Author, Deliverable, Event, EventKind, Note, Phase, Project, ProjectId, Stage, Standing,
     UnknownPhase,
 };
-pub use repository::{ContactRequestRepository, OrganisationRepository, ProjectRepository, Saved};
+pub use repository::{
+    BoardRepository, ContactRequestRepository, OrganisationRepository, ProjectRepository, Saved,
+};
 pub use request::{ContactRequest, ContactRequestRecord, Need, RequestId, RequestState};

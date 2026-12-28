@@ -85,6 +85,7 @@
     "resumed": "Collaboration reprise",
     "reviewed": "État des lieux conclu",
     "approved": "Phase validée",
-    "changes_asked": "Changements demandés"
+    "changes_asked": "Changements demandés",
+    "tasks_changed": "Tâches modifiées"
   }
 }

@@ -6,10 +6,11 @@ use blog_application::commands::BlogCommandHandler;
 use blog_application::queries::BlogQueryHandler;
 use blog_infrastructure::postgres::PgBlogRepository;
 use client_application::{
-    ClientCommandHandler, ClientQueryHandler, ProjectCommandHandler, ProjectQueryHandler,
+    BoardHandler, ClientCommandHandler, ClientQueryHandler, ProjectCommandHandler,
+    ProjectQueryHandler,
 };
 use client_infrastructure::postgres::{
-    PgContactRequestRepository, PgOrganisationRepository, PgProjectRepository,
+    PgBoardRepository, PgContactRequestRepository, PgOrganisationRepository, PgProjectRepository,
 };
 use geography_application::queries::{
     ResolvePlaceHandler, SearchCitiesHandler, SearchCountriesHandler,
@@ -98,6 +99,10 @@ pub(crate) type ClientWriter = Recorded<
 /// What is done on the clients' projects, each change told to the journal.
 pub(crate) type ProjectWriter =
     Recorded<ProjectCommandHandler<PgProjectRepository, PgOrganisationRepository>, PgAuditTrail>;
+
+/// The owner's boards of tasks, one per project.
+pub(crate) type Boards =
+    BoardHandler<PgBoardRepository, PgProjectRepository, PgOrganisationRepository>;
 
 /// The case studies, answered from memory when they can be.
 pub(crate) type Portfolio = Cached<PortfolioQueryHandler<PgPortfolioRepository>>;
@@ -191,6 +196,8 @@ pub struct AppState {
     pub(crate) client_writer: Arc<ClientWriter>,
     pub(crate) projects: Arc<ProjectQueryHandler<PgProjectRepository, PgOrganisationRepository>>,
     pub(crate) project_writer: Arc<ProjectWriter>,
+    pub(crate) boards: Arc<Boards>,
+    pub(crate) board_writer: Arc<Recorded<Boards, PgAuditTrail>>,
     pub(crate) contact_guard: ContactGuard,
     /// The recruiters and companies the invitation form suggests.
     pub(crate) directory: Arc<DirectoryQueryHandler<Accounts, Invitations, PgSearchIndex>>,
@@ -253,6 +260,7 @@ impl AppState {
         let requests = Arc::new(PgContactRequestRepository::new(pool.clone()));
         let organisations = Arc::new(PgOrganisationRepository::new(pool.clone()));
         let client_projects = Arc::new(PgProjectRepository::new(pool.clone()));
+        let boards = Arc::new(PgBoardRepository::new(pool.clone()));
         let case_studies = Arc::new(PgPortfolioRepository::new(pool));
         let portfolio_desk = Arc::new(PortfolioQueryHandler::new(case_studies.clone()));
         let portfolio_writer = Arc::new(Recorded::new(
@@ -373,6 +381,15 @@ impl AppState {
             count_page_view: Arc::new(CountPageViewHandler::new(traffic.clone())),
             get_traffic: Arc::new(GetTrafficHandler::new(traffic)),
             invite,
+            boards: Arc::new(BoardHandler::new(
+                boards.clone(),
+                client_projects.clone(),
+                organisations.clone(),
+            )),
+            board_writer: Arc::new(Recorded::new(
+                BoardHandler::new(boards, client_projects.clone(), organisations.clone()),
+                trail.clone(),
+            )),
             projects: Arc::new(ProjectQueryHandler::new(
                 client_projects.clone(),
                 organisations.clone(),

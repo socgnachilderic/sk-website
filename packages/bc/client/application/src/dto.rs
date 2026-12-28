@@ -1,7 +1,7 @@
 use chrono::{DateTime, Utc};
 use client_domain::{
-    Author, ContactRequest, Deliverable, Event, EventKind, Member, Organisation, Project,
-    RequestState, Standing,
+    Author, Board, Column, ContactRequest, Deliverable, Event, EventKind, Member, Organisation,
+    Project, RequestState, Standing,
 };
 use sk_kernel::Language;
 use uuid::Uuid;
@@ -240,5 +240,43 @@ fn told(event: &Event, phase: Option<&'static str>) -> EventDto {
         },
         deliverables,
         note,
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TaskDto {
+    pub id: String,
+    pub title: String,
+    pub note: Option<String>,
+}
+
+/// A project's board, for the owner.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BoardDto {
+    /// The organisation and the project, as the journal names them.
+    pub project: String,
+    /// How many times it was changed.
+    pub revision: i32,
+    /// The tasks in order, in the order of [`Column::ALL`].
+    pub columns: [Vec<TaskDto>; 4],
+}
+
+impl BoardDto {
+    pub(crate) fn of(board: &Board, project: String) -> Self {
+        Self {
+            project,
+            revision: board.revision(),
+            columns: Column::ALL.map(|column| {
+                board
+                    .tasks(column)
+                    .iter()
+                    .map(|task| TaskDto {
+                        id: task.id().to_string(),
+                        title: task.title().to_owned(),
+                        note: task.note().map(str::to_owned),
+                    })
+                    .collect()
+            }),
+        }
     }
 }

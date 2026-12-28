@@ -10,9 +10,9 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use chrono::{DateTime, Utc};
 use client_domain::{
-    ContactRequest, ContactRequestRepository, Member, Organisation, OrganisationId,
-    OrganisationRepository, Person, Project, ProjectId, ProjectRepository, RequestId, RequestState,
-    Saved,
+    Board, BoardRepository, Column, ContactRequest, ContactRequestRepository, Member, Organisation,
+    OrganisationId, OrganisationRepository, Person, Project, ProjectId, ProjectRepository,
+    RequestId, RequestState, Saved,
 };
 use sk_kernel::{Actor, Language, RepositoryError};
 use uuid::Uuid;
@@ -29,6 +29,7 @@ pub(crate) struct InMemoryClients {
     requests: Mutex<Vec<ContactRequest>>,
     organisations: Mutex<Vec<Organisation>>,
     projects: Mutex<Vec<Project>>,
+    boards: Mutex<Vec<Board>>,
 }
 
 impl InMemoryClients {
@@ -187,6 +188,36 @@ impl ProjectRepository for InMemoryClients {
             .filter(|project| organisations.contains(&project.organisation()))
             .cloned()
             .collect())
+    }
+}
+
+impl BoardRepository for InMemoryClients {
+    async fn find(&self, project: ProjectId) -> Result<Board, RepositoryError> {
+        let kept = lock(&self.boards)
+            .iter()
+            .find(|board| board.project() == project)
+            .cloned();
+        Ok(kept.unwrap_or_else(|| Board::restore(project, 0, [])))
+    }
+
+    async fn save(&self, board: &Board) -> Result<Saved, RepositoryError> {
+        let current = BoardRepository::find(self, board.project()).await?;
+
+        if current.revision() != board.revision() {
+            return Ok(Saved::Outdated);
+        }
+
+        let tasks = Column::ALL.into_iter().flat_map(|column| {
+            board
+                .tasks(column)
+                .iter()
+                .map(move |task| (column, task.clone()))
+        });
+        let kept = Board::restore(board.project(), board.revision() + 1, tasks);
+        let mut boards = lock(&self.boards);
+        boards.retain(|known| known.project() != board.project());
+        boards.push(kept);
+        Ok(Saved::Kept)
     }
 }
 

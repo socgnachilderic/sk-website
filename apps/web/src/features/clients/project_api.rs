@@ -8,7 +8,7 @@
 
 use leptos::prelude::*;
 
-use super::{AnswerEntry, ProjectEntry, ProjectView, StepEntry};
+use super::{AnswerEntry, BoardEntry, BoardView, ProjectEntry, ProjectView, StepEntry};
 use crate::shared::error::AppError;
 
 /// Every project the reader follows, the latest opened first.
@@ -165,4 +165,46 @@ pub(crate) async fn remove_project(project: String) -> Result<(), AppError> {
         .await
         .map(|_| ())
         .map_err(|error| failure(error, "remove a project"))
+}
+
+/// The owner's board for a project.
+#[server]
+pub(crate) async fn fetch_board(project: String) -> Result<BoardView, AppError> {
+    use client_application::GetBoard;
+    use sk_kernel::QueryHandler;
+
+    use super::api::failure;
+    use crate::server::session::{actor, app_state};
+
+    let actor = actor().await?;
+    app_state()?
+        .boards
+        .handle(GetBoard { actor, project })
+        .await
+        .map(BoardView::from)
+        .map_err(|error| failure(error, "read a board"))
+}
+
+/// Changes a project's board, and answers it as it is then.
+#[server(input = leptos::server_fn::codec::Json)]
+pub(crate) async fn change_board(
+    project: String,
+    change: BoardEntry,
+) -> Result<BoardView, AppError> {
+    use client_application::ChangeBoard;
+    use sk_kernel::CommandHandler;
+
+    use super::api::failure;
+    use crate::server::session::{actor, app_state};
+
+    app_state()?
+        .board_writer
+        .handle(ChangeBoard {
+            actor: actor().await?,
+            project,
+            change: change.into(),
+        })
+        .await
+        .map(BoardView::from)
+        .map_err(|error| failure(error, "change a board"))
 }

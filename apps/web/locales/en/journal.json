@@ -85,6 +85,7 @@
     "resumed": "Collaboration resumed",
     "reviewed": "Review concluded",
     "approved": "Phase approved",
-    "changes_asked": "Changes asked for"
+    "changes_asked": "Changes asked for",
+    "tasks_changed": "Tasks changed"
   }
 }

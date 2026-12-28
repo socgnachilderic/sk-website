@@ -25,6 +25,7 @@ pub(super) fn failure(error: client_application::ClientError, doing: &str) -> Ap
         ClientError::UnknownRequest
         | ClientError::UnknownOrganisation
         | ClientError::UnknownProject
+        | ClientError::Invalid(ValidationError::UnknownTask)
         | ClientError::UnknownMember => AppError::not_found(),
         ClientError::TooManyRequests => AppError::refused(Refusal::TooOften),
         ClientError::OwnerInvited => AppError::refused(Refusal::OwnerInvited),

@@ -40,6 +40,12 @@ pub enum ValidationError {
     #[error("the project has moved on since it was read")]
     ChangedSince,
 
+    #[error("no such task")]
+    UnknownTask,
+
+    #[error("a board holds {most} tasks at most")]
+    TooManyTasks { most: usize },
+
     #[error("the client was already handed something for this project")]
     HasHistory,
 }

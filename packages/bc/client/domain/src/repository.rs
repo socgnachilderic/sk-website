@@ -4,7 +4,9 @@ use chrono::{DateTime, Utc};
 use sk_kernel::RepositoryError;
 use uuid::Uuid;
 
-use crate::{ContactRequest, Member, Organisation, OrganisationId, Project, ProjectId, RequestId};
+use crate::{
+    Board, ContactRequest, Member, Organisation, OrganisationId, Project, ProjectId, RequestId,
+};
 
 /// Persistence port for the [`ContactRequest`]s.
 pub trait ContactRequestRepository: Send + Sync {
@@ -105,4 +107,16 @@ pub trait ProjectRepository: Send + Sync {
         &self,
         organisations: &[OrganisationId],
     ) -> impl Future<Output = Result<Vec<Project>, RepositoryError>> + Send;
+}
+
+/// Persistence port for the [`Board`]s. Every project has one, empty until
+/// a task is added.
+pub trait BoardRepository: Send + Sync {
+    fn find(
+        &self,
+        project: ProjectId,
+    ) -> impl Future<Output = Result<Board, RepositoryError>> + Send;
+
+    /// Keeps the board, unless it was saved since it was read.
+    fn save(&self, board: &Board) -> impl Future<Output = Result<Saved, RepositoryError>> + Send;
 }

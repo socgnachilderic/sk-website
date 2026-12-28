@@ -3,12 +3,12 @@
 
 use chrono::{DateTime, TimeDelta, Utc};
 use client_domain::{
-    Author, ContactRequest, ContactRequestRepository, Deliverable, Member, Need, Note,
-    Organisation, OrganisationRepository, Person, Phase, Project, ProjectRepository, RequestState,
-    Saved,
+    Author, Board, BoardRepository, Column, ContactRequest, ContactRequestRepository, Deliverable,
+    Member, Need, Note, Organisation, OrganisationRepository, Person, Phase, Project,
+    ProjectRepository, RequestState, Saved, Task, TaskId,
 };
 use client_infrastructure::postgres::{
-    PgContactRequestRepository, PgOrganisationRepository, PgProjectRepository,
+    PgBoardRepository, PgContactRequestRepository, PgOrganisationRepository, PgProjectRepository,
 };
 use sk_kernel::Language;
 use sqlx::PgPool;
@@ -223,4 +223,47 @@ async fn a_project_keeps_its_whole_history_and_refuses_a_line_already_taken(pool
 
     projects.remove(project.id()).await.expect("removed");
     assert_eq!(projects.find(project.id()).await.expect("read"), None);
+}
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn a_board_keeps_the_order_of_its_tasks_and_refuses_an_older_one(pool: PgPool) {
+    let organisations = PgOrganisationRepository::new(pool.clone());
+    let projects = PgProjectRepository::new(pool.clone());
+    let boards = PgBoardRepository::new(pool);
+    let now = now();
+    let acme = Organisation::open("Acme", now).expect("an organisation");
+    organisations
+        .open_for(&acme, &request("grace@example.com", now))
+        .await
+        .expect("opened");
+    let project = Project::open(acme.id(), "Stock", None, Phase::Needs, now).expect("a project");
+    projects.save(&project, 0).await.expect("saved");
+
+    let mut board = boards.find(project.id()).await.expect("read");
+    let outdated = board.clone();
+
+    for title in ["a", "b", "c"] {
+        let task = Task::new(TaskId::generate(), title, Some("why")).expect("a task");
+        board.add(task, Column::Todo).expect("added");
+    }
+
+    let last = board.tasks(Column::Todo)[2].id();
+    board.move_to(last, Column::Todo, 0).expect("moved");
+    let first = board.tasks(Column::Todo)[1].id();
+    board.move_to(first, Column::Done, 0).expect("moved");
+    assert_eq!(boards.save(&board).await.expect("saved"), Saved::Kept);
+
+    let kept: Board = boards.find(project.id()).await.expect("read");
+    assert_eq!(kept.revision(), 1);
+
+    for column in Column::ALL {
+        assert_eq!(kept.tasks(column), board.tasks(column));
+    }
+
+    assert_eq!(
+        boards.save(&outdated).await.expect("refused"),
+        Saved::Outdated
+    );
+    assert_eq!(boards.save(&kept).await.expect("saved"), Saved::Kept);
 }

@@ -4,7 +4,7 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use chrono::{TimeDelta, Utc};
-use client_domain::{Phase, ValidationError};
+use client_domain::{Column, Phase, ValidationError};
 use sk_kernel::{Actor, CommandHandler, Grant, Language, QueryHandler};
 use uuid::Uuid;
 
@@ -20,6 +20,7 @@ struct World {
     queries: ClientQueryHandler<InMemoryClients, InMemoryClients>,
     projects: ProjectCommandHandler<InMemoryClients, InMemoryClients>,
     project_reads: ProjectQueryHandler<InMemoryClients, InMemoryClients>,
+    boards: BoardHandler<InMemoryClients, InMemoryClients, InMemoryClients>,
 }
 
 fn world() -> World {
@@ -36,6 +37,7 @@ fn world() -> World {
         queries: ClientQueryHandler::new(store.clone(), store.clone()),
         projects: ProjectCommandHandler::new(store.clone(), store.clone()),
         project_reads: ProjectQueryHandler::new(store.clone(), store.clone()),
+        boards: BoardHandler::new(store.clone(), store.clone(), store.clone()),
         store,
         accounts,
         mailer,
@@ -648,4 +650,93 @@ async fn a_resumed_project_tells_its_review() {
     );
     assert_eq!(read.phase, Some("development"));
     assert_eq!(read.phases[0].standing, "interrupted");
+}
+
+impl World {
+    async fn board(
+        &self,
+        actor: Actor,
+        project: &ProjectDto,
+        change: BoardChange,
+    ) -> Result<BoardDto, ClientError> {
+        let command = ChangeBoard {
+            actor,
+            project: project.id.clone(),
+            change,
+        };
+        CommandHandler::handle(&self.boards, command).await
+    }
+}
+
+fn add(title: &str) -> BoardChange {
+    BoardChange::Add {
+        title: title.to_owned(),
+        note: None,
+        column: Column::Todo,
+    }
+}
+
+#[tokio::test]
+async fn the_owner_arranges_the_tasks_of_a_project() {
+    let world = world();
+    let (acme, _) = world.client("Acme", "grace@example.com").await;
+    let project = world.project(&acme).await;
+    world
+        .board(owner(), &project, add("Draw"))
+        .await
+        .expect("added");
+    let board = world
+        .board(owner(), &project, add("Build"))
+        .await
+        .expect("added");
+    let build = board.columns[0][1].id.clone();
+
+    let board = world
+        .board(
+            owner(),
+            &project,
+            BoardChange::Move {
+                task: build.clone(),
+                column: Column::Doing,
+                place: 0,
+            },
+        )
+        .await
+        .expect("moved");
+
+    assert_eq!(board.project, "Acme · Stock");
+    assert_eq!(board.revision, 3);
+    assert_eq!(board.columns[0].len(), 1);
+    assert_eq!(board.columns[1][0].title, "Build");
+
+    let gone = BoardChange::Remove { task: build };
+    let board = world
+        .board(owner(), &project, gone.clone())
+        .await
+        .expect("removed");
+    assert_eq!(board.columns[1], []);
+    assert!(matches!(
+        world.board(owner(), &project, gone).await,
+        Err(ClientError::Invalid(ValidationError::UnknownTask))
+    ));
+}
+
+#[tokio::test]
+async fn a_client_never_sees_the_board() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+    let project = world.project(&acme).await;
+    let read = GetBoard {
+        actor: grace.clone(),
+        project: project.id.clone(),
+    };
+
+    assert!(matches!(
+        QueryHandler::handle(&world.boards, read).await,
+        Err(ClientError::Denied(_))
+    ));
+    assert!(matches!(
+        world.board(grace, &project, add("Peek")).await,
+        Err(ClientError::Denied(_))
+    ));
 }

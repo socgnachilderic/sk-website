@@ -750,8 +750,8 @@ kanban.
 
 ### Critères d'acceptation
 
-- [ ] Les tâches se créent, se déplacent entre colonnes et se réordonnent, à la souris comme au clavier.
-- [ ] Le tableau reste utilisable sur téléphone.
+- [x] Les tâches se créent, se déplacent entre colonnes et se réordonnent, à la souris comme au clavier.
+- [x] Le tableau reste utilisable sur téléphone.
 
 ## Bloquée par
 

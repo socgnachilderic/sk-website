@@ -7,6 +7,7 @@
 //! the answer an organisation that does not exist gets. The projects follow
 //! the same rule: the owner leads them, the members approve their phases.
 
+mod board;
 mod commands;
 mod dto;
 mod error;
@@ -20,13 +21,14 @@ mod tests;
 
 use std::sync::Arc;
 
+pub use board::{BoardChange, BoardHandler, ChangeBoard, GetBoard};
 pub use commands::{
     AcceptRequest, DeclineRequest, EraseOldRequests, InviteMember, NewMember, RemoveMember,
     ResendMemberInvitation, SendContactRequest,
 };
 pub use dto::{
-    AcceptedDto, ContactRequestDto, DeliverableDto, EventDto, MemberDto, OrganisationDto, PhaseDto,
-    ProjectDto,
+    AcceptedDto, BoardDto, ContactRequestDto, DeliverableDto, EventDto, MemberDto, OrganisationDto,
+    PhaseDto, ProjectDto, TaskDto,
 };
 pub use error::ClientError;
 pub use ports::{ClientAccountError, ClientAccounts, ClientMailer, DeclinedMessage, MailError};
