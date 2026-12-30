@@ -7,15 +7,16 @@ mod caching;
 mod client_files;
 mod clients;
 mod config;
-mod contact_guard;
 mod delivery;
 mod entry_link;
 pub(crate) mod figures;
+mod flood_guard;
 pub(crate) mod highlight;
 mod identity_provider;
 mod language;
 pub mod logging;
 mod media;
+mod my_data;
 mod news;
 pub(crate) mod owner;
 mod pdf;
@@ -27,6 +28,7 @@ mod seo;
 pub(crate) mod session;
 mod shutdown;
 mod site_files;
+mod social;
 mod state;
 mod trash;
 
@@ -41,6 +43,7 @@ use tower_http::compression::CompressionLayer;
 use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer};
 
 use crate::app::{App, shell};
+use crate::features::account::MY_DATA_PATH;
 use crate::features::clients::FILES_PATH;
 use crate::features::document::editor::upload::UPLOAD_PATH;
 use caching::CachePolicy;
@@ -63,8 +66,6 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
         let state = state.clone();
         move || provide_context(state.clone())
     };
-    let link_state = state.clone();
-    let entry_state = state.clone();
     let pdf_state = state.clone();
     let image_state = state.clone();
     let upload_state = state.clone();
@@ -82,6 +83,7 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
     };
 
     pdf::article_routes(&state)
+        .merge(access_routes(&state))
         .route("/", get(seo::language_redirect))
         .route(
             "/robots.txt",
@@ -90,10 +92,6 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
         .route(
             "/sitemap.xml",
             get(move || seo::sitemap(sitemap_state.clone())),
-        )
-        .route(
-            "/admin/auth/link/{secret}",
-            get(move |secret, headers| auth_link::open(link_state.clone(), secret, headers)),
         )
         .route(
             "/presentation/{id}/pdf",
@@ -121,10 +119,6 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
             &format!("{FILES_PATH}/{{project}}/{{document}}/{{version}}"),
             get(move |file, headers| client_files::open(file_state.clone(), file, headers)),
         )
-        .route(
-            "/auth/link/{secret}",
-            get(move |secret, headers| entry_link::open(entry_state.clone(), secret, headers)),
-        )
         .leptos_routes_with_context(
             &options,
             language::in_each_language(generate_route_list(App)),
@@ -148,4 +142,35 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
         .layer(PropagateRequestIdLayer::new(logging::REQUEST_ID))
         .layer(SetRequestIdLayer::new(logging::REQUEST_ID, MakeRequestUuid))
         .with_state(options)
+}
+
+/// The ways in that are not pages (links received by email, accounts
+/// elsewhere), and what someone takes away with them.
+fn access_routes(state: &AppState) -> Router<LeptosOptions> {
+    let link_state = state.clone();
+    let entry_state = state.clone();
+    let leaving_state = state.clone();
+    let back_state = state.clone();
+    let my_data_state = state.clone();
+    Router::new()
+        .route(
+            "/admin/auth/link/{secret}",
+            get(move |secret, headers| auth_link::open(link_state.clone(), secret, headers)),
+        )
+        .route(
+            "/auth/link/{secret}",
+            get(move |secret, headers| entry_link::open(entry_state.clone(), secret, headers)),
+        )
+        .route(
+            "/auth/with/{provider}",
+            get(move |provider| social::leave(leaving_state.clone(), provider)),
+        )
+        .route(
+            identity_provider::CALLBACK_PATH,
+            get(move |answer, headers| social::come_back(back_state.clone(), answer, headers)),
+        )
+        .route(
+            MY_DATA_PATH,
+            get(move |headers| my_data::download(my_data_state.clone(), headers)),
+        )
 }

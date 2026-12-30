@@ -2,7 +2,7 @@
 
 use identity_domain::Account;
 use identity_domain::access::{
-    Channel, Identifier, Passkey, PasskeyId, ProviderLink, StoredCredential,
+    Channel, Identifier, Passkey, PasskeyId, ProviderLink, Secret, StoredCredential,
 };
 use identity_domain::value_objects::AccountId;
 use uuid::Uuid;
@@ -238,6 +238,68 @@ pub trait IdentityProvider: Send + Sync {
     ) -> impl std::future::Future<Output = Result<(), ProviderError>> + Send;
 }
 
+/// An account people may already have elsewhere (Google, GitHub), which the
+/// identity provider takes them in with.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SocialProvider {
+    /// Its name at the identity provider.
+    pub name: String,
+    /// The name people know it by.
+    pub label: String,
+}
+
+/// Someone who has just signed in at the identity provider.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SocialIdentity {
+    pub user: identity_domain::access::ProviderUser,
+    pub email: String,
+    /// Whether the address is known to be theirs, or only claimed.
+    pub email_verified: bool,
+    pub first_name: Option<String>,
+    pub last_name: Option<String>,
+}
+
+/// What the identity provider sent the browser back with.
+#[derive(Debug, Clone)]
+pub struct SocialAnswer {
+    pub code: String,
+    pub state: String,
+}
+
+/// Signing in or up with an account held elsewhere, through the identity
+/// provider: it alone knows Google, GitHub and their keys.
+pub trait SocialProviders: Send + Sync {
+    /// The accounts one may sign in with; none while the provider is away.
+    fn offered(&self) -> impl std::future::Future<Output = Vec<SocialProvider>> + Send;
+
+    /// Where to send the browser to sign in with the account `name`, or
+    /// `None` when it is not offered. `proof` stays in this browser: only the
+    /// one that left can come back.
+    fn address(
+        &self,
+        name: &str,
+        proof: &Secret,
+    ) -> impl std::future::Future<Output = Option<String>> + Send;
+
+    /// # Errors
+    ///
+    /// [`ProviderError::Refused`] when the answer does not fit `proof`.
+    fn identify(
+        &self,
+        answer: &SocialAnswer,
+        proof: &Secret,
+    ) -> impl std::future::Future<Output = Result<SocialIdentity, ProviderError>> + Send;
+}
+
+/// The email leading someone new to the end of their sign-up.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SignUpMessage {
+    pub to: String,
+    pub secret: String,
+    pub language: sk_kernel::Language,
+    pub valid_for_minutes: i64,
+}
+
 /// The email inviting a recruiter to read what the owner prepared.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InvitationMessage {
@@ -298,5 +360,10 @@ pub trait LinkSender: Send + Sync {
     fn send_sign_in_link(
         &self,
         message: &SignInLinkMessage,
+    ) -> impl std::future::Future<Output = Result<(), DeliveryError>> + Send;
+
+    fn send_sign_up_link(
+        &self,
+        message: &SignUpMessage,
     ) -> impl std::future::Future<Output = Result<(), DeliveryError>> + Send;
 }

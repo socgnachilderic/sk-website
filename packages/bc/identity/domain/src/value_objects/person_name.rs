@@ -1,5 +1,5 @@
 use crate::ValidationError;
-use crate::error::non_empty;
+use crate::error::short;
 
 /// First and last name, kept as written apart from surrounding spaces.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -9,13 +9,17 @@ pub struct PersonName {
 }
 
 impl PersonName {
+    /// The longest first or last name.
+    pub const LONGEST: usize = 80;
+
     /// # Errors
     ///
-    /// [`ValidationError::Empty`] when the first or the last name is blank.
+    /// [`ValidationError::Empty`] when the first or the last name is blank,
+    /// [`ValidationError::TooLong`] past [`Self::LONGEST`] characters.
     pub fn new(first_name: &str, last_name: &str) -> Result<Self, ValidationError> {
         Ok(Self {
-            first_name: non_empty("first name", first_name)?,
-            last_name: non_empty("last name", last_name)?,
+            first_name: short("first name", first_name, Self::LONGEST)?,
+            last_name: short("last name", last_name, Self::LONGEST)?,
         })
     }
 

@@ -56,6 +56,8 @@ pub(crate) enum Page {
     Privacy,
     /// Where a client follows their project, or signs in to.
     ClientSpace,
+    /// Where a visitor becomes a member.
+    Join,
     /// `/admin`, the way in: it leads to the account, or to signing in.
     Admin,
     SignIn,
@@ -95,7 +97,7 @@ pub(crate) enum Page {
 
 impl Page {
     #[cfg(any(test, feature = "ssr"))]
-    pub(crate) const ALL: [Self; 33] = [
+    pub(crate) const ALL: [Self; 34] = [
         Self::Home,
         Self::Projects,
         Self::Resume,
@@ -109,6 +111,7 @@ impl Page {
         Self::Legal,
         Self::Privacy,
         Self::ClientSpace,
+        Self::Join,
         Self::Admin,
         Self::SignIn,
         Self::SetUp,
@@ -148,6 +151,7 @@ impl Page {
             Self::Legal => "legal",
             Self::Privacy => "privacy",
             Self::ClientSpace => "client-space",
+            Self::Join => "join",
             Self::Admin => "admin",
             Self::SignIn => "admin/auth/sign-in",
             Self::SetUp => "admin/auth/setup",

@@ -25,7 +25,7 @@ async fn main() -> anyhow::Result<()> {
         "HOSTING_PROVIDER must name the host (name, address, contact) when SITE_URL is https"
     );
     let deliveries = deliveries_from_env(&site)?;
-    let provider = identity_provider_from_env()?;
+    let provider = identity_provider_from_env(&site)?;
     let media = media_from_env().await?;
 
     let database_url = std::env::var("DATABASE_URL").context("DATABASE_URL must be set")?;

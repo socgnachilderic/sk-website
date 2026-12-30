@@ -30,7 +30,7 @@ pub(crate) use model::{
 };
 pub(crate) use project::{
     AnswerEntry, DeliverableEntry, EventKind, EventView, Phase, ProjectEntry, ProjectView, Stage,
-    Standing, StepEntry,
+    Standing, StepEntry, signed,
 };
 pub(crate) use project_api::{
     answer_phase, change_board, fetch_board, fetch_documents, fetch_project, list_projects,

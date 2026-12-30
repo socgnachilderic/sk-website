@@ -10,10 +10,11 @@ use client_domain::{
     SentFile, Task, TaskId, What,
 };
 use client_infrastructure::postgres::{
-    PgActivityRepository, PgBoardRepository, PgContactRequestRepository, PgDocumentRepository,
-    PgFollowingRepository, PgMessageRepository, PgOrganisationRepository, PgProjectRepository,
+    PgActivityRepository, PgBoardRepository, PgClientRecords, PgContactRequestRepository,
+    PgDocumentRepository, PgFollowingRepository, PgMessageRepository, PgOrganisationRepository,
+    PgProjectRepository,
 };
-use sk_kernel::Language;
+use sk_kernel::{Language, PersonalRecords};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -421,4 +422,84 @@ async fn a_thread_tells_each_reader_what_is_new(pool: PgPool) {
         following.wanted(owner).await.expect("read"),
         [NewsTopic::Phases]
     );
+}
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn whoever_leaves_takes_a_copy_and_their_name(pool: PgPool) {
+    let grace = member(&pool, "grace@example.com").await;
+    let now = now();
+    let mut acme = Organisation::open("Acme", now).expect("an organisation");
+    acme.join(grace.clone()).expect("joined");
+    let organisations = PgOrganisationRepository::new(pool.clone());
+    organisations
+        .open_for(&acme, &request("Grace@example.com", now))
+        .await
+        .expect("opened");
+    let project = Project::open(acme.id(), "Stock", None, Phase::Needs, now).expect("a project");
+    PgProjectRepository::new(pool.clone())
+        .save(&project, 0)
+        .await
+        .expect("saved");
+    let client = Author::Client {
+        account: grace.account,
+        name: grace.person.full_name(),
+    };
+    let messages = PgMessageRepository::new(pool.clone());
+
+    for (by, text) in [(client.clone(), "Hello"), (Author::Owner, "Welcome")] {
+        let message = Message::write(by, text, now).expect("a message");
+        messages.add(project.id(), &message).await.expect("sent");
+    }
+
+    let documents = PgDocumentRepository::new(pool.clone());
+    let file = SentFile::check("Brief.txt", b"one".to_vec()).expect("a file");
+    documents
+        .save(&Document::first(project.id(), &file, client, now))
+        .await
+        .expect("saved");
+
+    let records = PgClientRecords::new(pool.clone());
+    let person = sk_kernel::Person {
+        account: grace.account,
+        first_name: "Grace".to_owned(),
+        last_name: "Murray".to_owned(),
+        email: "grace@example.com".to_owned(),
+    };
+    let count = |records: &sk_kernel::Records, share: &str| records[share].as_array().map(Vec::len);
+
+    records.rename(&person).await.expect("renamed");
+    let named = organisations.find(acme.id()).await.expect("read");
+    assert_eq!(
+        named.expect("found").members()[0].person.last_name(),
+        "Murray"
+    );
+
+    let gathered = records.gather(&person).await.expect("gathered");
+    assert_eq!(gathered["project_messages"][0]["text"], "Hello");
+    assert_eq!(count(&gathered, "project_messages"), Some(1));
+    assert_eq!(count(&gathered, "project_documents"), Some(1));
+    assert_eq!(count(&gathered, "contact_requests"), Some(1));
+    assert_eq!(gathered["organisations"][0]["name"], "Acme");
+
+    records.erase(&person).await.expect("erased");
+    let gathered = records.gather(&person).await.expect("gathered");
+    assert!(
+        gathered
+            .values()
+            .all(|share| share.as_array().is_some_and(Vec::is_empty)),
+        "{gathered:?}"
+    );
+    let thread = messages
+        .page(project.id(), None, 10)
+        .await
+        .expect("the thread stays");
+    assert_eq!(thread.len(), 2);
+    assert!(
+        thread
+            .iter()
+            .any(|message| message.by() == &Author::erased())
+    );
+    let left = organisations.find(acme.id()).await.expect("read");
+    assert_eq!(left.expect("found").members(), []);
 }

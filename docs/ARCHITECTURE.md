@@ -407,6 +407,31 @@ docs/
   de l'identifiant, pas ceux de l'adresse ; un compte oublie ses échecs après
   24 h. Derrière Caddy (`BEHIND_PROXY=true`), l'adresse est la dernière
   ajoutée à `X-Forwarded-For`, les précédentes pouvant être forgées.
+- **Membres : l'adresse est prouvée avant que le compte existe.** Sur
+  `/{lang}/join`, un visiteur donne son adresse ou passe par un compte tenu
+  ailleurs (Google, GitHub) ; l'inscription en cours (`sign_ups`, une
+  demi-heure) ne devient un compte qu'une fois l'adresse prouvée et le nom
+  donné. Une adresse connue reçoit un lien de connexion, sans que la page le
+  dise : une adresse, un compte, quel que soit le chemin.
+- **Google et GitHub passent par Casdoor.** Lui seul les connaît et garde leurs
+  clés ; le site lit dans l'application ce qu'elle propose
+  (`SocialProviders::offered`, gardé cinq minutes) et envoie le navigateur à
+  Casdoor avec `provider_hint`, qui le conduit droit au bon fournisseur. Le
+  retour se fait sur `/auth/callback` (code d'autorisation avec PKCE, preuve
+  gardée dans le cookie `sk_proof`, jeton jamais conservé). Une adresse que
+  Casdoor ne dit pas vérifiée (`email_verified`) n'ouvre et ne lie rien : le
+  site y envoie son propre lien. Ce chemin n'ouvre jamais le compte du
+  propriétaire. Casdoor absent, les boutons disparaissent et le lien par e-mail
+  reste.
+- **Chaque contexte rend et efface ce qu'il sait d'une personne.** Le port
+  `sk_kernel::PersonalRecords` (rassembler, renommer, effacer) a une
+  implémentation par contexte qui garde quelque chose sur quelqu'un ; `AppState`
+  les compose. L'export (`/auth/my-data`) les réunit dans un fichier JSON. La
+  suppression efface tout, le compte en dernier ; ce qui appartient à un projet
+  client (messages, décisions, documents) reste, signé « Compte supprimé ». Le
+  compte du propriétaire ne se supprime pas : refusé dans le cas d'usage et par
+  la requête. Un contexte qui se met à garder des données sur quelqu'un ajoute
+  sa part.
 - **Casdoor d'abord, le site en relais.** Un fournisseur d'identité (Casdoor
   aujourd'hui, `IDP_TYPE=casdoor`) vérifie d'abord les mots de passe et les
   codes, appelé par le serveur à travers son API comme le ferait sa propre page

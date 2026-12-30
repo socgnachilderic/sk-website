@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 
 use super::desk::ThreadLine;
-use crate::features::clients::runs;
+use crate::features::clients::{runs, signed};
 use crate::i18n::{t_string, use_i18n};
 
 /// A message: who wrote it and when, over what they wrote.
@@ -21,9 +21,7 @@ pub(super) fn Line(line: ThreadLine) -> impl IntoView {
             return t_string!(i18n, messages.you).to_owned();
         }
 
-        client
-            .clone()
-            .unwrap_or_else(|| t_string!(i18n, client_projects.owner).to_owned())
+        signed(client.as_deref(), i18n.get_locale())
     };
     let text = runs(&message.text)
         .into_iter()

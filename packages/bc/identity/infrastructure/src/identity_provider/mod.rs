@@ -11,15 +11,16 @@ use std::time::Duration;
 pub use casdoor::{Casdoor, CasdoorSettings, InvalidCasdoor};
 pub use guard::Guarded;
 use identity_application::ports::{
-    IdentityProvider, NewProviderUser, ProviderError, ProviderIdentity,
+    IdentityProvider, NewProviderUser, ProviderError, ProviderIdentity, SocialAnswer,
+    SocialIdentity, SocialProvider, SocialProviders,
 };
-use identity_domain::access::{Identifier, ProviderLink};
+use identity_domain::access::{Identifier, ProviderLink, Secret};
 
 /// The provider the configuration names, or none: the site's own mechanism
 /// then works alone, as it does while a provider is away.
 #[derive(Debug)]
 pub enum ConfiguredProvider {
-    Casdoor(Guarded<Casdoor>),
+    Casdoor(Box<Guarded<Casdoor>>),
     None,
 }
 
@@ -28,7 +29,7 @@ impl ConfiguredProvider {
     pub const PAUSE: Duration = Duration::from_secs(30);
 
     pub fn casdoor(casdoor: Casdoor) -> Self {
-        Self::Casdoor(Guarded::new(casdoor, Self::PAUSE))
+        Self::Casdoor(Box::new(Guarded::new(casdoor, Self::PAUSE)))
     }
 
     fn none() -> ProviderError {
@@ -83,6 +84,33 @@ impl IdentityProvider for ConfiguredProvider {
     async fn set_password(&self, link: &ProviderLink, password: &str) -> Result<(), ProviderError> {
         match self {
             Self::Casdoor(provider) => provider.set_password(link, password).await,
+            Self::None => Err(Self::none()),
+        }
+    }
+}
+
+impl SocialProviders for ConfiguredProvider {
+    async fn offered(&self) -> Vec<SocialProvider> {
+        match self {
+            Self::Casdoor(provider) => provider.offered().await,
+            Self::None => Vec::new(),
+        }
+    }
+
+    async fn address(&self, name: &str, proof: &Secret) -> Option<String> {
+        match self {
+            Self::Casdoor(provider) => provider.address(name, proof).await,
+            Self::None => None,
+        }
+    }
+
+    async fn identify(
+        &self,
+        answer: &SocialAnswer,
+        proof: &Secret,
+    ) -> Result<SocialIdentity, ProviderError> {
+        match self {
+            Self::Casdoor(provider) => provider.identify(answer, proof).await,
             Self::None => Err(Self::none()),
         }
     }

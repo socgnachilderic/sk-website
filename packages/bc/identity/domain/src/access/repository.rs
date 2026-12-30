@@ -81,6 +81,13 @@ pub trait AccessRepository: Send + Sync {
         passkey: &Passkey,
     ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
 
+    /// Removes a passkey of `account`; answers whether it had it.
+    fn remove_passkey(
+        &self,
+        account: AccountId,
+        passkey: PasskeyId,
+    ) -> impl Future<Output = Result<bool, RepositoryError>> + Send;
+
     fn passkeys_of(
         &self,
         account: AccountId,

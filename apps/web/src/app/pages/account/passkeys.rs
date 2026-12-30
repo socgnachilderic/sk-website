@@ -3,9 +3,9 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 
 use super::AccountResource;
-use crate::features::account::{AccessFailure, PasskeyView, register_passkey};
+use crate::features::account::{AccessFailure, PasskeyView, register_passkey, remove_passkey};
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
-use crate::shared::components::{Alert, Card, Dialog};
+use crate::shared::components::{Alert, Assurance, Card, ConfirmDialog, Dialog};
 use crate::shared::hydration::use_hydrated;
 
 /// The account's passkeys, and the dialog that adds one.
@@ -18,6 +18,28 @@ pub(super) fn PasskeysCard(
 ) -> impl IntoView {
     let i18n = use_i18n();
     let open = RwSignal::new(false);
+    // The passkey about to be removed: its identifier and its name.
+    let chosen = RwSignal::new(None::<(String, String)>);
+    let removing = RwSignal::new(false);
+    let refused = RwSignal::new(None::<String>);
+    let removed = Callback::new(move |()| {
+        let Some((id, _)) = chosen.get_untracked() else {
+            return;
+        };
+
+        refused.set(None);
+        spawn_local(async move {
+            match remove_passkey(id).await {
+                Ok(()) => {
+                    notice.set(Some(
+                        td_string!(i18n.get_locale_untracked(), account.passkey_removed).to_owned(),
+                    ));
+                    account.refetch();
+                }
+                Err(error) => refused.set(Some(error.message(i18n.get_locale_untracked()))),
+            }
+        });
+    });
 
     view! {
         <Card heading=|locale| td_string!(locale, account.passkeys_heading)>
@@ -25,10 +47,12 @@ pub(super) fn PasskeysCard(
                 {passkeys
                     .into_iter()
                     .map(|passkey| {
-                        let PasskeyView { name, created, last_used } = passkey;
+                        let PasskeyView { id, name, created, last_used } = passkey;
+                        let shown = name.clone();
+                        let label = name.clone();
                         view! {
                             <li>
-                                <b>{name}</b>
+                                <b>{shown}</b>
                                 <span>
                                     {move || t_string!(i18n, account.passkey_created, date = &created.written(i18n.get_locale())).to_string()}
                                 </span>
@@ -38,6 +62,18 @@ pub(super) fn PasskeysCard(
                                         None => t_string!(i18n, account.passkey_never_used).to_owned(),
                                     }}
                                 </span>
+                                <button
+                                    class="btn btn-line"
+                                    type="button"
+                                    aria-haspopup="dialog"
+                                    aria-label=move || t_string!(i18n, account.remove_named, name = &label).to_string()
+                                    on:click=move |_| {
+                                        chosen.set(Some((id.clone(), name.clone())));
+                                        removing.set(true);
+                                    }
+                                >
+                                    {move || t_string!(i18n, account.remove)}
+                                </button>
                             </li>
                         }
                     })
@@ -56,12 +92,26 @@ pub(super) fn PasskeysCard(
                     label=|locale| td_string!(locale, account.create_passkey)
                     done=move |_| {
                         open.set(false);
-                        notice.set(Some(t_string!(i18n, account.passkey_added).to_owned()));
+                        notice.set(Some(td_string!(i18n.get_locale_untracked(), account.passkey_added).to_owned()));
                         account.refetch();
                     }
                     cancel=Callback::new(move |()| open.set(false))
                 />
             </Dialog>
+            <Alert message=refused />
+            <ConfirmDialog
+                open=removing
+                id="remove-passkey"
+                title=Signal::derive(move || {
+                    let name = chosen.get().map(|(_, name)| name).unwrap_or_default();
+                    t_string!(i18n, account.remove_title, name = name).to_string()
+                })
+                lead=Signal::derive(move || t_string!(i18n, account.remove_lead).to_owned())
+                confirm=Signal::derive(move || t_string!(i18n, account.remove).to_owned())
+                assurance=Signal::stored(Assurance::Answer)
+                danger=true
+                confirmed=removed
+            />
         </Card>
     }
 }

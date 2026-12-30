@@ -9,8 +9,10 @@ use axum::extract::{Query, State};
 use axum::http::StatusCode;
 use axum::routing::{get, post};
 use axum::{Form, Json, Router};
-use identity_application::ports::{IdentityProvider, NewProviderUser, ProviderError};
-use identity_domain::access::Identifier;
+use identity_application::ports::{
+    IdentityProvider, NewProviderUser, ProviderError, SocialAnswer, SocialProviders,
+};
+use identity_domain::access::{Identifier, Secret};
 use identity_domain::value_objects::Email;
 use identity_infrastructure::identity_provider::{Casdoor, CasdoorSettings, Guarded};
 use serde_json::{Value, json};
@@ -53,7 +55,10 @@ async fn login(
 }
 
 async fn token(Form(form): Form<HashMap<String, String>>) -> Json<Value> {
-    assert_eq!(form.get("code").map(String::as_str), Some("the-code"));
+    if form.get("code").map(String::as_str) != Some("the-code") {
+        return Json(json!({ "error": "invalid_grant" }));
+    }
+
     assert_eq!(
         form.get("client_secret").map(String::as_str),
         Some("secret")
@@ -63,7 +68,26 @@ async fn token(Form(form): Form<HashMap<String, String>>) -> Json<Value> {
 }
 
 async fn userinfo() -> Json<Value> {
-    Json(json!({ "sub": "7f1c", "preferred_username": "ada", "email": "ada@example.com" }))
+    Json(json!({
+        "sub": "7f1c", "preferred_username": "ada", "email": "ada@example.com",
+        "email_verified": true, "name": "Ada King Lovelace",
+    }))
+}
+
+async fn application(Query(query): Query<HashMap<String, String>>) -> Json<Value> {
+    assert_eq!(query.get("id").map(String::as_str), Some("admin/site"));
+    let item = |name: &str, category: &str, brand: &str, sign_in: bool| {
+        json!({
+            "canSignIn": sign_in,
+            "provider": { "name": name, "category": category, "type": brand },
+        })
+    };
+    Json(json!({ "status": "ok", "msg": "", "data": { "providers": [
+        item("google_site", "OAuth", "Google", true),
+        item("github_site", "OAuth", "GitHub", false),
+        item("mail", "Email", "SMTP", true),
+        { "canSignIn": true, "provider": null },
+    ] } }))
 }
 
 async fn get_user(Query(query): Query<HashMap<String, String>>) -> Json<Value> {
@@ -98,6 +122,7 @@ async fn stand_in() -> (String, Arc<Calls>) {
         .route("/api/login", post(login))
         .route("/api/login/oauth/access_token", post(token))
         .route("/api/userinfo", get(userinfo))
+        .route("/api/get-application", get(application))
         .route("/api/send-verification-code", post(send_code))
         .route("/api/get-user", get(get_user))
         .route("/api/add-user", post(add_user))
@@ -122,6 +147,7 @@ fn casdoor(endpoint: &str) -> Casdoor {
         organization: "people".to_owned(),
         application: "site".to_owned(),
         redirect_uri: "http://localhost:3100/callback".to_owned(),
+        return_to: "http://localhost:3100/auth/callback".to_owned(),
     })
     .expect("a client")
 }
@@ -224,4 +250,73 @@ async fn casdoor_creates_a_user_it_does_not_have_yet() {
     assert!(matches!(taken, Err(ProviderError::Refused(_))));
     assert!(matches!(created, Err(ProviderError::Refused(_))));
     assert_eq!(calls.added.load(Ordering::SeqCst), 1);
+}
+
+#[tokio::test]
+async fn someone_comes_back_from_the_account_they_chose() {
+    let (origin, _) = stand_in().await;
+    let casdoor = Guarded::new(casdoor(&origin), Duration::from_secs(30));
+
+    let offered = casdoor.offered().await;
+    assert_eq!(
+        offered
+            .iter()
+            .map(|provider| (provider.name.as_str(), provider.label.as_str()))
+            .collect::<Vec<_>>(),
+        [("google_site", "Google")],
+        "only what the application lets people sign in with"
+    );
+
+    let proof = Secret::generate();
+    assert!(casdoor.address("github_site", &proof).await.is_none());
+    let address = casdoor
+        .address("google_site", &proof)
+        .await
+        .expect("offered");
+    assert!(address.starts_with(&format!("{origin}/login/oauth/authorize?")));
+    assert!(address.contains("provider_hint=google_site"));
+    assert!(address.contains("redirect_uri=http%3A%2F%2Flocalhost%3A3100%2Fauth%2Fcallback"));
+    assert!(!address.contains(proof.expose()) && !address.contains("secret"));
+
+    let state = address
+        .split(['?', '&'])
+        .find_map(|pair| pair.strip_prefix("state="))
+        .expect("a state");
+    let answer = |state: &str| SocialAnswer {
+        code: "the-code".to_owned(),
+        state: state.to_owned(),
+    };
+    let identity = casdoor
+        .identify(&answer(state), &proof)
+        .await
+        .expect("recognised");
+    assert_eq!(identity.user.provider, "casdoor");
+    assert_eq!(identity.user.subject, "7f1c");
+    assert!(identity.email_verified);
+    assert_eq!(identity.first_name.as_deref(), Some("Ada"));
+    assert_eq!(identity.last_name.as_deref(), Some("King Lovelace"));
+
+    // A made-up code is refused, without taking Casdoor for away.
+    let made_up = SocialAnswer {
+        code: "made up".to_owned(),
+        state: state.to_owned(),
+    };
+    assert!(matches!(
+        casdoor.identify(&made_up, &proof).await,
+        Err(ProviderError::Refused(_))
+    ));
+    assert_eq!(casdoor.offered().await.len(), 1);
+
+    // Another browser's answer opens nothing here.
+    assert!(matches!(
+        casdoor.identify(&answer(state), &Secret::generate()).await,
+        Err(ProviderError::Refused(_))
+    ));
+}
+
+#[tokio::test]
+async fn nothing_is_offered_while_casdoor_is_away() {
+    let casdoor = Guarded::new(casdoor("http://127.0.0.1:9"), Duration::from_secs(30));
+
+    assert_eq!(casdoor.offered().await, []);
 }

@@ -2,17 +2,22 @@
 //! and the server asks Casdoor's API, as its login page would. A sign-in is
 //! the authorization code flow with PKCE, done server to server: `/api/login`
 //! answers with a code, exchanged for a token, which names the user.
+//!
+//! Signing in with Google or GitHub is the one time the browser goes there:
+//! Casdoor holds their keys and sends it on to them (`provider_hint`), then
+//! back to the site.
 
-use std::sync::Arc;
-use std::time::Duration;
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{Duration, Instant};
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use identity_application::ports::{
-    IdentityProvider, NewProviderUser, ProviderError, ProviderIdentity,
+    IdentityProvider, NewProviderUser, ProviderError, ProviderIdentity, SocialAnswer,
+    SocialIdentity, SocialProvider,
 };
-use identity_domain::access::{Identifier, ProviderLink};
-use reqwest::{Client, RequestBuilder};
+use identity_domain::access::{Identifier, ProviderLink, ProviderUser, Secret};
+use reqwest::{Client, RequestBuilder, Url};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use sha2::{Digest, Sha256};
@@ -31,6 +36,9 @@ pub struct CasdoorSettings {
     /// One of the application's redirect URLs. Nothing is sent to it: Casdoor
     /// only checks that it is allowed before giving a code.
     pub redirect_uri: String,
+    /// Where Casdoor sends the browser back after a sign-in with an account
+    /// held elsewhere: another of the application's redirect URLs.
+    pub return_to: String,
 }
 
 impl std::fmt::Debug for CasdoorSettings {
@@ -54,6 +62,15 @@ pub struct InvalidCasdoor(String);
 pub struct Casdoor {
     http: Client,
     settings: CasdoorSettings,
+    /// What the application offered when last asked.
+    offered: Arc<Mutex<Option<Offer>>>,
+}
+
+/// The accounts elsewhere the application offers, and when it was asked.
+#[derive(Debug, Clone)]
+struct Offer {
+    since: Instant,
+    providers: Vec<SocialProvider>,
 }
 
 /// Casdoor's usual answer: `status` is `ok` or `error`, with a message.
@@ -67,7 +84,7 @@ struct Answer {
 
 #[derive(Debug, Deserialize)]
 struct Token {
-    access_token: String,
+    access_token: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -75,6 +92,33 @@ struct UserInfo {
     sub: String,
     preferred_username: Option<String>,
     email: Option<String>,
+    #[serde(default)]
+    email_verified: bool,
+    /// The name shown, such as « Ada Lovelace ».
+    name: Option<String>,
+}
+
+/// The public part of a Casdoor application.
+#[derive(Debug, Deserialize)]
+struct Application {
+    providers: Option<Vec<ApplicationProvider>>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ApplicationProvider {
+    #[serde(default)]
+    can_sign_in: bool,
+    provider: Option<ProviderCard>,
+}
+
+#[derive(Debug, Deserialize)]
+struct ProviderCard {
+    name: String,
+    category: String,
+    /// Its brand, as Casdoor spells it: `Google`, `GitHub`.
+    #[serde(rename = "type")]
+    brand: String,
 }
 
 /// Errors in an answer that come from the site's settings, not from the
@@ -91,6 +135,8 @@ impl Casdoor {
     pub const NAME: &str = "casdoor";
     /// Past this delay Casdoor counts as away and the site answers alone.
     const TIMEOUT: Duration = Duration::from_secs(8);
+    /// How long the accounts offered are kept before asking again.
+    const OFFER: Duration = Duration::from_mins(5);
 
     /// # Errors
     ///
@@ -112,7 +158,11 @@ impl Casdoor {
             .timeout(Self::TIMEOUT)
             .build()
             .map_err(|error| InvalidCasdoor(error.to_string()))?;
-        Ok(Self { http, settings })
+        Ok(Self {
+            http,
+            settings,
+            offered: Arc::default(),
+        })
     }
 
     fn url(&self, path: &str) -> String {
@@ -130,7 +180,7 @@ impl Casdoor {
         method: &str,
     ) -> Result<ProviderIdentity, ProviderError> {
         let verifier = random_token();
-        let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
+        let challenge = digest(&verifier);
         let settings = &self.settings;
         let mut body = serde_json::json!({
             "application": settings.application,
@@ -160,29 +210,157 @@ impl Casdoor {
             .and_then(serde_json::Value::as_str)
             .map(str::to_owned)
             .ok_or_else(|| ProviderError::Unreachable("no code in the answer".to_owned()))?;
-        let token: Token = read(
-            self.http
-                .post(self.url("api/login/oauth/access_token"))
-                .form(&[
-                    ("grant_type", "authorization_code"),
-                    ("client_id", settings.client_id.as_str()),
-                    ("client_secret", settings.client_secret.as_str()),
-                    ("code", &code),
-                    ("code_verifier", &verifier),
-                    ("redirect_uri", settings.redirect_uri.as_str()),
-                ]),
-        )
-        .await?;
-        let user: UserInfo = read(
-            self.http
-                .get(self.url("api/userinfo"))
-                .bearer_auth(&token.access_token),
-        )
-        .await?;
+        let user = self
+            .user(&code, &verifier, &settings.redirect_uri)
+            .await
+            // Casdoor has just given this code: refusing it comes from the
+            // settings, not from the person.
+            .map_err(|error| match error {
+                ProviderError::Refused(reason) => ProviderError::Unreachable(reason),
+                away @ ProviderError::Unreachable(_) => away,
+            })?;
         Ok(ProviderIdentity {
             username: user.preferred_username.unwrap_or_else(|| user.sub.clone()),
             subject: user.sub,
             email: user.email,
+        })
+    }
+
+    /// Trades a sign-in's code for who signed in.
+    async fn user(
+        &self,
+        code: &str,
+        verifier: &str,
+        redirect_uri: &str,
+    ) -> Result<UserInfo, ProviderError> {
+        let answer = self
+            .http
+            .post(self.url("api/login/oauth/access_token"))
+            .form(&[
+                ("grant_type", "authorization_code"),
+                ("client_id", self.settings.client_id.as_str()),
+                ("client_secret", self.settings.client_secret.as_str()),
+                ("code", code),
+                ("code_verifier", verifier),
+                ("redirect_uri", redirect_uri),
+            ])
+            .send()
+            .await
+            .map_err(away)?;
+        let refused = || ProviderError::Refused("the code was refused".to_owned());
+
+        // Anyone may come back with a made-up code: that is no outage.
+        if answer.status().is_client_error() {
+            return Err(refused());
+        }
+
+        let token: Token = answer
+            .error_for_status()
+            .map_err(away)?
+            .json()
+            .await
+            .map_err(away)?;
+        let token = token.access_token.ok_or_else(refused)?;
+        read(self.http.get(self.url("api/userinfo")).bearer_auth(&token)).await
+    }
+
+    /// The accounts elsewhere the application lets people sign in with.
+    ///
+    /// # Errors
+    ///
+    /// [`ProviderError`] when Casdoor cannot tell.
+    pub(super) async fn read_offered(&self) -> Result<Vec<SocialProvider>, ProviderError> {
+        let known = self
+            .offered
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+
+        if let Some(offer) = known
+            && offer.since.elapsed() < Self::OFFER
+        {
+            return Ok(offer.providers);
+        }
+
+        let id = format!("admin/{}", self.settings.application);
+        let answer: Answer = read(
+            self.http
+                .get(self.url("api/get-application"))
+                .query(&[("id", &id)]),
+        )
+        .await?;
+        let application: Option<Application> =
+            serde_json::from_value(accepted(answer)?.unwrap_or_default())
+                .map_err(|error| ProviderError::Unreachable(error.to_string()))?;
+        let offered: Vec<_> = application
+            .and_then(|application| application.providers)
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|item| item.can_sign_in)
+            .filter_map(|item| item.provider)
+            .filter(|provider| provider.category == "OAuth")
+            .map(|provider| SocialProvider {
+                name: provider.name,
+                label: provider.brand,
+            })
+            .collect();
+        *self.offered.lock().unwrap_or_else(PoisonError::into_inner) = Some(Offer {
+            since: Instant::now(),
+            providers: offered.clone(),
+        });
+        Ok(offered)
+    }
+
+    /// Casdoor's sign-in page, told to go straight on to `name`.
+    pub(super) fn address_of(&self, name: &str, proof: &Secret) -> Option<String> {
+        let settings = &self.settings;
+        Url::parse_with_params(
+            &self.url("login/oauth/authorize"),
+            [
+                ("client_id", settings.client_id.as_str()),
+                ("response_type", "code"),
+                ("redirect_uri", &settings.return_to),
+                ("scope", "openid profile email"),
+                ("state", &state_of(proof)),
+                ("code_challenge", &digest(proof.expose())),
+                ("code_challenge_method", "S256"),
+                ("provider_hint", name),
+            ],
+        )
+        .ok()
+        .map(String::from)
+    }
+
+    /// Who came back from [`Self::address_of`].
+    pub(super) async fn recognise(
+        &self,
+        answer: &SocialAnswer,
+        proof: &Secret,
+    ) -> Result<SocialIdentity, ProviderError> {
+        // Someone else's browser left with it: nobody is signed in to an
+        // account they did not choose.
+        if answer.state != state_of(proof) {
+            return Err(ProviderError::Refused("not the same browser".to_owned()));
+        }
+
+        let user = self
+            .user(&answer.code, proof.expose(), &self.settings.return_to)
+            .await?;
+        let email = user
+            .email
+            .filter(|email| !email.is_empty())
+            .ok_or_else(|| ProviderError::Refused("no email address".to_owned()))?;
+        let (first_name, last_name) = split(user.name.as_deref());
+        Ok(SocialIdentity {
+            user: ProviderUser {
+                provider: Self::NAME.to_owned(),
+                username: user.preferred_username.unwrap_or_else(|| user.sub.clone()),
+                subject: user.sub,
+            },
+            email,
+            email_verified: user.email_verified,
+            first_name,
+            last_name,
         })
     }
 }
@@ -309,11 +487,14 @@ impl IdentityProvider for Casdoor {
     }
 }
 
+fn away(error: reqwest::Error) -> ProviderError {
+    ProviderError::Unreachable(error.without_url().to_string())
+}
+
 /// Sends a request and reads its JSON answer. Anything but an answer that
 /// reads (no network, a time-out, a server error, an unpaid hosting page) means
 /// Casdoor is away.
 async fn read<T: DeserializeOwned>(request: RequestBuilder) -> Result<T, ProviderError> {
-    let away = |error: reqwest::Error| ProviderError::Unreachable(error.to_string());
     let response = request
         .header("Accept-Language", "en")
         .send()
@@ -363,4 +544,25 @@ fn random_token() -> String {
     let mut bytes = [0_u8; 32];
     getrandom::fill(&mut bytes).expect("the operating system provides randomness");
     URL_SAFE_NO_PAD.encode(bytes)
+}
+
+fn digest(text: &str) -> String {
+    URL_SAFE_NO_PAD.encode(Sha256::digest(text.as_bytes()))
+}
+
+/// What the browser carries to Casdoor and back: drawn from the proof it
+/// keeps, which it cannot be traced back to.
+fn state_of(proof: &Secret) -> String {
+    digest(&format!("state {}", proof.expose()))
+}
+
+/// « Ada King Lovelace » as a first name and the rest.
+fn split(name: Option<&str>) -> (Option<String>, Option<String>) {
+    let name = name.unwrap_or_default().trim();
+
+    match name.split_once(char::is_whitespace) {
+        Some((first, rest)) => (Some(first.to_owned()), Some(rest.trim().to_owned())),
+        None if name.is_empty() => (None, None),
+        None => (Some(name.to_owned()), None),
+    }
 }

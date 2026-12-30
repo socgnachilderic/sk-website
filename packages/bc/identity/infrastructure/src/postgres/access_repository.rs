@@ -343,6 +343,20 @@ impl AccessRepository for PgAccessRepository {
         Ok(())
     }
 
+    async fn remove_passkey(
+        &self,
+        account: AccountId,
+        passkey: PasskeyId,
+    ) -> Result<bool, RepositoryError> {
+        let removed = sqlx::query("DELETE FROM passkeys WHERE account_id = $1 AND passkey_id = $2")
+            .bind(account.as_uuid())
+            .bind(passkey.as_uuid())
+            .execute(&self.pool)
+            .await
+            .map_err(RepositoryError::storage)?;
+        Ok(removed.rows_affected() == 1)
+    }
+
     async fn passkeys_of(&self, account: AccountId) -> Result<Vec<Passkey>, RepositoryError> {
         sqlx::query_as::<_, PasskeyRow>(
             "SELECT passkey_id, account_id, credential_id, name, credential::text AS credential, \

@@ -109,5 +109,6 @@
   "reviewed_toast": "Le projet reprend.",
   "owner": "Le prestataire",
   "unread_one": "1 nouveau message",
-  "unread": "{{ count }} nouveaux messages"
+  "unread": "{{ count }} nouveaux messages",
+  "gone": "Compte supprimé"
 }

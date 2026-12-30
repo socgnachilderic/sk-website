@@ -5,10 +5,12 @@
 
 mod documents;
 mod rebuild;
+mod records;
 mod suggest;
 
 pub use documents::{COMPANIES, RECRUITERS};
 pub use rebuild::{FileRecruiter, RebuildDirectory, Rebuilt};
+pub use records::DirectoryRecords;
 pub use suggest::{RecruiterSuggestion, SuggestCompanies, SuggestRecruiters};
 
 use std::sync::Arc;

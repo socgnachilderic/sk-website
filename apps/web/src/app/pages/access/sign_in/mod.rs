@@ -19,8 +19,9 @@ use super::TornEdge;
 use super::sequence::{Script, Sequence};
 use crate::app::layout::Desk;
 use crate::app::pages::EntryPanel;
+use crate::app::pages::join::Elsewhere;
 use crate::app::routes::Page;
-use crate::features::account::{AccessFailure, signed_in_already};
+use crate::features::account::{AccessFailure, fetch_social_accounts, signed_in_already};
 use crate::features::invitations::pending_entry;
 use crate::features::profile::use_owner;
 use crate::i18n::{t_string, td_string, use_i18n};
@@ -65,6 +66,7 @@ pub(crate) fn SignInPage() -> impl IntoView {
             }
         },
     );
+    let elsewhere = Resource::new(|| (), |()| fetch_social_accounts());
     let owner = use_owner();
     let script = Signal::derive(move || Script::SignIn(sign_in.method.get()));
     let trace = Signal::derive(move || sign_in.trace());
@@ -96,6 +98,7 @@ pub(crate) fn SignInPage() -> impl IntoView {
                         return view! { <EntryPanel entry=Some(found) owner /> }.into_any();
                     }
 
+                    let accounts = elsewhere.await.unwrap_or_default();
                     view! {
             <section class="access">
                 <div class="access-sheet">
@@ -105,8 +108,16 @@ pub(crate) fn SignInPage() -> impl IntoView {
                     <p class="failure" role="alert">
                         {move || sign_in.failure.get().map(|failure| failure.message(i18n.get_locale()))}
                     </p>
+                    <Elsewhere accounts />
                     <LinkRequestForm entry />
                     <RecoveryCodeForm sign_in />
+                    <p class="hint"><span>
+                        {move || t_string!(i18n, join.no_account)}
+                        " "
+                        <a class="pencil" href=move || Page::Join.path(i18n.get_locale())>
+                            {move || t_string!(i18n, join.heading)}
+                        </a>
+                    </span></p>
                 </div>
                 <div class="access-trace">
                     <TornEdge />

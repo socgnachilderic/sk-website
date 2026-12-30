@@ -617,10 +617,10 @@ notifications. Il peut exporter ses données ou supprimer son compte.
 
 ### Critères d'acceptation
 
-- [ ] L'inscription fonctionne par e-mail, par GitHub et par Google ; une même adresse ne crée qu'un compte.
-- [ ] L'export rassemble toutes les données personnelles du compte dans un format lisible.
-- [ ] La suppression efface le compte et anonymise ce qui en reste visible.
-- [ ] Le compte du propriétaire ne peut pas être supprimé depuis l'interface.
+- [x] L'inscription fonctionne par e-mail, par GitHub et par Google ; une même adresse ne crée qu'un compte.
+- [x] L'export rassemble toutes les données personnelles du compte dans un format lisible.
+- [x] La suppression efface le compte et anonymise ce qui en reste visible.
+- [x] Le compte du propriétaire ne peut pas être supprimé depuis l'interface.
 
 ## Bloquée par
 

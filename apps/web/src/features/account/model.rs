@@ -158,6 +158,7 @@ impl From<identity_application::ports::Challenge> for ChallengeView {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct PasskeyView {
+    pub(crate) id: String,
     pub(crate) name: String,
     pub(crate) created: Date,
     pub(crate) last_used: Option<Date>,
@@ -167,6 +168,7 @@ pub(crate) struct PasskeyView {
 impl From<identity_application::PasskeyDto> for PasskeyView {
     fn from(passkey: identity_application::PasskeyDto) -> Self {
         Self {
+            id: passkey.id.to_string(),
             name: passkey.name,
             created: passkey.created_at.into(),
             last_used: passkey.last_used_at.map(Date::from),

@@ -15,6 +15,7 @@ mod recovery_code;
 mod repository;
 mod secret;
 mod session;
+mod sign_up;
 mod throttle;
 
 pub use identifier::{Identifier, PhoneDigits};
@@ -27,4 +28,5 @@ pub use recovery_code::{RECOVERY_CODE_COUNT, RecoveryCode, RecoveryCodes};
 pub use repository::AccessRepository;
 pub use secret::{Secret, SecretHash};
 pub use session::Session;
+pub use sign_up::{ProviderUser, SignUp, SignUpRepository};
 pub use throttle::{Attempter, Failures, ThrottleRepository};

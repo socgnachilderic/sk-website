@@ -4,7 +4,7 @@ use leptos::task::spawn_local;
 use leptos_icons::Icon;
 
 use crate::features::clients::{
-    DocumentView, FILES_PATH, HEAVIEST_FILE, SENT_AS, TAKEN, VersionView, told_refusal,
+    DocumentView, FILES_PATH, HEAVIEST_FILE, SENT_AS, TAKEN, VersionView, signed, told_refusal,
 };
 use crate::i18n::{t_string, use_i18n};
 use crate::shared::components::{EmptyState, Toaster};
@@ -212,9 +212,7 @@ fn VersionLine(version: VersionView, folder: StoredValue<String>) -> impl IntoVi
                 </time>
                 " · "
                 {move || {
-                    client
-                        .clone()
-                        .unwrap_or_else(|| t_string!(i18n, client_projects.owner).to_owned())
+                    signed(client.as_deref(), i18n.get_locale())
                 }}
             </span>
         </p>

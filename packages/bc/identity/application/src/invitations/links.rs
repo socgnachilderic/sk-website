@@ -1,7 +1,7 @@
 use chrono::{TimeDelta, Utc};
 use identity_domain::access::{AccessRepository, LinkPurpose, LoginLink, LoginLinkError, Secret};
 use identity_domain::value_objects::Email;
-use identity_domain::{AccountRepository, InvitationRepository};
+use identity_domain::{Account, AccountRepository, InvitationRepository};
 use sk_kernel::{CommandHandler, Grant, QueryHandler};
 
 use super::{InvitationCommandHandler, InvitationQueryHandler, LinkPreview, OpenedLink};
@@ -10,7 +10,7 @@ use crate::commands::open_session;
 use crate::ports::{LinkSender, SignInLinkMessage};
 
 /// How many sign-in links an address may ask for in an hour.
-const LINKS_PER_HOUR: usize = 3;
+pub(crate) const LINKS_PER_HOUR: usize = 3;
 
 /// Whether a link signs its holder in: all do but the owner's first, which
 /// registers a passkey.
@@ -150,38 +150,54 @@ where
             return Ok(());
         }
 
-        let now = Utc::now();
-        let mut recent = 0;
-
-        for purpose in [LinkPurpose::SignIn, LinkPurpose::ClientSignIn] {
-            recent += self
-                .access
-                .count_login_links(account.id(), purpose, now - TimeDelta::hours(1))
-                .await?;
-        }
-
-        if recent >= LINKS_PER_HOUR {
-            tracing::warn!("sign-in links asked for too often: none sent");
-            return Ok(());
-        }
-
         let purpose = if command.to_client_space {
             LinkPurpose::ClientSignIn
         } else {
             LinkPurpose::SignIn
         };
 
-        let (secret, link) = LoginLink::issue(account.id(), purpose, now);
-        self.access.insert_login_link(&link).await?;
-        self.sender
-            .send_sign_in_link(&SignInLinkMessage {
-                to: email.to_string(),
-                name: account.profile().name.first_name().to_owned(),
-                secret: secret.expose().to_owned(),
-                language: account.language(),
-                valid_for_minutes: LinkPurpose::SignIn.lifetime().num_minutes(),
-            })
-            .await?;
-        Ok(())
+        mail_sign_in_link(
+            self.access.as_ref(),
+            self.sender.as_ref(),
+            &account,
+            purpose,
+        )
+        .await
     }
+}
+
+/// Emails `account` a link that signs it in, unless it was sent a few
+/// within the hour.
+pub(crate) async fn mail_sign_in_link<X: AccessRepository, L: LinkSender>(
+    access: &X,
+    sender: &L,
+    account: &Account,
+    purpose: LinkPurpose,
+) -> Result<(), IdentityError> {
+    let now = Utc::now();
+    let mut recent = 0;
+
+    for purpose in [LinkPurpose::SignIn, LinkPurpose::ClientSignIn] {
+        recent += access
+            .count_login_links(account.id(), purpose, now - TimeDelta::hours(1))
+            .await?;
+    }
+
+    if recent >= LINKS_PER_HOUR {
+        tracing::warn!("sign-in links asked for too often: none sent");
+        return Ok(());
+    }
+
+    let (secret, link) = LoginLink::issue(account.id(), purpose, now);
+    access.insert_login_link(&link).await?;
+    sender
+        .send_sign_in_link(&SignInLinkMessage {
+            to: account.profile().email.to_string(),
+            name: account.profile().name.first_name().to_owned(),
+            secret: secret.expose().to_owned(),
+            language: account.language(),
+            valid_for_minutes: purpose.lifetime().num_minutes(),
+        })
+        .await?;
+    Ok(())
 }

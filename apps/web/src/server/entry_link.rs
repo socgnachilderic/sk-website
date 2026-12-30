@@ -1,5 +1,6 @@
 //! `/auth/link/{secret}`: the link of an invitation, or a sign-in link a
-//! recruiter or a client asked for. It carries no language: the site answers in the
+//! recruiter, a client or a member asked for, or the link that ends a
+//! sign-up. It carries no language: the site answers in the
 //! account's.
 //!
 //! Opening it does not use it (a mail scanner may follow links): the secret
@@ -12,6 +13,7 @@ use axum::http::header::{CACHE_CONTROL, REFERRER_POLICY, SET_COOKIE};
 use axum::response::{IntoResponse, Redirect, Response};
 use chrono::{TimeDelta, Utc};
 use identity_application::invitations::PreviewLink;
+use identity_application::members::PreviewSignUp;
 use identity_application::{IdentityError, Secret};
 use identity_domain::access::LoginLinkError;
 use sk_kernel::QueryHandler;
@@ -68,6 +70,41 @@ pub(super) async fn open(
                 };
 
                 ([(SET_COOKIE, cookie)], Redirect::to(&to)).into_response()
+            }
+            // Someone new, whose sign-up it ends.
+            Err(IdentityError::UnknownLink) => {
+                match state
+                    .membership
+                    .handle(PreviewSignUp {
+                        link: secret.clone(),
+                    })
+                    .await
+                {
+                    Ok(sign_up) => {
+                        let cookie = session::set(
+                            session::ENTRY,
+                            secret.expose(),
+                            Utc::now() + WAITS,
+                            state.site().is_secure(),
+                        );
+                        let join = Page::Join.path(Locale::from(sign_up.language));
+                        (
+                            [(SET_COOKIE, cookie)],
+                            Redirect::to(&format!("{join}?entry=ready")),
+                        )
+                            .into_response()
+                    }
+                    Err(IdentityError::Link(error)) => {
+                        let reason = match error {
+                            LoginLinkError::Expired => "expired",
+                            LoginLinkError::Used => "used",
+                        };
+
+                        Redirect::to(&format!("{}?entry={reason}", Page::Join.path(visitor_lang)))
+                            .into_response()
+                    }
+                    Err(_) => refused("unknown"),
+                }
             }
             Err(IdentityError::Link(LoginLinkError::Expired)) => refused("expired"),
             Err(IdentityError::Link(LoginLinkError::Used)) => refused("used"),

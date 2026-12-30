@@ -10,7 +10,7 @@ use super::lazy_pages::{
     AdminProjectRoute, AdminQuotesRoute, AdminReadingRoute, AdminRequestsRoute, AdminTopicsRoute,
     AdminWorkshopsRoute, ArticleEditorRoute, ArticleRoute, ArticlesRoute, AvailabilityRoute,
     CaseStudyEditorRoute, ClientProjectRoute, ClientSpaceRoute, ContactRoute, DashboardRoute,
-    InvitationsRoute, LegalRoute, MethodRoute, PageEditorRoute, PresentationEditorRoute,
+    InvitationsRoute, JoinRoute, LegalRoute, MethodRoute, PageEditorRoute, PresentationEditorRoute,
     PresentationRoute, PresentationsRoute, PrivacyRoute, ReadingRoute, ServicesRoute, SetUpRoute,
     SignInRoute, TechnologyRoute, WorkshopRoute, WorkshopsRoute,
 };
@@ -95,6 +95,7 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("about") view={Lazy::<AboutRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("services") view={Lazy::<ServicesRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("contact") view={Lazy::<ContactRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("join") view={Lazy::<JoinRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("client-space") view={Lazy::<ClientSpaceRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("client-space/:slug") view={Lazy::<ClientProjectRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("legal") view={Lazy::<LegalRoute>::new()} ssr=SsrMode::Async />

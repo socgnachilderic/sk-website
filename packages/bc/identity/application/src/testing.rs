@@ -11,18 +11,18 @@ use std::sync::{Mutex, MutexGuard};
 use chrono::{DateTime, Utc};
 use identity_domain::access::{
     AccessRepository, Channel, Failures, Identifier, LinkPurpose, LoginLink, OneTimeCode, Passkey,
-    PasskeyId, PasskeyName, PasswordDigest, PhoneDigits, ProviderLink, Secret, SecretHash, Session,
-    StoredCredential, ThrottleRepository,
+    PasskeyId, PasskeyName, PasswordDigest, PhoneDigits, ProviderLink, ProviderUser, Secret,
+    SecretHash, Session, SignUp, SignUpRepository, StoredCredential, ThrottleRepository,
 };
 use identity_domain::value_objects::{AccountId, Email, JobTitle, Location, PersonName};
 use identity_domain::{Account, AccountRepository, PersonalDetails, Profile};
-use sk_kernel::{Grant, RepositoryError};
+use sk_kernel::{Grant, Person, PersonalRecords, Records, RepositoryError};
 use uuid::Uuid;
 
 use crate::ports::{
     CeremonyError, CeremonyId, Challenge, CodeMessage, DeliveryError, IdentityProvider,
     NewCredential, NewProviderUser, OneTimeCodeSender, PasskeyCeremony, ProviderError,
-    ProviderIdentity, UsedPasskey,
+    ProviderIdentity, SocialAnswer, SocialIdentity, SocialProvider, SocialProviders, UsedPasskey,
 };
 
 /// A poisoned lock only means another test thread panicked.
@@ -61,6 +61,17 @@ impl InMemoryAccountRepository {
 impl AccountRepository for InMemoryAccountRepository {
     async fn insert(&self, account: &Account) -> Result<(), RepositoryError> {
         lock(&self.accounts).push(account.clone());
+        Ok(())
+    }
+
+    async fn update(&self, account: &Account) -> Result<(), RepositoryError> {
+        if let Some(stored) = lock(&self.accounts)
+            .iter_mut()
+            .find(|stored| stored.id() == account.id())
+        {
+            *stored = account.clone();
+        }
+
         Ok(())
     }
 
@@ -273,6 +284,17 @@ impl AccessRepository for InMemoryAccessRepository {
     async fn insert_passkey(&self, passkey: &Passkey) -> Result<(), RepositoryError> {
         lock(&self.passkeys).push(passkey.clone());
         Ok(())
+    }
+
+    async fn remove_passkey(
+        &self,
+        account: AccountId,
+        passkey: PasskeyId,
+    ) -> Result<bool, RepositoryError> {
+        let mut passkeys = lock(&self.passkeys);
+        let before = passkeys.len();
+        passkeys.retain(|kept| kept.account != account || kept.id != passkey);
+        Ok(passkeys.len() < before)
     }
 
     async fn passkeys_of(&self, account: AccountId) -> Result<Vec<Passkey>, RepositoryError> {
@@ -795,6 +817,7 @@ pub(crate) struct RecordingLinks {
     invitations: Mutex<Vec<crate::ports::InvitationMessage>>,
     client_invitations: Mutex<Vec<crate::ports::ClientInvitationMessage>>,
     sign_in_links: Mutex<Vec<crate::ports::SignInLinkMessage>>,
+    sign_ups: Mutex<Vec<crate::ports::SignUpMessage>>,
 }
 
 impl RecordingLinks {
@@ -808,6 +831,10 @@ impl RecordingLinks {
 
     pub(crate) fn sign_in_links(&self) -> Vec<crate::ports::SignInLinkMessage> {
         lock(&self.sign_in_links).clone()
+    }
+
+    pub(crate) fn sign_ups(&self) -> Vec<crate::ports::SignUpMessage> {
+        lock(&self.sign_ups).clone()
     }
 }
 
@@ -833,6 +860,14 @@ impl crate::ports::LinkSender for RecordingLinks {
         message: &crate::ports::SignInLinkMessage,
     ) -> Result<(), DeliveryError> {
         lock(&self.sign_in_links).push(message.clone());
+        Ok(())
+    }
+
+    async fn send_sign_up_link(
+        &self,
+        message: &crate::ports::SignUpMessage,
+    ) -> Result<(), DeliveryError> {
+        lock(&self.sign_ups).push(message.clone());
         Ok(())
     }
 }
@@ -906,5 +941,119 @@ impl sk_kernel::SearchIndex for InMemorySearchIndex {
                 subtitle: document.subtitle.clone(),
             })
             .collect())
+    }
+}
+
+/// The sign-ups in progress, in memory.
+#[derive(Debug, Default)]
+pub(crate) struct InMemorySignUps {
+    kept: Mutex<Vec<SignUp>>,
+}
+
+impl SignUpRepository for InMemorySignUps {
+    async fn insert(&self, sign_up: &SignUp) -> Result<(), RepositoryError> {
+        lock(&self.kept).push(sign_up.clone());
+        Ok(())
+    }
+
+    async fn find(&self, hash: SecretHash) -> Result<Option<SignUp>, RepositoryError> {
+        Ok(lock(&self.kept)
+            .iter()
+            .find(|sign_up| sign_up.hash == hash)
+            .cloned())
+    }
+
+    async fn finish(&self, hash: SecretHash, at: DateTime<Utc>) -> Result<bool, RepositoryError> {
+        let mut kept = lock(&self.kept);
+        let open = kept
+            .iter_mut()
+            .find(|sign_up| sign_up.hash == hash && sign_up.used_at.is_none());
+        Ok(open.is_some_and(|sign_up| {
+            sign_up.used_at = Some(at);
+            true
+        }))
+    }
+
+    async fn count(&self, email: &Email, since: DateTime<Utc>) -> Result<usize, RepositoryError> {
+        Ok(lock(&self.kept)
+            .iter()
+            .filter(|sign_up| {
+                &sign_up.email == email && sign_up.expires_at - SignUp::LIFETIME >= since
+            })
+            .count())
+    }
+
+    async fn erase_expired(&self, before: DateTime<Utc>) -> Result<u64, RepositoryError> {
+        lock(&self.kept).retain(|sign_up| sign_up.expires_at >= before);
+        Ok(0)
+    }
+}
+
+/// A provider that recognises whoever it is told: the code is their address,
+/// after `?` when it is only claimed.
+#[derive(Debug)]
+pub(crate) struct FakeSocial;
+
+impl SocialProviders for FakeSocial {
+    fn offered(&self) -> impl Future<Output = Vec<SocialProvider>> + Send {
+        std::future::ready(Vec::new())
+    }
+
+    fn address(&self, _name: &str, _proof: &Secret) -> impl Future<Output = Option<String>> + Send {
+        std::future::ready(None)
+    }
+
+    fn identify(
+        &self,
+        answer: &SocialAnswer,
+        _proof: &Secret,
+    ) -> impl Future<Output = Result<SocialIdentity, ProviderError>> + Send {
+        let email = answer.code.trim_start_matches('?').to_owned();
+        std::future::ready(Ok(SocialIdentity {
+            user: ProviderUser {
+                provider: "casdoor".to_owned(),
+                subject: format!("id of {email}"),
+                username: "octocat".to_owned(),
+            },
+            email_verified: email == answer.code,
+            email,
+            first_name: Some("Octo".to_owned()),
+            last_name: None,
+        }))
+    }
+}
+
+/// Remembers whom it was asked to rename or erase.
+#[derive(Debug, Default)]
+pub(crate) struct InMemoryRecords {
+    renamed: Mutex<Vec<String>>,
+    erased: Mutex<Vec<String>>,
+}
+
+impl InMemoryRecords {
+    pub(crate) fn renamed(&self) -> Vec<String> {
+        lock(&self.renamed).clone()
+    }
+
+    pub(crate) fn erased(&self) -> Vec<String> {
+        lock(&self.erased).clone()
+    }
+}
+
+impl PersonalRecords for InMemoryRecords {
+    async fn gather(&self, person: &Person) -> Result<Records, RepositoryError> {
+        Ok([("email".to_owned(), person.email.clone().into())]
+            .into_iter()
+            .collect())
+    }
+
+    async fn rename(&self, person: &Person) -> Result<(), RepositoryError> {
+        lock(&self.renamed).push(person.full_name());
+        Ok(())
+    }
+
+    async fn erase(&self, person: &Person) -> Result<(), RepositoryError> {
+        lock(&self.erased).push(person.email.clone());
+        Ok(())
     }
 }

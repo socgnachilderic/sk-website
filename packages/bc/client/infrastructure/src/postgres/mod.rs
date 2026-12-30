@@ -6,6 +6,7 @@ mod document_repository;
 mod following_repository;
 mod message_repository;
 mod organisation_repository;
+mod person_records;
 mod project_repository;
 mod request_repository;
 
@@ -15,6 +16,7 @@ pub use document_repository::PgDocumentRepository;
 pub use following_repository::PgFollowingRepository;
 pub use message_repository::PgMessageRepository;
 pub use organisation_repository::PgOrganisationRepository;
+pub use person_records::PgClientRecords;
 pub use project_repository::PgProjectRepository;
 pub use request_repository::PgContactRequestRepository;
 

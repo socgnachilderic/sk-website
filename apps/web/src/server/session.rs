@@ -21,6 +21,9 @@ pub(crate) const LINK: &str = "sk_link";
 /// click that uses it.
 pub(crate) const ENTRY: &str = "sk_entry";
 
+/// What this browser left for the identity provider with: only it can come back.
+pub(crate) const PROOF: &str = "sk_proof";
+
 /// The secret a cookie of the request carries, if it can be one.
 pub(crate) fn read(headers: &HeaderMap, name: &str) -> Option<Secret> {
     headers

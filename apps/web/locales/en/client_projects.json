@@ -109,5 +109,6 @@
   "reviewed_toast": "The project goes on.",
   "owner": "The contractor",
   "unread_one": "1 new message",
-  "unread": "{{ count }} new messages"
+  "unread": "{{ count }} new messages",
+  "gone": "Deleted account"
 }

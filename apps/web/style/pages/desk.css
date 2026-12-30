@@ -147,6 +147,10 @@
     border-radius: 10px;
     background: var(--bg);
   }
+  .passkeys .btn {
+    justify-self: start;
+    margin-top: 8px;
+  }
   .passkeys span {
     font-size: .9rem;
     color: var(--ink-2);

@@ -408,4 +408,26 @@
       right: 9px;
     }
   }
+
+  /* The ways in with an account elsewhere, side by side where they fit. */
+  .elsewhere {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+  }
+  .elsewhere .btn {
+    flex: 1 1 14rem;
+    justify-content: center;
+  }
+
+  /* The account's profile: two names on a line, the rest below. */
+  .profile-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 16px;
+  }
+  .profile-form .wide {
+    grid-column: 1 / -1;
+  }
 }

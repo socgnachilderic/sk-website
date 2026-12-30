@@ -20,6 +20,7 @@ mod entry;
 pub(crate) mod format;
 mod home;
 mod invitations;
+mod join;
 mod journal;
 mod legal;
 mod lists;
@@ -58,6 +59,7 @@ pub(crate) use home::HomePage;
 #[cfg(feature = "ssr")]
 pub(crate) use home::{EARLY_STEP, start_script};
 pub(crate) use invitations::InvitationsPage;
+pub(crate) use join::JoinPage;
 pub(crate) use journal::AdminJournalPage;
 pub(crate) use legal::{LegalPage, PrivacyPage};
 pub(crate) use method::MethodPage;

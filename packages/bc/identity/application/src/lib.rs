@@ -14,6 +14,7 @@ pub mod directory;
 mod dto;
 mod error;
 pub mod invitations;
+pub mod members;
 pub mod ports;
 pub mod queries;
 #[cfg(test)]

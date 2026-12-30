@@ -1,8 +1,8 @@
 use leptos::prelude::*;
 
 use super::deliverables::Deliverables;
-use crate::features::clients::{EventKind, EventView};
-use crate::i18n::{Locale, t_string, td_string, use_i18n};
+use crate::features::clients::{EventKind, EventView, signed};
+use crate::i18n::{Locale, td_string, use_i18n};
 use crate::shared::components::Card;
 use crate::shared::hydration::use_hydrated;
 
@@ -89,8 +89,7 @@ fn Line(event: EventView) -> impl IntoView {
                 <time datetime=at.iso()>{when}</time>
                 " · "
                 {move || {
-                    by.clone()
-                        .unwrap_or_else(|| t_string!(i18n, client_projects.owner).to_owned())
+                    signed(by.as_deref(), i18n.get_locale())
                 }}
             </p>
             <p class="t-title">{move || told(i18n.get_locale(), &event)}</p>

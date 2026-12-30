@@ -10,8 +10,9 @@ use client_application::{
     NewsHandler, ProjectCommandHandler, ProjectQueryHandler,
 };
 use client_infrastructure::postgres::{
-    PgActivityRepository, PgBoardRepository, PgContactRequestRepository, PgDocumentRepository,
-    PgFollowingRepository, PgMessageRepository, PgOrganisationRepository, PgProjectRepository,
+    PgActivityRepository, PgBoardRepository, PgClientRecords, PgContactRequestRepository,
+    PgDocumentRepository, PgFollowingRepository, PgMessageRepository, PgOrganisationRepository,
+    PgProjectRepository,
 };
 use geography_application::queries::{
     ResolvePlaceHandler, SearchCitiesHandler, SearchCountriesHandler,
@@ -22,15 +23,19 @@ use identity_application::commands::{
     CredentialsHandler, PasskeyEnrolmentHandler, RenewRecoveryCodesHandler, SessionHandler,
     SetPasswordHandler, SetUpHandler, SignInHandler, Throttled,
 };
-use identity_application::directory::{DirectoryCommandHandler, DirectoryQueryHandler};
+use identity_application::directory::{
+    DirectoryCommandHandler, DirectoryQueryHandler, DirectoryRecords,
+};
 use identity_application::invitations::{InvitationCommandHandler, InvitationQueryHandler};
+use identity_application::members::{AccountHandler, MembershipHandler};
 use identity_application::queries::{
     AccessQueryHandler, GetAccessOverviewHandler, GetOwnerProfileHandler,
 };
 use identity_infrastructure::delivery::{CodeDelivery, LinkDelivery};
 use identity_infrastructure::identity_provider::ConfiguredProvider;
 use identity_infrastructure::postgres::{
-    PgAccessRepository, PgAccountRepository, PgInvitationRepository, PgThrottleRepository,
+    PgAccessRepository, PgAccountRecords, PgAccountRepository, PgInvitationRepository,
+    PgSignUpRepository, PgThrottleRepository,
 };
 use identity_infrastructure::webauthn::{InvalidRelyingParty, WebauthnCeremony};
 use portfolio_application::commands::PortfolioCommandHandler;
@@ -48,7 +53,8 @@ use resume_application::sent::{
 };
 use resume_application::{GetAvailabilitiesHandler, StateAvailabilityHandler};
 use resume_infrastructure::postgres::{
-    PgAvailabilityRepository, PgCatalogueRepository, PgPresentationRepository, PgSnapshotRepository,
+    PgAvailabilityRepository, PgCatalogueRepository, PgPresentationRepository, PgReadingRecords,
+    PgSnapshotRepository,
 };
 use site_application::commands::{LibraryCommandHandler, PageCommandHandler, PostCommandHandler};
 use site_application::queries::{
@@ -58,7 +64,7 @@ use site_application::queries::{
 use site_infrastructure::postgres::{
     PgNotablePostRepository, PgPageRepository, PgQuoteRepository, PgReadingRepository,
 };
-use sk_audit::{JournalHandler, PgAuditTrail};
+use sk_audit::{JournalHandler, PgAuditTrail, PgJournalRecords};
 use sk_kernel::Recorded;
 use sk_media::s3::S3Store;
 use sk_search::PgSearchIndex;
@@ -66,8 +72,8 @@ use sqlx::PgPool;
 
 use super::client_files::ClientFiles;
 use super::clients::SiteClients;
-use super::contact_guard::ContactGuard;
 use super::figures::SiteFigures;
+use super::flood_guard::FloodGuard;
 use super::media::Media;
 use super::projects::PortfolioProjects;
 use super::readers::InvitedReaders;
@@ -111,6 +117,23 @@ pub(crate) type Conversations = ConversationHandler<
     PgProjectRepository,
     PgOrganisationRepository,
 >;
+
+/// Becoming a member.
+pub(crate) type Membership =
+    MembershipHandler<Accounts, Access, PgSignUpRepository, Provider, LinkDelivery>;
+
+/// Everything the site keeps about a person, each context its share. The
+/// account goes last: the others are found by it.
+pub(crate) type SiteRecords = (
+    (PgClientRecords, PgReadingRecords),
+    (
+        (PgJournalRecords, DirectoryRecords<PgSearchIndex>),
+        PgAccountRecords,
+    ),
+);
+
+/// What anyone does with their own account.
+pub(crate) type AccountDesk = AccountHandler<Accounts, Access, SiteRecords>;
 
 /// The documents of the projects, and their files.
 pub(crate) type Documents = DocumentHandler<
@@ -235,7 +258,13 @@ pub struct AppState {
     pub(crate) documents: Arc<Documents>,
     pub(crate) document_writer: Arc<Recorded<Documents, PgAuditTrail>>,
     pub(crate) board_writer: Arc<Recorded<Boards, PgAuditTrail>>,
-    pub(crate) contact_guard: ContactGuard,
+    pub(crate) contact_guard: FloodGuard,
+    /// Counts the links new members ask for.
+    pub(crate) join_guard: FloodGuard,
+    /// Passwords and codes, and the accounts held elsewhere.
+    pub(crate) provider: Arc<Provider>,
+    pub(crate) membership: Arc<Membership>,
+    pub(crate) account: Arc<AccountDesk>,
     /// The recruiters and companies the invitation form suggests.
     pub(crate) directory: Arc<DirectoryQueryHandler<Accounts, Invitations, PgSearchIndex>>,
     pub(crate) file_recruiter: Arc<DirectoryCommandHandler<Accounts, Invitations, PgSearchIndex>>,
@@ -303,7 +332,7 @@ impl AppState {
         let documents = Arc::new(PgDocumentRepository::new(pool.clone()));
         let files = Arc::new(ClientFiles(media.clone()));
         let following = Arc::new(PgFollowingRepository::new(pool.clone()));
-        let case_studies = Arc::new(PgPortfolioRepository::new(pool));
+        let case_studies = Arc::new(PgPortfolioRepository::new(pool.clone()));
         let portfolio_desk = Arc::new(PortfolioQueryHandler::new(case_studies.clone()));
         let portfolio_writer = Arc::new(Recorded::new(
             PortfolioCommandHandler::new(case_studies, figures.clone()),
@@ -328,7 +357,11 @@ impl AppState {
             invitations.clone(),
             links.clone(),
         ));
-        let site_clients = Arc::new(SiteClients::new(invite.clone(), accounts.clone(), links));
+        let site_clients = Arc::new(SiteClients::new(
+            invite.clone(),
+            accounts.clone(),
+            links.clone(),
+        ));
         let sessions = Arc::new(SessionHandler::new(access.clone()));
         Ok(Self {
             get_owner_profile: cached(GetOwnerProfileHandler::new(accounts.clone()), &cache),
@@ -374,7 +407,7 @@ impl AppState {
             )),
             credentials: Arc::new(Throttled::new(credentials.clone(), throttle.clone())),
             sign_in_codes: credentials,
-            set_password: Arc::new(SetPasswordHandler::new(access.clone(), provider)),
+            set_password: Arc::new(SetPasswordHandler::new(access.clone(), provider.clone())),
             recovery: Arc::new(Throttled::new(sessions.clone(), throttle)),
             sessions,
             renew_recovery_codes: Arc::new(RenewRecoveryCodesHandler::new(access.clone())),
@@ -492,7 +525,33 @@ impl AppState {
                 ),
                 trail.clone(),
             )),
-            contact_guard: ContactGuard::default(),
+            contact_guard: FloodGuard::default(),
+            join_guard: FloodGuard::default(),
+            membership: Arc::new(MembershipHandler::new(
+                accounts.clone(),
+                access.clone(),
+                Arc::new(PgSignUpRepository::new(pool.clone())),
+                provider.clone(),
+                links.clone(),
+            )),
+            provider: provider.clone(),
+            account: Arc::new(AccountHandler::new(
+                accounts.clone(),
+                access.clone(),
+                Arc::new((
+                    (
+                        PgClientRecords::new(pool.clone()),
+                        PgReadingRecords::new(pool.clone()),
+                    ),
+                    (
+                        (
+                            PgJournalRecords::new(pool.clone()),
+                            DirectoryRecords::new(search.clone()),
+                        ),
+                        PgAccountRecords::new(pool),
+                    ),
+                )),
+            )),
             directory: Arc::new(DirectoryQueryHandler::new(
                 accounts.clone(),
                 invitations.clone(),
@@ -531,6 +590,7 @@ impl AppState {
     pub(crate) async fn purge_trash(&self) {
         use blog_application::commands::PurgeTrash;
         use client_application::EraseOldRequests;
+        use identity_application::members::EraseOldSignUps;
         use resume_application::presentation::PurgePresentationTrash;
         use sk_kernel::CommandHandler;
 
@@ -565,6 +625,10 @@ impl AppState {
             Ok(0) => {}
             Ok(count) => tracing::info!(count, "old contact requests erased"),
             Err(error) => tracing::error!(%error, "cannot erase the old contact requests"),
+        }
+
+        if let Err(error) = self.membership.handle(EraseOldSignUps { now }).await {
+            tracing::error!(%error, "cannot erase the sign-ups nobody finished");
         }
     }
 

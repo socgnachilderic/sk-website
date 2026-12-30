@@ -3,6 +3,16 @@ use serde::{Deserialize, Serialize};
 use crate::i18n::{Locale, td_string};
 use crate::shared::i18n::Moment;
 
+/// Who did something on a project: the owner, someone of the client, or
+/// someone whose account was deleted, who left no name.
+pub(crate) fn signed(client: Option<&str>, locale: Locale) -> String {
+    match client {
+        None => td_string!(locale, client_projects.owner).to_owned(),
+        Some("") => td_string!(locale, client_projects.gone).to_owned(),
+        Some(name) => name.to_owned(),
+    }
+}
+
 /// The phases of a project, in their usual order.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

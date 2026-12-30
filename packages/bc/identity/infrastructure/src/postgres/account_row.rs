@@ -1,6 +1,6 @@
 use chrono::NaiveDate;
 use identity_domain::value_objects::{
-    AccountId, Birthdate, Email, JobTitle, Location, PersonName, PhoneNumber,
+    AccountId, Birthdate, DisplayName, Email, JobTitle, Location, PersonName, PhoneNumber,
 };
 use identity_domain::{Account, PersonalDetails, Profile, ValidationError};
 use sk_kernel::{Grant, Language, RepositoryError};
@@ -19,6 +19,7 @@ pub(super) struct AccountRow {
     pub(super) country: Option<String>,
     pub(super) city: Option<String>,
     pub(super) language: String,
+    pub(super) display_name: Option<String>,
     pub(super) grants: Vec<String>,
 }
 
@@ -56,6 +57,12 @@ impl TryFrom<AccountRow> for Account {
                 .map_err(invalid)?,
             details,
         };
+        let display_name = row
+            .display_name
+            .as_deref()
+            .map(DisplayName::new)
+            .transpose()
+            .map_err(invalid)?;
         let language = row
             .language
             .parse::<Language>()
@@ -66,11 +73,9 @@ impl TryFrom<AccountRow> for Account {
             .map(|grant| grant.parse::<Grant>().map_err(|error| corrupted(&error)))
             .collect::<Result<Vec<_>, _>>()?;
 
-        Ok(Account::restore(
-            AccountId::from_uuid(id),
-            profile,
-            language,
-            grants,
-        ))
+        Ok(
+            Account::restore(AccountId::from_uuid(id), profile, language, grants)
+                .appearing_as(display_name),
+        )
     }
 }

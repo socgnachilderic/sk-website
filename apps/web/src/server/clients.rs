@@ -22,7 +22,7 @@ use sk_kernel::{Actor, CommandHandler, Language, RepositoryError};
 use uuid::Uuid;
 
 use crate::app::routes::{Detail, Page};
-use crate::features::clients::Phase;
+use crate::features::clients::{Phase, signed};
 use crate::i18n::{Locale, td_string};
 
 type Invitations = InvitationCommandHandler<
@@ -190,7 +190,7 @@ fn told(
     let project = mail.project_name.as_str();
     let by = |news: &News| match &news.by {
         Author::Owner => owner.to_owned(),
-        Author::Client { name, .. } => name.clone(),
+        Author::Client { name, .. } => signed(Some(name), locale),
     };
     let submitted = mail.news.iter().rev().find_map(|news| match news.what {
         What::Submitted(phase) => Some(phase_label(locale, phase)),

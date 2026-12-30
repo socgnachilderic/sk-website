@@ -254,6 +254,7 @@
     color: var(--ink-2);
   }
   .access-notice .hint {
+    display: block;
     font-size: .9rem;
   }
   .access-notice-address {
