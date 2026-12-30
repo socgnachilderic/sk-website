@@ -2,6 +2,7 @@
 //! may read it. Anyone else is led to its page, which tells them why they
 //! cannot, without saying more than for an address that names nothing.
 
+use axum::body::Body;
 use axum::extract::Path;
 use axum::http::HeaderMap;
 use axum::http::header::{CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE};
@@ -10,7 +11,7 @@ use identity_application::queries::Authenticate;
 use resume_application::sent::{
     Download, DownloadSentPresentation, DownloadSentPresentationHandler,
 };
-use sk_kernel::{Language, QueryHandler};
+use sk_kernel::{Actor, Language, QueryHandler};
 
 use super::TypstPresentation;
 use crate::app::layout::PUBLIC_EMAIL;
@@ -25,18 +26,8 @@ pub(crate) async fn download(
     let visitor_lang = crate::server::language::visitor_language(&headers);
     let page = Redirect::to(&Detail::Presentation.path(visitor_lang, &id)).into_response();
 
-    let actor = match state
-        .access
-        .handle(Authenticate {
-            session: session::read(&headers, session::SESSION),
-        })
-        .await
-    {
-        Ok(actor) => actor,
-        Err(error) => {
-            tracing::error!(?error, "cannot read the session");
-            return page;
-        }
+    let Some(actor) = reader(&state, &headers).await else {
+        return page;
     };
 
     let name = match owner::identity(&state).await {
@@ -66,18 +57,7 @@ pub(crate) async fn download(
                 "presentation downloaded"
             );
             let file = file_name(&name, &presentation.title, presentation.language);
-            (
-                [
-                    (CONTENT_TYPE, "application/pdf".to_owned()),
-                    (
-                        CONTENT_DISPOSITION,
-                        format!("attachment; filename=\"{file}\""),
-                    ),
-                    (CACHE_CONTROL, "private, no-store".to_owned()),
-                ],
-                pdf,
-            )
-                .into_response()
+            attachment(&file, pdf)
         }
         Ok(Download::Refused(_)) => page,
         Err(error) => {
@@ -87,8 +67,38 @@ pub(crate) async fn download(
     }
 }
 
-/// A plain-letter file name: the author, then what was sent.
-fn file_name(name: &str, title: &str, language: Language) -> String {
+/// Who asks for a file; `None` when the session cannot be read, which is
+/// logged.
+pub(super) async fn reader(state: &AppState, headers: &HeaderMap) -> Option<Actor> {
+    state
+        .access
+        .handle(Authenticate {
+            session: session::read(headers, session::SESSION),
+        })
+        .await
+        .inspect_err(|error| tracing::error!(?error, "cannot read the session"))
+        .ok()
+}
+
+/// A PDF the browser saves as `file`. What it holds depends on who asks for
+/// it, so nothing on the way keeps it.
+pub(super) fn attachment(file: &str, pdf: impl Into<Body>) -> Response {
+    (
+        [
+            (CONTENT_TYPE, "application/pdf".to_owned()),
+            (
+                CONTENT_DISPOSITION,
+                format!("attachment; filename=\"{file}\""),
+            ),
+            (CACHE_CONTROL, "private, no-store".to_owned()),
+        ],
+        pdf.into(),
+    )
+        .into_response()
+}
+
+/// A plain-letter file name: the author, then what the file holds.
+pub(super) fn file_name(name: &str, title: &str, language: Language) -> String {
     let words = format!("{name} {title}");
     let mut file = String::new();
 

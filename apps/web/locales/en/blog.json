@@ -1,6 +1,7 @@
 {
   "title": "Articles · {{ name }}",
   "kicker": "Workshop notebook",
+  "one": "Article",
   "heading": "Articles",
   "lede": "What I learn while designing and coding: the decisions, why they were made and what came of them.",
   "filter_label": "Filter the articles",

@@ -55,7 +55,8 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<GetArticle> for BlogQu
                 slug: query.slug,
                 title: shown.text.title().to_owned(),
                 summary: shown.text.summary().to_owned(),
-                body: shown.text.body().clone(),
+                // The sections kept from this reader are never handed out.
+                body: shown.text.body().seen_by(&query.actor),
                 published: shown.published,
                 revised: shown.revised,
                 topics: topics_of(&article, &topics, query.language),
@@ -112,6 +113,12 @@ impl<R: ArticleRepository + TopicRepository> QueryHandler<GetArticle> for BlogQu
 
 #[cfg(test)]
 mod tests {
+    use blog_domain::{Article, Draft, Publication, Version};
+    use chrono::Utc;
+    use sk_document::{Block, Document};
+    use sk_kernel::{Grant, Visibility};
+    use uuid::Uuid;
+
     use super::*;
     use crate::testing::{blog, owner, slug};
 
@@ -194,5 +201,51 @@ mod tests {
                 title: "Caching".to_owned(),
             }
         );
+    }
+
+    #[tokio::test]
+    async fn a_section_kept_from_the_reader_is_not_in_the_article() {
+        let heading = |text: &str, visibility| Block::Heading {
+            level: 2,
+            text: text.to_owned(),
+            visibility,
+        };
+        let body = Document::new(vec![
+            heading("Context", Visibility::Public),
+            heading("Figures", Visibility::Restricted),
+            heading("Notes", Visibility::Private),
+        ])
+        .expect("a document");
+        let text = Draft::new("Kept", "In short.", body).expect("a draft");
+        let written = Utc::now();
+        let publication = Publication::restore(text.clone(), written, written);
+        let version = Version::restore(
+            Language::English,
+            slug("kept"),
+            text,
+            Some(publication),
+            written,
+        );
+        let article = Article::restore(Uuid::new_v4(), vec![], false, vec![version], written)
+            .expect("an article");
+        let blog = blog().await;
+        blog.save(&article).await.expect("saved");
+        let handler = BlogQueryHandler::new(blog);
+        let recruiter = Actor::Account {
+            id: Uuid::nil(),
+            grants: vec![Grant::Recruiter],
+        };
+
+        for (actor, sections) in [(Actor::Visitor, 1), (recruiter, 2), (owner(), 3)] {
+            let ArticleLookup::Found(article) = handler
+                .handle(get(actor, Language::English, "kept"))
+                .await
+                .expect("read")
+            else {
+                panic!("the article is published");
+            };
+
+            assert_eq!(article.body.blocks().len(), sections);
+        }
     }
 }

@@ -31,7 +31,8 @@
     "skill_group": "Skill groups",
     "profile": "Profile",
     "contact_request": "Requests",
-    "organisation": "Clients"
+    "organisation": "Clients",
+    "project": "Projects"
   },
   "kind": {
     "article": "Article",
@@ -48,7 +49,8 @@
     "skill_group": "Skill group",
     "profile": "Profile",
     "contact_request": "Request",
-    "organisation": "Client"
+    "organisation": "Client",
+    "project": "Project"
   },
   "actions": {
     "created": "Created",
@@ -76,6 +78,14 @@
     "declined": "Declined",
     "invited": "Person invited",
     "resent": "Link sent again",
-    "member_removed": "Person removed"
+    "member_removed": "Person removed",
+    "phase_started": "Phase begun",
+    "submitted": "Deliverables handed over",
+    "stopped": "Collaboration stopped",
+    "resumed": "Collaboration resumed",
+    "reviewed": "Review concluded",
+    "approved": "Phase approved",
+    "changes_asked": "Changes asked for",
+    "tasks_changed": "Tasks changed"
   }
 }

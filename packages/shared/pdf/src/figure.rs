@@ -31,6 +31,7 @@ pub fn draw(source: &str, family: &str, fonts: &[&'static [u8]]) -> Result<Strin
     let world = Sheet::new(Document {
         template: &template,
         data: b"{}",
+        images: &[],
         fonts,
     });
     let pages = typst::compile::<PagedDocument>(&world).output;

@@ -4,10 +4,12 @@ use leptos_icons::Icon;
 
 use super::member::MemberRow;
 use crate::app::layout::{Section, Workshop};
+use crate::app::pages::client_projects::{OpenProjectPanel, ProjectRow};
 use crate::app::pages::entry::{EntrySection, Form, PersonFields};
-use crate::app::routes::Page;
+use crate::app::routes::{Detail, Page};
 use crate::features::clients::{
-    MemberView, OrganisationView, PersonEntry, invite_member, list_organisations, remove_member,
+    MemberView, OrganisationView, PersonEntry, ProjectView, invite_member, list_organisations,
+    list_projects, remove_member,
 };
 use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::components::{
@@ -24,6 +26,8 @@ pub(super) struct Team {
     /// Who is being taken out, and of where.
     pub(super) leaving: RwSignal<Option<(String, MemberView)>>,
     pub(super) asking: RwSignal<bool>,
+    /// A project is being opened for the organisation `into` names.
+    opening: RwSignal<bool>,
     changed: Callback<()>,
 }
 
@@ -31,17 +35,22 @@ pub(super) struct Team {
 #[component]
 pub(crate) fn AdminClientsPage() -> impl IntoView {
     let i18n = use_i18n();
-    let organisations = Resource::new(|| (), |()| list_organisations());
+    let organisations = Resource::new(
+        || (),
+        async |()| Ok((list_organisations().await?, list_projects().await?)),
+    );
     let team = Team {
         into: RwSignal::new(None),
         inviting: RwSignal::new(false),
         leaving: RwSignal::new(None),
         asking: RwSignal::new(false),
+        opening: RwSignal::new(false),
         changed: Callback::new(move |()| organisations.refetch()),
     };
-    let draw = Callback::new(move |organisations: Vec<OrganisationView>| {
-        if organisations.is_empty() {
-            return view! {
+    let draw = Callback::new(
+        move |(organisations, projects): (Vec<OrganisationView>, Vec<ProjectView>)| {
+            if organisations.is_empty() {
+                return view! {
                 <EmptyState
                     title=Signal::derive(move || t_string!(i18n, clients.no_client).to_owned())
                     body=Signal::derive(move || t_string!(i18n, clients.no_client_body).to_owned())
@@ -52,18 +61,26 @@ pub(crate) fn AdminClientsPage() -> impl IntoView {
                 </EmptyState>
             }
             .into_any();
-        }
+            }
 
-        view! {
-            <div class="request-list">
-                {organisations
-                    .into_iter()
-                    .map(|organisation| view! { <OrganisationCard organisation team /> })
-                    .collect_view()}
-            </div>
-        }
-        .into_any()
-    });
+            view! {
+                <div class="request-list">
+                    {organisations
+                        .into_iter()
+                        .map(|organisation| {
+                            let projects = projects
+                                .iter()
+                                .filter(|project| project.organisation == organisation.id)
+                                .cloned()
+                                .collect();
+                            view! { <OrganisationCard organisation projects team /> }
+                        })
+                        .collect_view()}
+                </div>
+            }
+            .into_any()
+        },
+    );
 
     view! {
         <Workshop
@@ -76,17 +93,28 @@ pub(crate) fn AdminClientsPage() -> impl IntoView {
             />
             <InvitePanel team />
             <LeaveDialog team />
+            <OpenProjectPanel open=team.opening into=team.into changed=team.changed />
             <EntrySection list=organisations draw />
         </Workshop>
     }
 }
 
 #[component]
-fn OrganisationCard(organisation: OrganisationView, team: Team) -> impl IntoView {
+fn OrganisationCard(
+    organisation: OrganisationView,
+    projects: Vec<ProjectView>,
+    team: Team,
+) -> impl IntoView {
     let i18n = use_i18n();
     let hydrated = use_hydrated();
     let OrganisationView { id, name, members } = organisation;
-    let into = id.clone();
+    let into = StoredValue::new(id.clone());
+    let ask = move |open: RwSignal<bool>| {
+        move |_| {
+            team.into.set(Some(into.get_value()));
+            open.set(true);
+        }
+    };
     let rows = members
         .into_iter()
         .map(|member| view! { <MemberRow organisation=id.clone() member team /> })
@@ -95,20 +123,38 @@ fn OrganisationCard(organisation: OrganisationView, team: Team) -> impl IntoView
         <section class="card">
             <header class="card-head">
                 <h2>{name}</h2>
-                <button
-                    class="btn btn-line"
-                    type="button"
-                    aria-haspopup="dialog"
-                    disabled=move || !hydrated.get()
-                    on:click=move |_| {
-                        team.into.set(Some(into.clone()));
-                        team.inviting.set(true);
-                    }
-                >
-                    <Icon icon=icondata_lu::LuPlus />
-                    {move || t_string!(i18n, clients.invite)}
-                </button>
+                <div class="card-actions">
+                    <button
+                        class="btn btn-line"
+                        type="button"
+                        aria-haspopup="dialog"
+                        disabled=move || !hydrated.get()
+                        on:click=ask(team.inviting)
+                    >
+                        <Icon icon=icondata_lu::LuUserPlus />
+                        {move || t_string!(i18n, clients.invite)}
+                    </button>
+                    <button
+                        class="btn btn-line"
+                        type="button"
+                        aria-haspopup="dialog"
+                        disabled=move || !hydrated.get()
+                        on:click=ask(team.opening)
+                    >
+                        <Icon icon=icondata_lu::LuFolderPlus />
+                        {move || t_string!(i18n, client_projects.open)}
+                    </button>
+                </div>
             </header>
+            {(!projects.is_empty())
+                .then(|| view! {
+                    <ul class="people client-projects">
+                        {projects
+                            .into_iter()
+                            .map(|project| view! { <ProjectRow project side=Detail::AdminProject /> })
+                            .collect_view()}
+                    </ul>
+                })}
             <ul class="people">{rows}</ul>
         </section>
     }

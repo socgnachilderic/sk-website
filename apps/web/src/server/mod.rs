@@ -75,7 +75,7 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
         shell(options)
     };
 
-    Router::new()
+    pdf::article_routes(&state)
         .route("/", get(seo::language_redirect))
         .route(
             "/robots.txt",

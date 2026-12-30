@@ -32,7 +32,7 @@ const SENT_TYPES: [&str; 3] = ["image/jpeg", "image/png", "image/webp"];
 #[derive(Debug)]
 pub(crate) struct Media {
     add: AddImageHandler<S3Store>,
-    read: ReadImageHandler<S3Store>,
+    pub(super) read: ReadImageHandler<S3Store>,
 }
 
 impl Media {

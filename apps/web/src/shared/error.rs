@@ -48,6 +48,10 @@ pub(crate) enum Refusal {
     TooOften,
     /// This person already belongs to the organisation.
     AlreadyMember,
+    /// What it was about changed since the page was read.
+    Outdated,
+    /// The link is not a web address.
+    InvalidLink,
     /// A formula or a figure cannot be drawn: why.
     BrokenFigure(String),
     /// A figure weighs more than a page can carry, in kilobytes.
@@ -80,6 +84,10 @@ impl AppError {
             Self::Refused(Refusal::AlreadyMember) => {
                 td_string!(locale, errors.already_member).to_owned()
             }
+            Self::Refused(Refusal::Outdated) => td_string!(locale, errors.outdated).to_owned(),
+            Self::Refused(Refusal::InvalidLink) => {
+                td_string!(locale, errors.invalid_link).to_owned()
+            }
             Self::Refused(Refusal::BrokenFigure(why)) => {
                 td_string!(locale, errors.broken_figure, why = why).to_string()
             }
@@ -108,6 +116,8 @@ impl fmt::Display for AppError {
             Self::Refused(Refusal::Unreadable) => formatter.write_str("unreadable text"),
             Self::Refused(Refusal::TooOften) => formatter.write_str("too many messages"),
             Self::Refused(Refusal::AlreadyMember) => formatter.write_str("already a member"),
+            Self::Refused(Refusal::Outdated) => formatter.write_str("changed since it was read"),
+            Self::Refused(Refusal::InvalidLink) => formatter.write_str("invalid link"),
             Self::Refused(Refusal::BrokenFigure(why)) => write!(formatter, "broken figure: {why}"),
             Self::Refused(Refusal::HeavyFigure(weight)) => {
                 write!(formatter, "figure of {weight} kB")

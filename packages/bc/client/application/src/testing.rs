@@ -10,8 +10,9 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use chrono::{DateTime, Utc};
 use client_domain::{
-    ContactRequest, ContactRequestRepository, Member, Organisation, OrganisationId,
-    OrganisationRepository, Person, RequestId, RequestState,
+    Board, BoardRepository, Column, ContactRequest, ContactRequestRepository, Member, Organisation,
+    OrganisationId, OrganisationRepository, Person, Project, ProjectId, ProjectRepository,
+    RequestId, RequestState, Saved,
 };
 use sk_kernel::{Actor, Language, RepositoryError};
 use uuid::Uuid;
@@ -27,6 +28,8 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 pub(crate) struct InMemoryClients {
     requests: Mutex<Vec<ContactRequest>>,
     organisations: Mutex<Vec<Organisation>>,
+    projects: Mutex<Vec<Project>>,
+    boards: Mutex<Vec<Board>>,
 }
 
 impl InMemoryClients {
@@ -104,7 +107,7 @@ impl OrganisationRepository for InMemoryClients {
         request: &ContactRequest,
     ) -> Result<(), RepositoryError> {
         lock(&self.organisations).push(organisation.clone());
-        self.save(request).await
+        ContactRequestRepository::save(self, request).await
     }
 
     async fn add_member(
@@ -144,6 +147,77 @@ impl OrganisationRepository for InMemoryClients {
 
     async fn all(&self) -> Result<Vec<Organisation>, RepositoryError> {
         Ok(self.organisations())
+    }
+}
+
+impl ProjectRepository for InMemoryClients {
+    async fn save(&self, project: &Project, known: usize) -> Result<Saved, RepositoryError> {
+        let mut projects = lock(&self.projects);
+        let kept = projects.iter().position(|kept| kept.id() == project.id());
+
+        if kept.map_or(0, |at| projects[at].history().len()) != known {
+            return Ok(Saved::Outdated);
+        }
+
+        match kept {
+            Some(at) => projects[at] = project.clone(),
+            None => projects.push(project.clone()),
+        }
+
+        Ok(Saved::Kept)
+    }
+
+    async fn remove(&self, id: ProjectId) -> Result<(), RepositoryError> {
+        lock(&self.projects).retain(|project| project.id() != id);
+        Ok(())
+    }
+
+    async fn find(&self, id: ProjectId) -> Result<Option<Project>, RepositoryError> {
+        Ok(lock(&self.projects)
+            .iter()
+            .find(|project| project.id() == id)
+            .cloned())
+    }
+
+    async fn of_organisations(
+        &self,
+        organisations: &[OrganisationId],
+    ) -> Result<Vec<Project>, RepositoryError> {
+        Ok(lock(&self.projects)
+            .iter()
+            .filter(|project| organisations.contains(&project.organisation()))
+            .cloned()
+            .collect())
+    }
+}
+
+impl BoardRepository for InMemoryClients {
+    async fn find(&self, project: ProjectId) -> Result<Board, RepositoryError> {
+        let kept = lock(&self.boards)
+            .iter()
+            .find(|board| board.project() == project)
+            .cloned();
+        Ok(kept.unwrap_or_else(|| Board::restore(project, 0, [])))
+    }
+
+    async fn save(&self, board: &Board) -> Result<Saved, RepositoryError> {
+        let current = BoardRepository::find(self, board.project()).await?;
+
+        if current.revision() != board.revision() {
+            return Ok(Saved::Outdated);
+        }
+
+        let tasks = Column::ALL.into_iter().flat_map(|column| {
+            board
+                .tasks(column)
+                .iter()
+                .map(move |task| (column, task.clone()))
+        });
+        let kept = Board::restore(board.project(), board.revision() + 1, tasks);
+        let mut boards = lock(&self.boards);
+        boards.retain(|known| known.project() != board.project());
+        boards.push(kept);
+        Ok(Saved::Kept)
     }
 }
 

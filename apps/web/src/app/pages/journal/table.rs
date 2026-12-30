@@ -34,6 +34,7 @@ fn link(locale: Locale, line: &JournalLineView) -> Option<String> {
         "catalogue_item" | "skill_group" => Some(Page::AdminCatalogue.path(locale)),
         "contact_request" => Some(Page::AdminRequests.path(locale)),
         "organisation" => Some(Page::AdminClients.path(locale)),
+        "project" => Some(Detail::AdminProject.path(locale, &line.id)),
         "profile" => Some(Page::AdminProfile.path(locale)),
         _ => None,
     }

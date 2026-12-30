@@ -3,10 +3,13 @@
 
 use chrono::{DateTime, TimeDelta, Utc};
 use client_domain::{
-    ContactRequest, ContactRequestRepository, Member, Need, Organisation, OrganisationRepository,
-    Person, RequestState,
+    Author, Board, BoardRepository, Column, ContactRequest, ContactRequestRepository, Deliverable,
+    Member, Need, Note, Organisation, OrganisationRepository, Person, Phase, Project,
+    ProjectRepository, RequestState, Saved, Task, TaskId,
 };
-use client_infrastructure::postgres::{PgContactRequestRepository, PgOrganisationRepository};
+use client_infrastructure::postgres::{
+    PgBoardRepository, PgContactRequestRepository, PgOrganisationRepository, PgProjectRepository,
+};
 use sk_kernel::Language;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -153,4 +156,114 @@ async fn an_organisation_is_read_with_its_own_members_only(pool: PgPool) {
         organisations.of_account(ada.account).await.expect("read"),
         []
     );
+}
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn a_project_keeps_its_whole_history_and_refuses_a_line_already_taken(pool: PgPool) {
+    let organisations = PgOrganisationRepository::new(pool.clone());
+    let projects = PgProjectRepository::new(pool.clone());
+    let now = now();
+    let mut acme = Organisation::open("Acme", now).expect("an organisation");
+    let grace = member(&pool, "grace@example.com").await;
+    acme.join(grace.clone()).expect("joined");
+    organisations
+        .open_for(&acme, &request("grace@example.com", now))
+        .await
+        .expect("opened");
+
+    let mut project =
+        Project::open(acme.id(), "Stock", Some("A tool"), Phase::Needs, now).expect("a project");
+    assert_eq!(
+        projects.save(&project, 0).await.expect("saved"),
+        Saved::Kept
+    );
+    let same = project.clone();
+    let known = project.history().len();
+    let specification =
+        Deliverable::new("Specification", Some("https://example.com")).expect("valid");
+    project.submit(vec![specification], now).expect("submitted");
+    let by = Author::Client {
+        account: grace.account,
+        name: grace.person.full_name(),
+    };
+    let seen = project.history().len();
+    project.approve(by, seen, now).expect("approved");
+    project
+        .stop(Some(Note::new("A pause").expect("a note")), now)
+        .expect("stopped");
+    project.resume(now).expect("resumed");
+    project
+        .review(
+            Note::new("As we left it").expect("a note"),
+            Phase::Tests,
+            now,
+        )
+        .expect("reviewed");
+    assert_eq!(
+        projects.save(&project, known).await.expect("saved"),
+        Saved::Kept
+    );
+    assert_eq!(
+        projects.find(project.id()).await.expect("read"),
+        Some(project.clone())
+    );
+
+    // Someone who had read the project before cannot write over it.
+    let mut outdated = same;
+    outdated.stop(None, now).expect("stopped");
+    assert_eq!(
+        projects.save(&outdated, known).await.expect("refused"),
+        Saved::Outdated
+    );
+    assert_eq!(
+        projects.of_organisations(&[acme.id()]).await.expect("read"),
+        [project.clone()]
+    );
+
+    projects.remove(project.id()).await.expect("removed");
+    assert_eq!(projects.find(project.id()).await.expect("read"), None);
+}
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn a_board_keeps_the_order_of_its_tasks_and_refuses_an_older_one(pool: PgPool) {
+    let organisations = PgOrganisationRepository::new(pool.clone());
+    let projects = PgProjectRepository::new(pool.clone());
+    let boards = PgBoardRepository::new(pool);
+    let now = now();
+    let acme = Organisation::open("Acme", now).expect("an organisation");
+    organisations
+        .open_for(&acme, &request("grace@example.com", now))
+        .await
+        .expect("opened");
+    let project = Project::open(acme.id(), "Stock", None, Phase::Needs, now).expect("a project");
+    projects.save(&project, 0).await.expect("saved");
+
+    let mut board = boards.find(project.id()).await.expect("read");
+    let outdated = board.clone();
+
+    for title in ["a", "b", "c"] {
+        let task = Task::new(TaskId::generate(), title, Some("why")).expect("a task");
+        board.add(task, Column::Todo).expect("added");
+    }
+
+    let last = board.tasks(Column::Todo)[2].id();
+    board.move_to(last, Column::Todo, 0).expect("moved");
+    let first = board.tasks(Column::Todo)[1].id();
+    board.move_to(first, Column::Done, 0).expect("moved");
+    assert_eq!(boards.save(&board).await.expect("saved"), Saved::Kept);
+
+    let kept: Board = boards.find(project.id()).await.expect("read");
+    assert_eq!(kept.revision(), 1);
+
+    for column in Column::ALL {
+        assert_eq!(kept.tasks(column), board.tasks(column));
+    }
+
+    assert_eq!(
+        boards.save(&outdated).await.expect("refused"),
+        Saved::Outdated
+    );
+    assert_eq!(boards.save(&kept).await.expect("saved"), Saved::Kept);
 }

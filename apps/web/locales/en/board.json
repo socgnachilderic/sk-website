@@ -1,0 +1,24 @@
+{
+  "follow": "Progress",
+  "tasks": "Tasks",
+  "views": "Views of the project",
+  "columns": {
+    "todo": "To do",
+    "doing": "In progress",
+    "checking": "To check",
+    "done": "Done"
+  },
+  "help": "Only you see these tasks. Drag them, or use the arrow keys from their handle.",
+  "add": "Add a task",
+  "new_task": "New task",
+  "edit_task": "Edit the task",
+  "title": "Title",
+  "note": "Note (optional)",
+  "column": "Column",
+  "save": "Save",
+  "remove": "Delete",
+  "remove_title": "Delete “{{ title }}”?",
+  "remove_lead": "The task leaves the board for good.",
+  "handle": "Move “{{ title }}”",
+  "moved": "{{ title }}: {{ column }}, {{ place }} of {{ count }}"
+}

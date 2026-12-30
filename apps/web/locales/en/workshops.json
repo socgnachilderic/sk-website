@@ -1,6 +1,7 @@
 {
   "title": "Workshops · {{ name }}",
   "kicker": "Hands on",
+  "one": "Workshop",
   "heading": "Workshops",
   "lede": "Programming workshops to follow step by step: read, write the code, check yourself with the exercises.",
   "filter_label": "Filter the workshops",

@@ -1,0 +1,24 @@
+{
+  "follow": "Suivi",
+  "tasks": "Tâches",
+  "views": "Vues du projet",
+  "columns": {
+    "todo": "À faire",
+    "doing": "En cours",
+    "checking": "À vérifier",
+    "done": "Terminé"
+  },
+  "help": "Vous seul voyez ces tâches. Faites-les glisser, ou utilisez les flèches du clavier depuis la poignée.",
+  "add": "Ajouter une tâche",
+  "new_task": "Nouvelle tâche",
+  "edit_task": "Modifier la tâche",
+  "title": "Titre",
+  "note": "Note (facultative)",
+  "column": "Colonne",
+  "save": "Enregistrer",
+  "remove": "Supprimer",
+  "remove_title": "Supprimer «\u202f{{ title }}\u202f»\u202f?",
+  "remove_lead": "La tâche quitte le tableau pour de bon.",
+  "handle": "Déplacer «\u202f{{ title }}\u202f»",
+  "moved": "{{ title }}\u00a0: {{ column }}, {{ place }} sur {{ count }}"
+}

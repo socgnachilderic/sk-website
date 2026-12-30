@@ -1,0 +1,166 @@
+/* The owner's board of tasks: four lanes side by side, slid sideways when
+   the page is too narrow for them. */
+
+@layer components {
+  :where(.desk) .board-help {
+    margin-block: 0 16px;
+    overflow: visible;
+    white-space: normal;
+  }
+  .lanes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(240px, 1fr));
+    align-items: start;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 12px;
+  }
+  /* Snapping would pull the lanes back while a task is carried along. */
+  .lanes:has(.lifted) {
+    scroll-snap-type: none;
+  }
+  .lane {
+    display: grid;
+    gap: 10px;
+    padding: 14px 12px 12px;
+    border-radius: 18px;
+    background: var(--bg-alt);
+    scroll-snap-align: start;
+  }
+  .lane > header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-inline: 6px;
+  }
+  .lane h2 {
+    font: 700 15px/1.3 var(--font-display);
+  }
+  .lane header small {
+    font: 500 12px/1 var(--font-mono);
+    color: var(--ink-2);
+  }
+  .lane ul {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    min-height: 56px;
+  }
+  .task {
+    position: relative;
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    cursor: grab;
+    user-select: none;
+  }
+  .task.lifted {
+    opacity: .4;
+    cursor: grabbing;
+  }
+  /* Where the task would land. */
+  .task.drops-before::before,
+  .lane ul.drops-last::after {
+    position: absolute;
+    inset-inline: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+    content: "";
+  }
+  .task.drops-before::before {
+    top: -5.5px;
+  }
+  .lane ul.drops-last::after {
+    bottom: -6px;
+  }
+  .grip {
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 12px 0 0 12px;
+    background: none;
+    color: var(--ink-2);
+    cursor: inherit;
+    touch-action: none;
+  }
+  .grip svg {
+    width: 17px;
+    height: 17px;
+  }
+  .task-title {
+    min-width: 0;
+    padding: 11px 12px 11px 2px;
+    border: 0;
+    background: none;
+    font: 600 14.5px/1.4 var(--font-sans);
+    text-align: left;
+    overflow-wrap: anywhere;
+    color: var(--ink);
+    cursor: inherit;
+  }
+  .task-title small {
+    display: -webkit-box;
+    margin-top: 4px;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font: 500 13px/1.4 var(--font-sans);
+    color: var(--ink-2);
+  }
+  .task-ghost {
+    position: fixed;
+    z-index: 90;
+    max-width: 260px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: var(--ink);
+    box-shadow: 0 18px 40px -16px rgb(0 0 0 / .45);
+    font: 600 14px/1.4 var(--font-sans);
+    color: var(--bg);
+    pointer-events: none;
+    transform: translate(12px, 12px) rotate(-1.5deg);
+  }
+  .lane-add {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding-inline: 8px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    font: 600 14px/1 var(--font-sans);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background-color .2s var(--ease);
+  }
+  .lane-add:hover {
+    background: var(--tint);
+    color: var(--ink);
+  }
+  .lane-add svg {
+    width: 16px;
+    height: 16px;
+  }
+  @media (max-width: 767px) {
+    .lanes {
+      grid-template-columns: repeat(4, min(82vw, 320px));
+    }
+    .task {
+      grid-template-columns: 44px 1fr;
+    }
+    .task-title {
+      min-height: 44px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .task-ghost {
+      transform: translate(12px, 12px);
+    }
+  }
+}

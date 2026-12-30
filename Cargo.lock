@@ -901,6 +901,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "client_domain",
+ "serde",
  "sk_kernel",
  "sqlx",
  "tokio",
