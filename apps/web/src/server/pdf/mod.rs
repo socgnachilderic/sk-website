@@ -14,7 +14,7 @@ use sk_kernel::Language;
 use crate::features::invitations::SentPresentationView;
 use crate::i18n::Locale;
 pub(super) use article::routes as article_routes;
-pub(super) use download::download;
+pub(super) use download::{attachment, download, reader};
 use sheet::Sheet;
 
 const TEMPLATE: &str = concat!(

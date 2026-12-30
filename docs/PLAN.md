@@ -794,9 +794,9 @@ les versions précédentes restent accessibles.
 
 ### Critères d'acceptation
 
-- [ ] Déposer un document existant crée une version, sans écraser la précédente.
-- [ ] Le téléchargement passe par une autorisation : une adresse ne donne jamais accès au document d'une autre organisation.
-- [ ] La taille et le type des fichiers sont limités.
+- [x] Déposer un document existant crée une version, sans écraser la précédente.
+- [x] Le téléchargement passe par une autorisation : une adresse ne donne jamais accès au document d'une autre organisation.
+- [x] La taille et le type des fichiers sont limités.
 
 ## Bloquée par
 

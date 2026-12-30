@@ -133,6 +133,8 @@ pub(crate) enum EventKind {
     Renamed,
     /// Messages of a day, by one person, told as one line.
     Messages(usize),
+    /// A version of a document; its name is the line's note.
+    Document(usize),
 }
 
 /// A line of a project's history.
@@ -280,6 +282,7 @@ mod from_the_context {
                     "reviewed" => EventKind::Reviewed,
                     "renamed" => EventKind::Renamed,
                     EventDto::MESSAGE => EventKind::Messages(event.count),
+                    EventDto::DOCUMENT => EventKind::Document(event.count),
                     _ => EventKind::Opened,
                 },
                 phase: event.phase.and_then(Phase::named),

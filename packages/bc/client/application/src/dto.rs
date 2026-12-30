@@ -1,7 +1,7 @@
 use chrono::{DateTime, Utc};
 use client_domain::{
-    Author, Board, Column, ContactRequest, Deliverable, Event, EventKind, Member, Message,
-    Organisation, Project, Reader, RequestState, Standing,
+    Author, Board, Column, ContactRequest, Deliverable, Document, Event, EventKind, Member,
+    Message, News, Organisation, Project, Reader, RequestState, Standing, What,
 };
 use sk_kernel::Language;
 use uuid::Uuid;
@@ -126,9 +126,11 @@ pub struct EventDto {
     pub at: DateTime<Utc>,
     /// The client's name; `None` for the owner.
     pub client: Option<String>,
-    /// `opened`, `started`, `submitted`…, or [`EventDto::MESSAGE`].
+    /// `opened`, `started`, `submitted`…, [`EventDto::MESSAGE`] or
+    /// [`EventDto::DOCUMENT`].
     pub kind: &'static str,
-    /// How many messages the line stands for; 1 for a decision.
+    /// How many messages the line stands for, or which version of the
+    /// document it is; 1 for a decision.
     pub count: usize,
     /// The phase it is about, when it is about one.
     pub phase: Option<&'static str>,
@@ -139,17 +141,25 @@ pub struct EventDto {
 impl EventDto {
     pub const MESSAGE: &'static str = "message";
 
-    /// The line of a message sent.
-    pub(crate) fn sent(at: DateTime<Utc>, by: &Author) -> Self {
-        Self {
-            at,
-            client: client_name(by),
-            kind: Self::MESSAGE,
-            count: 1,
+    pub const DOCUMENT: &'static str = "document";
+
+    /// The line of something exchanged; decisions have their own.
+    pub(crate) fn exchanged(news: &News) -> Option<Self> {
+        let (kind, count, note) = match &news.what {
+            What::Said(_) => (Self::MESSAGE, 1, None),
+            What::Deposited { name, version } => (Self::DOCUMENT, *version, Some(name.clone())),
+            _ => return None,
+        };
+
+        Some(Self {
+            at: news.at,
+            client: client_name(&news.by),
+            kind,
+            count,
             phase: None,
             deliverables: Vec::new(),
-            note: None,
-        }
+            note,
+        })
     }
 }
 
@@ -181,6 +191,46 @@ impl MessageDto {
             client: client_name(message.by()),
             mine: reader.is(message.by()),
             text: message.text().to_owned(),
+        }
+    }
+}
+
+/// A document of a project.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DocumentDto {
+    pub id: String,
+    pub name: String,
+    /// The oldest first.
+    pub versions: Vec<VersionDto>,
+}
+
+/// A document as it was handed over once.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VersionDto {
+    pub at: DateTime<Utc>,
+    /// The client's name; `None` for the owner.
+    pub client: Option<String>,
+    /// `pdf`, `docx`…
+    pub format: &'static str,
+    /// In bytes.
+    pub size: usize,
+}
+
+impl DocumentDto {
+    pub(crate) fn of(document: &Document) -> Self {
+        Self {
+            id: document.id().to_string(),
+            name: document.name().to_owned(),
+            versions: document
+                .versions()
+                .iter()
+                .map(|version| VersionDto {
+                    at: version.at,
+                    client: client_name(&version.by),
+                    format: version.format.extension(),
+                    size: version.size,
+                })
+                .collect(),
         }
     }
 }

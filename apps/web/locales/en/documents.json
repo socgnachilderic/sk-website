@@ -1,0 +1,21 @@
+{
+  "heading": "Documents",
+  "deposit": "Add a document",
+  "sending": "Sending…",
+  "sent": "Document added.",
+  "empty": "No document yet",
+  "empty_body": "Specifications, mock-ups, minutes: add here what the project needs.",
+  "help": "PDF, office documents, images, texts and ZIP archives, up to 25 MB. A file of the same name becomes a new version; earlier ones stay available.",
+  "renew": "New version",
+  "renew_named": "Add a new version of “{{ name }}”",
+  "version": "Version {{ number }}",
+  "earlier_one": "1 earlier version",
+  "earlier": "{{ count }} earlier versions",
+  "kilobytes": "{{ size }} KB",
+  "megabytes": "{{ size }} MB",
+  "too_heavy": "This file is over 25 MB.",
+  "not_taken": "This kind of file is not accepted, or the file is damaged.",
+  "too_many": "The project cannot take another file. Try again, or write a message.",
+  "refused": "You do not have access to this project.",
+  "failed": "The file could not be sent. Try again in a moment."
+}

@@ -46,7 +46,7 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 | `portfolio` | en place | Études de cas des projets (faits, chiffres, récit structuré, schémas SVG) et technologies qui les relient. |
 | `audience` | en place | Fréquentation du site public comptée sans suivre personne : un total par jour, heure (UTC), page sans sa langue et famille de provenance ; ni cookie, ni adresse IP, ni ligne par visiteur. Le navigateur range ces heures dans son propre fuseau. |
 | `blog` | en place | Ateliers de programmation compris. Articles racontés dans chaque langue : un brouillon et le texte publié par langue, une adresse traduite, des thèmes gérés, une mise à la une sur l'accueil ; à venir : commentaires. |
-| `client` | en place | Demandes des prospects (page de contact), organisations clientes et leurs interlocuteurs, projets suivis phase par phase, tâches du propriétaire, messages et e-mails groupés ; à venir : documents et factures. |
+| `client` | en place | Demandes des prospects (page de contact), organisations clientes et leurs interlocuteurs, projets suivis phase par phase, tâches du propriétaire, messages, documents versionnés et e-mails groupés ; à venir : factures. |
 
 ## Arborescence
 
@@ -323,6 +323,18 @@ docs/
   après cinq minutes de calme, trente au plus : des messages rapprochés n'en font
   qu'un. Il est marqué après l'envoi : un échec est retenté, une panne ne perd
   rien ; au bout d'un jour, une nouvelle n'en est plus une.
+- **Des documents par versions, jamais remplacés.** Un `Document` d'un projet est
+  la suite de ses versions (`client_documents`, `client_document_versions`) :
+  déposer un fichier du même nom, ou choisir « Nouvelle version », en ajoute une.
+  Le format se lit dans les premiers octets du fichier, pas seulement dans son
+  nom ; 25 Mo au plus. Les fichiers sont dans le stockage objet, sous
+  `clients/{projet}/{document}/`, qu'aucune adresse publique ne sert : le site
+  les remet lui-même (`/client-files/…`), en téléchargement seulement, après la
+  même règle d'accès que le projet (`project_for`). L'adresse d'un document
+  d'une autre organisation répond comme une adresse qui n'existe pas. Un dépôt
+  entre dans l'historique et dans les e-mails groupés. La sauvegarde de
+  `sk-deploy` les copie avec les images dès qu'un second serveur S3 lui est
+  donné (`BACKUP_S3_*`) ; sinon, seule la base est sauvegardée.
 - **Les tâches d'un projet restent au propriétaire.** Chaque projet a son
   tableau (à faire, en cours, à vérifier, terminé), que le client ne voit
   jamais. Une tâche se déplace à la souris, au doigt par sa poignée, aux

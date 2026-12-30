@@ -11,6 +11,7 @@
 mod board;
 mod commands;
 mod conversation;
+mod documents;
 mod dto;
 mod error;
 mod news;
@@ -30,21 +31,25 @@ pub use commands::{
     ResendMemberInvitation, SendContactRequest,
 };
 pub use conversation::{
-    ChooseNews, ConversationHandler, CountUnread, GetHistory, GetWantedNews, MarkRead, ReadThread,
-    SendMessage, SentMessage,
+    ChooseNews, ConversationHandler, CountUnread, GetWantedNews, MarkRead, ReadThread, SendMessage,
+    SentMessage,
+};
+pub use documents::{
+    DepositDocument, DepositedDocument, DocumentHandler, ListDocuments, OpenDocument, OpenedFile,
 };
 pub use dto::{
-    AcceptedDto, BoardDto, ContactRequestDto, DeliverableDto, EventDto, MemberDto, MessageDto,
-    OrganisationDto, PhaseDto, ProjectDto, TaskDto, ThreadDto,
+    AcceptedDto, BoardDto, ContactRequestDto, DeliverableDto, DocumentDto, EventDto, MemberDto,
+    MessageDto, OrganisationDto, PhaseDto, ProjectDto, TaskDto, ThreadDto, VersionDto,
 };
 pub use error::ClientError;
 pub use news::{NewsHandler, NewsSent, SendNews};
 pub use ports::{
-    ClientAccountError, ClientAccounts, ClientMailer, DeclinedMessage, MailError, NewsMail,
+    ClientAccountError, ClientAccounts, ClientMailer, DeclinedMessage, DocumentStore,
+    DocumentStoreError, MailError, NewsMail,
 };
 pub use projects::{
-    Answer, AnswerPhase, GetProject, ListProjects, MoveProject, OpenProject, ProjectCommandHandler,
-    ProjectQueryHandler, RemoveProject, RenameProject, Step,
+    Answer, AnswerPhase, GetHistory, GetProject, ListProjects, MoveProject, OpenProject,
+    ProjectCommandHandler, ProjectQueryHandler, RemoveProject, RenameProject, Step,
 };
 pub use queries::{GetOrganisation, ListContactRequests, ListOrganisations, MyOrganisations};
 

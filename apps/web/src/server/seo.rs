@@ -36,7 +36,7 @@ pub(super) fn robots(origin: &str) -> Response {
 
 fn robots_txt(origin: &str) -> String {
     let mut body = String::from(
-        "User-agent: *\nDisallow: /api/\nDisallow: /admin/\nDisallow: /auth/\nDisallow: /presentation/\n",
+        "User-agent: *\nDisallow: /api/\nDisallow: /admin/\nDisallow: /auth/\nDisallow: /presentation/\nDisallow: /client-files/\n",
     );
 
     for page in Page::ALL.into_iter().filter(|page| !page.is_public()) {

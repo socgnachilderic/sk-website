@@ -15,15 +15,17 @@ pub enum NewsTopic {
     Messages,
     /// The project itself: deliverables to approve, phases closed, stops.
     Phases,
+    Documents,
 }
 
 impl NewsTopic {
-    pub const ALL: [Self; 2] = [Self::Messages, Self::Phases];
+    pub const ALL: [Self; 3] = [Self::Messages, Self::Phases, Self::Documents];
 
     pub fn code(self) -> &'static str {
         match self {
             Self::Messages => "messages",
             Self::Phases => "phases",
+            Self::Documents => "documents",
         }
     }
 
@@ -36,6 +38,11 @@ impl NewsTopic {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum What {
     Said(String),
+    /// A document was handed over; its first version is 1.
+    Deposited {
+        name: String,
+        version: usize,
+    },
     Opened,
     Submitted(Phase),
     ChangesAsked(Phase),
@@ -57,6 +64,7 @@ impl News {
     pub fn topic(&self) -> NewsTopic {
         match self.what {
             What::Said(_) => NewsTopic::Messages,
+            What::Deposited { .. } => NewsTopic::Documents,
             _ => NewsTopic::Phases,
         }
     }

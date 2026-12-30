@@ -4,6 +4,7 @@
 pub(crate) mod applications;
 mod auth_link;
 mod caching;
+mod client_files;
 mod clients;
 mod config;
 mod contact_guard;
@@ -40,6 +41,7 @@ use tower_http::compression::CompressionLayer;
 use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer};
 
 use crate::app::{App, shell};
+use crate::features::clients::FILES_PATH;
 use crate::features::document::editor::upload::UPLOAD_PATH;
 use caching::CachePolicy;
 pub use config::{InvalidOrigin, SiteConfig};
@@ -66,6 +68,8 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
     let pdf_state = state.clone();
     let image_state = state.clone();
     let upload_state = state.clone();
+    let deposit_state = state.clone();
+    let file_state = state.clone();
     let origin = state.site().origin().to_owned();
     let secure = state.site().is_secure();
     let sitemap_state = state.clone();
@@ -105,6 +109,17 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
                 media::upload(upload_state.clone(), kind, file, headers, body)
             })
             .layer(DefaultBodyLimit::max(media::UPLOAD_LIMIT)),
+        )
+        .route(
+            &format!("{FILES_PATH}/{{project}}"),
+            post(move |project, file, headers, body| {
+                client_files::deposit(deposit_state.clone(), project, file, headers, body)
+            })
+            .layer(DefaultBodyLimit::max(client_files::DEPOSIT_LIMIT)),
+        )
+        .route(
+            &format!("{FILES_PATH}/{{project}}/{{document}}/{{version}}"),
+            get(move |file, headers| client_files::open(file_state.clone(), file, headers)),
         )
         .route(
             "/auth/link/{secret}",

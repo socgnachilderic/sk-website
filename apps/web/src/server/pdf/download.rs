@@ -2,10 +2,14 @@
 //! may read it. Anyone else is led to its page, which tells them why they
 //! cannot, without saying more than for an address that names nothing.
 
+use std::fmt::Write;
+
 use axum::body::Body;
 use axum::extract::Path;
 use axum::http::HeaderMap;
-use axum::http::header::{CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE};
+use axum::http::header::{
+    CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS,
+};
 use axum::response::{IntoResponse, Redirect, Response};
 use identity_application::queries::Authenticate;
 use resume_application::sent::{
@@ -57,7 +61,7 @@ pub(crate) async fn download(
                 "presentation downloaded"
             );
             let file = file_name(&name, &presentation.title, presentation.language);
-            attachment(&file, pdf)
+            attachment(&file, PDF, pdf)
         }
         Ok(Download::Refused(_)) => page,
         Err(error) => {
@@ -69,7 +73,7 @@ pub(crate) async fn download(
 
 /// Who asks for a file; `None` when the session cannot be read, which is
 /// logged.
-pub(super) async fn reader(state: &AppState, headers: &HeaderMap) -> Option<Actor> {
+pub(crate) async fn reader(state: &AppState, headers: &HeaderMap) -> Option<Actor> {
     state
         .access
         .handle(Authenticate {
@@ -80,21 +84,50 @@ pub(super) async fn reader(state: &AppState, headers: &HeaderMap) -> Option<Acto
         .ok()
 }
 
-/// A PDF the browser saves as `file`. What it holds depends on who asks for
-/// it, so nothing on the way keeps it.
-pub(super) fn attachment(file: &str, pdf: impl Into<Body>) -> Response {
+/// The type of the files made here.
+pub(super) const PDF: &str = "application/pdf";
+
+/// A file the browser saves as `name`, never shows. What it holds depends on
+/// who asks for it, so nothing on the way keeps it.
+pub(crate) fn attachment(name: &str, media_type: &str, bytes: impl Into<Body>) -> Response {
     (
         [
-            (CONTENT_TYPE, "application/pdf".to_owned()),
-            (
-                CONTENT_DISPOSITION,
-                format!("attachment; filename=\"{file}\""),
-            ),
+            (CONTENT_TYPE, media_type.to_owned()),
+            (CONTENT_DISPOSITION, saved_as(name)),
             (CACHE_CONTROL, "private, no-store".to_owned()),
+            (X_CONTENT_TYPE_OPTIONS, "nosniff".to_owned()),
         ],
-        pdf.into(),
+        bytes.into(),
     )
         .into_response()
+}
+
+/// A name in plain letters for the oldest browsers, then the whole one
+/// (RFC 6266).
+fn saved_as(name: &str) -> String {
+    let mut simple = String::new();
+    let mut whole = String::new();
+
+    for letter in name.chars() {
+        let letter_is_plain =
+            |letter: char| letter.is_ascii_alphanumeric() || " .-_()".contains(letter);
+        let nearest = plain(letter);
+        simple.push(if letter_is_plain(nearest) {
+            nearest
+        } else {
+            '_'
+        });
+
+        for byte in letter.encode_utf8(&mut [0; 4]).bytes() {
+            if byte.is_ascii_alphanumeric() || b".-_".contains(&byte) {
+                whole.push(char::from(byte));
+            } else {
+                _ = write!(whole, "%{byte:02X}");
+            }
+        }
+    }
+
+    format!("attachment; filename=\"{simple}\"; filename*=UTF-8''{whole}")
 }
 
 /// A plain-letter file name: the author, then what the file holds.
@@ -129,6 +162,16 @@ fn plain(c: char) -> char {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_file_keeps_its_name_whatever_its_letters() {
+        assert_eq!(
+            saved_as("Compte rendu d'été \"1\".pdf"),
+            "attachment; filename=\"Compte rendu d_ete _1_.pdf\"; \
+             filename*=UTF-8''Compte%20rendu%20d%27%C3%A9t%C3%A9%20%221%22.pdf"
+        );
+        assert!(!saved_as("a\r\nSet-Cookie: x.pdf").contains('\n'));
+    }
 
     #[test]
     fn the_file_is_named_in_plain_letters() {

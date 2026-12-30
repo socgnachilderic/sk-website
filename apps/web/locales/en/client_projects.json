@@ -39,7 +39,9 @@
     "renamed": "Project renamed",
     "retold": "Project description changed",
     "message": "Message sent",
-    "messages": "{{ count }} messages sent"
+    "messages": "{{ count }} messages sent",
+    "document": "Document added: {{ name }}",
+    "document_again": "Document added: {{ name }}, version {{ version }}"
   },
   "back_to_space": "Client space",
   "back_to_clients": "Clients",

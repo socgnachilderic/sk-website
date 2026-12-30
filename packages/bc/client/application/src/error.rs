@@ -1,7 +1,7 @@
 use client_domain::ValidationError;
 use sk_kernel::{AccessDenied, RepositoryError};
 
-use crate::ports::{ClientAccountError, MailError};
+use crate::ports::{ClientAccountError, DocumentStoreError, MailError};
 
 /// Why a client use case could not complete.
 #[derive(Debug, thiserror::Error)]
@@ -17,6 +17,10 @@ pub enum ClientError {
     #[error("no such project")]
     UnknownProject,
 
+    /// Also the answer about a document of another project.
+    #[error("no such document")]
+    UnknownDocument,
+
     #[error("no such member")]
     UnknownMember,
 
@@ -28,6 +32,9 @@ pub enum ClientError {
 
     #[error("the owner of the site cannot be a client")]
     OwnerInvited,
+
+    #[error(transparent)]
+    Store(#[from] DocumentStoreError),
 
     #[error(transparent)]
     Undelivered(#[from] MailError),

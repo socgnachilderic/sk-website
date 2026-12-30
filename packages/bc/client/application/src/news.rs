@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use chrono::{DateTime, Utc};
 use client_domain::{
-    Following, FollowingRepository, MessageRepository, News, Organisation, OrganisationRepository,
+    ActivityRepository, Following, FollowingRepository, News, Organisation, OrganisationRepository,
     Project, ProjectId, ProjectRepository, Reader,
 };
 use sk_kernel::CommandHandler;
@@ -15,8 +15,8 @@ use crate::{ClientAccounts, ClientError, ClientMailer, NewsMail};
 
 /// What the news are read from, and who carries them.
 #[derive(Debug)]
-pub struct NewsHandler<M, F, P, O, A, C> {
-    messages: Arc<M>,
+pub struct NewsHandler<E, F, P, O, A, C> {
+    activity: Arc<E>,
     following: Arc<F>,
     projects: Arc<P>,
     organisations: Arc<O>,
@@ -24,9 +24,9 @@ pub struct NewsHandler<M, F, P, O, A, C> {
     mailer: Arc<C>,
 }
 
-impl<M, F, P, O, A, C> NewsHandler<M, F, P, O, A, C> {
+impl<E, F, P, O, A, C> NewsHandler<E, F, P, O, A, C> {
     pub fn new(
-        messages: Arc<M>,
+        activity: Arc<E>,
         following: Arc<F>,
         projects: Arc<P>,
         organisations: Arc<O>,
@@ -34,7 +34,7 @@ impl<M, F, P, O, A, C> NewsHandler<M, F, P, O, A, C> {
         mailer: Arc<C>,
     ) -> Self {
         Self {
-            messages,
+            activity,
             following,
             projects,
             organisations,
@@ -58,9 +58,9 @@ pub struct NewsSent {
     pub failed: usize,
 }
 
-impl<M, F, P, O, A, C> NewsHandler<M, F, P, O, A, C>
+impl<E, F, P, O, A, C> NewsHandler<E, F, P, O, A, C>
 where
-    M: MessageRepository,
+    E: ActivityRepository,
     F: FollowingRepository,
     P: ProjectRepository,
     O: OrganisationRepository,
@@ -73,15 +73,15 @@ where
         &self,
         since: DateTime<Utc>,
     ) -> Result<Vec<(Project, Vec<News>)>, ClientError> {
-        let mut said = HashMap::<ProjectId, Vec<News>>::new();
+        let mut exchanged = HashMap::<ProjectId, Vec<News>>::new();
 
-        for (project, message) in self.messages.since(since).await? {
-            said.entry(project).or_default().push(News::from(&message));
+        for (project, news) in self.activity.since(since).await? {
+            exchanged.entry(project).or_default().push(news);
         }
 
         let mut projects = self.projects.moved_since(since).await?;
 
-        for id in said.keys() {
+        for id in exchanged.keys() {
             if projects.iter().all(|project| project.id() != *id) {
                 projects.extend(self.projects.find(*id).await?);
             }
@@ -91,7 +91,7 @@ where
             .into_iter()
             .map(|project| {
                 let mut news = project.news();
-                news.extend(said.remove(&project.id()).unwrap_or_default());
+                news.extend(exchanged.remove(&project.id()).unwrap_or_default());
                 news.retain(|news| news.at > since);
                 news.sort_by_key(|news| news.at);
                 (project, news)
@@ -145,9 +145,9 @@ where
     }
 }
 
-impl<M, F, P, O, A, C> CommandHandler<SendNews> for NewsHandler<M, F, P, O, A, C>
+impl<E, F, P, O, A, C> CommandHandler<SendNews> for NewsHandler<E, F, P, O, A, C>
 where
-    M: MessageRepository,
+    E: ActivityRepository,
     F: FollowingRepository,
     P: ProjectRepository,
     O: OrganisationRepository,

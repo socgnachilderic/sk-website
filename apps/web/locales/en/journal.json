@@ -87,6 +87,7 @@
     "approved": "Phase approved",
     "changes_asked": "Changes asked for",
     "tasks_changed": "Tasks changed",
-    "message_sent": "Message sent"
+    "message_sent": "Message sent",
+    "document_deposited": "Document added"
   }
 }

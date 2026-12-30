@@ -11,16 +11,17 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use chrono::{DateTime, Utc};
 use client_domain::{
-    Author, Board, BoardRepository, Column, ContactRequest, ContactRequestRepository,
-    FollowingRepository, Member, Message, MessageRepository, NewsTopic, Organisation,
-    OrganisationId, OrganisationRepository, Person, Project, ProjectId, ProjectRepository, Reader,
-    RequestId, RequestState, Saved,
+    ActivityRepository, Board, BoardRepository, Column, ContactRequest, ContactRequestRepository,
+    Document, DocumentRepository, FollowingRepository, Member, Message, MessageRepository, News,
+    NewsTopic, Organisation, OrganisationId, OrganisationRepository, Person, Project, ProjectId,
+    ProjectRepository, Reader, RequestId, RequestState, Saved, What,
 };
 use sk_kernel::{Actor, Language, RepositoryError};
 use uuid::Uuid;
 
 use crate::{
-    ClientAccountError, ClientAccounts, ClientMailer, DeclinedMessage, MailError, NewsMail,
+    ClientAccountError, ClientAccounts, ClientMailer, DeclinedMessage, DocumentStore,
+    DocumentStoreError, MailError, NewsMail,
 };
 
 /// A poisoned lock only means another test thread panicked.
@@ -35,6 +36,8 @@ pub(crate) struct InMemoryClients {
     projects: Mutex<Vec<Project>>,
     boards: Mutex<Vec<Board>>,
     messages: Mutex<Vec<(ProjectId, Message)>>,
+    documents: Mutex<Vec<Document>>,
+    files: Mutex<HashMap<String, Vec<u8>>>,
     read: Mutex<Marks>,
     told: Mutex<Marks>,
     wanted: Mutex<HashMap<Uuid, Vec<NewsTopic>>>,
@@ -232,28 +235,6 @@ impl MessageRepository for InMemoryClients {
         Ok(page.split_off(page.len().saturating_sub(most)))
     }
 
-    async fn sent(
-        &self,
-        project: ProjectId,
-    ) -> Result<Vec<(DateTime<Utc>, Author)>, RepositoryError> {
-        Ok(lock(&self.messages)
-            .iter()
-            .filter(|(of, _)| *of == project)
-            .map(|(_, message)| (message.at(), message.by().clone()))
-            .collect())
-    }
-
-    async fn since(
-        &self,
-        since: DateTime<Utc>,
-    ) -> Result<Vec<(ProjectId, Message)>, RepositoryError> {
-        Ok(lock(&self.messages)
-            .iter()
-            .filter(|(_, message)| message.at() > since)
-            .cloned()
-            .collect())
-    }
-
     async fn unread(&self, reader: Reader) -> Result<HashMap<ProjectId, usize>, RepositoryError> {
         let read = lock(&self.read);
         let mut unread = HashMap::new();
@@ -269,6 +250,83 @@ impl MessageRepository for InMemoryClients {
         }
 
         Ok(unread)
+    }
+}
+
+impl ActivityRepository for InMemoryClients {
+    async fn of_project(&self, project: ProjectId) -> Result<Vec<News>, RepositoryError> {
+        Ok(self
+            .since(DateTime::UNIX_EPOCH)
+            .await?
+            .into_iter()
+            .filter(|(of, _)| *of == project)
+            .map(|(_, news)| news)
+            .collect())
+    }
+
+    async fn since(&self, since: DateTime<Utc>) -> Result<Vec<(ProjectId, News)>, RepositoryError> {
+        let mut news: Vec<_> = lock(&self.messages)
+            .iter()
+            .map(|(project, message)| (*project, News::from(message)))
+            .collect();
+        news.extend(lock(&self.documents).iter().flat_map(|document| {
+            document
+                .versions()
+                .iter()
+                .zip(1..)
+                .map(|(version, number)| {
+                    let what = What::Deposited {
+                        name: document.name().to_owned(),
+                        version: number,
+                    };
+                    (
+                        document.project(),
+                        News {
+                            at: version.at,
+                            by: version.by.clone(),
+                            what,
+                        },
+                    )
+                })
+        }));
+        news.retain(|(_, news)| news.at > since);
+        news.sort_by_key(|(_, news)| news.at);
+        Ok(news)
+    }
+}
+
+impl DocumentRepository for InMemoryClients {
+    async fn save(&self, document: &Document) -> Result<Saved, RepositoryError> {
+        let mut documents = lock(&self.documents);
+
+        match documents.iter_mut().find(|kept| kept.id() == document.id()) {
+            Some(kept) if kept.versions().len() + 1 != document.versions().len() => {
+                return Ok(Saved::Outdated);
+            }
+            Some(kept) => *kept = document.clone(),
+            None => documents.push(document.clone()),
+        }
+
+        Ok(Saved::Kept)
+    }
+
+    async fn of_project(&self, project: ProjectId) -> Result<Vec<Document>, RepositoryError> {
+        Ok(lock(&self.documents)
+            .iter()
+            .filter(|document| document.project() == project)
+            .cloned()
+            .collect())
+    }
+}
+
+impl DocumentStore for InMemoryClients {
+    async fn put(&self, key: &str, bytes: Vec<u8>, _: &str) -> Result<(), DocumentStoreError> {
+        lock(&self.files).insert(key.to_owned(), bytes);
+        Ok(())
+    }
+
+    async fn get(&self, key: &str) -> Result<Option<Vec<u8>>, DocumentStoreError> {
+        Ok(lock(&self.files).get(key).cloned())
     }
 }
 

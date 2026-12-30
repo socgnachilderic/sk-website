@@ -22,6 +22,9 @@ type Newsroom = NewsHandler<
     RecordingMailer,
 >;
 
+type Documents =
+    DocumentHandler<InMemoryClients, InMemoryClients, InMemoryClients, InMemoryClients>;
+
 struct World {
     store: Arc<InMemoryClients>,
     accounts: Arc<InMemoryAccounts>,
@@ -30,10 +33,11 @@ struct World {
         ClientCommandHandler<InMemoryClients, InMemoryClients, InMemoryAccounts, RecordingMailer>,
     queries: ClientQueryHandler<InMemoryClients, InMemoryClients>,
     projects: ProjectCommandHandler<InMemoryClients, InMemoryClients, InMemoryClients>,
-    project_reads: ProjectQueryHandler<InMemoryClients, InMemoryClients>,
+    project_reads: ProjectQueryHandler<InMemoryClients, InMemoryClients, InMemoryClients>,
     boards: BoardHandler<InMemoryClients, InMemoryClients, InMemoryClients>,
     conversations: Conversations,
     news: Newsroom,
+    documents: Documents,
 }
 
 fn world() -> World {
@@ -49,7 +53,7 @@ fn world() -> World {
         ),
         queries: ClientQueryHandler::new(store.clone(), store.clone()),
         projects: ProjectCommandHandler::new(store.clone(), store.clone(), store.clone()),
-        project_reads: ProjectQueryHandler::new(store.clone(), store.clone()),
+        project_reads: ProjectQueryHandler::new(store.clone(), store.clone(), store.clone()),
         boards: BoardHandler::new(store.clone(), store.clone(), store.clone()),
         conversations: ConversationHandler::new(
             store.clone(),
@@ -57,6 +61,7 @@ fn world() -> World {
             store.clone(),
             store.clone(),
         ),
+        documents: DocumentHandler::new(store.clone(), store.clone(), store.clone(), store.clone()),
         news: NewsHandler::new(
             store.clone(),
             store.clone(),
@@ -882,7 +887,8 @@ async fn the_history_tells_every_action_with_its_author() {
     world.say(owner(), &project, "Yes").await;
 
     let history = world
-        .ask(GetHistory {
+        .project_reads
+        .handle(GetHistory {
             actor: grace,
             project: project.id.clone(),
         })
@@ -980,6 +986,185 @@ async fn a_project_someone_wrote_about_is_not_removed() {
     let project = world.project(&acme).await;
     world.say(grace, &project, "Hello").await;
 
+    assert!(matches!(
+        world
+            .projects
+            .handle(RemoveProject {
+                actor: owner(),
+                project: project.id,
+            })
+            .await,
+        Err(ClientError::Invalid(ValidationError::HasHistory))
+    ));
+}
+
+impl World {
+    async fn hand_over(
+        &self,
+        actor: Actor,
+        project: &ProjectDto,
+        document: Option<&DocumentDto>,
+        file_name: &str,
+        text: &str,
+    ) -> Result<DocumentDto, ClientError> {
+        CommandHandler::handle(
+            &self.documents,
+            DepositDocument {
+                actor,
+                project: project.id.clone(),
+                document: document.map(|document| document.id.clone()),
+                file_name: file_name.to_owned(),
+                bytes: text.as_bytes().to_vec(),
+            },
+        )
+        .await
+        .map(|deposited| deposited.document)
+    }
+
+    async fn opened(
+        &self,
+        actor: Actor,
+        project: &ProjectDto,
+        document: &DocumentDto,
+        version: usize,
+    ) -> Result<OpenedFile, ClientError> {
+        QueryHandler::handle(
+            &self.documents,
+            OpenDocument {
+                actor,
+                project: project.id.clone(),
+                document: document.id.clone(),
+                version,
+            },
+        )
+        .await
+    }
+}
+
+#[tokio::test]
+async fn a_document_handed_over_again_becomes_a_new_version() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+    let project = world.project(&acme).await;
+    let first = world
+        .hand_over(owner(), &project, None, "Minutes.txt", "one")
+        .await
+        .expect("kept");
+    let same_name = world
+        .hand_over(grace.clone(), &project, None, "minutes.txt", "two")
+        .await
+        .expect("kept");
+    let named = world
+        .hand_over(grace.clone(), &project, Some(&first), "Final.md", "three")
+        .await
+        .expect("kept");
+    assert_eq!(same_name.id, first.id);
+    assert_eq!((named.name.as_str(), named.versions.len()), ("Minutes", 3));
+    world
+        .hand_over(grace.clone(), &project, None, "Mock-up.txt", "other")
+        .await
+        .expect("kept");
+
+    for (version, text, name) in [
+        (1, "one", "Minutes.txt"),
+        (2, "two", "Minutes (v2).txt"),
+        (3, "three", "Minutes (v3).md"),
+    ] {
+        let file = world
+            .opened(grace.clone(), &project, &first, version)
+            .await
+            .expect("opened");
+        assert_eq!(
+            (file.bytes.as_slice(), file.name.as_str()),
+            (text.as_bytes(), name)
+        );
+    }
+
+    let listed = QueryHandler::handle(
+        &world.documents,
+        ListDocuments {
+            actor: grace,
+            project: project.id.clone(),
+        },
+    )
+    .await
+    .expect("listed");
+    let shelf: Vec<_> = listed
+        .iter()
+        .map(|document| document.name.as_str())
+        .collect();
+    assert_eq!(shelf, ["Mock-up", "Minutes"]);
+}
+
+#[tokio::test]
+async fn a_document_opens_for_its_own_organisation_only() {
+    let world = world();
+    let (acme, _) = world.client("Acme", "grace@example.com").await;
+    let (other, ada) = world.client("Other", "ada@example.com").await;
+    let project = world.project(&acme).await;
+    let own = world.project(&other).await;
+    let document = world
+        .hand_over(owner(), &project, None, "Quote.txt", "secret")
+        .await
+        .expect("kept");
+
+    assert!(matches!(
+        world.opened(ada.clone(), &project, &document, 1).await,
+        Err(ClientError::UnknownProject)
+    ));
+    // Asked for through one's own project, it is not there either.
+    assert!(matches!(
+        world.opened(ada.clone(), &own, &document, 1).await,
+        Err(ClientError::UnknownDocument)
+    ));
+    assert!(matches!(
+        world
+            .hand_over(ada.clone(), &own, Some(&document), "Quote.txt", "mine")
+            .await,
+        Err(ClientError::UnknownDocument)
+    ));
+    assert!(matches!(
+        world
+            .hand_over(ada, &project, None, "Quote.txt", "mine")
+            .await,
+        Err(ClientError::UnknownProject)
+    ));
+    assert!(matches!(
+        world.opened(owner(), &project, &document, 2).await,
+        Err(ClientError::UnknownDocument)
+    ));
+    assert!(matches!(
+        world
+            .hand_over(owner(), &project, None, "run.exe", "MZ")
+            .await,
+        Err(ClientError::Invalid(ValidationError::FileRefused))
+    ));
+}
+
+#[tokio::test]
+async fn a_document_handed_over_is_told_and_kept_in_the_history() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+    let project = world.project(&acme).await;
+    world
+        .hand_over(grace.clone(), &project, None, "Brief.txt", "one")
+        .await
+        .expect("kept");
+    assert!(world.told_after(6).await.contains(&(OWNER, 1)));
+
+    let history = world
+        .project_reads
+        .handle(GetHistory {
+            actor: grace,
+            project: project.id.clone(),
+        })
+        .await
+        .expect("read");
+    let last = history.last().expect("a line");
+    assert_eq!(
+        (last.kind, last.note.as_deref()),
+        (EventDto::DOCUMENT, Some("Brief"))
+    );
     assert!(matches!(
         world
             .projects

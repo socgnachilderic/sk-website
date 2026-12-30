@@ -1,17 +1,16 @@
 use std::collections::HashMap;
 
 use chrono::{DateTime, Utc};
-use client_domain::{Author, Message, MessageId, MessageRepository, ProjectId, Reader};
+use client_domain::{Message, MessageId, MessageRepository, ProjectId, Reader};
 use sk_kernel::RepositoryError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use super::corrupted;
+use super::{corrupted, signature, signed};
 
 #[derive(Debug, sqlx::FromRow)]
 struct MessageRow {
     message_id: Uuid,
-    project_id: Uuid,
     sent_at: DateTime<Utc>,
     client_id: Option<Uuid>,
     client_name: Option<String>,
@@ -32,14 +31,6 @@ impl TryFrom<MessageRow> for Message {
     }
 }
 
-/// Whose name a row carries: the owner's when it has none.
-pub(super) fn signed(client: Option<Uuid>, name: Option<String>) -> Author {
-    match (client, name) {
-        (Some(account), Some(name)) => Author::Client { account, name },
-        _ => Author::Owner,
-    }
-}
-
 /// [`MessageRepository`] backed by the `client_messages` table.
 #[derive(Debug, Clone)]
 pub struct PgMessageRepository {
@@ -54,10 +45,7 @@ impl PgMessageRepository {
 
 impl MessageRepository for PgMessageRepository {
     async fn add(&self, project: ProjectId, message: &Message) -> Result<(), RepositoryError> {
-        let (client, name) = match message.by() {
-            Author::Owner => (None, None),
-            Author::Client { account, name } => (Some(*account), Some(name.as_str())),
-        };
+        let (client, name) = signature(message.by());
 
         sqlx::query(
             "INSERT INTO client_messages \
@@ -83,7 +71,7 @@ impl MessageRepository for PgMessageRepository {
         most: usize,
     ) -> Result<Vec<Message>, RepositoryError> {
         let rows = sqlx::query_as::<_, MessageRow>(
-            "SELECT message_id, project_id, sent_at, client_id, client_name, text \
+            "SELECT message_id, sent_at, client_id, client_name, text \
              FROM client_messages \
              WHERE project_id = $1 AND ($2::timestamptz IS NULL OR sent_at < $2) \
              ORDER BY sent_at DESC, message_id LIMIT $3",
@@ -95,46 +83,6 @@ impl MessageRepository for PgMessageRepository {
         .await
         .map_err(RepositoryError::storage)?;
         rows.into_iter().rev().map(Message::try_from).collect()
-    }
-
-    async fn sent(
-        &self,
-        project: ProjectId,
-    ) -> Result<Vec<(DateTime<Utc>, Author)>, RepositoryError> {
-        let rows = sqlx::query_as::<_, (DateTime<Utc>, Option<Uuid>, Option<String>)>(
-            "SELECT sent_at, client_id, client_name FROM client_messages \
-             WHERE project_id = $1 ORDER BY sent_at, message_id",
-        )
-        .bind(project.as_uuid())
-        .fetch_all(&self.pool)
-        .await
-        .map_err(RepositoryError::storage)?;
-        Ok(rows
-            .into_iter()
-            .map(|(at, client, name)| (at, signed(client, name)))
-            .collect())
-    }
-
-    async fn since(
-        &self,
-        since: DateTime<Utc>,
-    ) -> Result<Vec<(ProjectId, Message)>, RepositoryError> {
-        let rows = sqlx::query_as::<_, MessageRow>(
-            "SELECT message_id, project_id, sent_at, client_id, client_name, text \
-             FROM client_messages WHERE sent_at > $1 ORDER BY sent_at, message_id",
-        )
-        .bind(since)
-        .fetch_all(&self.pool)
-        .await
-        .map_err(RepositoryError::storage)?;
-        rows.into_iter()
-            .map(|row| {
-                Ok((
-                    ProjectId::from_uuid(row.project_id),
-                    Message::try_from(row)?,
-                ))
-            })
-            .collect()
     }
 
     async fn unread(&self, reader: Reader) -> Result<HashMap<ProjectId, usize>, RepositoryError> {

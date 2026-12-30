@@ -51,10 +51,11 @@ impl ThreadView {
 pub(crate) enum NewsTopic {
     Messages,
     Phases,
+    Documents,
 }
 
 impl NewsTopic {
-    pub(crate) const ALL: [Self; 2] = [Self::Messages, Self::Phases];
+    pub(crate) const ALL: [Self; 3] = [Self::Messages, Self::Phases, Self::Documents];
 }
 
 /// A run of text, and whether it is an address to follow.
@@ -138,6 +139,7 @@ mod from_the_context {
             match topic {
                 client_domain::NewsTopic::Messages => Self::Messages,
                 client_domain::NewsTopic::Phases => Self::Phases,
+                client_domain::NewsTopic::Documents => Self::Documents,
             }
         }
     }
@@ -147,6 +149,7 @@ mod from_the_context {
             match topic {
                 NewsTopic::Messages => Self::Messages,
                 NewsTopic::Phases => Self::Phases,
+                NewsTopic::Documents => Self::Documents,
             }
         }
     }

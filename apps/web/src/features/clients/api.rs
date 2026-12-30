@@ -25,6 +25,7 @@ pub(super) fn failure(error: client_application::ClientError, doing: &str) -> Ap
         ClientError::UnknownRequest
         | ClientError::UnknownOrganisation
         | ClientError::UnknownProject
+        | ClientError::UnknownDocument
         | ClientError::Invalid(ValidationError::UnknownTask)
         | ClientError::UnknownMember => AppError::not_found(),
         ClientError::TooManyRequests => AppError::refused(Refusal::TooOften),
@@ -46,6 +47,7 @@ pub(super) fn failure(error: client_application::ClientError, doing: &str) -> Ap
             | ValidationError::NeedTooShort { .. },
         ) => AppError::refused(Refusal::Unreadable),
         ClientError::NobodyInvited | ClientError::Invalid(_) => AppError::rule(&error),
+        ClientError::Store(error) => AppError::failed(&error, doing),
         ClientError::Repository(error) => AppError::failed(&error, doing),
     }
 }

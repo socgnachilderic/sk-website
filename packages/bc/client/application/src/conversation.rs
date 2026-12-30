@@ -13,7 +13,7 @@ use sk_kernel::{Actor, AuditNote, Audited, CommandHandler, Grant, QueryHandler, 
 use uuid::Uuid;
 
 use crate::projects::{labelled, project_for};
-use crate::{ClientError, EventDto, MessageDto, ProjectDto, ThreadDto};
+use crate::{ClientError, MessageDto, ThreadDto};
 
 /// The threads, over the projects they are about and who follows them.
 #[derive(Debug)]
@@ -241,54 +241,6 @@ where
             .into_iter()
             .map(|(project, count)| (project.to_string(), count))
             .collect())
-    }
-}
-
-/// All that was done on a project, by whom and when, the oldest first: its
-/// decisions, and the messages sent, those that follow each other told as
-/// one line.
-#[derive(Debug, Clone)]
-pub struct GetHistory {
-    pub actor: Actor,
-    pub project: String,
-}
-
-impl<M, F, P, O> QueryHandler<GetHistory> for ConversationHandler<M, F, P, O>
-where
-    M: MessageRepository,
-    F: FollowingRepository,
-    P: ProjectRepository,
-    O: OrganisationRepository,
-{
-    type Output = Vec<EventDto>;
-    type Error = ClientError;
-
-    async fn handle(&self, query: GetHistory) -> Result<Vec<EventDto>, ClientError> {
-        let (project, organisation) = project_for(
-            self.projects.as_ref(),
-            self.organisations.as_ref(),
-            &query.actor,
-            &query.project,
-        )
-        .await?;
-        let sent = self.messages.sent(project.id()).await?;
-        let mut history = ProjectDto::of(&project, &organisation).history;
-        history.extend(sent.iter().map(|(at, by)| EventDto::sent(*at, by)));
-        history.sort_by_key(|event| event.at);
-        history.dedup_by(|next, kept| {
-            let together = next.kind == EventDto::MESSAGE
-                && kept.kind == EventDto::MESSAGE
-                && next.client == kept.client
-                && next.at.date_naive() == kept.at.date_naive();
-
-            if together {
-                kept.at = next.at;
-                kept.count += next.count;
-            }
-
-            together
-        });
-        Ok(history)
     }
 }
 

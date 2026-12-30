@@ -6,8 +6,8 @@ use sk_kernel::RepositoryError;
 use uuid::Uuid;
 
 use crate::{
-    Author, Board, ContactRequest, Member, Message, NewsTopic, Organisation, OrganisationId,
-    Project, ProjectId, Reader, RequestId,
+    Board, ContactRequest, Document, Member, Message, News, NewsTopic, Organisation,
+    OrganisationId, Project, ProjectId, Reader, RequestId,
 };
 
 /// Persistence port for the [`ContactRequest`]s.
@@ -134,25 +134,45 @@ pub trait MessageRepository: Send + Sync {
         most: usize,
     ) -> impl Future<Output = Result<Vec<Message>, RepositoryError>> + Send;
 
-    /// When and by whom each message of the project was sent, the oldest
-    /// first.
-    fn sent(
-        &self,
-        project: ProjectId,
-    ) -> impl Future<Output = Result<Vec<(DateTime<Utc>, Author)>, RepositoryError>> + Send;
-
-    /// Every message sent after `since`, the oldest first.
-    fn since(
-        &self,
-        since: DateTime<Utc>,
-    ) -> impl Future<Output = Result<Vec<(ProjectId, Message)>, RepositoryError>> + Send;
-
     /// How many messages of others `reader` has not read, for the projects
     /// that have some.
     fn unread(
         &self,
         reader: Reader,
     ) -> impl Future<Output = Result<HashMap<ProjectId, usize>, RepositoryError>> + Send;
+}
+
+/// Persistence port for the [`Document`]s of the projects; their files are
+/// kept elsewhere.
+pub trait DocumentRepository: Send + Sync {
+    /// Records the last version of a document, and the document itself when
+    /// it is the first one.
+    fn save(
+        &self,
+        document: &Document,
+    ) -> impl Future<Output = Result<Saved, RepositoryError>> + Send;
+
+    fn of_project(
+        &self,
+        project: ProjectId,
+    ) -> impl Future<Output = Result<Vec<Document>, RepositoryError>> + Send;
+}
+
+/// Reads what the people of a project exchange beside its decisions:
+/// messages, documents.
+pub trait ActivityRepository: Send + Sync {
+    /// What was exchanged on a project, the oldest first. Of a message, only
+    /// the beginning.
+    fn of_project(
+        &self,
+        project: ProjectId,
+    ) -> impl Future<Output = Result<Vec<News>, RepositoryError>> + Send;
+
+    /// What was exchanged on any project after `since`, the oldest first.
+    fn since(
+        &self,
+        since: DateTime<Utc>,
+    ) -> impl Future<Output = Result<Vec<(ProjectId, News)>, RepositoryError>> + Send;
 }
 
 /// Persistence port for how far everyone follows each project, and what they

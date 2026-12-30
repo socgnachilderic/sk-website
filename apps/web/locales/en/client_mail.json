@@ -16,5 +16,7 @@
   "news_approved": "{{ name }} approved the “{{ phase }}” phase",
   "news_stopped": "The collaboration has stopped",
   "news_resumed": "The collaboration resumes, starting with a review",
-  "news_reviewed": "The review is over, work resumes"
+  "news_reviewed": "The review is over, work resumes",
+  "news_deposited": "{{ name }} added “{{ document }}”",
+  "news_renewed": "{{ name }} added version {{ version }} of “{{ document }}”"
 }

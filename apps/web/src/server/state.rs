@@ -6,12 +6,12 @@ use blog_application::commands::BlogCommandHandler;
 use blog_application::queries::BlogQueryHandler;
 use blog_infrastructure::postgres::PgBlogRepository;
 use client_application::{
-    BoardHandler, ClientCommandHandler, ClientQueryHandler, ConversationHandler, NewsHandler,
-    ProjectCommandHandler, ProjectQueryHandler,
+    BoardHandler, ClientCommandHandler, ClientQueryHandler, ConversationHandler, DocumentHandler,
+    NewsHandler, ProjectCommandHandler, ProjectQueryHandler,
 };
 use client_infrastructure::postgres::{
-    PgBoardRepository, PgContactRequestRepository, PgFollowingRepository, PgMessageRepository,
-    PgOrganisationRepository, PgProjectRepository,
+    PgActivityRepository, PgBoardRepository, PgContactRequestRepository, PgDocumentRepository,
+    PgFollowingRepository, PgMessageRepository, PgOrganisationRepository, PgProjectRepository,
 };
 use geography_application::queries::{
     ResolvePlaceHandler, SearchCitiesHandler, SearchCountriesHandler,
@@ -64,6 +64,7 @@ use sk_media::s3::S3Store;
 use sk_search::PgSearchIndex;
 use sqlx::PgPool;
 
+use super::client_files::ClientFiles;
 use super::clients::SiteClients;
 use super::contact_guard::ContactGuard;
 use super::figures::SiteFigures;
@@ -99,7 +100,7 @@ pub(crate) type ClientWriter = Recorded<
 
 /// What is done on the clients' projects, each change told to the journal.
 pub(crate) type ProjectWriter = Recorded<
-    ProjectCommandHandler<PgProjectRepository, PgOrganisationRepository, PgMessageRepository>,
+    ProjectCommandHandler<PgProjectRepository, PgOrganisationRepository, PgActivityRepository>,
     PgAuditTrail,
 >;
 
@@ -111,9 +112,17 @@ pub(crate) type Conversations = ConversationHandler<
     PgOrganisationRepository,
 >;
 
+/// The documents of the projects, and their files.
+pub(crate) type Documents = DocumentHandler<
+    PgDocumentRepository,
+    ClientFiles,
+    PgProjectRepository,
+    PgOrganisationRepository,
+>;
+
 /// What tells the people of a project what happened on it.
 pub(crate) type Newsroom = NewsHandler<
-    PgMessageRepository,
+    PgActivityRepository,
     PgFollowingRepository,
     PgProjectRepository,
     PgOrganisationRepository,
@@ -215,12 +224,16 @@ pub struct AppState {
     pub(crate) clients:
         Arc<ClientQueryHandler<PgContactRequestRepository, PgOrganisationRepository>>,
     pub(crate) client_writer: Arc<ClientWriter>,
-    pub(crate) projects: Arc<ProjectQueryHandler<PgProjectRepository, PgOrganisationRepository>>,
+    pub(crate) projects: Arc<
+        ProjectQueryHandler<PgProjectRepository, PgOrganisationRepository, PgActivityRepository>,
+    >,
     pub(crate) project_writer: Arc<ProjectWriter>,
     pub(crate) boards: Arc<Boards>,
     pub(crate) conversations: Arc<Conversations>,
     pub(crate) message_writer: Arc<Recorded<Conversations, PgAuditTrail>>,
     pub(crate) news: Arc<Newsroom>,
+    pub(crate) documents: Arc<Documents>,
+    pub(crate) document_writer: Arc<Recorded<Documents, PgAuditTrail>>,
     pub(crate) board_writer: Arc<Recorded<Boards, PgAuditTrail>>,
     pub(crate) contact_guard: ContactGuard,
     /// The recruiters and companies the invitation form suggests.
@@ -286,6 +299,9 @@ impl AppState {
         let client_projects = Arc::new(PgProjectRepository::new(pool.clone()));
         let boards = Arc::new(PgBoardRepository::new(pool.clone()));
         let messages = Arc::new(PgMessageRepository::new(pool.clone()));
+        let activity = Arc::new(PgActivityRepository::new(pool.clone()));
+        let documents = Arc::new(PgDocumentRepository::new(pool.clone()));
+        let files = Arc::new(ClientFiles(media.clone()));
         let following = Arc::new(PgFollowingRepository::new(pool.clone()));
         let case_studies = Arc::new(PgPortfolioRepository::new(pool));
         let portfolio_desk = Arc::new(PortfolioQueryHandler::new(case_studies.clone()));
@@ -415,15 +431,30 @@ impl AppState {
             )),
             message_writer: Arc::new(Recorded::new(
                 ConversationHandler::new(
-                    messages.clone(),
+                    messages,
                     following.clone(),
                     client_projects.clone(),
                     organisations.clone(),
                 ),
                 trail.clone(),
             )),
+            documents: Arc::new(DocumentHandler::new(
+                documents.clone(),
+                files.clone(),
+                client_projects.clone(),
+                organisations.clone(),
+            )),
+            document_writer: Arc::new(Recorded::new(
+                DocumentHandler::new(
+                    documents,
+                    files,
+                    client_projects.clone(),
+                    organisations.clone(),
+                ),
+                trail.clone(),
+            )),
             news: Arc::new(NewsHandler::new(
-                messages.clone(),
+                activity.clone(),
                 following,
                 client_projects.clone(),
                 organisations.clone(),
@@ -442,9 +473,10 @@ impl AppState {
             projects: Arc::new(ProjectQueryHandler::new(
                 client_projects.clone(),
                 organisations.clone(),
+                activity.clone(),
             )),
             project_writer: Arc::new(Recorded::new(
-                ProjectCommandHandler::new(client_projects, organisations.clone(), messages),
+                ProjectCommandHandler::new(client_projects, organisations.clone(), activity),
                 trail.clone(),
             )),
             clients: Arc::new(ClientQueryHandler::new(

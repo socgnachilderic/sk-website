@@ -1,22 +1,16 @@
 use leptos::prelude::*;
 use leptos_router::NavigateOptions;
 use leptos_router::hooks::use_params_map;
-use serde::{Deserialize, Serialize};
 
-use super::board::Board;
 use super::doing::Doing;
 use super::history::History;
 use super::phase_line::PhaseLine;
 use super::project_forms::RenameDialog;
 use super::steps::StepsCard;
-use super::thread::Thread;
-use super::views::{View, Views};
+use super::views::{Shown, View, Views};
 use crate::app::layout::{Section, Workshop};
 use crate::app::routes::{Detail, Page};
-use crate::features::clients::{
-    BoardView, ProjectEntry, ProjectView, ThreadView, fetch_board, fetch_project, fetch_thread,
-    remove_project,
-};
+use crate::features::clients::{ProjectEntry, ProjectView, fetch_project, remove_project};
 use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::components::{Assurance, Card, ConfirmDialog, PageHead};
 use crate::shared::error::AppError;
@@ -24,15 +18,7 @@ use crate::shared::hydration::use_hydrated;
 use crate::shared::navigation::use_navigator;
 
 /// What the owner's side shows of a project.
-const SIDE: &[View] = &[View::Follow, View::Messages, View::Tasks];
-
-/// What a view shows beyond the project itself.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-enum Shown {
-    Follow,
-    Thread(ThreadView),
-    Tasks(BoardView),
-}
+const SIDE: &[View] = &[View::Follow, View::Messages, View::Documents, View::Tasks];
 
 /// `/{lang}/admin/clients/{id}`: a project the owner leads: its phases or,
 /// with `?view=…`, its messages or its board.
@@ -45,12 +31,7 @@ pub(crate) fn AdminProjectPage() -> impl IntoView {
     let project = Resource::new(
         move || (id.get(), view.get()),
         async |(id, view)| {
-            let shown = match view {
-                View::Follow => Shown::Follow,
-                View::Messages => Shown::Thread(fetch_thread(id.clone(), None).await?),
-                View::Tasks => Shown::Tasks(fetch_board(id.clone()).await?),
-            };
-
+            let shown = Shown::fetch(view, &id).await?;
             Ok::<_, AppError>((fetch_project(id).await?, shown))
         },
     );
@@ -106,27 +87,19 @@ fn Sheet(project: ProjectView, shown: Shown, changed: Callback<()>) -> impl Into
     let remove =
         removable.then(|| view! { <RemoveDialog open=removing project=id.clone() name /> });
 
-    let (view, body) = match shown {
-        Shown::Thread(thread) => (
-            View::Messages,
-            view! { <Thread project=id.clone() thread /> }.into_any(),
-        ),
-        Shown::Tasks(board) => (
-            View::Tasks,
-            view! { <Board project=id.clone() board /> }.into_any(),
-        ),
-        Shown::Follow => (
-            View::Follow,
-            view! {
-                {summary.map(|summary| view! { <p class="request-need">{summary}</p> })}
-                <Card heading=|locale| td_string!(locale, client_projects.line)>
-                    <PhaseLine phases />
-                </Card>
-                <StepsCard project changed />
-                <History events=history />
-            }
-            .into_any(),
-        ),
+    let view = shown.view();
+
+    let body = match shown.draw(&id, changed) {
+        Some(body) => body,
+        None => view! {
+            {summary.map(|summary| view! { <p class="request-need">{summary}</p> })}
+            <Card heading=|locale| td_string!(locale, client_projects.line)>
+                <PhaseLine phases />
+            </Card>
+            <StepsCard project changed />
+            <History events=history />
+        }
+        .into_any(),
     };
 
     view! {

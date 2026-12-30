@@ -7,6 +7,7 @@ mod api;
 mod board;
 mod conversation;
 mod conversation_api;
+mod documents;
 mod model;
 mod project;
 mod project_api;
@@ -21,6 +22,9 @@ pub(crate) use conversation::{MessageView, NewsTopic, ThreadView, runs};
 pub(crate) use conversation_api::{
     choose_news, fetch_thread, fetch_wanted_news, mark_thread_read, send_message,
 };
+pub(crate) use documents::{
+    DocumentView, FILES_PATH, HEAVIEST_FILE, SENT_AS, TAKEN, VersionView, told_refusal,
+};
 pub(crate) use model::{
     AcceptEntry, MemberView, OrganisationView, PersonEntry, RequestState, RequestView, SpaceView,
 };
@@ -29,7 +33,7 @@ pub(crate) use project::{
     Standing, StepEntry,
 };
 pub(crate) use project_api::{
-    answer_phase, change_board, fetch_board, fetch_project, list_projects, move_project,
-    open_project, remove_project, rename_project,
+    answer_phase, change_board, fetch_board, fetch_documents, fetch_project, list_projects,
+    move_project, open_project, remove_project, rename_project,
 };
 pub(crate) use space::{SendClientLink, fetch_client_space, invite_member};

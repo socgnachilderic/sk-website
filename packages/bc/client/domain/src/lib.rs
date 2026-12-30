@@ -7,6 +7,7 @@
 //! rules, no I/O.
 
 mod board;
+mod document;
 mod error;
 mod message;
 mod news;
@@ -17,6 +18,7 @@ mod repository;
 mod request;
 
 pub use board::{Board, Column, Task, TaskId, UnknownColumn};
+pub use document::{Document, DocumentId, FileFormat, SentFile, Version};
 pub use error::ValidationError;
 pub use message::{Message, MessageId};
 pub use news::{Digest, Following, News, NewsTopic, Reader, What};
@@ -27,7 +29,7 @@ pub use project::{
     UnknownPhase,
 };
 pub use repository::{
-    BoardRepository, ContactRequestRepository, FollowingRepository, MessageRepository,
-    OrganisationRepository, ProjectRepository, Saved,
+    ActivityRepository, BoardRepository, ContactRequestRepository, DocumentRepository,
+    FollowingRepository, MessageRepository, OrganisationRepository, ProjectRepository, Saved,
 };
 pub use request::{ContactRequest, ContactRequestRecord, Need, RequestId, RequestState};

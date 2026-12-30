@@ -1,18 +1,15 @@
-//! Images sent from the editor, through `upload.js`: the owner picks a file,
+//! Images sent from the editor, through `shared::files`: the owner picks a file,
 //! the server makes it fit for the page and keeps it (`/admin/media/images/{kind}`),
-//! and answers the image a block shows. The server build has no files to
-//! send.
+//! and answers the image a block shows.
 
+use leptos::web_sys::HtmlInputElement;
 use serde::Deserialize;
 use sk_document::{ContentKind, ImageName};
 
 use crate::i18n::{Locale, td_string};
+use crate::shared::files;
 
 /// Where the editor sends an image, followed by the kind of content.
-#[cfg_attr(
-    not(any(feature = "hydrate", feature = "ssr")),
-    allow(dead_code, reason = "read by the browser and the server builds")
-)]
 pub(crate) const UPLOAD_PATH: &str = "/admin/media/images";
 
 /// The image the server kept, as it answers it.
@@ -24,10 +21,6 @@ pub(crate) struct Uploaded {
 }
 
 /// Why an image did not arrive.
-#[cfg_attr(
-    not(feature = "hydrate"),
-    allow(dead_code, reason = "made from the browser's answers only")
-)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum UploadFailure {
     TooHeavy,
@@ -38,10 +31,6 @@ pub(crate) enum UploadFailure {
     Failed,
 }
 
-#[cfg_attr(
-    not(feature = "hydrate"),
-    allow(dead_code, reason = "made from the browser's answers only")
-)]
 impl UploadFailure {
     /// The failure an answer's status tells.
     pub(crate) fn of_status(status: u16) -> Self {
@@ -65,69 +54,23 @@ impl UploadFailure {
     }
 }
 
-pub(super) use imp::{pick, send};
+/// The heaviest photo or screenshot, as `sk_media::WebImage` takes it.
+const HEAVIEST: u32 = 20 * 1024 * 1024;
 
-#[cfg(feature = "hydrate")]
-mod imp {
-    use leptos::wasm_bindgen::prelude::*;
-    use leptos::web_sys::HtmlInputElement;
+/// The image the server kept from the file chosen in `input`; `None` when no
+/// file was chosen.
+pub(super) async fn send(
+    input: &HtmlInputElement,
+    kind: ContentKind,
+) -> Result<Option<Uploaded>, UploadFailure> {
+    let address = format!("{UPLOAD_PATH}/{}", kind.folder());
 
-    use super::{ContentKind, UPLOAD_PATH, UploadFailure, Uploaded};
-
-    #[wasm_bindgen(module = "/src/features/document/editor/upload.js")]
-    extern "C" {
-        #[wasm_bindgen(js_name = pickImage)]
-        fn pick_image(input: &HtmlInputElement);
-
-        #[wasm_bindgen(catch, js_name = sendImage)]
-        async fn send_image(input: &HtmlInputElement, address: &str) -> Result<JsValue, JsValue>;
-    }
-
-    pub(in crate::features::document::editor) fn pick(input: &HtmlInputElement) {
-        pick_image(input);
-    }
-
-    /// The image the server kept from the file chosen in `input`; `None`
-    /// when no file was chosen.
-    pub(in crate::features::document::editor) async fn send(
-        input: &HtmlInputElement,
-        kind: ContentKind,
-    ) -> Result<Option<Uploaded>, UploadFailure> {
-        let address = format!("{UPLOAD_PATH}/{}", kind.folder());
-
-        match send_image(input, &address).await {
-            Ok(answer) => match answer.as_string() {
-                None => Ok(None),
-                Some(json) => serde_json::from_str(&json)
-                    .map(Some)
-                    .map_err(|_| UploadFailure::Failed),
-            },
-            Err(status) => Err(status
-                .as_string()
-                .and_then(|status| status.parse().ok())
-                .map_or(UploadFailure::Failed, UploadFailure::of_status)),
-        }
-    }
-}
-
-#[cfg(not(feature = "hydrate"))]
-mod imp {
-    #![allow(
-        clippy::unused_async,
-        reason = "stands in for the browser's asynchronous call"
-    )]
-
-    use leptos::web_sys::HtmlInputElement;
-
-    use super::{ContentKind, UploadFailure, Uploaded};
-
-    pub(in crate::features::document::editor) fn pick(_input: &HtmlInputElement) {}
-
-    pub(in crate::features::document::editor) async fn send(
-        _input: &HtmlInputElement,
-        _kind: ContentKind,
-    ) -> Result<Option<Uploaded>, UploadFailure> {
-        Ok(None)
+    match files::send(input, &address, "", HEAVIEST).await {
+        Ok(None) => Ok(None),
+        Ok(Some(json)) => serde_json::from_str(&json)
+            .map(Some)
+            .map_err(|_| UploadFailure::Failed),
+        Err(status) => Err(UploadFailure::of_status(status)),
     }
 }
 

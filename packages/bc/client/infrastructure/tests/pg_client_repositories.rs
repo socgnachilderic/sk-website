@@ -3,14 +3,15 @@
 
 use chrono::{DateTime, TimeDelta, Utc};
 use client_domain::{
-    Author, Board, BoardRepository, Column, ContactRequest, ContactRequestRepository, Deliverable,
-    FollowingRepository, Member, Message, MessageRepository, Need, NewsTopic, Note, Organisation,
+    ActivityRepository, Author, Board, BoardRepository, Column, ContactRequest,
+    ContactRequestRepository, Deliverable, Document, DocumentRepository, FollowingRepository,
+    Member, Message, MessageRepository, Need, News, NewsTopic, Note, Organisation,
     OrganisationRepository, Person, Phase, Project, ProjectRepository, Reader, RequestState, Saved,
-    Task, TaskId,
+    SentFile, Task, TaskId, What,
 };
 use client_infrastructure::postgres::{
-    PgBoardRepository, PgContactRequestRepository, PgFollowingRepository, PgMessageRepository,
-    PgOrganisationRepository, PgProjectRepository,
+    PgActivityRepository, PgBoardRepository, PgContactRequestRepository, PgDocumentRepository,
+    PgFollowingRepository, PgMessageRepository, PgOrganisationRepository, PgProjectRepository,
 };
 use sk_kernel::Language;
 use sqlx::PgPool;
@@ -330,14 +331,48 @@ async fn a_thread_tells_each_reader_what_is_new(pool: PgPool) {
     assert_eq!(page(None, 10).await.expect("read"), sent);
     assert_eq!(page(None, 2).await.expect("read"), sent[1..]);
     assert_eq!(page(Some(sent[2].at()), 1).await.expect("read"), sent[1..2]);
+    let documents = PgDocumentRepository::new(pool.clone());
+    let file = SentFile::check("Brief.txt", b"one".to_vec()).expect("a file");
+    let at = |seconds| now + TimeDelta::seconds(seconds);
+    let mut brief = Document::first(project.id(), &file, client.clone(), at(4));
+    assert_eq!(documents.save(&brief).await.expect("saved"), Saved::Kept);
+    let mut late = brief.clone();
+    brief.renew(&file, Author::Owner, at(5));
+    late.renew(&file, client.clone(), at(6));
+    assert_eq!(documents.save(&brief).await.expect("saved"), Saved::Kept);
+    assert_eq!(documents.save(&late).await.expect("read"), Saved::Outdated);
+    let twin = Document::first(project.id(), &file, Author::Owner, at(7));
+    assert_eq!(documents.save(&twin).await.expect("read"), Saved::Outdated);
     assert_eq!(
-        messages.sent(project.id()).await.expect("read")[1],
-        (sent[1].at(), client)
+        documents.of_project(project.id()).await.expect("read"),
+        [brief]
     );
+
+    let activity = PgActivityRepository::new(pool.clone());
+    let deposited = |by: &Author, version, seconds| News {
+        at: at(seconds),
+        by: by.clone(),
+        what: What::Deposited {
+            name: "Brief".to_owned(),
+            version,
+        },
+    };
+    let exchanged = [
+        News::from(&sent[0]),
+        News::from(&sent[1]),
+        News::from(&sent[2]),
+        deposited(&client, 1, 4),
+        deposited(&Author::Owner, 2, 5),
+    ];
     assert_eq!(
-        messages.since(sent[1].at()).await.expect("read"),
-        [(project.id(), sent[2].clone())]
+        activity.of_project(project.id()).await.expect("read"),
+        exchanged
     );
+    let lately: Vec<_> = exchanged[2..]
+        .iter()
+        .map(|news| (project.id(), news.clone()))
+        .collect();
+    assert_eq!(activity.since(sent[1].at()).await.expect("read"), lately);
 
     let following = PgFollowingRepository::new(pool);
     let reader = Reader::Client(grace.account);

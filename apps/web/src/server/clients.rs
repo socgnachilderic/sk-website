@@ -236,11 +236,17 @@ fn told(
         Reader::Client(_) => Detail::ClientProject,
     };
 
-    let only_messages = mail
-        .news
-        .iter()
-        .all(|news| news.topic() == NewsTopic::Messages);
-    let view = if only_messages { "?view=messages" } else { "" };
+    // News of a single kind lead straight to their view.
+    let only = |topic| mail.news.iter().all(|news| news.topic() == topic);
+
+    let view = if only(NewsTopic::Messages) {
+        "?view=messages"
+    } else if only(NewsTopic::Documents) {
+        "?view=documents"
+    } else {
+        ""
+    };
+
     let url = format!("{origin}{}{view}", detail.path(locale, &mail.project));
     let choices = format!("{origin}{}", Page::Account.path(locale));
     let body = td_string!(
@@ -268,6 +274,21 @@ fn line(locale: Locale, news: &News, by: &str) -> String {
             client_mail.news_said,
             name = by,
             text = excerpt(text)
+        )
+        .to_string(),
+        What::Deposited { name, version: 1 } => td_string!(
+            locale,
+            client_mail.news_deposited,
+            name = by,
+            document = name
+        )
+        .to_string(),
+        What::Deposited { name, version } => td_string!(
+            locale,
+            client_mail.news_renewed,
+            name = by,
+            document = name,
+            version = version
         )
         .to_string(),
         What::Opened => td_string!(locale, client_mail.news_opened).to_owned(),

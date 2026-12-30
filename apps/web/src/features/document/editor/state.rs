@@ -379,7 +379,7 @@ impl Editing {
         self.picking.set(Some(id));
 
         if let Some(input) = self.picker.get_untracked() {
-            super::upload::pick(&input);
+            crate::shared::files::pick(&input);
         }
     }
 

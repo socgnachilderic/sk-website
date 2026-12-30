@@ -87,6 +87,7 @@
     "approved": "Phase validée",
     "changes_asked": "Changements demandés",
     "tasks_changed": "Tâches modifiées",
-    "message_sent": "Message envoyé"
+    "message_sent": "Message envoyé",
+    "document_deposited": "Document déposé"
   }
 }

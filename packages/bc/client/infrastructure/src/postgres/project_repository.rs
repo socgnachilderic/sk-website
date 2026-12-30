@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use chrono::{DateTime, Utc};
 use client_domain::{
-    Author, Deliverable, Event, EventKind, Note, OrganisationId, Phase, Project, ProjectId,
+    Deliverable, Event, EventKind, Note, OrganisationId, Phase, Project, ProjectId,
     ProjectRepository, Saved, ValidationError,
 };
 use serde::{Deserialize, Serialize};
@@ -11,8 +11,7 @@ use sqlx::types::Json;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use super::corrupted;
-use super::message_repository::signed;
+use super::{corrupted, signature, signed};
 
 #[derive(Debug, sqlx::FromRow)]
 struct ProjectRow {
@@ -148,10 +147,7 @@ async fn add(
     event: &Event,
     transaction: &mut Transaction<'_, Postgres>,
 ) -> Result<bool, RepositoryError> {
-    let (client, name) = match &event.by {
-        Author::Owner => (None, None),
-        Author::Client { account, name } => (Some(*account), Some(name.as_str())),
-    };
+    let (client, name) = signature(&event.by);
 
     let phase = match event.kind {
         EventKind::Started(phase) => Some(phase.code()),

@@ -8,6 +8,7 @@ mod board;
 mod client_page;
 mod deliverables;
 mod desk_page;
+mod documents;
 mod doing;
 mod history;
 mod phase_line;

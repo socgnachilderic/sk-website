@@ -50,6 +50,7 @@ pub(super) fn NewsCard(
     let label = move |topic| match topic {
         NewsTopic::Messages => t_string!(i18n, messages.news_messages),
         NewsTopic::Phases => t_string!(i18n, messages.news_phases),
+        NewsTopic::Documents => t_string!(i18n, messages.news_documents),
     };
 
     view! {

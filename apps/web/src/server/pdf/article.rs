@@ -21,7 +21,7 @@ use sk_kernel::{Actor, QueryHandler};
 use sk_media::ReadImage;
 use tokio::sync::Semaphore;
 
-use super::download::{attachment, file_name, reader};
+use super::download::{PDF, attachment, file_name, reader};
 use super::formula::{self, Node};
 use crate::app::routes::Detail;
 use crate::features::blog::Form;
@@ -219,7 +219,7 @@ async fn download(
     match typeset(&sheet, images).await {
         Ok(pdf) => {
             tracing::info!(lang = locale.code(), "article downloaded");
-            let mut response = attachment(&file, pdf);
+            let mut response = attachment(&file, PDF, pdf);
             // The page is what search engines should show.
             response.headers_mut().insert(
                 HeaderName::from_static("x-robots-tag"),

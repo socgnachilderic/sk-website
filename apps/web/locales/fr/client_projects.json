@@ -39,7 +39,9 @@
     "renamed": "Projet renommé",
     "retold": "Présentation du projet modifiée",
     "message": "Message envoyé",
-    "messages": "{{ count }} messages envoyés"
+    "messages": "{{ count }} messages envoyés",
+    "document": "Document déposé\u00a0: {{ name }}",
+    "document_again": "Document déposé\u00a0: {{ name }}, version {{ version }}"
   },
   "back_to_space": "Espace client",
   "back_to_clients": "Clients",

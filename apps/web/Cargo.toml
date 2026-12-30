@@ -95,7 +95,7 @@ sk_media = { workspace = true, optional = true, features = ["s3"] }
 sk_pdf = { workspace = true, optional = true }
 pulldown-latex = { workspace = true, optional = true }
 moka = { workspace = true, optional = true }
-serde_json = { workspace = true, optional = true }
+serde_json.workspace = true
 sqlx = { workspace = true, optional = true }
 syntect = { workspace = true, optional = true }
 sha2 = { workspace = true, optional = true }
@@ -115,7 +115,6 @@ hydrate = [
     "leptos_i18n_build/hydrate",
     "dep:console_error_panic_hook",
     "dep:js-sys",
-    "dep:serde_json",
     "dep:wasm-bindgen",
     "dep:wasm-bindgen-futures",
     "dep:web-sys",
@@ -163,7 +162,6 @@ ssr = [
     "dep:sk_pdf",
     "dep:pulldown-latex",
     "dep:moka",
-    "dep:serde_json",
     "dep:syntect",
     "dep:sqlx",
     "dep:tokio",
@@ -175,7 +173,6 @@ ssr = [
 
 [dev-dependencies]
 sk_document = { workspace = true, features = ["markdown"] }
-serde_json.workspace = true
 tokio.workspace = true
 
 [lints]

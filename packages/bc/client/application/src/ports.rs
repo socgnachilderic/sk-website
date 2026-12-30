@@ -82,3 +82,24 @@ pub trait ClientMailer: Send + Sync {
 
     fn tell_news(&self, mail: &NewsMail) -> impl Future<Output = Result<(), MailError>> + Send;
 }
+
+/// Keeps the files of the documents, out of anyone's reach: only the use
+/// cases read them, once they know who asks.
+pub trait DocumentStore: Send + Sync {
+    fn put(
+        &self,
+        key: &str,
+        bytes: Vec<u8>,
+        media_type: &str,
+    ) -> impl Future<Output = Result<(), DocumentStoreError>> + Send;
+
+    fn get(
+        &self,
+        key: &str,
+    ) -> impl Future<Output = Result<Option<Vec<u8>>, DocumentStoreError>> + Send;
+}
+
+/// The files cannot be reached.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("the files cannot be reached: {0}")]
+pub struct DocumentStoreError(pub String);

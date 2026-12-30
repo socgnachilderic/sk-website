@@ -8,7 +8,9 @@
 
 use leptos::prelude::*;
 
-use super::{AnswerEntry, BoardEntry, BoardView, ProjectEntry, ProjectView, StepEntry};
+use super::{
+    AnswerEntry, BoardEntry, BoardView, DocumentView, ProjectEntry, ProjectView, StepEntry,
+};
 use crate::shared::error::AppError;
 
 /// Every project the reader follows, the latest opened first.
@@ -49,7 +51,7 @@ pub(crate) async fn list_projects() -> Result<Vec<ProjectView>, AppError> {
 /// One project, for the owner and its organisation.
 #[server]
 pub(crate) async fn fetch_project(id: String) -> Result<ProjectView, AppError> {
-    use client_application::{CountUnread, EventDto, GetHistory, GetProject};
+    use client_application::{CountUnread, GetHistory, GetProject};
     use sk_kernel::QueryHandler;
 
     use super::api::failure;
@@ -66,7 +68,7 @@ pub(crate) async fn fetch_project(id: String) -> Result<ProjectView, AppError> {
         .await
         .map_err(|error| failure(error, "read a project"))?;
     let history = state
-        .conversations
+        .projects
         .handle(GetHistory {
             actor: actor.clone(),
             project: id,
@@ -78,8 +80,8 @@ pub(crate) async fn fetch_project(id: String) -> Result<ProjectView, AppError> {
         .handle(CountUnread { actor })
         .await
         .map_err(|error| failure(error, "count the messages unread"))?;
-    let wrote = history.iter().any(|event| event.kind == EventDto::MESSAGE);
-    let removable = project.removable && !wrote;
+    // Beyond its decisions, something was exchanged.
+    let removable = project.removable && history.len() == project.history.len();
     Ok(ProjectView {
         unread: unread.get(&project.id).copied().unwrap_or_default(),
         history: history.into_iter().map(Into::into).collect(),
@@ -248,4 +250,22 @@ pub(crate) async fn change_board(
         .await
         .map(BoardView::from)
         .map_err(|error| failure(error, "change a board"))
+}
+
+/// The documents of a project, the last handed over first.
+#[server]
+pub(crate) async fn fetch_documents(project: String) -> Result<Vec<DocumentView>, AppError> {
+    use client_application::ListDocuments;
+    use sk_kernel::QueryHandler;
+
+    use super::api::failure;
+    use crate::server::session::{actor, app_state};
+
+    let actor = actor().await?;
+    app_state()?
+        .documents
+        .handle(ListDocuments { actor, project })
+        .await
+        .map(|documents| documents.into_iter().map(Into::into).collect())
+        .map_err(|error| failure(error, "list the documents of a project"))
 }

@@ -43,6 +43,19 @@ fn told(locale: Locale, event: &EventView) -> String {
             td_string!(locale, client_projects.events.retold).to_owned()
         }
         EventKind::Renamed => td_string!(locale, client_projects.events.renamed).to_owned(),
+        EventKind::Document(1) => td_string!(
+            locale,
+            client_projects.events.document,
+            name = event.note.as_deref().unwrap_or_default()
+        )
+        .to_string(),
+        EventKind::Document(version) => td_string!(
+            locale,
+            client_projects.events.document_again,
+            name = event.note.as_deref().unwrap_or_default(),
+            version = version
+        )
+        .to_string(),
         EventKind::Messages(1) => td_string!(locale, client_projects.events.message).to_owned(),
         EventKind::Messages(count) => {
             td_string!(locale, client_projects.events.messages, count = count).to_string()
@@ -56,7 +69,11 @@ fn Line(event: EventView) -> impl IntoView {
     let hydrated = use_hydrated();
     let at = event.at;
     let by = event.client.clone();
-    let note = event.note.clone();
+    // A document is named by the line itself.
+    let note = event
+        .note
+        .clone()
+        .filter(|_| !matches!(event.kind, EventKind::Document(_)));
     let deliverables = event.deliverables.clone();
     let when = move || {
         let clock = at.shown(hydrated.get());
