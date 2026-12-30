@@ -177,15 +177,26 @@ impl From<identity_application::PasskeyDto> for PasskeyView {
     }
 }
 
-/// Who opens the owner's workshop, the administration under `/admin`.
+/// Who opens the owner's workshop, and where the others belong.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) enum DeskAccess {
     /// The owner: the workshop opens.
     Owner,
-    /// Signed in without the owner's right: led to their account.
+    /// Signed in without the owner's right.
     Elsewhere,
-    /// Nobody signed in: led to signing in.
+    /// Nobody signed in.
     Visitor,
+}
+
+#[cfg(feature = "ssr")]
+impl From<&sk_kernel::Actor> for DeskAccess {
+    fn from(actor: &sk_kernel::Actor) -> Self {
+        match actor {
+            sk_kernel::Actor::Visitor => Self::Visitor,
+            actor if actor.holds(sk_kernel::Grant::Owner) => Self::Owner,
+            sk_kernel::Actor::Account { .. } => Self::Elsewhere,
+        }
+    }
 }
 
 impl DeskAccess {

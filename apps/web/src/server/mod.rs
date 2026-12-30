@@ -33,6 +33,7 @@ mod site_files;
 mod social;
 mod state;
 mod trash;
+mod workshop_wall;
 
 use axum::Router;
 use axum::extract::DefaultBodyLimit;
@@ -76,6 +77,7 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
     let origin = state.site().origin().to_owned();
     let secure = state.site().is_secure();
     let sitemap_state = state.clone();
+    let wall_state = state.clone();
     let policy = CachePolicy {
         hashed_bundle: options.hash_files,
     };
@@ -138,6 +140,10 @@ pub fn router(state: AppState, options: LeptosOptions) -> Router {
             policy,
             caching::cache_control,
         ))
+        .layer(middleware::from_fn_with_state(
+            wall_state,
+            workshop_wall::hide,
+        ))
         .layer(middleware::from_fn_with_state(secure, protection::protect))
         .layer(CompressionLayer::new())
         .layer(middleware::from_fn(logging::log_request))
@@ -156,7 +162,7 @@ fn access_routes(state: &AppState) -> Router<LeptosOptions> {
     let my_data_state = state.clone();
     Router::new()
         .route(
-            "/admin/auth/link/{secret}",
+            "/auth/passkey/{secret}",
             get(move |secret, headers| auth_link::open(link_state.clone(), secret, headers)),
         )
         .route(

@@ -7,8 +7,9 @@ use std::collections::{BTreeSet, VecDeque};
 
 use axum::Router;
 use axum::body::{Body, to_bytes};
-use axum::http::Request;
 use axum::http::header::{COOKIE, LOCATION};
+use axum::http::{Request, StatusCode};
+use axum::response::Response;
 use chrono::Utc;
 use client_domain::{
     ContactRequest, Member, Need, Organisation, OrganisationRepository, Person, Phase, Project,
@@ -26,7 +27,7 @@ use sqlx::PgPool;
 use tower::ServiceExt;
 
 use super::{AppState, SiteConfig, deliveries_from_env, router};
-use crate::app::routes::{Detail, Page};
+use crate::app::routes::{Detail, Page, in_workshop, split_language};
 use crate::i18n::Locale;
 
 struct Site {
@@ -77,6 +78,28 @@ impl Site {
         format!("{}={}", super::session::SESSION, secret.expose())
     }
 
+    async fn answer(&self, address: &str, cookie: &str) -> Response {
+        let request = Request::get(address)
+            .header(COOKIE, cookie)
+            .body(Body::empty())
+            .expect("a request");
+        self.router
+            .clone()
+            .oneshot(request)
+            .await
+            .expect("an answer")
+    }
+
+    /// What an address answers: its status and its page.
+    async fn ask(&self, address: &str, cookie: &str) -> (StatusCode, String) {
+        let answer = self.answer(address, cookie).await;
+        let status = answer.status();
+        let body = to_bytes(answer.into_body(), usize::MAX)
+            .await
+            .expect("a page");
+        (status, String::from_utf8_lossy(&body).into_owned())
+    }
+
     /// The addresses someone finds from the home page, following the links
     /// and the redirects only.
     async fn browse(&self, cookie: &str) -> BTreeSet<String> {
@@ -85,16 +108,7 @@ impl Site {
         let mut waiting = VecDeque::from([home]);
 
         while let Some(address) = waiting.pop_front() {
-            let request = Request::get(&address)
-                .header(COOKIE, cookie)
-                .body(Body::empty())
-                .expect("a request");
-            let answer = self
-                .router
-                .clone()
-                .oneshot(request)
-                .await
-                .expect("an answer");
+            let answer = self.answer(&address, cookie).await;
             assert!(
                 answer.status().is_success() || answer.status().is_redirection(),
                 "{address} answers {}",
@@ -145,6 +159,21 @@ fn missing(found: &BTreeSet<String>, expected: impl IntoIterator<Item = Page>) -
         .collect()
 }
 
+fn leading_to_workshop(found: &BTreeSet<String>) -> Vec<&String> {
+    found
+        .iter()
+        .filter(|address| {
+            split_language(address).is_some_and(|(_, segments)| in_workshop(segments))
+        })
+        .collect()
+}
+
+/// What a page says it is.
+fn heading(page: &str) -> Option<&str> {
+    let (_, after) = page.split_once("<h1")?;
+    after.split("</h1>").next()
+}
+
 /// The pages anyone finds. « About » and « Services » are linked once the
 /// owner published them.
 fn public_pages() -> impl Iterator<Item = Page> {
@@ -170,6 +199,41 @@ async fn a_visitor_finds_every_public_page_and_the_ways_in(pool: PgPool) {
     let found = site.browse("").await;
 
     assert_eq!(missing(&found, public_pages()), []);
+    assert_eq!(leading_to_workshop(&found), Vec::<&String>::new());
+}
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../migrations")]
+async fn the_workshop_is_unknown_to_anyone_but_its_owner(pool: PgPool) {
+    let (site, owner) = Site::open(pool).await;
+    let session = site.sign_in(&member("grace@example.com")).await;
+    let details = [
+        Detail::AdminArticle,
+        Detail::AdminCaseStudy,
+        Detail::AdminPage,
+        Detail::AdminPresentation,
+        Detail::AdminProject,
+    ]
+    .map(|detail| detail.path(Locale::fr, "42"));
+    let workshop: Vec<String> = Page::ALL
+        .into_iter()
+        .filter(|page| in_workshop(page.segments()))
+        .map(|page| page.path(Locale::fr))
+        .chain(details)
+        .collect();
+    let (status, unknown) = site.ask("/fr/nowhere", "").await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    for address in &workshop {
+        for cookie in ["", session.as_str()] {
+            let (status, page) = site.ask(address, cookie).await;
+            assert_eq!(status, StatusCode::NOT_FOUND, "{address}");
+            assert_eq!(heading(&page), heading(&unknown), "{address}");
+        }
+    }
+
+    let (status, _) = site.ask(&Page::Admin.path(Locale::fr), &owner).await;
+    assert_eq!(status, StatusCode::OK);
 }
 
 #[ignore = "requires PostgreSQL: set DATABASE_URL"]
@@ -181,6 +245,7 @@ async fn a_member_finds_their_account(pool: PgPool) {
     let found = site.browse(&session).await;
 
     assert_eq!(missing(&found, [Page::Account, Page::ClientSpace]), []);
+    assert_eq!(leading_to_workshop(&found), Vec::<&String>::new());
 }
 
 #[ignore = "requires PostgreSQL: set DATABASE_URL"]
@@ -224,6 +289,7 @@ async fn the_owner_and_the_client_find_the_whole_of_their_side(pool: PgPool) {
 
     let found = site.browse(&session).await;
     assert_eq!(missing(&found, [Page::Account, Page::ClientSpace]), []);
+    assert_eq!(leading_to_workshop(&found), Vec::<&String>::new());
     let followed = Detail::ClientProject.path(Locale::fr, &project);
     assert!(found.contains(&followed), "{followed}");
 

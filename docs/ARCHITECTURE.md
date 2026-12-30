@@ -144,7 +144,7 @@ docs/
   ralenti quatre fois).
 - **Deux langues, une adresse par langue.** Chaque page existe en français et en
   anglais, sous `/fr/…` et `/en/…` ; seul ce préfixe change, les segments
-  sont en anglais dans les deux langues (`/fr/admin/account`, `/en/admin/account`), comme
+  sont en anglais dans les deux langues (`/fr/client-space`, `/en/client-space`), comme
   les ancres de l'accueil (`#method`). Les deux langues ont la même place : pas
   de langue sans préfixe, donc une seule adresse par page et par langue. Le
   routeur déclare chaque page une seule fois sous un paramètre `:lang`
@@ -216,7 +216,7 @@ docs/
   une étude de cas s'ouvre et se modifie sans perte. Il enregistre seul ;
   publier copie le brouillon pour les lecteurs.
 - **Images dans un stockage objet (RustFS).** Une image choisie dans
-  l'éditeur part aussitôt au serveur (`/admin/media/images/{type}`, propriétaire
+  l'éditeur part aussitôt au serveur (`/media/{type}`, propriétaire
   seul), qui la redresse selon l'appareil photo, la ramène à 1600 pixels de
   large au plus et l'encode à nouveau (`packages/shared/media`, crate
   `sk_media`) : JPEG pour une photo, PNG pour une capture ou ce qui a de la
@@ -389,7 +389,7 @@ docs/
   attend un fournisseur. En développement, `LOG_SIGN_IN_CODES=true` écrit les
   codes dans le journal (refusé si `SITE_URL` est en HTTPS). L'administration
   reste réservée au propriétaire. `sk-cli passkey-link`
-  émet un lien à usage unique valable 15 minutes (`/admin/auth/link/…`, sans langue :
+  émet un lien à usage unique valable 15 minutes (`/auth/passkey/…`, sans langue :
   il redirige vers la langue du compte). L'ouvrir ne le consomme pas, un
   scanner de courriel peut le suivre sans dommage : le secret passe dans un
   cookie et sort de l'adresse, et c'est l'enregistrement de la passkey qui le
@@ -446,17 +446,22 @@ docs/
   Le port `IdentityProvider` ne connaît que « qui s'est connecté » : remplacer
   Casdoor, c'est un autre adaptateur et un autre nom de fournisseur. Les
   passkeys restent au site, sur son propre domaine.
-- **L'administration sous `/admin`.** Tout ce qui est privé vit sous
-  `/fr/admin/…` : l'entrée `/fr/admin` (vers le compte, ou la connexion), la
-  connexion `/fr/admin/auth/sign-in`, l'installation `/fr/admin/auth/setup`, le
-  compte `/fr/admin/account` et les écrans d'administration. Cette connexion
-  sert au propriétaire et aux recruteurs autorisés ; les autres utilisateurs
-  (clients…) auront plus tard la leur, hors de `/admin`. Une fois connecté, on
-  n'atteint plus aucun formulaire de connexion avant de se déconnecter : il
-  mène au compte. `robots.txt` interdit `/admin/`.
+- **Un portail pour tous, un atelier caché.** Tout le monde se connecte au même
+  endroit, `/fr/sign-in`, et a son compte sur `/fr/account` : rien dans ces
+  adresses ni dans ces pages ne parle d'administration. C'est la session ouverte
+  qui décide de la suite : le propriétaire arrive dans l'atelier
+  (`/fr/admin/…`), les autres sur leur compte ou leur espace. Pour toute autre
+  personne, connectée ou non, chaque adresse de l'atelier répond comme une
+  adresse inconnue, `404` et la même page (`server/workshop_wall.rs`), sans
+  renvoyer vers la connexion ; `robots.txt` et le plan du site n'en disent rien.
+  Les e-mails du propriétaire passent par `/fr/sign-in?next=…`, qui ne mène qu'à
+  une page de l'atelier. Cacher n'est pas protéger : le code du site est
+  consultable, donc la vraie barrière reste la vérification du droit dans chaque
+  cas d'usage. Une fois connecté, on n'atteint plus aucun formulaire de
+  connexion avant de se déconnecter.
 - **Installation par l'administration.** Tant que le site n'a pas de
   propriétaire, les pages publiques restent indisponibles et les pages de
-  l'administration mènent à `/fr/admin/auth/setup` : le premier
+  l'administration mènent à `/fr/setup` : le premier
   formulaire rempli crée le propriétaire, chez Casdoor aussi (`add-user`), le
   lie et ouvre sa session. Si Casdoor a déjà un utilisateur avec cet email, son
   mot de passe le prouve et les deux sont liés ; Casdoor n'est jamais écrasé.

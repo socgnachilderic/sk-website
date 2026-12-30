@@ -106,9 +106,9 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("workshops/:slug") view={Lazy::<WorkshopRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("presentation/:slug") view={Lazy::<PresentationRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin") view={Lazy::<DashboardRoute>::new()} ssr=SsrMode::Async />
-                    <Route path=path!("admin/auth/sign-in") view={Lazy::<SignInRoute>::new()} ssr=SsrMode::Async />
-                    <Route path=path!("admin/auth/setup") view={Lazy::<SetUpRoute>::new()} ssr=SsrMode::Async />
-                    <Route path=path!("admin/account") view={Lazy::<AccountRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("sign-in") view={Lazy::<SignInRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("setup") view={Lazy::<SetUpRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("account") view={Lazy::<AccountRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/availability") view={Lazy::<AvailabilityRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/articles") view={Lazy::<AdminArticlesRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/workshops") view={Lazy::<AdminWorkshopsRoute>::new()} ssr=SsrMode::Async />
@@ -130,6 +130,8 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("admin/presentations") view={Lazy::<PresentationsRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/presentations/:slug") view={Lazy::<PresentationEditorRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/invitations") view={Lazy::<InvitationsRoute>::new()} ssr=SsrMode::Async />
+                    // Any other address, told in the language it asks for.
+                    <Route path=path!("*unknown") view=NotFoundPage ssr=SsrMode::Async />
                     </ParentRoute>
                 </Routes>
             </I18nContextProvider>
@@ -163,6 +165,7 @@ mod tests {
             .chain(
                 Detail::ALL.map(|detail| under_language(&format!("{}/{{slug}}", detail.section()))),
             )
+            .chain([under_language("{*unknown}")])
             .collect();
 
         for address in &expected {

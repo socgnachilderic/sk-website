@@ -21,7 +21,7 @@ use identity_infrastructure::postgres::{
 use sk_kernel::{Actor, CommandHandler, Language, RepositoryError};
 use uuid::Uuid;
 
-use crate::app::routes::{Detail, Page};
+use crate::app::routes::{Detail, Page, through_sign_in};
 use crate::features::clients::{Phase, signed};
 use crate::i18n::{Locale, td_string};
 
@@ -127,7 +127,11 @@ impl ClientMailer for SiteClients {
     async fn tell_owner(&self, request: &ContactRequest) -> Result<(), MailError> {
         let owner = self.owner().await?;
         let locale = Locale::from(owner.language());
-        let url = format!("{}{}", self.mail.origin(), Page::AdminRequests.path(locale));
+        let url = format!(
+            "{}{}",
+            self.mail.origin(),
+            through_sign_in(locale, &Page::AdminRequests.path(locale))
+        );
         self.send(
             owner.profile().email.as_str(),
             received(locale, request, &url),
@@ -231,11 +235,6 @@ fn told(
         );
     }
 
-    let detail = match mail.reader {
-        Reader::Owner(_) => Detail::AdminProject,
-        Reader::Client(_) => Detail::ClientProject,
-    };
-
     // News of a single kind lead straight to their view.
     let only = |topic| mail.news.iter().all(|news| news.topic() == topic);
 
@@ -247,7 +246,20 @@ fn told(
         ""
     };
 
-    let url = format!("{origin}{}{view}", detail.path(locale, &mail.project));
+    let path = match mail.reader {
+        Reader::Owner(_) => {
+            let project = Detail::AdminProject.path(locale, &mail.project);
+            through_sign_in(locale, &format!("{project}{view}"))
+        }
+        Reader::Client(_) => {
+            format!(
+                "{}{view}",
+                Detail::ClientProject.path(locale, &mail.project)
+            )
+        }
+    };
+
+    let url = format!("{origin}{path}");
     let choices = format!("{origin}{}", Page::Account.path(locale));
     let body = td_string!(
         locale,
@@ -434,7 +446,9 @@ mod tests {
         let (subject, body) = write(&mail);
         assert!(subject.contains("Grace Hopper") && subject.contains("Stock"));
         assert!(body.contains("Hello there long") && body.contains('…'));
-        assert!(body.contains("https://example.com/en/admin/clients/42?view=messages"));
+        assert!(
+            body.contains("https://example.com/en/sign-in?next=/en/admin/clients/42?view=messages")
+        );
 
         mail.reader = Reader::Client(Uuid::nil());
         mail.news = (0..12).map(|_| said("Hello")).collect();

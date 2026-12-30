@@ -59,37 +59,10 @@ pub(crate) async fn fetch_account(language: Locale) -> Result<AccountView, AppEr
     Ok(AccountView::Visitor)
 }
 
-/// Whether the visitor may open the workshop. With `lead`, on a page the
-/// server renders, it also redirects: a visitor to signing in, a recruiter to
-/// their account.
+/// Whose session is open, and so what they may open.
 #[server]
-pub(crate) async fn fetch_desk_access(
-    language: Locale,
-    lead: bool,
-) -> Result<DeskAccess, AppError> {
-    use sk_kernel::{Actor, Grant};
-
-    use crate::app::routes::Page;
-
-    use crate::server::session;
-
-    Ok(match session::actor().await? {
-        Actor::Visitor => {
-            if lead {
-                leptos_axum::redirect(&Page::SignIn.path(language));
-            }
-
-            DeskAccess::Visitor
-        }
-        actor if actor.holds(Grant::Owner) => DeskAccess::Owner,
-        Actor::Account { .. } => {
-            if lead {
-                leptos_axum::redirect(&Page::Account.path(language));
-            }
-
-            DeskAccess::Elsewhere
-        }
-    })
+pub(crate) async fn fetch_desk_access() -> Result<DeskAccess, AppError> {
+    Ok(DeskAccess::from(&crate::server::session::actor().await?))
 }
 
 /// Starts registering a passkey, for the session's account, else for the
@@ -495,19 +468,23 @@ pub(crate) async fn shape_phone(region: String, typed: String) -> Result<PhoneSh
 
 /// Whose session is open. Whoever is signed in has no sign-in form to fill in
 /// until they sign out: a page rendered on the server is sent to their own
-/// part of the site.
+/// part of the site, the owner to the page of the workshop they came for.
 #[server]
-pub(crate) async fn signed_in_already(language: Locale) -> Result<DeskAccess, AppError> {
-    use sk_kernel::{Actor, Grant};
+pub(crate) async fn signed_in_already(
+    language: Locale,
+    next: Option<String>,
+) -> Result<Option<String>, AppError> {
+    use crate::app::routes::next_in_workshop;
 
-    use crate::server::session;
+    let access = DeskAccess::from(&crate::server::session::actor().await?);
+    let asked = next.as_deref().and_then(next_in_workshop);
 
-    let access = match session::actor().await? {
-        Actor::Visitor => return Ok(DeskAccess::Visitor),
-        actor if actor.holds(Grant::Owner) => DeskAccess::Owner,
-        Actor::Account { .. } => DeskAccess::Elsewhere,
+    let own = match (access, asked) {
+        (DeskAccess::Visitor, _) => return Ok(None),
+        (DeskAccess::Owner, Some(asked)) => asked.to_owned(),
+        _ => access.page().path(language),
     };
 
-    leptos_axum::redirect(&access.page().path(language));
-    Ok(access)
+    leptos_axum::redirect(&own);
+    Ok(Some(own))
 }

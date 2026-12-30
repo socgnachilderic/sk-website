@@ -14,11 +14,10 @@ use leptos::prelude::*;
 use leptos_router::hooks::use_location;
 
 use super::{Desk, PageMeta, WithOwner};
-use crate::app::routes::Page;
+use crate::app::pages::NotFoundPage;
 use crate::features::account::{DeskAccess, fetch_desk_access};
 use crate::features::profile::OwnerIdentity;
 use crate::i18n::{Locale, t_string, use_i18n};
-use crate::shared::browser;
 use crate::shared::components::{ToastShelf, Toaster, close_on_escape};
 use cartouche::Cartouche;
 use nomenclature::Nomenclature;
@@ -26,10 +25,11 @@ use palette::Palette;
 pub(crate) use section::Section;
 
 /// A page of the administration, framed by the workshop once the visitor is
-/// known to be the owner. A visitor is led to signing in, a recruiter to
-/// their account, and, while the site has no owner, everyone to the setup;
-/// a page shared with them (the account) gives `sheet` to keep them on its
-/// plain sheet instead.
+/// known to be the owner. Anyone else is told what an unknown address tells:
+/// nothing says there is a workshop here (`server/workshop_wall.rs` answers
+/// `404` with it). A page shared with them (the account) gives `sheet` to
+/// keep them on its plain sheet instead. While the site has no owner, it
+/// leads to the setup.
 #[component]
 pub(crate) fn Workshop(
     /// The section the page belongs to, marked in the sidebar.
@@ -48,11 +48,7 @@ pub(crate) fn Workshop(
     children: ChildrenFn,
 ) -> impl IntoView {
     let i18n = use_i18n();
-    let leads_away = sheet.is_none();
-    let access = Resource::new(
-        move || i18n.get_locale(),
-        move |lang| fetch_desk_access(lang, leads_away),
-    );
+    let access = Resource::new(|| (), |()| fetch_desk_access());
     let children = StoredValue::new(children);
 
     view! {
@@ -79,8 +75,7 @@ pub(crate) fn Workshop(
                                     }
                                         .into_any()
                                 }
-                                Ok(DeskAccess::Elsewhere) => leave(Page::Account).into_any(),
-                                Ok(DeskAccess::Visitor) => leave(Page::SignIn).into_any(),
+                                Ok(_) => view! { <NotFoundPage /> }.into_any(),
                                 Err(_) => {
                                     view! {
                                         <p class="failure" role="alert">
@@ -96,13 +91,6 @@ pub(crate) fn Workshop(
             }
         } />
     }
-}
-
-/// On a page reached in the browser, goes where the server would have
-/// redirected.
-fn leave(page: Page) -> impl IntoView {
-    let i18n = use_i18n();
-    Effect::new(move |_| browser::go_to(&page.path(i18n.get_locale_untracked())));
 }
 
 /// The frame itself.

@@ -25,7 +25,7 @@ pub(crate) async fn run(pool: PgPool, site_url: &str) -> anyhow::Result<()> {
             other => anyhow::Error::new(other),
         })?;
     let url = format!(
-        "{}/admin/auth/link/{}",
+        "{}/auth/passkey/{}",
         site_url.trim_end_matches('/'),
         link.secret
     );

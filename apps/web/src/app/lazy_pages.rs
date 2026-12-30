@@ -43,11 +43,11 @@ macro_rules! lazy_page {
 }
 
 lazy_page!(
-    /// `/{lang}/admin/auth/sign-in`.
+    /// `/{lang}/sign-in`.
     SignInRoute => SignInPage
 );
 lazy_page!(
-    /// `/{lang}/admin/auth/setup`.
+    /// `/{lang}/setup`.
     SetUpRoute => SetUpPage
 );
 lazy_page!(
@@ -55,7 +55,7 @@ lazy_page!(
     DashboardRoute => DashboardPage
 );
 lazy_page!(
-    /// `/{lang}/admin/account`.
+    /// `/{lang}/account`.
     AccountRoute => AccountPage
 );
 lazy_page!(

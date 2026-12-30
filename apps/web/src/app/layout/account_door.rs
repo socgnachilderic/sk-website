@@ -15,12 +15,10 @@ impl AccountDoor {
     /// link works too, since the sign-in page leads whoever is signed in to
     /// where they belong.
     pub(super) fn new() -> Self {
-        let i18n = use_i18n();
         let access = RwSignal::new(DeskAccess::Visitor);
         Effect::new(move |_| {
-            let locale = i18n.get_locale_untracked();
             spawn_local(async move {
-                if let Ok(found) = fetch_desk_access(locale, false).await {
+                if let Ok(found) = fetch_desk_access().await {
                     // The page may be gone by then.
                     let _ = access.try_set(found);
                 }

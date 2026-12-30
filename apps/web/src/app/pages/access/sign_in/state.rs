@@ -23,6 +23,8 @@ pub(super) struct SignIn {
     pub(super) granted: RwSignal<bool>,
     pub(super) code_sent: RwSignal<bool>,
     pub(super) identifier: RwSignal<String>,
+    /// The page of the workshop the owner came for, from an email.
+    pub(super) next: StoredValue<Option<String>>,
 }
 
 impl SignIn {
@@ -62,7 +64,12 @@ impl SignIn {
         match result {
             Ok(()) => {
                 self.granted.set(true);
-                let signed_in = Page::SignIn.path(locale);
+
+                let signed_in = match self.next.get_value() {
+                    Some(next) => format!("{}?next={next}", Page::SignIn.path(locale)),
+                    None => Page::SignIn.path(locale),
+                };
+
                 set_timeout(
                     move || browser::go_to(&signed_in),
                     Duration::from_millis(650),

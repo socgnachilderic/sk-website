@@ -1,3 +1,5 @@
+#[cfg(any(feature = "hydrate", test))]
+use crate::app::routes::{Page, in_workshop};
 use leptos::prelude::*;
 
 /// Counts each page the reader opens, once the page runs in the browser
@@ -33,13 +35,17 @@ pub(crate) fn TrafficCounter() -> impl IntoView {
     }
 }
 
-/// The owner's pages and a recruiter's presentation are never counted:
-/// they are not even reported.
+/// The workshop, signing in, the account and a recruiter's presentation are
+/// never counted: they are not even reported.
 #[cfg(any(feature = "hydrate", test))]
 fn is_private(path: &str) -> bool {
     let rest = path.trim_start_matches('/');
     let rest = rest.split_once('/').map_or("", |(_, rest)| rest);
-    rest.starts_with("admin") || rest.starts_with("presentation/") || path.starts_with("/auth/")
+    let private = [Page::SignIn, Page::SetUp, Page::Account].map(Page::segments);
+    in_workshop(rest)
+        || private.contains(&rest)
+        || rest.starts_with("presentation/")
+        || path.starts_with("/auth/")
 }
 
 /// The host of the page that led here, if another one did.
@@ -79,6 +85,8 @@ mod tests {
     fn private_pages_are_not_reported() {
         assert!(is_private("/fr/admin"));
         assert!(is_private("/en/admin/presentations/x"));
+        assert!(is_private("/fr/sign-in"));
+        assert!(is_private("/fr/account"));
         assert!(is_private("/fr/presentation/abc"));
         assert!(is_private("/auth/link/secret"));
         assert!(!is_private("/fr/projects"));

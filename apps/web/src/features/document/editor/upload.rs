@@ -1,5 +1,5 @@
 //! Images sent from the editor, through `shared::files`: the owner picks a file,
-//! the server makes it fit for the page and keeps it (`/admin/media/images/{kind}`),
+//! the server makes it fit for the page and keeps it (`/media/{kind}`),
 //! and answers the image a block shows.
 
 use leptos::web_sys::HtmlInputElement;
@@ -10,7 +10,7 @@ use crate::i18n::{Locale, td_string};
 use crate::shared::files;
 
 /// Where the editor sends an image, followed by the kind of content.
-pub(crate) const UPLOAD_PATH: &str = "/admin/media/images";
+pub(crate) const UPLOAD_PATH: &str = "/media";
 
 /// The image the server kept, as it answers it.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, Deserialize)]

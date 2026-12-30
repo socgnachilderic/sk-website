@@ -21,9 +21,7 @@ use crate::app::layout::Desk;
 use crate::app::pages::EntryPanel;
 use crate::app::pages::join::Elsewhere;
 use crate::app::routes::Page;
-use crate::features::account::{
-    AccessFailure, DeskAccess, fetch_social_accounts, signed_in_already,
-};
+use crate::features::account::{AccessFailure, fetch_social_accounts, signed_in_already};
 use crate::features::invitations::pending_entry;
 use crate::features::profile::use_owner;
 use crate::i18n::{t_string, td_string, use_i18n};
@@ -40,7 +38,9 @@ use state::SignIn;
 pub(crate) fn SignInPage() -> impl IntoView {
     let i18n = use_i18n();
     let query = use_query_map();
+    let next = StoredValue::new(query.get_untracked().get("next"));
     let sign_in = SignIn {
+        next,
         method: RwSignal::new(Method::Password),
         pending: RwSignal::new(false),
         // A refused sign-in link lands here with its reason.
@@ -74,7 +74,7 @@ pub(crate) fn SignInPage() -> impl IntoView {
     let trace = Signal::derive(move || sign_in.trace());
     let session = Resource::new(
         || (),
-        move |()| signed_in_already(i18n.get_locale_untracked()),
+        move |()| signed_in_already(i18n.get_locale_untracked(), next.get_value()),
     );
 
     view! {
@@ -85,8 +85,7 @@ pub(crate) fn SignInPage() -> impl IntoView {
             <Suspense>
                 {move || Suspend::new(async move {
                     // The server already redirected a page it rendered.
-                    if let Ok(access @ (DeskAccess::Owner | DeskAccess::Elsewhere)) = session.await {
-                        let own = access.page().path(i18n.get_locale_untracked());
+                    if let Ok(Some(own)) = session.await {
                         return view! { <Redirect path=own /> }.into_any();
                     }
 
