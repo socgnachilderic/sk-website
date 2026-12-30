@@ -14,37 +14,78 @@ use crate::shared::error::AppError;
 /// Every project the reader follows, the latest opened first.
 #[server]
 pub(crate) async fn list_projects() -> Result<Vec<ProjectView>, AppError> {
-    use client_application::ListProjects;
+    use client_application::{CountUnread, ListProjects};
     use sk_kernel::QueryHandler;
 
     use super::api::failure;
     use crate::server::session::{actor, app_state};
 
     let actor = actor().await?;
-    let projects = app_state()?
+    let state = app_state()?;
+    let unread = state
+        .conversations
+        .handle(CountUnread {
+            actor: actor.clone(),
+        })
+        .await
+        .map_err(|error| failure(error, "count the messages unread"))?;
+    let projects = state
         .projects
         .handle(ListProjects { actor })
         .await
         .map_err(|error| failure(error, "list the projects"))?;
-    Ok(projects.into_iter().map(ProjectView::from).collect())
+    Ok(projects
+        .into_iter()
+        .map(|project| {
+            let unread = unread.get(&project.id).copied().unwrap_or_default();
+            ProjectView {
+                unread,
+                ..project.into()
+            }
+        })
+        .collect())
 }
 
 /// One project, for the owner and its organisation.
 #[server]
 pub(crate) async fn fetch_project(id: String) -> Result<ProjectView, AppError> {
-    use client_application::GetProject;
+    use client_application::{CountUnread, EventDto, GetHistory, GetProject};
     use sk_kernel::QueryHandler;
 
     use super::api::failure;
     use crate::server::session::{actor, app_state};
 
     let actor = actor().await?;
-    app_state()?
+    let state = app_state()?;
+    let project = state
         .projects
-        .handle(GetProject { actor, id })
+        .handle(GetProject {
+            actor: actor.clone(),
+            id: id.clone(),
+        })
         .await
-        .map(ProjectView::from)
-        .map_err(|error| failure(error, "read a project"))
+        .map_err(|error| failure(error, "read a project"))?;
+    let history = state
+        .conversations
+        .handle(GetHistory {
+            actor: actor.clone(),
+            project: id,
+        })
+        .await
+        .map_err(|error| failure(error, "read the history of a project"))?;
+    let unread = state
+        .conversations
+        .handle(CountUnread { actor })
+        .await
+        .map_err(|error| failure(error, "count the messages unread"))?;
+    let wrote = history.iter().any(|event| event.kind == EventDto::MESSAGE);
+    let removable = project.removable && !wrote;
+    Ok(ProjectView {
+        unread: unread.get(&project.id).copied().unwrap_or_default(),
+        history: history.into_iter().map(Into::into).collect(),
+        removable,
+        ..project.into()
+    })
 }
 
 /// Opens a project for an organisation, and answers its identifier.

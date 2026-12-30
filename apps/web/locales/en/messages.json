@@ -1,0 +1,18 @@
+{
+  "heading": "Messages",
+  "label": "Messages about the project",
+  "empty": "No message yet",
+  "empty_body": "Write here anything about the project. The other side is told by email.",
+  "write": "Your message",
+  "hint": "Ctrl + Enter to send",
+  "send": "Send",
+  "older": "Older messages",
+  "unread": "New messages",
+  "you": "You",
+  "sent": "Message sent.",
+  "news_heading": "Emails about the projects",
+  "news_lead": "A single email gathers what happens within a few minutes.",
+  "news_messages": "New messages",
+  "news_phases": "Progress: deliverables to approve, phases approved, a stop or a resumption",
+  "news_saved": "Choice saved."
+}

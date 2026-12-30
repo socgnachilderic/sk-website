@@ -39,6 +39,14 @@ fn told(locale: Locale, event: &EventView) -> String {
         EventKind::Stopped => td_string!(locale, client_projects.events.stopped).to_owned(),
         EventKind::Resumed => td_string!(locale, client_projects.events.resumed).to_owned(),
         EventKind::Reviewed => td_string!(locale, client_projects.events.reviewed).to_owned(),
+        EventKind::Renamed if event.note.is_none() => {
+            td_string!(locale, client_projects.events.retold).to_owned()
+        }
+        EventKind::Renamed => td_string!(locale, client_projects.events.renamed).to_owned(),
+        EventKind::Messages(1) => td_string!(locale, client_projects.events.message).to_owned(),
+        EventKind::Messages(count) => {
+            td_string!(locale, client_projects.events.messages, count = count).to_string()
+        }
     }
 }
 

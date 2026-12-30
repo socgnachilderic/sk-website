@@ -106,6 +106,9 @@ pub enum EventKind {
     Resumed,
     /// What the review found.
     Reviewed(Note),
+    /// The owner tells the project otherwise: its new name, or nothing when
+    /// only its summary changed.
+    Renamed(Option<String>),
 }
 
 impl EventKind {
@@ -119,6 +122,7 @@ impl EventKind {
             Self::Stopped(_) => "stopped",
             Self::Resumed => "resumed",
             Self::Reviewed(_) => "reviewed",
+            Self::Renamed(_) => "renamed",
         }
     }
 }

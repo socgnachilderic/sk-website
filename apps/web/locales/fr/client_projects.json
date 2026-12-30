@@ -35,7 +35,11 @@
     "approved": "Phase validée\u00a0: {{ phase }}",
     "stopped": "Collaboration arrêtée",
     "resumed": "Collaboration reprise, avec un état des lieux",
-    "reviewed": "État des lieux terminé"
+    "reviewed": "État des lieux terminé",
+    "renamed": "Projet renommé",
+    "retold": "Présentation du projet modifiée",
+    "message": "Message envoyé",
+    "messages": "{{ count }} messages envoyés"
   },
   "back_to_space": "Espace client",
   "back_to_clients": "Clients",
@@ -63,7 +67,7 @@
   "renamed_toast": "Projet enregistré.",
   "remove": "Supprimer",
   "remove_title": "Supprimer «\u202f{{ name }}\u202f»\u202f?",
-  "remove_lead": "Rien n'a encore été remis au client\u00a0: le projet disparaît pour de bon.",
+  "remove_lead": "Rien n'a encore été remis ni écrit au client\u00a0: le projet disparaît pour de bon.",
   "removed_toast": "Projet supprimé.",
   "next_step": "Prochaine étape",
   "next": {
@@ -101,5 +105,7 @@
   "findings": "Ce que vous avez constaté",
   "resumed_phase": "Le travail reprend à la phase",
   "reviewed_toast": "Le projet reprend.",
-  "owner": "Le prestataire"
+  "owner": "Le prestataire",
+  "unread_one": "1 nouveau message",
+  "unread": "{{ count }} nouveaux messages"
 }

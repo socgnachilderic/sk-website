@@ -3,5 +3,18 @@
   "received_body": "{{ name }} ({{ email }}) writes:\n\n{{ need }}\n\nAccept or decline the request:\n{{ url }}\n",
   "declined_subject": "Your request to {{ owner }}",
   "declined_body": "Hello {{ name }},\n\nThank you for your message. I cannot take on your project at the moment.\n\n{{ owner }}\n",
-  "declined_body_note": "Hello {{ name }},\n\nThank you for your message. I cannot take on your project at the moment.\n\n{{ note }}\n\n{{ owner }}\n"
+  "declined_body_note": "Hello {{ name }},\n\nThank you for your message. I cannot take on your project at the moment.\n\n{{ note }}\n\n{{ owner }}\n",
+  "news_subject": "News about “{{ project }}”",
+  "news_subject_message": "Message from {{ name }} · {{ project }}",
+  "news_subject_approve": "To approve: {{ phase }} · {{ project }}",
+  "news_body": "Hello {{ name }},\n\nHere is what happened on the project “{{ project }}”:\n\n{{ news }}\n\nRead and answer:\n{{ url }}\n\nChoose the emails you receive:\n{{ choices }}\n",
+  "news_others": "Before that, {{ count }} other pieces of news",
+  "news_said": "{{ name }} wrote to you: “{{ text }}”",
+  "news_opened": "The project is open in your space",
+  "news_submitted": "The deliverables of the “{{ phase }}” phase are waiting for your approval",
+  "news_changes_asked": "{{ name }} asks for changes on the “{{ phase }}” phase",
+  "news_approved": "{{ name }} approved the “{{ phase }}” phase",
+  "news_stopped": "The collaboration has stopped",
+  "news_resumed": "The collaboration resumes, starting with a review",
+  "news_reviewed": "The review is over, work resumes"
 }

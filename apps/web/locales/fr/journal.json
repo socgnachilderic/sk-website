@@ -86,6 +86,7 @@
     "reviewed": "État des lieux conclu",
     "approved": "Phase validée",
     "changes_asked": "Changements demandés",
-    "tasks_changed": "Tâches modifiées"
+    "tasks_changed": "Tâches modifiées",
+    "message_sent": "Message envoyé"
   }
 }

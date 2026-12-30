@@ -772,9 +772,9 @@ L'historique des actions du projet est consultable.
 
 ### Critères d'acceptation
 
-- [ ] Plusieurs messages rapprochés ne déclenchent qu'un e-mail.
-- [ ] Chaque utilisateur choisit les notifications qu'il reçoit.
-- [ ] L'historique liste toutes les actions du projet, avec leur auteur et leur date.
+- [x] Plusieurs messages rapprochés ne déclenchent qu'un e-mail.
+- [x] Chaque utilisateur choisit les notifications qu'il reçoit.
+- [x] L'historique liste toutes les actions du projet, avec leur auteur et leur date.
 
 ## Bloquée par
 

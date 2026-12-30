@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 use leptos_router::NavigateOptions;
-use leptos_router::hooks::{use_params_map, use_query_map};
+use leptos_router::hooks::use_params_map;
+use serde::{Deserialize, Serialize};
 
 use super::board::Board;
 use super::doing::Doing;
@@ -8,39 +9,49 @@ use super::history::History;
 use super::phase_line::PhaseLine;
 use super::project_forms::RenameDialog;
 use super::steps::StepsCard;
+use super::thread::Thread;
+use super::views::{View, Views};
 use crate::app::layout::{Section, Workshop};
 use crate::app::routes::{Detail, Page};
 use crate::features::clients::{
-    BoardView, ProjectEntry, ProjectView, fetch_board, fetch_project, remove_project,
+    BoardView, ProjectEntry, ProjectView, ThreadView, fetch_board, fetch_project, fetch_thread,
+    remove_project,
 };
 use crate::i18n::{t_string, td_string, use_i18n};
-use crate::shared::components::{Assurance, Card, ConfirmDialog, PageHead, Tab, Tabs};
+use crate::shared::components::{Assurance, Card, ConfirmDialog, PageHead};
 use crate::shared::error::AppError;
 use crate::shared::hydration::use_hydrated;
 use crate::shared::navigation::use_navigator;
 
-/// The view of the address that shows the tasks.
-const TASKS: &str = "tasks";
+/// What the owner's side shows of a project.
+const SIDE: &[View] = &[View::Follow, View::Messages, View::Tasks];
 
-/// `/{lang}/admin/clients/{id}`: a project the owner leads, its phases or,
-/// with `?view=tasks`, its board.
+/// What a view shows beyond the project itself.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+enum Shown {
+    Follow,
+    Thread(ThreadView),
+    Tasks(BoardView),
+}
+
+/// `/{lang}/admin/clients/{id}`: a project the owner leads: its phases or,
+/// with `?view=…`, its messages or its board.
 #[component]
 pub(crate) fn AdminProjectPage() -> impl IntoView {
     let i18n = use_i18n();
     let params = use_params_map();
-    let query = use_query_map();
     let id = Memo::new(move |_| params.read().get("slug").unwrap_or_default());
-    let tasks = Memo::new(move |_| query.read().get("view").as_deref() == Some(TASKS));
+    let view = View::asked(SIDE);
     let project = Resource::new(
-        move || (id.get(), tasks.get()),
-        async |(id, tasks)| {
-            let board = if tasks {
-                Some(fetch_board(id.clone()).await?)
-            } else {
-                None
+        move || (id.get(), view.get()),
+        async |(id, view)| {
+            let shown = match view {
+                View::Follow => Shown::Follow,
+                View::Messages => Shown::Thread(fetch_thread(id.clone(), None).await?),
+                View::Tasks => Shown::Tasks(fetch_board(id.clone()).await?),
             };
 
-            Ok::<_, AppError>((fetch_project(id).await?, board))
+            Ok::<_, AppError>((fetch_project(id).await?, shown))
         },
     );
     let changed = Callback::new(move |()| project.refetch());
@@ -54,7 +65,7 @@ pub(crate) fn AdminProjectPage() -> impl IntoView {
             <Transition>
                 {move || Suspend::new(async move {
                     match project.await {
-                        Ok((project, board)) => view! { <Sheet project board changed /> }.into_any(),
+                        Ok((project, shown)) => view! { <Sheet project shown changed /> }.into_any(),
                         Err(error) => {
                             view! {
                                 <p class="failure" role="alert">{move || error.message(i18n.get_locale())}</p>
@@ -69,12 +80,7 @@ pub(crate) fn AdminProjectPage() -> impl IntoView {
 }
 
 #[component]
-fn Sheet(
-    project: ProjectView,
-    /// The tasks, when they are what is shown.
-    board: Option<BoardView>,
-    changed: Callback<()>,
-) -> impl IntoView {
+fn Sheet(project: ProjectView, shown: Shown, changed: Callback<()>) -> impl IntoView {
     let i18n = use_i18n();
     let hydrated = use_hydrated();
     let renaming = RwSignal::new(false);
@@ -88,6 +94,7 @@ fn Sheet(
         removable,
         phases,
         history,
+        unread,
         ..
     } = project.clone();
     let entry = ProjectEntry {
@@ -99,19 +106,27 @@ fn Sheet(
     let remove =
         removable.then(|| view! { <RemoveDialog open=removing project=id.clone() name /> });
 
-    let tasks = board.is_some();
-
-    let shown = match board {
-        Some(board) => view! { <Board project=id.clone() board /> }.into_any(),
-        None => view! {
-            {summary.map(|summary| view! { <p class="request-need">{summary}</p> })}
-            <Card heading=|locale| td_string!(locale, client_projects.line)>
-                <PhaseLine phases />
-            </Card>
-            <StepsCard project changed />
-            <History events=history />
-        }
-        .into_any(),
+    let (view, body) = match shown {
+        Shown::Thread(thread) => (
+            View::Messages,
+            view! { <Thread project=id.clone() thread /> }.into_any(),
+        ),
+        Shown::Tasks(board) => (
+            View::Tasks,
+            view! { <Board project=id.clone() board /> }.into_any(),
+        ),
+        Shown::Follow => (
+            View::Follow,
+            view! {
+                {summary.map(|summary| view! { <p class="request-need">{summary}</p> })}
+                <Card heading=|locale| td_string!(locale, client_projects.line)>
+                    <PhaseLine phases />
+                </Card>
+                <StepsCard project changed />
+                <History events=history />
+            }
+            .into_any(),
+        ),
     };
 
     view! {
@@ -146,36 +161,10 @@ fn Sheet(
                     </button>
                 })}
         </PageHead>
-        <Views project=id.clone() tasks />
-        {shown}
+        <Views project=id.clone() page=Detail::AdminProject side=SIDE shown=view unread />
+        {body}
         <RenameDialog open=renaming project=id entry changed />
         {remove}
-    }
-}
-
-/// The two views of a project, each with its own address.
-#[component]
-fn Views(project: String, tasks: bool) -> impl IntoView {
-    let i18n = use_i18n();
-    let path = Signal::derive(move || Detail::AdminProject.path(i18n.get_locale(), &project));
-    view! {
-        <Tabs
-            label=Signal::derive(move || t_string!(i18n, board.views).to_owned())
-            tabs=vec![
-                Tab {
-                    href: path,
-                    label: Signal::derive(move || t_string!(i18n, board.follow).to_owned()),
-                    count: Signal::stored(None),
-                    current: !tasks,
-                },
-                Tab {
-                    href: Signal::derive(move || format!("{}?view={TASKS}", path.get())),
-                    label: Signal::derive(move || t_string!(i18n, board.tasks).to_owned()),
-                    count: Signal::stored(None),
-                    current: tasks,
-                },
-            ]
-        />
     }
 }
 

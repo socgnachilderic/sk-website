@@ -4,12 +4,23 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use chrono::{TimeDelta, Utc};
-use client_domain::{Column, Phase, ValidationError};
+use client_domain::{Column, NewsTopic, Phase, ValidationError};
 use sk_kernel::{Actor, CommandHandler, Grant, Language, QueryHandler};
 use uuid::Uuid;
 
-use crate::testing::{InMemoryAccounts, InMemoryClients, OWNER_EMAIL, RecordingMailer};
+use crate::testing::{InMemoryAccounts, InMemoryClients, OWNER, OWNER_EMAIL, RecordingMailer};
 use crate::*;
+
+type Conversations =
+    ConversationHandler<InMemoryClients, InMemoryClients, InMemoryClients, InMemoryClients>;
+type Newsroom = NewsHandler<
+    InMemoryClients,
+    InMemoryClients,
+    InMemoryClients,
+    InMemoryClients,
+    InMemoryAccounts,
+    RecordingMailer,
+>;
 
 struct World {
     store: Arc<InMemoryClients>,
@@ -18,9 +29,11 @@ struct World {
     commands:
         ClientCommandHandler<InMemoryClients, InMemoryClients, InMemoryAccounts, RecordingMailer>,
     queries: ClientQueryHandler<InMemoryClients, InMemoryClients>,
-    projects: ProjectCommandHandler<InMemoryClients, InMemoryClients>,
+    projects: ProjectCommandHandler<InMemoryClients, InMemoryClients, InMemoryClients>,
     project_reads: ProjectQueryHandler<InMemoryClients, InMemoryClients>,
     boards: BoardHandler<InMemoryClients, InMemoryClients, InMemoryClients>,
+    conversations: Conversations,
+    news: Newsroom,
 }
 
 fn world() -> World {
@@ -35,9 +48,23 @@ fn world() -> World {
             mailer.clone(),
         ),
         queries: ClientQueryHandler::new(store.clone(), store.clone()),
-        projects: ProjectCommandHandler::new(store.clone(), store.clone()),
+        projects: ProjectCommandHandler::new(store.clone(), store.clone(), store.clone()),
         project_reads: ProjectQueryHandler::new(store.clone(), store.clone()),
         boards: BoardHandler::new(store.clone(), store.clone(), store.clone()),
+        conversations: ConversationHandler::new(
+            store.clone(),
+            store.clone(),
+            store.clone(),
+            store.clone(),
+        ),
+        news: NewsHandler::new(
+            store.clone(),
+            store.clone(),
+            store.clone(),
+            store.clone(),
+            accounts.clone(),
+            mailer.clone(),
+        ),
         store,
         accounts,
         mailer,
@@ -46,7 +73,7 @@ fn world() -> World {
 
 fn owner() -> Actor {
     Actor::Account {
-        id: Uuid::nil(),
+        id: OWNER,
         grants: vec![Grant::Owner],
     }
 }
@@ -738,5 +765,229 @@ async fn a_client_never_sees_the_board() {
     assert!(matches!(
         world.board(grace, &project, add("Peek")).await,
         Err(ClientError::Denied(_))
+    ));
+}
+
+impl World {
+    async fn act<C>(
+        &self,
+        command: C,
+    ) -> Result<<Conversations as CommandHandler<C>>::Output, ClientError>
+    where
+        Conversations: CommandHandler<C, Error = ClientError>,
+    {
+        CommandHandler::handle(&self.conversations, command).await
+    }
+
+    async fn ask<Q>(
+        &self,
+        query: Q,
+    ) -> Result<<Conversations as QueryHandler<Q>>::Output, ClientError>
+    where
+        Conversations: QueryHandler<Q, Error = ClientError>,
+    {
+        QueryHandler::handle(&self.conversations, query).await
+    }
+
+    async fn say(&self, actor: Actor, project: &ProjectDto, text: &str) -> MessageDto {
+        self.act(SendMessage {
+            actor,
+            project: project.id.clone(),
+            text: text.to_owned(),
+        })
+        .await
+        .expect("sent")
+        .message
+    }
+
+    /// Lets `minutes` go by, sends what is due, and answers who was told of
+    /// how many things.
+    async fn told_after(&self, minutes: i64) -> Vec<(Uuid, usize)> {
+        let now = Utc::now() + TimeDelta::minutes(minutes);
+        self.news.handle(SendNews { now }).await.expect("a round");
+        self.mailer
+            .take_news()
+            .iter()
+            .map(|mail| (mail.reader.account(), mail.news.len()))
+            .collect()
+    }
+}
+
+#[tokio::test]
+async fn a_thread_is_read_by_its_project_only_and_says_what_is_unread() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+    let (_, ada) = world.client("Other", "ada@example.com").await;
+    let project = world.project(&acme).await;
+    world.say(owner(), &project, "Hello Grace").await;
+    let sent = world.say(grace.clone(), &project, " Hello ").await;
+    assert_eq!((sent.text.as_str(), sent.mine), ("Hello", true));
+    assert_eq!(sent.client.as_deref(), Some("Grace Hopper"));
+
+    let read = |actor| ReadThread {
+        actor,
+        project: project.id.clone(),
+        before: None,
+    };
+    let thread = world.ask(read(grace.clone())).await.expect("read");
+    let mine: Vec<_> = thread.messages.iter().map(|message| message.mine).collect();
+    assert_eq!(mine, [false, true]);
+    assert!(!thread.more);
+    assert!(matches!(
+        world.ask(read(ada.clone())).await,
+        Err(ClientError::UnknownProject)
+    ));
+    assert!(matches!(
+        world
+            .act(SendMessage {
+                actor: ada,
+                project: project.id.clone(),
+                text: "Let me in".to_owned(),
+            })
+            .await,
+        Err(ClientError::UnknownProject)
+    ));
+
+    let unread = |actor| CountUnread { actor };
+    let before = world.ask(unread(grace.clone())).await.expect("counted");
+    assert_eq!(before.get(&project.id), Some(&1));
+    world
+        .act(MarkRead {
+            actor: grace.clone(),
+            project: project.id.clone(),
+            until: sent.at,
+        })
+        .await
+        .expect("marked");
+    assert!(world.ask(unread(grace)).await.expect("counted").is_empty());
+}
+
+#[tokio::test]
+async fn the_history_tells_every_action_with_its_author() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+    let project = world.project(&acme).await;
+    world.say(grace.clone(), &project, "Hello").await;
+    world.say(grace.clone(), &project, "Anyone?").await;
+    world
+        .projects
+        .handle(RenameProject {
+            actor: owner(),
+            project: project.id.clone(),
+            name: "Stocks".to_owned(),
+            summary: None,
+        })
+        .await
+        .expect("renamed");
+    world.say(owner(), &project, "Yes").await;
+
+    let history = world
+        .ask(GetHistory {
+            actor: grace,
+            project: project.id.clone(),
+        })
+        .await
+        .expect("read");
+    let told: Vec<_> = history
+        .iter()
+        .map(|event| (event.kind, event.count, event.client.as_deref()))
+        .collect();
+    assert_eq!(
+        told,
+        [
+            ("opened", 1, None),
+            ("started", 1, None),
+            ("message", 2, Some("Grace Hopper")),
+            ("renamed", 1, None),
+            ("message", 1, None),
+        ]
+    );
+}
+
+#[tokio::test]
+async fn the_people_of_a_project_get_one_email_for_what_happened() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+    let account = world.accounts.account("grace@example.com");
+    let project = world.project(&acme).await;
+    world
+        .step(owner(), &project, specification())
+        .await
+        .expect("submitted");
+    world.say(owner(), &project, "It is ready").await;
+    world.say(owner(), &project, "Tell me what you think").await;
+
+    assert_eq!(world.told_after(1).await, []);
+    // The opening, the deliverables, and two messages.
+    assert_eq!(world.told_after(6).await, [(account, 4)]);
+    assert_eq!(world.told_after(7).await, []);
+
+    world.say(grace, &project, "I approve").await;
+    assert_eq!(world.told_after(6).await, [(OWNER, 1)]);
+}
+
+#[tokio::test]
+async fn an_email_that_does_not_leave_is_tried_again() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+    let project = world.project(&acme).await;
+    world.told_after(6).await;
+    world.say(grace, &project, "Hello").await;
+    world.mailer.is_down.store(true, Ordering::Relaxed);
+    let now = Utc::now() + TimeDelta::minutes(6);
+    let round = world.news.handle(SendNews { now }).await.expect("a round");
+    assert_eq!((round.sent, round.failed), (0, 1));
+
+    world.mailer.is_down.store(false, Ordering::Relaxed);
+    assert_eq!(world.told_after(7).await, [(OWNER, 1)]);
+}
+
+#[tokio::test]
+async fn everyone_chooses_what_they_are_told_of() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+    let account = world.accounts.account("grace@example.com");
+    let project = world.project(&acme).await;
+    world
+        .act(ChooseNews {
+            actor: grace.clone(),
+            wanted: vec![NewsTopic::Phases],
+        })
+        .await
+        .expect("chosen");
+    world.say(owner(), &project, "Hello").await;
+    assert_eq!(world.told_after(6).await, [(account, 1)]);
+    assert_eq!(
+        world
+            .ask(GetWantedNews { actor: grace })
+            .await
+            .expect("read"),
+        [NewsTopic::Phases]
+    );
+    assert_eq!(
+        world
+            .ask(GetWantedNews { actor: owner() })
+            .await
+            .expect("read"),
+        NewsTopic::ALL
+    );
+}
+
+#[tokio::test]
+async fn a_project_someone_wrote_about_is_not_removed() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+    let project = world.project(&acme).await;
+    world.say(grace, &project, "Hello").await;
+
+    assert!(matches!(
+        world
+            .projects
+            .handle(RemoveProject {
+                actor: owner(),
+                project: project.id,
+            })
+            .await,
+        Err(ClientError::Invalid(ValidationError::HasHistory))
     ));
 }

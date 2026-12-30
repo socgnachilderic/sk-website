@@ -5,26 +5,29 @@ use std::sync::Arc;
 
 use chrono::Utc;
 use client_domain::{
-    Author, Deliverable, Note, Organisation, OrganisationRepository, Phase, Project, ProjectId,
-    ProjectRepository, Saved, ValidationError,
+    Author, Deliverable, MessageRepository, Note, Organisation, OrganisationRepository, Phase,
+    Project, ProjectId, ProjectRepository, Saved, ValidationError,
 };
 use sk_kernel::{Actor, AuditNote, Audited, CommandHandler, Grant, QueryHandler, Subject};
 
+use crate::conversation::author;
 use crate::queries::organisation_for;
 use crate::{ClientError, DeliverableDto, ProjectDto};
 
 /// What is done on the projects, over the organisations they are done for.
 #[derive(Debug)]
-pub struct ProjectCommandHandler<P, O> {
+pub struct ProjectCommandHandler<P, O, M> {
     projects: Arc<P>,
     organisations: Arc<O>,
+    messages: Arc<M>,
 }
 
-impl<P, O> ProjectCommandHandler<P, O> {
-    pub fn new(projects: Arc<P>, organisations: Arc<O>) -> Self {
+impl<P, O, M> ProjectCommandHandler<P, O, M> {
+    pub fn new(projects: Arc<P>, organisations: Arc<O>, messages: Arc<M>) -> Self {
         Self {
             projects,
             organisations,
+            messages,
         }
     }
 }
@@ -68,7 +71,12 @@ pub(crate) async fn project_for<P: ProjectRepository, O: OrganisationRepository>
     Ok((project, organisation))
 }
 
-impl<P: ProjectRepository, O: OrganisationRepository> ProjectCommandHandler<P, O> {
+impl<P, O, M> ProjectCommandHandler<P, O, M>
+where
+    P: ProjectRepository,
+    O: OrganisationRepository,
+    M: MessageRepository,
+{
     /// Changes a project, unless someone else did meanwhile.
     async fn change(
         &self,
@@ -87,7 +95,7 @@ impl<P: ProjectRepository, O: OrganisationRepository> ProjectCommandHandler<P, O
 }
 
 /// How the journal names a project.
-fn labelled(project: &Project, organisation: &Organisation) -> String {
+pub(crate) fn labelled(project: &Project, organisation: &Organisation) -> String {
     format!("{} · {}", organisation.name(), project.name())
 }
 
@@ -116,10 +124,11 @@ impl Audited<ProjectDto> for OpenProject {
     }
 }
 
-impl<P, O> CommandHandler<OpenProject> for ProjectCommandHandler<P, O>
+impl<P, O, M> CommandHandler<OpenProject> for ProjectCommandHandler<P, O, M>
 where
     P: ProjectRepository,
     O: OrganisationRepository,
+    M: MessageRepository,
 {
     type Output = ProjectDto;
     type Error = ClientError;
@@ -163,10 +172,11 @@ impl Audited<String> for RenameProject {
     }
 }
 
-impl<P, O> CommandHandler<RenameProject> for ProjectCommandHandler<P, O>
+impl<P, O, M> CommandHandler<RenameProject> for ProjectCommandHandler<P, O, M>
 where
     P: ProjectRepository,
     O: OrganisationRepository,
+    M: MessageRepository,
 {
     type Output = String;
     type Error = ClientError;
@@ -180,8 +190,9 @@ where
             &command.project,
         )
         .await?;
+        let now = Utc::now();
         self.change(project, &organisation, |project| {
-            project.rename(&command.name, command.summary.as_deref())
+            project.rename(&command.name, command.summary.as_deref(), now)
         })
         .await
     }
@@ -230,10 +241,11 @@ impl Audited<String> for MoveProject {
     }
 }
 
-impl<P, O> CommandHandler<MoveProject> for ProjectCommandHandler<P, O>
+impl<P, O, M> CommandHandler<MoveProject> for ProjectCommandHandler<P, O, M>
 where
     P: ProjectRepository,
     O: OrganisationRepository,
+    M: MessageRepository,
 {
     type Output = String;
     type Error = ClientError;
@@ -298,16 +310,16 @@ impl Audited<String> for AnswerPhase {
     }
 }
 
-impl<P, O> CommandHandler<AnswerPhase> for ProjectCommandHandler<P, O>
+impl<P, O, M> CommandHandler<AnswerPhase> for ProjectCommandHandler<P, O, M>
 where
     P: ProjectRepository,
     O: OrganisationRepository,
+    M: MessageRepository,
 {
     type Output = String;
     type Error = ClientError;
 
     async fn handle(&self, command: AnswerPhase) -> Result<String, ClientError> {
-        let account = command.actor.signed_in()?;
         let (project, organisation) = project_for(
             self.projects.as_ref(),
             self.organisations.as_ref(),
@@ -315,14 +327,13 @@ where
             &command.project,
         )
         .await?;
-        let by = Author::Client {
-            account,
-            name: organisation
-                .member(account)
-                .ok_or(ClientError::UnknownMember)?
-                .person
-                .full_name(),
-        };
+        let by = author(&command.actor, &organisation)?;
+
+        // Only the client closes a phase.
+        if by == Author::Owner {
+            return Err(ClientError::UnknownMember);
+        }
+
         let now = Utc::now();
         self.change(project, &organisation, |project| match command.answer {
             Answer::Approve => project.approve(by, command.seen, now),
@@ -335,7 +346,7 @@ where
 }
 
 /// The owner removes a project opened by mistake: refused once the client
-/// was handed something.
+/// was handed something, or once someone wrote about it.
 #[derive(Debug, Clone)]
 pub struct RemoveProject {
     pub actor: Actor,
@@ -352,10 +363,11 @@ impl Audited<String> for RemoveProject {
     }
 }
 
-impl<P, O> CommandHandler<RemoveProject> for ProjectCommandHandler<P, O>
+impl<P, O, M> CommandHandler<RemoveProject> for ProjectCommandHandler<P, O, M>
 where
     P: ProjectRepository,
     O: OrganisationRepository,
+    M: MessageRepository,
 {
     type Output = String;
     type Error = ClientError;
@@ -370,6 +382,11 @@ where
         )
         .await?;
         project.check_removable()?;
+
+        if !self.messages.sent(project.id()).await?.is_empty() {
+            return Err(ValidationError::HasHistory.into());
+        }
+
         self.projects.remove(project.id()).await?;
         Ok(labelled(&project, &organisation))
     }

@@ -12,6 +12,7 @@ use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::corrupted;
+use super::message_repository::signed;
 
 #[derive(Debug, sqlx::FromRow)]
 struct ProjectRow {
@@ -73,15 +74,13 @@ impl TryFrom<EventRow> for Event {
             "stopped" => EventKind::Stopped(note),
             "resumed" => EventKind::Resumed,
             "reviewed" => EventKind::Reviewed(note.ok_or_else(unreadable)?),
+            "renamed" => EventKind::Renamed(note.map(|name| name.as_str().to_owned())),
             _ => return Err(unreadable()),
         };
 
         Ok(Self {
             at: row.occurred_at,
-            by: match (row.client_id, row.client_name) {
-                (Some(account), Some(name)) => Author::Client { account, name },
-                _ => Author::Owner,
-            },
+            by: signed(row.client_id, row.client_name),
             kind,
         })
     }
@@ -163,6 +162,7 @@ async fn add(
         EventKind::ChangesAsked(note)
         | EventKind::Reviewed(note)
         | EventKind::Stopped(Some(note)) => Some(note.as_str()),
+        EventKind::Renamed(name) => name.as_deref(),
         _ => None,
     };
 
@@ -264,6 +264,19 @@ impl ProjectRepository for PgProjectRepository {
              WHERE organisation_id = ANY($1)",
         )
         .bind(ids)
+        .fetch_all(&self.pool)
+        .await
+        .map_err(RepositoryError::storage)?;
+        self.whole(rows).await
+    }
+
+    async fn moved_since(&self, since: DateTime<Utc>) -> Result<Vec<Project>, RepositoryError> {
+        let rows = sqlx::query_as::<_, ProjectRow>(
+            "SELECT project_id, organisation_id, name, summary FROM client_projects p \
+             WHERE EXISTS (SELECT 1 FROM client_project_events e \
+                 WHERE e.project_id = p.project_id AND e.occurred_at > $1)",
+        )
+        .bind(since)
         .fetch_all(&self.pool)
         .await
         .map_err(RepositoryError::storage)?;

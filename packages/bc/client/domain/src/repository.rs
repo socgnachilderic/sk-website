@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::future::Future;
 
 use chrono::{DateTime, Utc};
@@ -5,7 +6,8 @@ use sk_kernel::RepositoryError;
 use uuid::Uuid;
 
 use crate::{
-    Board, ContactRequest, Member, Organisation, OrganisationId, Project, ProjectId, RequestId,
+    Author, Board, ContactRequest, Member, Message, NewsTopic, Organisation, OrganisationId,
+    Project, ProjectId, Reader, RequestId,
 };
 
 /// Persistence port for the [`ContactRequest`]s.
@@ -107,6 +109,94 @@ pub trait ProjectRepository: Send + Sync {
         &self,
         organisations: &[OrganisationId],
     ) -> impl Future<Output = Result<Vec<Project>, RepositoryError>> + Send;
+
+    /// The projects something was decided on after `since`.
+    fn moved_since(
+        &self,
+        since: DateTime<Utc>,
+    ) -> impl Future<Output = Result<Vec<Project>, RepositoryError>> + Send;
+}
+
+/// Persistence port for the threads of [`Message`]s, one per project.
+pub trait MessageRepository: Send + Sync {
+    fn add(
+        &self,
+        project: ProjectId,
+        message: &Message,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// The `most` messages just before `before`, or the last ones, the
+    /// oldest first.
+    fn page(
+        &self,
+        project: ProjectId,
+        before: Option<DateTime<Utc>>,
+        most: usize,
+    ) -> impl Future<Output = Result<Vec<Message>, RepositoryError>> + Send;
+
+    /// When and by whom each message of the project was sent, the oldest
+    /// first.
+    fn sent(
+        &self,
+        project: ProjectId,
+    ) -> impl Future<Output = Result<Vec<(DateTime<Utc>, Author)>, RepositoryError>> + Send;
+
+    /// Every message sent after `since`, the oldest first.
+    fn since(
+        &self,
+        since: DateTime<Utc>,
+    ) -> impl Future<Output = Result<Vec<(ProjectId, Message)>, RepositoryError>> + Send;
+
+    /// How many messages of others `reader` has not read, for the projects
+    /// that have some.
+    fn unread(
+        &self,
+        reader: Reader,
+    ) -> impl Future<Output = Result<HashMap<ProjectId, usize>, RepositoryError>> + Send;
+}
+
+/// Persistence port for how far everyone follows each project, and what they
+/// want to be told of.
+pub trait FollowingRepository: Send + Sync {
+    /// Up to when the thread was read; never goes back.
+    fn read_until(
+        &self,
+        project: ProjectId,
+        account: Uuid,
+    ) -> impl Future<Output = Result<Option<DateTime<Utc>>, RepositoryError>> + Send;
+
+    fn mark_read(
+        &self,
+        project: ProjectId,
+        account: Uuid,
+        until: DateTime<Utc>,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// Up to when what happened was told by email.
+    fn told_until(
+        &self,
+        project: ProjectId,
+        account: Uuid,
+    ) -> impl Future<Output = Result<Option<DateTime<Utc>>, RepositoryError>> + Send;
+
+    fn mark_told(
+        &self,
+        project: ProjectId,
+        account: Uuid,
+        until: DateTime<Utc>,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// What `account` wants to be told of: everything until they choose.
+    fn wanted(
+        &self,
+        account: Uuid,
+    ) -> impl Future<Output = Result<Vec<NewsTopic>, RepositoryError>> + Send;
+
+    fn choose(
+        &self,
+        account: Uuid,
+        wanted: &[NewsTopic],
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
 }
 
 /// Persistence port for the [`Board`]s. Every project has one, empty until

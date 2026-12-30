@@ -37,6 +37,6 @@
   },
   "clients": {
     "heading": "Requests and clients",
-    "body": "The contact form keeps your name, email address, company if you give it, and message, to answer you. A request is erased after a year, unless we work together. Against bulk sending, the server counts in memory, for an hour at most, the messages coming from the same IP address, and writes nothing down. An invited client has an account with their name, email address and language; people of the same organisation see each other, and no one else sees them."
+    "body": "The contact form keeps your name, email address, company if you give it, and message, to answer you. A request is erased after a year, unless we work together. Against bulk sending, the server counts in memory, for an hour at most, the messages coming from the same IP address, and writes nothing down. An invited client has an account with their name, email address and language; people of the same organisation see each other, and no one else sees them. The messages about a project, its decisions and their authors are kept with it, and read only by the organisation and the site's owner. The site notes how far each person has read the messages, to show them the new ones; the other side does not see it. It tells by email what happens on a project, and everyone chooses these emails from their account."
   }
 }

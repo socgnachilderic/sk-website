@@ -4,11 +4,13 @@
 use chrono::{DateTime, TimeDelta, Utc};
 use client_domain::{
     Author, Board, BoardRepository, Column, ContactRequest, ContactRequestRepository, Deliverable,
-    Member, Need, Note, Organisation, OrganisationRepository, Person, Phase, Project,
-    ProjectRepository, RequestState, Saved, Task, TaskId,
+    FollowingRepository, Member, Message, MessageRepository, Need, NewsTopic, Note, Organisation,
+    OrganisationRepository, Person, Phase, Project, ProjectRepository, Reader, RequestState, Saved,
+    Task, TaskId,
 };
 use client_infrastructure::postgres::{
-    PgBoardRepository, PgContactRequestRepository, PgOrganisationRepository, PgProjectRepository,
+    PgBoardRepository, PgContactRequestRepository, PgFollowingRepository, PgMessageRepository,
+    PgOrganisationRepository, PgProjectRepository,
 };
 use sk_kernel::Language;
 use sqlx::PgPool;
@@ -266,4 +268,122 @@ async fn a_board_keeps_the_order_of_its_tasks_and_refuses_an_older_one(pool: PgP
         Saved::Outdated
     );
     assert_eq!(boards.save(&kept).await.expect("saved"), Saved::Kept);
+}
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn a_thread_tells_each_reader_what_is_new(pool: PgPool) {
+    let grace = member(&pool, "grace@example.com").await;
+    let owner = member(&pool, "owner@example.com").await.account;
+    let stranger = member(&pool, "ada@example.com").await.account;
+    let now = now();
+    let mut acme = Organisation::open("Acme", now).expect("an organisation");
+    let client = Author::Client {
+        account: grace.account,
+        name: grace.person.full_name(),
+    };
+    acme.join(grace.clone()).expect("joined");
+    PgOrganisationRepository::new(pool.clone())
+        .open_for(&acme, &request("grace@example.com", now))
+        .await
+        .expect("opened");
+    let mut project =
+        Project::open(acme.id(), "Stock", None, Phase::Needs, now).expect("a project");
+    let projects = PgProjectRepository::new(pool.clone());
+    projects.save(&project, 0).await.expect("saved");
+    project
+        .rename("Stocks", None, now + TimeDelta::seconds(5))
+        .expect("renamed");
+    projects.save(&project, 2).await.expect("saved");
+    assert_eq!(
+        projects.find(project.id()).await.expect("read"),
+        Some(project.clone())
+    );
+    let just_before = now + TimeDelta::seconds(4);
+    assert_eq!(
+        projects.moved_since(just_before).await.expect("read").len(),
+        1
+    );
+    assert_eq!(
+        projects
+            .moved_since(now + TimeDelta::seconds(5))
+            .await
+            .expect("read"),
+        []
+    );
+
+    let messages = PgMessageRepository::new(pool.clone());
+    let write = |by: &Author, text, seconds| {
+        Message::write(by.clone(), text, now + TimeDelta::seconds(seconds)).expect("a message")
+    };
+    let sent = [
+        write(&Author::Owner, "Hello", 1),
+        write(&client, "Hello", 2),
+        write(&Author::Owner, "Ready\nto read", 3),
+    ];
+
+    for message in &sent {
+        messages.add(project.id(), message).await.expect("sent");
+    }
+
+    let page = |before, most| messages.page(project.id(), before, most);
+    assert_eq!(page(None, 10).await.expect("read"), sent);
+    assert_eq!(page(None, 2).await.expect("read"), sent[1..]);
+    assert_eq!(page(Some(sent[2].at()), 1).await.expect("read"), sent[1..2]);
+    assert_eq!(
+        messages.sent(project.id()).await.expect("read")[1],
+        (sent[1].at(), client)
+    );
+    assert_eq!(
+        messages.since(sent[1].at()).await.expect("read"),
+        [(project.id(), sent[2].clone())]
+    );
+
+    let following = PgFollowingRepository::new(pool);
+    let reader = Reader::Client(grace.account);
+    let messages = &messages;
+    let unread = |reader| async move {
+        messages
+            .unread(reader)
+            .await
+            .expect("counted")
+            .into_values()
+            .sum::<usize>()
+    };
+    assert_eq!(unread(reader).await, 2);
+    assert_eq!(unread(Reader::Owner(owner)).await, 1);
+    assert_eq!(unread(Reader::Client(stranger)).await, 0);
+
+    for until in [sent[2].at(), sent[0].at()] {
+        following
+            .mark_read(project.id(), grace.account, until)
+            .await
+            .expect("marked");
+    }
+
+    assert_eq!(
+        following
+            .read_until(project.id(), grace.account)
+            .await
+            .expect("read"),
+        Some(sent[2].at())
+    );
+    assert_eq!(
+        following
+            .told_until(project.id(), grace.account)
+            .await
+            .expect("read"),
+        None
+    );
+    assert_eq!(unread(reader).await, 0);
+
+    assert_eq!(following.wanted(owner).await.expect("read"), NewsTopic::ALL);
+    following
+        .choose(owner, &[NewsTopic::Phases])
+        .await
+        .expect("chosen");
+    assert_eq!(
+        following.wanted(owner).await.expect("read"),
+        [NewsTopic::Phases]
+    );
 }

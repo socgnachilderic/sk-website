@@ -130,6 +130,9 @@ pub(crate) enum EventKind {
     Stopped,
     Resumed,
     Reviewed,
+    Renamed,
+    /// Messages of a day, by one person, told as one line.
+    Messages(usize),
 }
 
 /// A line of a project's history.
@@ -160,6 +163,11 @@ pub(crate) struct ProjectView {
     pub(crate) phases: Vec<(Phase, Standing)>,
     /// The oldest first.
     pub(crate) history: Vec<EventView>,
+    /// How many decisions its history held when it was read: what an answer
+    /// was given to.
+    pub(crate) seen: usize,
+    /// The messages the reader has not read.
+    pub(crate) unread: usize,
     pub(crate) removable: bool,
 }
 
@@ -270,6 +278,8 @@ mod from_the_context {
                     "stopped" => EventKind::Stopped,
                     "resumed" => EventKind::Resumed,
                     "reviewed" => EventKind::Reviewed,
+                    "renamed" => EventKind::Renamed,
+                    EventDto::MESSAGE => EventKind::Messages(event.count),
                     _ => EventKind::Opened,
                 },
                 phase: event.phase.and_then(Phase::named),
@@ -312,6 +322,8 @@ mod from_the_context {
                         Some((Phase::named(known.phase)?, standing))
                     })
                     .collect(),
+                seen: project.history.len(),
+                unread: 0,
                 history: project.history.into_iter().map(Into::into).collect(),
                 removable: project.removable,
             }

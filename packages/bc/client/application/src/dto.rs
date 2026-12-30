@@ -1,7 +1,7 @@
 use chrono::{DateTime, Utc};
 use client_domain::{
-    Author, Board, Column, ContactRequest, Deliverable, Event, EventKind, Member, Organisation,
-    Project, RequestState, Standing,
+    Author, Board, Column, ContactRequest, Deliverable, Event, EventKind, Member, Message,
+    Organisation, Project, Reader, RequestState, Standing,
 };
 use sk_kernel::Language;
 use uuid::Uuid;
@@ -126,12 +126,74 @@ pub struct EventDto {
     pub at: DateTime<Utc>,
     /// The client's name; `None` for the owner.
     pub client: Option<String>,
-    /// `opened`, `started`, `submitted`…
+    /// `opened`, `started`, `submitted`…, or [`EventDto::MESSAGE`].
     pub kind: &'static str,
+    /// How many messages the line stands for; 1 for a decision.
+    pub count: usize,
     /// The phase it is about, when it is about one.
     pub phase: Option<&'static str>,
     pub deliverables: Vec<DeliverableDto>,
     pub note: Option<String>,
+}
+
+impl EventDto {
+    pub const MESSAGE: &'static str = "message";
+
+    /// The line of a message sent.
+    pub(crate) fn sent(at: DateTime<Utc>, by: &Author) -> Self {
+        Self {
+            at,
+            client: client_name(by),
+            kind: Self::MESSAGE,
+            count: 1,
+            phase: None,
+            deliverables: Vec::new(),
+            note: None,
+        }
+    }
+}
+
+/// The name of the client's person; `None` for the owner.
+fn client_name(author: &Author) -> Option<String> {
+    match author {
+        Author::Owner => None,
+        Author::Client { name, .. } => Some(name.clone()),
+    }
+}
+
+/// A message, as one of the people of the project reads it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MessageDto {
+    pub id: String,
+    pub at: DateTime<Utc>,
+    /// The client's name; `None` for the owner.
+    pub client: Option<String>,
+    /// Whether the reader wrote it.
+    pub mine: bool,
+    pub text: String,
+}
+
+impl MessageDto {
+    pub(crate) fn of(message: &Message, reader: Reader) -> Self {
+        Self {
+            id: message.id().to_string(),
+            at: message.at(),
+            client: client_name(message.by()),
+            mine: reader.is(message.by()),
+            text: message.text().to_owned(),
+        }
+    }
+}
+
+/// A page of a project's thread.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ThreadDto {
+    /// The oldest first.
+    pub messages: Vec<MessageDto>,
+    /// Whether there are older ones.
+    pub more: bool,
+    /// Up to when the reader had read it.
+    pub read_until: Option<DateTime<Utc>>,
 }
 
 /// A project as the owner and its organisation read it.
@@ -221,16 +283,15 @@ fn told(event: &Event, phase: Option<&'static str>) -> EventDto {
             Vec::new(),
             note.as_ref().map(|note| note.as_str().to_owned()),
         ),
+        EventKind::Renamed(name) => (Vec::new(), name.clone()),
         _ => (Vec::new(), None),
     };
 
     EventDto {
         at: event.at,
-        client: match &event.by {
-            Author::Owner => None,
-            Author::Client { name, .. } => Some(name.clone()),
-        },
+        client: client_name(&event.by),
         kind: event.kind.code(),
+        count: 1,
         phase: match event.kind {
             EventKind::Started(_)
             | EventKind::Submitted(_)

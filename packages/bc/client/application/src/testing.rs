@@ -5,19 +5,23 @@
     reason = "the ports are asynchronous; the in-memory doubles have nothing to await"
 )]
 
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use chrono::{DateTime, Utc};
 use client_domain::{
-    Board, BoardRepository, Column, ContactRequest, ContactRequestRepository, Member, Organisation,
-    OrganisationId, OrganisationRepository, Person, Project, ProjectId, ProjectRepository,
+    Author, Board, BoardRepository, Column, ContactRequest, ContactRequestRepository,
+    FollowingRepository, Member, Message, MessageRepository, NewsTopic, Organisation,
+    OrganisationId, OrganisationRepository, Person, Project, ProjectId, ProjectRepository, Reader,
     RequestId, RequestState, Saved,
 };
 use sk_kernel::{Actor, Language, RepositoryError};
 use uuid::Uuid;
 
-use crate::{ClientAccountError, ClientAccounts, ClientMailer, DeclinedMessage, MailError};
+use crate::{
+    ClientAccountError, ClientAccounts, ClientMailer, DeclinedMessage, MailError, NewsMail,
+};
 
 /// A poisoned lock only means another test thread panicked.
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -30,7 +34,14 @@ pub(crate) struct InMemoryClients {
     organisations: Mutex<Vec<Organisation>>,
     projects: Mutex<Vec<Project>>,
     boards: Mutex<Vec<Board>>,
+    messages: Mutex<Vec<(ProjectId, Message)>>,
+    read: Mutex<Marks>,
+    told: Mutex<Marks>,
+    wanted: Mutex<HashMap<Uuid, Vec<NewsTopic>>>,
 }
+
+/// Up to when, for each project and account.
+type Marks = HashMap<(ProjectId, Uuid), DateTime<Utc>>;
 
 impl InMemoryClients {
     pub(crate) fn requests(&self) -> Vec<ContactRequest> {
@@ -189,6 +200,126 @@ impl ProjectRepository for InMemoryClients {
             .cloned()
             .collect())
     }
+
+    async fn moved_since(&self, since: DateTime<Utc>) -> Result<Vec<Project>, RepositoryError> {
+        Ok(lock(&self.projects)
+            .iter()
+            .filter(|project| project.history().iter().any(|event| event.at > since))
+            .cloned()
+            .collect())
+    }
+}
+
+impl MessageRepository for InMemoryClients {
+    async fn add(&self, project: ProjectId, message: &Message) -> Result<(), RepositoryError> {
+        lock(&self.messages).push((project, message.clone()));
+        Ok(())
+    }
+
+    async fn page(
+        &self,
+        project: ProjectId,
+        before: Option<DateTime<Utc>>,
+        most: usize,
+    ) -> Result<Vec<Message>, RepositoryError> {
+        let mut page: Vec<_> = lock(&self.messages)
+            .iter()
+            .filter(|(of, message)| {
+                *of == project && before.is_none_or(|before| message.at() < before)
+            })
+            .map(|(_, message)| message.clone())
+            .collect();
+        Ok(page.split_off(page.len().saturating_sub(most)))
+    }
+
+    async fn sent(
+        &self,
+        project: ProjectId,
+    ) -> Result<Vec<(DateTime<Utc>, Author)>, RepositoryError> {
+        Ok(lock(&self.messages)
+            .iter()
+            .filter(|(of, _)| *of == project)
+            .map(|(_, message)| (message.at(), message.by().clone()))
+            .collect())
+    }
+
+    async fn since(
+        &self,
+        since: DateTime<Utc>,
+    ) -> Result<Vec<(ProjectId, Message)>, RepositoryError> {
+        Ok(lock(&self.messages)
+            .iter()
+            .filter(|(_, message)| message.at() > since)
+            .cloned()
+            .collect())
+    }
+
+    async fn unread(&self, reader: Reader) -> Result<HashMap<ProjectId, usize>, RepositoryError> {
+        let read = lock(&self.read);
+        let mut unread = HashMap::new();
+
+        for (project, message) in lock(&self.messages).iter() {
+            let seen = read
+                .get(&(*project, reader.account()))
+                .is_some_and(|until| message.at() <= *until);
+
+            if !seen && !reader.is(message.by()) {
+                *unread.entry(*project).or_default() += 1;
+            }
+        }
+
+        Ok(unread)
+    }
+}
+
+impl FollowingRepository for InMemoryClients {
+    async fn read_until(
+        &self,
+        project: ProjectId,
+        account: Uuid,
+    ) -> Result<Option<DateTime<Utc>>, RepositoryError> {
+        Ok(lock(&self.read).get(&(project, account)).copied())
+    }
+
+    async fn mark_read(
+        &self,
+        project: ProjectId,
+        account: Uuid,
+        until: DateTime<Utc>,
+    ) -> Result<(), RepositoryError> {
+        lock(&self.read).insert((project, account), until);
+        Ok(())
+    }
+
+    async fn told_until(
+        &self,
+        project: ProjectId,
+        account: Uuid,
+    ) -> Result<Option<DateTime<Utc>>, RepositoryError> {
+        Ok(lock(&self.told).get(&(project, account)).copied())
+    }
+
+    async fn mark_told(
+        &self,
+        project: ProjectId,
+        account: Uuid,
+        until: DateTime<Utc>,
+    ) -> Result<(), RepositoryError> {
+        lock(&self.told).insert((project, account), until);
+        Ok(())
+    }
+
+    async fn wanted(&self, account: Uuid) -> Result<Vec<NewsTopic>, RepositoryError> {
+        Ok(lock(&self.wanted)
+            .get(&account)
+            .cloned()
+            .unwrap_or_else(|| NewsTopic::ALL.to_vec()))
+    }
+
+    async fn choose(&self, account: Uuid, wanted: &[NewsTopic]) -> Result<(), RepositoryError> {
+        lock(&self.wanted).insert(account, wanted.to_vec());
+        Ok(())
+    }
 }
 
 impl BoardRepository for InMemoryClients {
@@ -246,7 +377,14 @@ impl InMemoryAccounts {
     }
 }
 
+/// The account of the site's owner in these tests.
+pub(crate) const OWNER: Uuid = Uuid::nil();
+
 impl ClientAccounts for InMemoryAccounts {
+    async fn owner(&self) -> Result<Option<Uuid>, RepositoryError> {
+        Ok(Some(OWNER))
+    }
+
     async fn open(
         &self,
         _actor: &Actor,
@@ -292,6 +430,7 @@ impl ClientAccounts for InMemoryAccounts {
 pub(crate) struct RecordingMailer {
     told_owner: Mutex<Vec<String>>,
     declined: Mutex<Vec<DeclinedMessage>>,
+    news: Mutex<Vec<NewsMail>>,
     pub(crate) is_down: AtomicBool,
 }
 
@@ -302,6 +441,11 @@ impl RecordingMailer {
 
     pub(crate) fn declined(&self) -> Vec<DeclinedMessage> {
         lock(&self.declined).clone()
+    }
+
+    /// The news told since the last time they were taken.
+    pub(crate) fn take_news(&self) -> Vec<NewsMail> {
+        std::mem::take(&mut lock(&self.news))
     }
 
     fn check(&self) -> Result<(), MailError> {
@@ -323,6 +467,12 @@ impl ClientMailer for RecordingMailer {
     async fn tell_declined(&self, message: &DeclinedMessage) -> Result<(), MailError> {
         self.check()?;
         lock(&self.declined).push(message.clone());
+        Ok(())
+    }
+
+    async fn tell_news(&self, mail: &NewsMail) -> Result<(), MailError> {
+        self.check()?;
+        lock(&self.news).push(mail.clone());
         Ok(())
     }
 }

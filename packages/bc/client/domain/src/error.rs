@@ -46,7 +46,7 @@ pub enum ValidationError {
     #[error("a board holds {most} tasks at most")]
     TooManyTasks { most: usize },
 
-    #[error("the client was already handed something for this project")]
+    #[error("the client was already handed something for this project, or wrote about it")]
     HasHistory,
 }
 

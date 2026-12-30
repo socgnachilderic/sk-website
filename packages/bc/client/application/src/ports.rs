@@ -1,6 +1,6 @@
 use std::future::Future;
 
-use client_domain::{ContactRequest, Person};
+use client_domain::{ContactRequest, News, Person, Reader};
 use sk_kernel::{Actor, Language, RepositoryError};
 use uuid::Uuid;
 
@@ -25,6 +25,9 @@ pub enum ClientAccountError {
 /// The accounts of the people who follow a project: the identity context,
 /// behind a port.
 pub trait ClientAccounts: Send + Sync {
+    /// The account of the site's owner, once there is one.
+    fn owner(&self) -> impl Future<Output = Result<Option<Uuid>, RepositoryError>> + Send;
+
     /// The account of `person`, opened when there is none, as a client's.
     fn open(
         &self,
@@ -53,7 +56,18 @@ pub struct DeclinedMessage {
     pub language: Language,
 }
 
-/// The emails around a request.
+/// What someone is told about a project.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NewsMail {
+    pub reader: Reader,
+    pub project: String,
+    pub project_name: String,
+    pub organisation_name: String,
+    /// The oldest first.
+    pub news: Vec<News>,
+}
+
+/// The emails around a request, then around a project.
 pub trait ClientMailer: Send + Sync {
     /// Tells the owner a request arrived.
     fn tell_owner(
@@ -65,4 +79,6 @@ pub trait ClientMailer: Send + Sync {
         &self,
         message: &DeclinedMessage,
     ) -> impl Future<Output = Result<(), MailError>> + Send;
+
+    fn tell_news(&self, mail: &NewsMail) -> impl Future<Output = Result<(), MailError>> + Send;
 }

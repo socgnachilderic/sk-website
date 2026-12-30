@@ -5,13 +5,14 @@
 use std::sync::Arc;
 
 use client_application::{
-    ClientAccountError, ClientAccounts, ClientMailer, DeclinedMessage, MailError,
+    ClientAccountError, ClientAccounts, ClientMailer, DeclinedMessage, MailError, NewsMail,
 };
-use client_domain::{ContactRequest, Person};
+use client_domain::{Author, ContactRequest, News, NewsTopic, Person, Reader, What};
 use identity_application::IdentityError;
 use identity_application::invitations::{
     InvitationCommandHandler, InviteClient, OpenClientAccount,
 };
+use identity_domain::value_objects::AccountId;
 use identity_domain::{Account, AccountRepository};
 use identity_infrastructure::delivery::LinkDelivery;
 use identity_infrastructure::postgres::{
@@ -20,7 +21,8 @@ use identity_infrastructure::postgres::{
 use sk_kernel::{Actor, CommandHandler, Language, RepositoryError};
 use uuid::Uuid;
 
-use crate::app::routes::Page;
+use crate::app::routes::{Detail, Page};
+use crate::features::clients::Phase;
 use crate::i18n::{Locale, td_string};
 
 type Invitations = InvitationCommandHandler<
@@ -78,6 +80,14 @@ fn account_error(error: IdentityError) -> ClientAccountError {
 }
 
 impl ClientAccounts for SiteClients {
+    async fn owner(&self) -> Result<Option<Uuid>, RepositoryError> {
+        Ok(self
+            .accounts
+            .find_owner()
+            .await?
+            .map(|owner| *owner.id().as_uuid()))
+    }
+
     async fn open(
         &self,
         actor: &Actor,
@@ -127,9 +137,173 @@ impl ClientMailer for SiteClients {
 
     async fn tell_declined(&self, message: &DeclinedMessage) -> Result<(), MailError> {
         let owner = self.owner().await?;
-        let name = &owner.profile().name;
-        let owner = format!("{} {}", name.first_name(), name.last_name());
+        let owner = full_name(&owner);
         self.send(&message.to, declined(message, &owner)).await
+    }
+
+    async fn tell_news(&self, mail: &NewsMail) -> Result<(), MailError> {
+        let owner = self.owner().await?;
+        let reader = self
+            .accounts
+            .find(AccountId::from_uuid(mail.reader.account()))
+            .await
+            .map_err(|error| MailError(error.to_string()))?;
+
+        // An account gone meanwhile has nobody left to tell.
+        let Some(reader) = reader else {
+            return Ok(());
+        };
+
+        let profile = reader.profile();
+        self.send(
+            profile.email.as_str(),
+            told(
+                Locale::from(reader.language()),
+                mail,
+                profile.name.first_name(),
+                &full_name(&owner),
+                self.mail.origin(),
+            ),
+        )
+        .await
+    }
+}
+
+fn full_name(account: &Account) -> String {
+    let name = &account.profile().name;
+    format!("{} {}", name.first_name(), name.last_name())
+}
+
+/// How many things an email tells one by one; the page tells the others.
+const TOLD: usize = 10;
+/// How much of a message an email carries.
+const EXCERPT: usize = 200;
+
+/// The email telling what happened on a project, in the reader's language.
+fn told(
+    locale: Locale,
+    mail: &NewsMail,
+    name: &str,
+    owner: &str,
+    origin: &str,
+) -> (String, String) {
+    let project = mail.project_name.as_str();
+    let by = |news: &News| match &news.by {
+        Author::Owner => owner.to_owned(),
+        Author::Client { name, .. } => name.clone(),
+    };
+    let submitted = mail.news.iter().rev().find_map(|news| match news.what {
+        What::Submitted(phase) => Some(phase_label(locale, phase)),
+        _ => None,
+    });
+
+    let subject = match (submitted, mail.news.as_slice()) {
+        (Some(phase), _) => td_string!(
+            locale,
+            client_mail.news_subject_approve,
+            phase = phase,
+            project = project
+        )
+        .to_string(),
+        (None, [news]) if news.topic() == NewsTopic::Messages => td_string!(
+            locale,
+            client_mail.news_subject_message,
+            name = by(news),
+            project = project
+        )
+        .to_string(),
+        _ => td_string!(locale, client_mail.news_subject, project = project).to_string(),
+    };
+
+    let kept = mail.news.len().saturating_sub(TOLD);
+    let mut lines: Vec<_> = mail.news[kept..]
+        .iter()
+        .map(|news| format!("- {}", line(locale, news, &by(news))))
+        .collect();
+
+    if kept > 0 {
+        lines.insert(
+            0,
+            format!(
+                "- {}",
+                td_string!(locale, client_mail.news_others, count = kept)
+            ),
+        );
+    }
+
+    let detail = match mail.reader {
+        Reader::Owner(_) => Detail::AdminProject,
+        Reader::Client(_) => Detail::ClientProject,
+    };
+
+    let only_messages = mail
+        .news
+        .iter()
+        .all(|news| news.topic() == NewsTopic::Messages);
+    let view = if only_messages { "?view=messages" } else { "" };
+    let url = format!("{origin}{}{view}", detail.path(locale, &mail.project));
+    let choices = format!("{origin}{}", Page::Account.path(locale));
+    let body = td_string!(
+        locale,
+        client_mail.news_body,
+        name = name,
+        project = project,
+        news = lines.join("\n"),
+        url = url,
+        choices = choices
+    )
+    .to_string();
+    (subject, body)
+}
+
+fn phase_label(locale: Locale, phase: client_domain::Phase) -> &'static str {
+    Phase::named(phase.code()).unwrap_or_default().label(locale)
+}
+
+/// What happened, in a line.
+fn line(locale: Locale, news: &News, by: &str) -> String {
+    match &news.what {
+        What::Said(text) => td_string!(
+            locale,
+            client_mail.news_said,
+            name = by,
+            text = excerpt(text)
+        )
+        .to_string(),
+        What::Opened => td_string!(locale, client_mail.news_opened).to_owned(),
+        What::Submitted(phase) => td_string!(
+            locale,
+            client_mail.news_submitted,
+            phase = phase_label(locale, *phase)
+        )
+        .to_string(),
+        What::ChangesAsked(phase) => td_string!(
+            locale,
+            client_mail.news_changes_asked,
+            name = by,
+            phase = phase_label(locale, *phase)
+        )
+        .to_string(),
+        What::Approved(phase) => td_string!(
+            locale,
+            client_mail.news_approved,
+            name = by,
+            phase = phase_label(locale, *phase)
+        )
+        .to_string(),
+        What::Stopped => td_string!(locale, client_mail.news_stopped).to_owned(),
+        What::Resumed => td_string!(locale, client_mail.news_resumed).to_owned(),
+        What::Reviewed => td_string!(locale, client_mail.news_reviewed).to_owned(),
+    }
+}
+
+/// The beginning of a message, on one line.
+fn excerpt(text: &str) -> String {
+    let line = text.split_whitespace().collect::<Vec<_>>().join(" ");
+
+    match line.char_indices().nth(EXCERPT) {
+        Some((end, _)) => format!("{}…", line[..end].trim_end()),
+        None => line,
     }
 }
 
@@ -207,6 +381,51 @@ mod tests {
         assert!(body.contains("grace@example.com"));
         assert!(body.contains("our <stock> & orders."), "{body}");
         assert!(body.contains("https://example.com/fr/admin"));
+    }
+
+    #[test]
+    fn the_news_of_a_project_make_one_readable_email() {
+        let said = |text: &str| News {
+            at: Utc::now(),
+            by: Author::Client {
+                account: Uuid::nil(),
+                name: "Grace Hopper".to_owned(),
+            },
+            what: What::Said(text.to_owned()),
+        };
+        let mut mail = NewsMail {
+            reader: Reader::Owner(Uuid::nil()),
+            project: "42".to_owned(),
+            project_name: "Stock".to_owned(),
+            organisation_name: "Acme".to_owned(),
+            news: vec![said(&format!("Hello\nthere {}", "long ".repeat(80)))],
+        };
+        let write = |mail: &NewsMail| {
+            told(
+                Locale::en,
+                mail,
+                "Ada",
+                "Ada Lovelace",
+                "https://example.com",
+            )
+        };
+
+        let (subject, body) = write(&mail);
+        assert!(subject.contains("Grace Hopper") && subject.contains("Stock"));
+        assert!(body.contains("Hello there long") && body.contains('…'));
+        assert!(body.contains("https://example.com/en/admin/clients/42?view=messages"));
+
+        mail.reader = Reader::Client(Uuid::nil());
+        mail.news = (0..12).map(|_| said("Hello")).collect();
+        mail.news.push(News {
+            at: Utc::now(),
+            by: Author::Owner,
+            what: What::Submitted(client_domain::Phase::Design),
+        });
+        let (subject, body) = write(&mail);
+        assert!(subject.contains("Design"), "{subject}");
+        assert!(body.contains("https://example.com/en/client-space/42\n"));
+        assert_eq!(body.matches("\n- ").count(), TOLD + 1);
     }
 
     #[test]

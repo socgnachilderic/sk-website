@@ -1,4 +1,5 @@
 mod my_presentations;
+mod news;
 mod passkeys;
 mod password;
 mod recovery;
@@ -7,12 +8,14 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 
 use self::my_presentations::MyPresentations;
+use self::news::NewsCard;
 use self::passkeys::{PasskeyForm, PasskeysCard};
 use self::password::PasswordCard;
 use self::recovery::{RecoveryCard, RecoveryCodes};
 use crate::app::layout::{Section, Workshop};
 use crate::app::routes::Page;
 use crate::features::account::{AccountView, PasskeyView, fetch_account, sign_out};
+use crate::features::clients::{NewsTopic, fetch_wanted_news};
 use crate::features::invitations::{MyInvitationView, fetch_my_invitations};
 use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::browser;
@@ -32,6 +35,7 @@ pub(crate) fn AccountPage() -> impl IntoView {
     // Read here, not by its card: a resource made below the page's `Suspend`
     // loses the request's context when the server draws it again.
     let invitations = Resource::new(|| (), |()| fetch_my_invitations());
+    let wanted_news = Resource::new(|| (), |()| fetch_wanted_news());
     // Shown once, right after they were printed.
     let new_codes = RwSignal::new(None::<Vec<String>>);
     // What was just done, above the cards: they are drawn again once the
@@ -49,6 +53,7 @@ pub(crate) fn AccountPage() -> impl IntoView {
             <Transition>
                 {move || Suspend::new(async move {
                     let invitations = invitations.await.unwrap_or_default();
+                    let wanted_news = wanted_news.await.ok();
 
                     match account.await {
                         Ok(AccountView::SignedIn { is_owner, is_client, has_password, passkeys, unused_codes }) => {
@@ -60,6 +65,7 @@ pub(crate) fn AccountPage() -> impl IntoView {
                                     passkeys
                                     unused_codes
                                     invitations
+                                    wanted_news
                                     account
                                     new_codes
                                     notice
@@ -119,6 +125,8 @@ fn AccountDesk(
     passkeys: Vec<PasskeyView>,
     unused_codes: usize,
     invitations: Vec<MyInvitationView>,
+    /// `None` when it could not be read.
+    wanted_news: Option<Vec<NewsTopic>>,
     account: AccountResource,
     new_codes: RwSignal<Option<Vec<String>>>,
     notice: RwSignal<Option<String>>,
@@ -148,6 +156,10 @@ fn AccountDesk(
                     </a>
                 </Card>
             })}
+            // The projects are the owner's and the clients'.
+            {wanted_news
+                .filter(|_| is_owner || is_client)
+                .map(|wanted| view! { <NewsCard wanted notice /> })}
             <PasskeysCard passkeys account notice />
             {is_owner.then(|| view! { <RecoveryCard unused_codes account new_codes /> })}
         </div>

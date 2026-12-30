@@ -46,7 +46,7 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 | `portfolio` | en place | Études de cas des projets (faits, chiffres, récit structuré, schémas SVG) et technologies qui les relient. |
 | `audience` | en place | Fréquentation du site public comptée sans suivre personne : un total par jour, heure (UTC), page sans sa langue et famille de provenance ; ni cookie, ni adresse IP, ni ligne par visiteur. Le navigateur range ces heures dans son propre fuseau. |
 | `blog` | en place | Ateliers de programmation compris. Articles racontés dans chaque langue : un brouillon et le texte publié par langue, une adresse traduite, des thèmes gérés, une mise à la une sur l'accueil ; à venir : commentaires. |
-| `client` | en place | Demandes des prospects (page de contact), organisations clientes et leurs interlocuteurs, projets suivis phase par phase, tâches du propriétaire ; à venir : échanges, documents et factures. |
+| `client` | en place | Demandes des prospects (page de contact), organisations clientes et leurs interlocuteurs, projets suivis phase par phase, tâches du propriétaire, messages et e-mails groupés ; à venir : documents et factures. |
 
 ## Arborescence
 
@@ -314,6 +314,15 @@ docs/
   l'organisation valide les livrables qu'il a sous les yeux (une validation
   faite sur une page dépassée est refusée). Après un arrêt, la reprise passe
   par un état des lieux, que le client lit.
+- **Un fil de messages par projet, et des e-mails déduits des faits.** Le client
+  et le propriétaire s'écrivent dans `client_messages` ; un message envoyé ne se
+  modifie plus. Rien n'est mis en file d'attente : toutes les minutes, `SendNews`
+  relit ce qui s'est passé depuis la dernière annonce faite à chacun
+  (`client_project_followers`) et n'annonce ni ce qu'il a fait lui-même, ni ce
+  qu'il a déjà lu, ni ce qu'il a refusé (`client_news_refused`). L'e-mail part
+  après cinq minutes de calme, trente au plus : des messages rapprochés n'en font
+  qu'un. Il est marqué après l'envoi : un échec est retenté, une panne ne perd
+  rien ; au bout d'un jour, une nouvelle n'en est plus une.
 - **Les tâches d'un projet restent au propriétaire.** Chaque projet a son
   tableau (à faire, en cours, à vérifier, terminé), que le client ne voit
   jamais. Une tâche se déplace à la souris, au doigt par sa poignée, aux
