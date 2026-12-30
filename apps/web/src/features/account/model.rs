@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::app::routes::Page;
 use crate::i18n::{Locale, td_string};
 use crate::shared::i18n::Date;
 
@@ -181,10 +182,21 @@ impl From<identity_application::PasskeyDto> for PasskeyView {
 pub(crate) enum DeskAccess {
     /// The owner: the workshop opens.
     Owner,
-    /// Signed in without the owner's right, a recruiter: led to their account.
+    /// Signed in without the owner's right: led to their account.
     Elsewhere,
     /// Nobody signed in: led to signing in.
     Visitor,
+}
+
+impl DeskAccess {
+    /// Where each one's own part of the site starts.
+    pub(crate) fn page(self) -> Page {
+        match self {
+            Self::Owner => Page::Admin,
+            Self::Elsewhere => Page::Account,
+            Self::Visitor => Page::SignIn,
+        }
+    }
 }
 
 /// What the account page shows.

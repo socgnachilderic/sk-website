@@ -2,10 +2,6 @@
    sign-in is drawn as a sequence diagram while it happens. */
 
 @layer components {
-  .desk:has(.access) {
-    max-width: 1080px;
-  }
-
   .access {
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);

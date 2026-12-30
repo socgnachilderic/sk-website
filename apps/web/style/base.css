@@ -1,8 +1,18 @@
 /* Page-wide rules: paper and ink, the three typographic voices, links drawn
    in pencil, focus, selection, cursors and scrollbar. */
 
+/* The one width of the site: the bar, every page and the footer share it, so
+   their edges line up. A page never narrows it: where lines would grow too
+   long to read, its content sits in the margin's columns below. */
+:root {
+  --container: min(1240px, 100% - 2 * clamp(20px, 5vw, 56px));
+  /* What a text is about on the left, the text itself on the right. */
+  --margin-columns: minmax(0, 1fr) minmax(0, 2fr);
+  --margin-gap: clamp(32px, 5vw, 64px);
+}
+
 @utility layout-container {
-  width: min(1240px, 100% - 2 * clamp(20px, 5vw, 56px));
+  width: var(--container);
   margin-inline: auto;
 }
 

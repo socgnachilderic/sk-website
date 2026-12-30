@@ -238,8 +238,7 @@
     display: grid;
     gap: 16px;
     justify-items: start;
-    max-width: 36rem;
-    margin: clamp(32px, 8vw, 96px) auto;
+    margin-block: clamp(24px, 5vw, 56px);
     padding: clamp(22px, 4vw, 36px);
     border: 1px solid var(--line);
     border-radius: 18px;
@@ -256,6 +255,18 @@
   .access-notice .hint {
     display: block;
     font-size: .9rem;
+  }
+  /* What is asked on the left, the answer on the right. */
+  .access-notice:has(> .door-told) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 28px var(--margin-gap);
+  }
+  .door-told,
+  .door-asks {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    width: 100%;
   }
   .access-notice-address {
     font: 500 12px/1.4 var(--font-mono);

@@ -120,6 +120,20 @@
     stroke-linecap: round;
   }
 
+  /* The way to the account, quieter than the way to get in touch. */
+  .nav-account {
+    padding: 8px 10px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color .2s;
+  }
+  .nav-account:hover {
+    background: var(--tint);
+  }
+
   .topline,
   .menu-btn,
   .sheet {
@@ -203,7 +217,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      width: min(1240px, 100% - 2 * clamp(20px, 5vw, 56px));
+      width: var(--container);
       height: 72px;
       margin-inline: auto;
       transition: opacity .3s var(--ease);
@@ -220,6 +234,31 @@
     }
   }
 
+  /* The three cells tighten before the bar gives way to the phone's. */
+  @media (min-width: 921px) and (max-width: 1240px) {
+    .nav.cartouche .nav-row > *,
+    .nav.cartouche.sheet-foot .nav-row > * {
+      padding-inline: 16px;
+    }
+    .nav.cartouche .nav-row > :first-child {
+      padding-left: 0;
+    }
+    .nav.cartouche .nav-row > :last-child {
+      padding-right: 0;
+    }
+    .nav.cartouche.sheet-foot .links {
+      gap: 20px;
+    }
+    .nav.cartouche.sheet-foot .tools {
+      gap: 8px;
+    }
+  }
+  /* The name is gone: the mark stands for it, at the foot too. */
+  @media (min-width: 921px) and (max-width: 1080px) {
+    .nav.cartouche.sheet-foot .logo svg {
+      display: block;
+    }
+  }
   @media (max-width: 1080px) {
     .links {
       gap: 20px;
@@ -233,6 +272,7 @@
   @media (max-width: 920px) {
     .links,
     .tools .btn-sm,
+    .tools .nav-account,
     .tools .lang {
       display: none;
     }

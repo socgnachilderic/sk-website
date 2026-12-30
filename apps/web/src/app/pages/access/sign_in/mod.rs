@@ -21,7 +21,9 @@ use crate::app::layout::Desk;
 use crate::app::pages::EntryPanel;
 use crate::app::pages::join::Elsewhere;
 use crate::app::routes::Page;
-use crate::features::account::{AccessFailure, fetch_social_accounts, signed_in_already};
+use crate::features::account::{
+    AccessFailure, DeskAccess, fetch_social_accounts, signed_in_already,
+};
 use crate::features::invitations::pending_entry;
 use crate::features::profile::use_owner;
 use crate::i18n::{t_string, td_string, use_i18n};
@@ -83,9 +85,9 @@ pub(crate) fn SignInPage() -> impl IntoView {
             <Suspense>
                 {move || Suspend::new(async move {
                     // The server already redirected a page it rendered.
-                    if session.await.unwrap_or(false) {
-                        let admin = Page::Admin.path(i18n.get_locale_untracked());
-                        return view! { <Redirect path=admin /> }.into_any();
+                    if let Ok(access @ (DeskAccess::Owner | DeskAccess::Elsewhere)) = session.await {
+                        let own = access.page().path(i18n.get_locale_untracked());
+                        return view! { <Redirect path=own /> }.into_any();
                     }
 
                     if let Some(found) = pending.await {

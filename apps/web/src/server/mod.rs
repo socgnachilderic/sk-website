@@ -13,6 +13,8 @@ pub(crate) mod figures;
 mod flood_guard;
 pub(crate) mod highlight;
 mod identity_provider;
+#[cfg(test)]
+mod journey;
 mod language;
 pub mod logging;
 mod media;

@@ -10,7 +10,6 @@
 
   .method-steps {
     display: grid;
-    max-width: 860px;
     border-top: 1px solid var(--line);
   }
   .method-step {
@@ -24,13 +23,18 @@
     font: 500 1.6rem/1 var(--font-mono);
     color: var(--accent-ink);
   }
+  .method-step > div {
+    display: grid;
+    grid-template-columns: var(--margin-columns);
+    gap: 10px var(--margin-gap);
+  }
   .method-step h2 {
+    grid-row: 1 / span 2;
     font-size: clamp(1.3rem, 2.2vw, 1.6rem);
     line-height: 1.2;
   }
   .method-step p {
-    margin-top: 10px;
-    max-width: 62ch;
+    grid-column: 2;
     color: var(--ink-2);
     line-height: 1.6;
   }
@@ -46,13 +50,13 @@
     color: var(--ink-2);
   }
   .method-loop {
-    max-width: 62ch;
     margin-top: 56px;
   }
   .method-loop h2 {
     font-size: clamp(1.6rem, 3vw, 2.2rem);
   }
   .method-loop p {
+    max-width: 62ch;
     margin: 14px 0 28px;
     font-size: 1.1rem;
     color: var(--ink-2);
@@ -62,9 +66,12 @@
   .reading-books {
     display: grid;
     gap: 28px;
-    max-width: 860px;
   }
   .reading-book {
+    display: grid;
+    grid-template-columns: var(--margin-columns);
+    align-content: start;
+    gap: 16px var(--margin-gap);
     padding: 28px;
     border: 1px solid var(--line);
     border-radius: 16px;
@@ -73,6 +80,12 @@
   }
   .reading-book:target {
     border-color: var(--accent);
+  }
+  .reading-book header {
+    grid-row: 1 / span 2;
+  }
+  .reading-book > :not(header) {
+    grid-column: 2;
   }
   .reading-book header h2 {
     font-size: 1.35rem;
@@ -88,7 +101,6 @@
     content: " · ";
   }
   .reading-book figure {
-    margin-top: 18px;
     padding-left: 18px;
     border-left: 2px solid var(--accent);
   }
@@ -104,7 +116,6 @@
     content: " · ";
   }
   .reading-note {
-    margin-top: 16px;
     color: var(--ink-2);
     line-height: 1.6;
   }
@@ -152,9 +163,19 @@
     font-weight: 700;
   }
 
-  @media (max-width: 640px) {
-    .method-step {
-      grid-template-columns: 1fr;
+  @media (max-width: 760px) {
+    .method-step,
+    .method-step > div,
+    .reading-book {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .method-step h2,
+    .reading-book header {
+      grid-row: auto;
+    }
+    .method-step p,
+    .reading-book > :not(header) {
+      grid-column: 1;
     }
   }
 }

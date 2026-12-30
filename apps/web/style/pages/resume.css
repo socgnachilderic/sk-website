@@ -28,8 +28,6 @@
   }
 
   .resume-sheet {
-    max-width: 920px;
-    margin-inline: auto;
     padding: clamp(24px, 5vw, 64px);
     border: 1px solid var(--line);
     background: var(--surface);
@@ -110,7 +108,7 @@
   }
   .resume-entry {
     display: grid;
-    grid-template-columns: 11.5rem 1fr;
+    grid-template-columns: minmax(11.5rem, 1fr) minmax(0, 3fr);
     gap: 6px 28px;
     break-inside: avoid;
   }
@@ -171,7 +169,7 @@
   }
   .resume-skill-group {
     display: grid;
-    grid-template-columns: 11.5rem 1fr;
+    grid-template-columns: minmax(11.5rem, 1fr) minmax(0, 3fr);
     gap: 4px 28px;
     break-inside: avoid;
   }

@@ -65,13 +65,15 @@ fn Sheet(page: WrittenPage, told: PageView) -> impl IntoView {
                     <article class="article layout-container">
                         <header class="article-head">
                             <h1>{title}</h1>
-                            {lede.map(|lede| view! { <p class="article-lede">{lede}</p> })}
                         </header>
-                        <div class="article-body prose">
-                            <DocumentBlocks blocks />
-                        </div>
-                        <div class="written-end">
-                            <a class="btn" href=contact>{move || t_string!(i18n, header.contact)}</a>
+                        <div class="article-columns">
+                            <aside class="article-aside">
+                                {lede.map(|lede| view! { <p class="article-lede">{lede}</p> })}
+                                <a class="btn" href=contact>{move || t_string!(i18n, header.contact)}</a>
+                            </aside>
+                            <div class="article-body prose">
+                                <DocumentBlocks blocks />
+                            </div>
                         </div>
                     </article>
                 </main>

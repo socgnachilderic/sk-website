@@ -493,20 +493,21 @@ pub(crate) async fn shape_phone(region: String, typed: String) -> Result<PhoneSh
     })
 }
 
-/// Whether a session is open. A signed-in visitor has no sign-in form to fill
-/// in until they sign out: a page rendered on the server is sent to the
-/// administration, which leads a recruiter on to their account.
+/// Whose session is open. Whoever is signed in has no sign-in form to fill in
+/// until they sign out: a page rendered on the server is sent to their own
+/// part of the site.
 #[server]
-pub(crate) async fn signed_in_already(language: Locale) -> Result<bool, AppError> {
-    use crate::app::routes::Page;
+pub(crate) async fn signed_in_already(language: Locale) -> Result<DeskAccess, AppError> {
+    use sk_kernel::{Actor, Grant};
 
     use crate::server::session;
 
-    let signed_in = !matches!(session::actor().await?, sk_kernel::Actor::Visitor);
+    let access = match session::actor().await? {
+        Actor::Visitor => return Ok(DeskAccess::Visitor),
+        actor if actor.holds(Grant::Owner) => DeskAccess::Owner,
+        Actor::Account { .. } => DeskAccess::Elsewhere,
+    };
 
-    if signed_in {
-        leptos_axum::redirect(&Page::Admin.path(language));
-    }
-
-    Ok(signed_in)
+    leptos_axum::redirect(&access.page().path(language));
+    Ok(access)
 }

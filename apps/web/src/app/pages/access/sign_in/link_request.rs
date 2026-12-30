@@ -1,5 +1,5 @@
-//! A recruiter signs in again with a link sent to the address that
-//! received their invitation: they never have a password.
+//! Signing in with a link sent by email: members, clients and recruiters
+//! never have a password.
 
 use icondata_lu::LuMail;
 use leptos::prelude::*;
@@ -9,7 +9,7 @@ use crate::features::invitations::SendSignInLink;
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
 use crate::shared::error::{AppError, Refusal};
 
-/// Why the sign-in page was opened from a recruiter's link, from its
+/// Why the sign-in page was opened from a link, from its
 /// `entry` parameter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Entry {
@@ -41,7 +41,7 @@ impl Entry {
     }
 }
 
-/// The way back for a recruiter: a sign-in link by email. Open when the
+/// The way back for whoever has no password: a sign-in link by email. Open when the
 /// page was reached from a link that no longer works.
 #[component]
 pub(super) fn LinkRequestForm(entry: Option<Entry>) -> impl IntoView {

@@ -1,6 +1,7 @@
 //! The frame shared by the pages: header, footer, head metadata, and the
 //! guard that waits for the owner's identity.
 
+mod account_door;
 mod desk;
 mod drafting;
 mod early_dock;

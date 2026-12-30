@@ -273,7 +273,8 @@ Les quatre familles sont auto-hébergées dans `apps/web/public/fonts/` (woff2, 
 
 ## Layout
 
-- **Conteneur** : `min(1240px, 100% - 2 × clamp(20px, 5vw, 56px))`, centré. Le code de l'application utilise l'utilitaire `layout-container`.
+- **Conteneur** : `min(1240px, 100% - 2 × clamp(20px, 5vw, 56px))`, centré. Une seule valeur, `--container` (`style/base.css`), et un seul utilitaire, `layout-container`, partagés par la barre, chaque page et le pied de page : la changer là change tout le site. Une page ne la rétrécit jamais par un `max-width` : son contenu commence et finit aux bords de la barre.
+- **Texte long** : pour rester lisible sans rétrécir la page, il se pose sur les colonnes de marge (`--margin-columns`, un tiers et deux tiers, une seule colonne sur téléphone) : à gauche ce dont il parle (titre de la clause, dates et thèmes de l'article, livre), à droite le texte. Seule l'installation, planche plein écran, y échappe.
 - **Rythme** : sections de l'acte II à clamp(80px, 10vw, 128px) de marge verticale, contact à clamp(64px, 8vw, 104px) ; écarts de grille 20px ; piles de texte de chapitre à 18px ; cartes à 24 ou 32px de marge intérieure.
 - **Voyage (accueil, acte I)** : une scène collante pleine hauteur porte le circuit ; les chapitres défilent par-dessus (texte 500px, carte 480px, large 720px) en alternant gauche, droite et pleine largeur. Le dessin se déplace et change d'échelle par étape.
 - **Acte II** : grilles à trois colonnes (articles, publications), deux colonnes (témoignages), carte de contact 6/6, pied de page 2/1/1/1.
@@ -333,7 +334,7 @@ Chaque livre est une carte (filet, rayon 16px) : titre display, auteur et année
 Sur l'accueil, avant le contact : cartes en grille (réseau et mois en mono capitales, titre, extrait en graphite, lien « Lire sur … »). Des liens, jamais d'intégration ; la section n'existe pas sans publication.
 
 ### CV
-Une feuille blanche posée sur la table (filet, pas d'ombre), 920px au plus : en-tête nom, titre en vermillon d'encre, accroche, puis coordonnées publiques en mono ; sections titrées en mono capitales vermillon sur un filet ; chaque entrée en deux colonnes, période et lieu en mono à gauche, titre, organisation et réalisations (puces carrées vermillon) à droite ; technologies en pastilles mono, soulignées en vermillon quand elles mènent à des projets. Au-dessus, hors feuille, les lectures (mêmes pastilles que les filtres des projets) et le bouton d'impression. À l'impression, la feuille seule sur A4, noir sur blanc, 9,5pt, sans entrée coupée.
+Une feuille blanche posée sur la table (filet, pas d'ombre), de la largeur du conteneur : en-tête nom, titre en vermillon d'encre, accroche, puis coordonnées publiques en mono ; sections titrées en mono capitales vermillon sur un filet ; chaque entrée en deux colonnes, période et lieu en mono à gauche, titre, organisation et réalisations (puces carrées vermillon) à droite ; technologies en pastilles mono, soulignées en vermillon quand elles mènent à des projets. Au-dessus, hors feuille, les lectures (mêmes pastilles que les filtres des projets) et le bouton d'impression. À l'impression, la feuille seule sur A4, noir sur blanc, 9,5pt, sans entrée coupée.
 
 ### Disponibilité
 Sous le chapeau du héros, une ligne avec une pastille verte de 9px. Dans la carte de contact, un tableau « Disponibilités » : deux lignes (nouveau poste, mission ou marché), chacune disponible (pastille pleine), à l'écoute (anneau) ou indisponible, avec date de démarrage et périmètre, date de mise à jour, et la note « Même quand je ne suis pas disponible, je lis chaque proposition. ».

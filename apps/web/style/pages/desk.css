@@ -1,5 +1,5 @@
-/* The private pages: signing in, the account and the administration. A
-   narrow column of sheets on the drafting paper. */
+/* The private pages: signing in, the account and the administration:
+   sheets on the drafting paper. */
 
 @layer components {
   .desk-top .desk-tools {
@@ -18,9 +18,13 @@
   .desk {
     display: grid;
     gap: 20px;
-    max-width: 640px;
     padding-top: 24px;
     padding-bottom: 96px;
+  }
+
+  /* Outside the workshop, the cards sit side by side. */
+  main.desk .cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
   }
 
   .panel {

@@ -6,6 +6,7 @@ use leptos::wasm_bindgen::JsCast;
 use leptos::web_sys::Element;
 use leptos_router::hooks::use_location;
 
+use super::account_door::{AccountDoor, AccountLink};
 use super::early_dock::EARLY_DOCK;
 use super::{LanguageMenu, ThemeToggle};
 use crate::app::routes::{HomeSection, Page, split_language};
@@ -154,8 +155,8 @@ pub(super) fn use_section_link() -> impl Fn(HomeSection) -> String + Copy {
 }
 
 /// The bar of the site: the logo and the owner's name, the links to the
-/// home page's sections, then the language menu, the theme switch and the
-/// way to get in touch. It tightens once the page scrolls, and a ruler along
+/// home page's sections, then the language menu, the theme switch, the
+/// way to one's account and the way to get in touch. It tightens once the page scrolls, and a ruler along
 /// its edge marks how far the reader is.
 ///
 /// With `cartouche`, on wide screens, the bar first rests at the foot of the
@@ -173,6 +174,7 @@ pub(crate) fn SiteHeader(owner: OwnerIdentity, #[prop(optional)] cartouche: bool
     let home = move || Page::Home.path(i18n.get_locale());
     let bar = BarState::follow_scroll(cartouche);
     let menu_open = RwSignal::new(false);
+    let door = AccountDoor::new();
 
     view! {
         <a class="skip-link" href="#content">
@@ -215,6 +217,7 @@ pub(crate) fn SiteHeader(owner: OwnerIdentity, #[prop(optional)] cartouche: bool
                 <div class="tools">
                     <LanguageMenu id="lang-menu" />
                     <ThemeToggle />
+                    <AccountLink door class="nav-account" />
                     <a class="btn btn-sm" href=move || section(HomeSection::Contact)>
                         {move || t_string!(i18n, header.contact)}
                     </a>
@@ -223,7 +226,7 @@ pub(crate) fn SiteHeader(owner: OwnerIdentity, #[prop(optional)] cartouche: bool
             </div>
         </header>
         {cartouche.then(|| view! { <script inner_html=EARLY_DOCK></script> })}
-        <MenuSheet open=menu_open />
+        <MenuSheet open=menu_open door />
     }
 }
 
@@ -316,7 +319,7 @@ fn MenuButton(open: RwSignal<bool>) -> impl IntoView {
 /// The menu of narrow screens, unfolded under the bar. Following one of its
 /// links folds it.
 #[component]
-fn MenuSheet(open: RwSignal<bool>) -> impl IntoView {
+fn MenuSheet(open: RwSignal<bool>, door: AccountDoor) -> impl IntoView {
     let i18n = use_i18n();
     let section = use_section_link();
     view! {
@@ -341,6 +344,9 @@ fn MenuSheet(open: RwSignal<bool>) -> impl IntoView {
                     <a href=move || section(HomeSection::Contact)>
                         {move || t_string!(i18n, header.contact)}
                     </a>
+                </li>
+                <li>
+                    <AccountLink door />
                 </li>
             </ul>
             <LanguageMenu id="lang-menu-sheet" />

@@ -22,5 +22,6 @@
     "owner": "Ce compte se connecte depuis la page de connexion.",
     "failed": "Le service n'a pas répondu. Réessayez, ou recevez un lien par e-mail.",
     "sent": "Il reste à prouver que votre adresse e-mail est à vous. Un lien vient d'y partir, ouvrez-le dans ce navigateur."
-  }
+  },
+  "known": "Déjà un compte\u202f?"
 }

@@ -75,11 +75,11 @@
     "created": "account created"
   },
   "link_request": {
-    "heading": "Recruiter?",
-    "body": "Get a sign-in link at the address that received your invitation. It lasts a quarter of an hour and works once.",
+    "heading": "No password? Get a link by email",
+    "body": "Members, clients and recruiters sign in with a link sent to their email address. It lasts a quarter of an hour and works once.",
     "email": "Your email",
     "send": "Get a link",
-    "sent": "If this address received an invitation, a sign-in link has just left.",
+    "sent": "If this address has an account, a sign-in link has just left.",
     "invalid": "Enter a valid email address.",
     "failed": "The link could not leave. Try again in a few minutes.",
     "expired": "This link has expired. Ask for a new one below.",

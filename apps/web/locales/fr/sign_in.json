@@ -75,11 +75,11 @@
     "created": "compte créé"
   },
   "link_request": {
-    "heading": "Recruteur\u202f?",
-    "body": "Recevez un lien de connexion à l'adresse qui a reçu votre invitation. Il vaut un quart d'heure et ne sert qu'une fois.",
+    "heading": "Pas de mot de passe\u202f? Recevoir un lien",
+    "body": "Membres, clients et recruteurs se connectent avec un lien envoyé à leur adresse e-mail. Il vaut un quart d'heure et ne sert qu'une fois.",
     "email": "Votre e-mail",
     "send": "Recevoir un lien",
-    "sent": "Si cette adresse a reçu une invitation, un lien de connexion vient de partir.",
+    "sent": "Si cette adresse a un compte, un lien de connexion vient de partir.",
     "invalid": "Saisissez une adresse e-mail valable.",
     "failed": "Le lien n'a pas pu partir. Réessayez dans quelques minutes.",
     "expired": "Ce lien a expiré. Demandez-en un nouveau ci-dessous.",

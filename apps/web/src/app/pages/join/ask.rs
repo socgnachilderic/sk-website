@@ -67,38 +67,49 @@ pub(super) fn AskForLink(accounts: Vec<SocialAccount>, setback: Option<Setback>)
 
     view! {
         <section class="access-notice client-door">
-            <h1>{move || t_string!(i18n, join.heading)}</h1>
-            <p>{move || t_string!(i18n, join.lead)}</p>
-            <Elsewhere accounts />
-            <ActionForm action=request attr:class="modal-form">
-                <input type="hidden" name="language" value=move || i18n.get_locale().to_string() />
-                <div class="field">
-                    <label for="join-email">{move || t_string!(i18n, join.email)}</label>
-                    <input
-                        id="join-email"
-                        name="email"
-                        type="email"
-                        required
-                        maxlength="254"
-                        autocomplete="email"
-                        spellcheck="false"
-                    />
-                </div>
-                <div class="actions">
-                    <button class="btn" type="submit" disabled=move || request.pending().get()>
-                        {move || t_string!(i18n, join.ask)}
-                    </button>
-                </div>
-            </ActionForm>
-            <Alert tone=Tone::Success message=sent />
-            <Alert message=failure />
-            <p class="hint">
-                {move || t_string!(i18n, join.privacy)}
-                " "
-                <a class="pencil" href=move || Page::Privacy.path(i18n.get_locale())>
-                    {move || t_string!(i18n, join.privacy_link)}
-                </a>
-            </p>
+            <div class="door-told">
+                <h1>{move || t_string!(i18n, join.heading)}</h1>
+                <p>{move || t_string!(i18n, join.lead)}</p>
+            </div>
+            <div class="door-asks">
+                <Elsewhere accounts />
+                <ActionForm action=request attr:class="modal-form">
+                    <input type="hidden" name="language" value=move || i18n.get_locale().to_string() />
+                    <div class="field">
+                        <label for="join-email">{move || t_string!(i18n, join.email)}</label>
+                        <input
+                            id="join-email"
+                            name="email"
+                            type="email"
+                            required
+                            maxlength="254"
+                            autocomplete="email"
+                            spellcheck="false"
+                        />
+                    </div>
+                    <div class="actions">
+                        <button class="btn" type="submit" disabled=move || request.pending().get()>
+                            {move || t_string!(i18n, join.ask)}
+                        </button>
+                    </div>
+                </ActionForm>
+                <Alert tone=Tone::Success message=sent />
+                <Alert message=failure />
+                <p class="hint">
+                    {move || t_string!(i18n, join.known)}
+                    " "
+                    <a class="pencil" href=move || Page::SignIn.path(i18n.get_locale())>
+                        {move || t_string!(i18n, header.sign_in)}
+                    </a>
+                </p>
+                <p class="hint">
+                    {move || t_string!(i18n, join.privacy)}
+                    " "
+                    <a class="pencil" href=move || Page::Privacy.path(i18n.get_locale())>
+                        {move || t_string!(i18n, join.privacy_link)}
+                    </a>
+                </p>
+            </div>
         </section>
     }
 }

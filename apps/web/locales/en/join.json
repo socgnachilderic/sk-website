@@ -22,5 +22,6 @@
     "owner": "This account signs in from the sign-in page.",
     "failed": "The service did not answer. Try again, or get a link by email.",
     "sent": "Your email address is still to be proved yours. A link has just left for it: open it in this browser."
-  }
+  },
+  "known": "Already have an account?"
 }

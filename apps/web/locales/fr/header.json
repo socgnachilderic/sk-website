@@ -13,5 +13,8 @@
   "articles": "Articles",
   "home": "Accueil",
   "loading": "Chargement de la page…",
-  "workshops": "Ateliers"
+  "workshops": "Ateliers",
+  "sign_in": "Se connecter",
+  "account": "Mon compte",
+  "workshop": "Atelier"
 }

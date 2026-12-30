@@ -53,18 +53,20 @@ impl SignIn {
         self.failure.set(None);
     }
 
-    /// Ends a sign-in: the last arrow is drawn, then the administration loads
-    /// in full, rendered by the server with the new session (a recruiter is
-    /// led on to their account). Or the reason it
-    /// failed.
+    /// Ends a sign-in: the last arrow is drawn, then this page loads
+    /// again in full: the server, which knows the new session, leads to the
+    /// workshop or to the account. Or the reason it failed.
     pub(super) fn finish(self, result: Result<(), AccessFailure>, locale: Locale) {
         self.pending.set(false);
 
         match result {
             Ok(()) => {
                 self.granted.set(true);
-                let admin = Page::Admin.path(locale);
-                set_timeout(move || browser::go_to(&admin), Duration::from_millis(650));
+                let signed_in = Page::SignIn.path(locale);
+                set_timeout(
+                    move || browser::go_to(&signed_in),
+                    Duration::from_millis(650),
+                );
             }
             Err(error) => self.failure.set(Some(error)),
         }
