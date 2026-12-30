@@ -19,7 +19,8 @@
   }
   .contact-two {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    /* Two by two, never more; one by one on a phone. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(260px, 40%)), 1fr));
     gap: 20px;
   }
   .contact-sheet .field {
