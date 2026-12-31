@@ -15,6 +15,10 @@ pub trait AccountRepository: Send + Sync {
     fn insert(&self, account: &Account)
     -> impl Future<Output = Result<(), RepositoryError>> + Send;
 
+    /// Keeps the name, the display name and the language of an account.
+    fn update(&self, account: &Account)
+    -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
     /// Gives an account one more grant; one it holds already changes
     /// nothing.
     fn add_grant(

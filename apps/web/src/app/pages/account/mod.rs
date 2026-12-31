@@ -1,18 +1,27 @@
+mod my_data;
 mod my_presentations;
+mod news;
 mod passkeys;
 mod password;
+mod profile;
 mod recovery;
 
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 
+use self::my_data::MyDataCard;
 use self::my_presentations::MyPresentations;
+use self::news::NewsCard;
 use self::passkeys::{PasskeyForm, PasskeysCard};
 use self::password::PasswordCard;
+use self::profile::ProfileCard;
 use self::recovery::{RecoveryCard, RecoveryCodes};
 use crate::app::layout::{Section, Workshop};
 use crate::app::routes::Page;
-use crate::features::account::{AccountView, PasskeyView, fetch_account, sign_out};
+use crate::features::account::{
+    AccountView, PasskeyView, ProfileView, fetch_account, fetch_profile, sign_out,
+};
+use crate::features::clients::{NewsTopic, fetch_wanted_news};
 use crate::features::invitations::{MyInvitationView, fetch_my_invitations};
 use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::browser;
@@ -21,7 +30,7 @@ use crate::shared::error::AppError;
 
 type AccountResource = Resource<Result<AccountView, AppError>>;
 
-/// The account signed in: its passkeys; for the owner, also the password,
+/// The account signed in: its name, its passkeys, its data; for the owner, also the password,
 /// the recovery codes and the way to the administration; for a recruiter,
 /// the presentations they were invited to. Opened from a sign-in
 /// link, it registers the first passkey.
@@ -32,6 +41,8 @@ pub(crate) fn AccountPage() -> impl IntoView {
     // Read here, not by its card: a resource made below the page's `Suspend`
     // loses the request's context when the server draws it again.
     let invitations = Resource::new(|| (), |()| fetch_my_invitations());
+    let wanted_news = Resource::new(|| (), |()| fetch_wanted_news());
+    let profile = Resource::new(|| (), |()| fetch_profile());
     // Shown once, right after they were printed.
     let new_codes = RwSignal::new(None::<Vec<String>>);
     // What was just done, above the cards: they are drawn again once the
@@ -49,6 +60,8 @@ pub(crate) fn AccountPage() -> impl IntoView {
             <Transition>
                 {move || Suspend::new(async move {
                     let invitations = invitations.await.unwrap_or_default();
+                    let wanted_news = wanted_news.await.ok();
+                    let profile = profile.await.ok();
 
                     match account.await {
                         Ok(AccountView::SignedIn { is_owner, is_client, has_password, passkeys, unused_codes }) => {
@@ -60,6 +73,8 @@ pub(crate) fn AccountPage() -> impl IntoView {
                                     passkeys
                                     unused_codes
                                     invitations
+                                    wanted_news
+                                    profile
                                     account
                                     new_codes
                                     notice
@@ -119,11 +134,15 @@ fn AccountDesk(
     passkeys: Vec<PasskeyView>,
     unused_codes: usize,
     invitations: Vec<MyInvitationView>,
+    /// `None` when it could not be read.
+    wanted_news: Option<Vec<NewsTopic>>,
+    profile: Option<ProfileView>,
     account: AccountResource,
     new_codes: RwSignal<Option<Vec<String>>>,
     notice: RwSignal<Option<String>>,
 ) -> impl IntoView {
     let i18n = use_i18n();
+    let email = profile.as_ref().map(|profile| profile.email.clone());
     let leave = move |_| {
         spawn_local(async move {
             _ = sign_out().await;
@@ -134,6 +153,7 @@ fn AccountDesk(
     view! {
         <PageHead title=Signal::derive(move || t_string!(i18n, account.heading).to_owned()) />
         <div class="cards">
+            {profile.map(|profile| view! { <ProfileCard profile notice /> })}
             // Recruiters come back by link or passkey, never by password.
             {if is_owner {
                 view! { <PasswordCard has_password notice /> }.into_any()
@@ -148,8 +168,13 @@ fn AccountDesk(
                     </a>
                 </Card>
             })}
+            // The projects are the owner's and the clients'.
+            {wanted_news
+                .filter(|_| is_owner || is_client)
+                .map(|wanted| view! { <NewsCard wanted notice /> })}
             <PasskeysCard passkeys account notice />
             {is_owner.then(|| view! { <RecoveryCard unused_codes account new_codes /> })}
+            {email.map(|email| view! { <MyDataCard email is_owner /> })}
         </div>
         // The owner signs out from the workshop's account menu.
         {(!is_owner)

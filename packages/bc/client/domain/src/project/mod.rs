@@ -89,6 +89,8 @@ impl Stage {
     /// Where `kind` leads from here.
     fn after(self, kind: &EventKind) -> Result<Self, ValidationError> {
         let next = match (self, kind) {
+            // Told otherwise, a project stays where it stands.
+            (stage, EventKind::Renamed(_)) => stage,
             (Self::Between, EventKind::Started(phase)) => Self::Working(*phase),
             // Deliverables may be handed over again until the client answers.
             (Self::Working(phase) | Self::Submitted(phase), EventKind::Submitted(_)) => {
@@ -204,9 +206,21 @@ impl Project {
     /// # Errors
     ///
     /// [`ValidationError`] when the name is blank, or a text too long.
-    pub fn rename(&mut self, name: &str, summary: Option<&str>) -> Result<(), ValidationError> {
-        (self.name, self.summary) = told(name, summary)?;
-        Ok(())
+    pub fn rename(
+        &mut self,
+        name: &str,
+        summary: Option<&str>,
+        now: DateTime<Utc>,
+    ) -> Result<(), ValidationError> {
+        let (name, summary) = told(name, summary)?;
+
+        if name == self.name && summary == self.summary {
+            return Ok(());
+        }
+
+        let renamed = (name != self.name).then(|| name.clone());
+        (self.name, self.summary) = (name, summary);
+        self.record(Author::Owner, EventKind::Renamed(renamed), now)
     }
 
     /// Begins a phase, once the one before is closed.

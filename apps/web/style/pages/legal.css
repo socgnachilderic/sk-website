@@ -1,14 +1,14 @@
-/* The legal notice and the privacy page: a narrow column of clauses. */
+/* The legal notice and the privacy page: each clause has its heading
+   in the margin and its text beside it. */
 
 @layer components {
   .notice {
     padding-block: 48px 96px;
   }
-  .notice .projects-intro {
-    max-width: 720px;
-  }
   .clause {
-    max-width: 720px;
+    display: grid;
+    grid-template-columns: var(--margin-columns);
+    column-gap: var(--margin-gap);
     padding-block: 28px;
     border-top: 1px solid var(--line);
   }
@@ -16,17 +16,32 @@
     margin-top: 40px;
   }
   .clause h2 {
-    margin-bottom: 12px;
+    grid-row: 1 / span 9;
     font-size: 1.25rem;
   }
-  .clause p {
-    max-width: 64ch;
-    color: var(--ink-2);
+  .clause > :not(h2) {
+    grid-column: 2;
   }
-  .clause p + p {
+  .clause > :not(h2) + :not(h2) {
     margin-top: 10px;
+  }
+  .clause p {
+    color: var(--ink-2);
   }
   .clause a {
     color: var(--ink);
+  }
+
+  @media (max-width: 760px) {
+    .clause {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .clause h2 {
+      grid-row: auto;
+      margin-bottom: 10px;
+    }
+    .clause > :not(h2) {
+      grid-column: 1;
+    }
   }
 }

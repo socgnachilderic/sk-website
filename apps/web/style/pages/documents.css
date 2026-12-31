@@ -1,0 +1,58 @@
+/* The documents of a project: a ruled list, each with its last version, the
+   earlier ones folded under it. */
+
+@layer components {
+  .documents > li {
+    display: grid;
+    gap: 8px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .document-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+  .document-head .t-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .document-version {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+  }
+  .document-version a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .document-version small {
+    margin-left: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  .documents details {
+    display: grid;
+    gap: 6px;
+  }
+  .documents summary {
+    width: fit-content;
+    font-size: 14px;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .documents details[open] summary {
+    margin-bottom: 8px;
+  }
+  .documents details .document-version {
+    padding: 6px 0 6px 18px;
+  }
+  .documents-help {
+    padding: 16px 22px;
+  }
+}

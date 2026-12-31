@@ -3254,6 +3254,7 @@ dependencies = [
  "chrono",
  "identity_domain",
  "serde",
+ "serde_json",
  "sk_kernel",
  "thiserror 2.0.21",
  "tokio",
@@ -6506,6 +6507,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "serde",
+ "serde_json",
  "thiserror 2.0.21",
  "tracing",
  "unicode-normalization",

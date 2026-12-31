@@ -13,7 +13,7 @@
   },
   "accounts": {
     "heading": "Accounts",
-    "body": "Only the owner, invited recruiters and invited clients have an account. Signing in sets a strictly necessary “sk_session” cookie, removed on signing out. A single-use sign-in link sets “sk_link” for fifteen minutes. An account's data (name, email address, phone, passkeys) serves only to sign in, and sign-in codes are sent by email."
+    "body": "The owner, invited recruiters and invited clients have an account, and anyone can become a member with their email address, or with an account held elsewhere, such as Google or GitHub, through the site's authentication service (Casdoor), which keeps an account for you too. It then tells the site your name, your address and your identifier; a ten-minute “sk_proof” cookie makes sure the answer comes back to you, and nothing else is asked for or kept. An unfinished sign-up is erased within two and a half hours. Signing in sets a strictly necessary “sk_session” cookie, removed on signing out. A single-use sign-in link sets “sk_link” for fifteen minutes. An account's data (name, email address, phone, passkeys) serves only to sign in, and sign-in codes are sent by email."
   },
   "security": {
     "heading": "Security",
@@ -29,7 +29,7 @@
   },
   "rights": {
     "heading": "Your rights",
-    "body": "For any question, or to see, correct or erase your data:"
+    "body": "From your account, you correct your name, download everything the site keeps about you and delete your account. The deletion is immediate: what you wrote or decided on a client project stays there, without your name, and the backups forget it as they expire. If you came in with an account held elsewhere, ask for its erasure at the authentication service too. For any other question, or without an account:"
   },
   "invitations": {
     "heading": "Recruiters' invitations",
@@ -37,6 +37,6 @@
   },
   "clients": {
     "heading": "Requests and clients",
-    "body": "The contact form keeps your name, email address, company if you give it, and message, to answer you. A request is erased after a year, unless we work together. Against bulk sending, the server counts in memory, for an hour at most, the messages coming from the same IP address, and writes nothing down. An invited client has an account with their name, email address and language; people of the same organisation see each other, and no one else sees them."
+    "body": "The contact form keeps your name, email address, company if you give it, and message, to answer you. A request is erased after a year, unless we work together. Against bulk sending, the server counts in memory, for an hour at most, the messages coming from the same IP address, and writes nothing down. An invited client has an account with their name, email address and language; people of the same organisation see each other, and no one else sees them. The messages about a project, its documents, its decisions and their authors are kept with it, and read only by the organisation and the site's owner. The site notes how far each person has read the messages, to show them the new ones; the other side does not see it. It tells by email what happens on a project, and everyone chooses these emails from their account."
   }
 }

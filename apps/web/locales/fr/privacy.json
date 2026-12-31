@@ -13,7 +13,7 @@
   },
   "accounts": {
     "heading": "Comptes",
-    "body": "Seuls le propriétaire, les recruteurs et les clients invités ont un compte. La connexion pose un cookie de session «\u202fsk_session\u202f», strictement nécessaire, retiré à la déconnexion. Un lien de connexion à usage unique pose «\u202fsk_link\u202f» pour quinze minutes. Les données d'un compte (nom, adresse e-mail, téléphone, clés d'accès) ne servent qu'à s'y connecter, et les codes de connexion partent par e-mail."
+    "body": "Le propriétaire, les recruteurs et les clients invités ont un compte, et chacun peut devenir membre avec son adresse e-mail, ou avec un compte tenu ailleurs, comme Google ou GitHub, par le service d'authentification du site (Casdoor), qui garde aussi votre compte. Il dit alors au site votre nom, votre adresse et votre identifiant\u202f; un cookie «\u202fsk_proof\u202f» de dix minutes garantit que la réponse vous revient, et rien d'autre n'est demandé ni gardé. Une inscription inachevée est effacée dans les deux heures et demie. La connexion pose un cookie de session «\u202fsk_session\u202f», strictement nécessaire, retiré à la déconnexion. Un lien de connexion à usage unique pose «\u202fsk_link\u202f» pour quinze minutes. Les données d'un compte (nom, adresse e-mail, téléphone, clés d'accès) ne servent qu'à s'y connecter, et les codes de connexion partent par e-mail."
   },
   "security": {
     "heading": "Sécurité",
@@ -29,7 +29,7 @@
   },
   "rights": {
     "heading": "Vos droits",
-    "body": "Pour toute question, ou pour accéder à vos données, les corriger ou les faire effacer\u00a0:"
+    "body": "Depuis votre compte, vous corrigez votre nom, téléchargez tout ce que le site garde de vous et supprimez votre compte. La suppression est immédiate\u00a0: ce que vous avez écrit ou décidé sur un projet client y reste, sans votre nom, et les sauvegardes l'oublient quand elles expirent. Si vous êtes entré avec un compte tenu ailleurs, demandez aussi l'effacement chez le service d'authentification. Pour toute autre question, ou sans compte\u00a0:"
   },
   "invitations": {
     "heading": "Invitations des recruteurs",
@@ -37,6 +37,6 @@
   },
   "clients": {
     "heading": "Demandes et clients",
-    "body": "Le formulaire de contact garde votre nom, votre adresse e-mail, votre entreprise si vous l'indiquez et votre message, pour vous répondre. Une demande est effacée au bout d'un an, sauf si nous travaillons ensemble. Contre les envois en masse, le serveur compte en mémoire, pendant une heure au plus, les messages venus d'une même adresse IP, sans rien écrire. Un client invité a un compte avec son nom, son adresse e-mail et sa langue\u202f; les personnes d'une même organisation se voient entre elles, et personne d'autre ne les voit."
+    "body": "Le formulaire de contact garde votre nom, votre adresse e-mail, votre entreprise si vous l'indiquez et votre message, pour vous répondre. Une demande est effacée au bout d'un an, sauf si nous travaillons ensemble. Contre les envois en masse, le serveur compte en mémoire, pendant une heure au plus, les messages venus d'une même adresse IP, sans rien écrire. Un client invité a un compte avec son nom, son adresse e-mail et sa langue\u202f; les personnes d'une même organisation se voient entre elles, et personne d'autre ne les voit. Les messages d'un projet, ses documents, ses décisions et leurs auteurs sont gardés avec lui, et lus par la seule organisation et le propriétaire du site. Le site note jusqu'où chacun a lu les messages, pour lui montrer les nouveaux\u202f; l'autre partie ne le voit pas. Il prévient par e-mail de ce qui se passe sur un projet, et chacun choisit ces e-mails depuis son compte."
   }
 }

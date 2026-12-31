@@ -39,7 +39,7 @@ pub(super) fn PasswordCard(
             >
                 <PasswordForm done=Callback::new(move |()| {
                     has_password.set(true);
-                    notice.set(Some(t_string!(i18n, account.password_saved).to_owned()));
+                    notice.set(Some(td_string!(i18n.get_locale_untracked(), account.password_saved).to_owned()));
                     open.set(false);
                 }) cancel=Callback::new(move |()| open.set(false)) />
             </Dialog>

@@ -5,7 +5,7 @@
 use chrono::{DateTime, Datelike, Utc};
 use identity_application::ports::{
     ClientInvitationMessage, CodeMessage, DeliveryError, InvitationMessage, LinkSender,
-    OneTimeCodeSender, SignInLinkMessage,
+    OneTimeCodeSender, SignInLinkMessage, SignUpMessage,
 };
 use identity_domain::access::Channel;
 use lettre::message::Mailbox;
@@ -224,6 +224,26 @@ fn sign_in_link_written(message: &SignInLinkMessage, url: &str) -> (String, Stri
     }
 }
 
+/// The email that leads someone new to the end of their sign-up.
+fn sign_up_link_written(message: &SignUpMessage, url: &str) -> (String, String) {
+    let minutes = message.valid_for_minutes;
+
+    match message.language {
+        Language::French => (
+            "Confirmez votre adresse e-mail".to_owned(),
+            format!(
+                "Bonjour,\n\nPour devenir membre, ouvrez ce lien, valable {minutes}\u{a0}minutes et pour une seule fois\u{a0}:\n{url}\n\nSi vous n'avez rien demandé, ignorez ce message\u{202f}: aucun compte n'est créé sans lui.\n"
+            ),
+        ),
+        Language::English => (
+            "Confirm your email address".to_owned(),
+            format!(
+                "Hello,\n\nTo become a member, open this link, valid for {minutes} minutes and once only:\n{url}\n\nIf you asked for nothing, ignore this message: no account is created without it.\n"
+            ),
+        ),
+    }
+}
+
 /// Sends invitations and sign-in links by email when an SMTP server is
 /// set, and writes their addresses to the log instead when `log_links` is
 /// on: for development only, since anyone reading the log could sign in.
@@ -306,6 +326,12 @@ impl LinkSender for LinkDelivery {
     async fn send_sign_in_link(&self, message: &SignInLinkMessage) -> Result<(), DeliveryError> {
         let url = self.url(&message.secret);
         self.deliver(&message.to, sign_in_link_written(message, &url), &url)
+            .await
+    }
+
+    async fn send_sign_up_link(&self, message: &SignUpMessage) -> Result<(), DeliveryError> {
+        let url = self.url(&message.secret);
+        self.deliver(&message.to, sign_up_link_written(message, &url), &url)
             .await
     }
 }

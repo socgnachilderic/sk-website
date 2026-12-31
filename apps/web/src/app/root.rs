@@ -10,7 +10,7 @@ use super::lazy_pages::{
     AdminProjectRoute, AdminQuotesRoute, AdminReadingRoute, AdminRequestsRoute, AdminTopicsRoute,
     AdminWorkshopsRoute, ArticleEditorRoute, ArticleRoute, ArticlesRoute, AvailabilityRoute,
     CaseStudyEditorRoute, ClientProjectRoute, ClientSpaceRoute, ContactRoute, DashboardRoute,
-    InvitationsRoute, LegalRoute, MethodRoute, PageEditorRoute, PresentationEditorRoute,
+    InvitationsRoute, JoinRoute, LegalRoute, MethodRoute, PageEditorRoute, PresentationEditorRoute,
     PresentationRoute, PresentationsRoute, PrivacyRoute, ReadingRoute, ServicesRoute, SetUpRoute,
     SignInRoute, TechnologyRoute, WorkshopRoute, WorkshopsRoute,
 };
@@ -95,6 +95,7 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("about") view={Lazy::<AboutRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("services") view={Lazy::<ServicesRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("contact") view={Lazy::<ContactRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("join") view={Lazy::<JoinRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("client-space") view={Lazy::<ClientSpaceRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("client-space/:slug") view={Lazy::<ClientProjectRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("legal") view={Lazy::<LegalRoute>::new()} ssr=SsrMode::Async />
@@ -105,9 +106,9 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("workshops/:slug") view={Lazy::<WorkshopRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("presentation/:slug") view={Lazy::<PresentationRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin") view={Lazy::<DashboardRoute>::new()} ssr=SsrMode::Async />
-                    <Route path=path!("admin/auth/sign-in") view={Lazy::<SignInRoute>::new()} ssr=SsrMode::Async />
-                    <Route path=path!("admin/auth/setup") view={Lazy::<SetUpRoute>::new()} ssr=SsrMode::Async />
-                    <Route path=path!("admin/account") view={Lazy::<AccountRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("sign-in") view={Lazy::<SignInRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("setup") view={Lazy::<SetUpRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("account") view={Lazy::<AccountRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/availability") view={Lazy::<AvailabilityRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/articles") view={Lazy::<AdminArticlesRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/workshops") view={Lazy::<AdminWorkshopsRoute>::new()} ssr=SsrMode::Async />
@@ -129,6 +130,8 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("admin/presentations") view={Lazy::<PresentationsRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/presentations/:slug") view={Lazy::<PresentationEditorRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/invitations") view={Lazy::<InvitationsRoute>::new()} ssr=SsrMode::Async />
+                    // Any other address, told in the language it asks for.
+                    <Route path=path!("*unknown") view=NotFoundPage ssr=SsrMode::Async />
                     </ParentRoute>
                 </Routes>
             </I18nContextProvider>
@@ -162,6 +165,7 @@ mod tests {
             .chain(
                 Detail::ALL.map(|detail| under_language(&format!("{}/{{slug}}", detail.section()))),
             )
+            .chain([under_language("{*unknown}")])
             .collect();
 
         for address in &expected {

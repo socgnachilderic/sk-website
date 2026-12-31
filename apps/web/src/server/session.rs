@@ -21,6 +21,9 @@ pub(crate) const LINK: &str = "sk_link";
 /// click that uses it.
 pub(crate) const ENTRY: &str = "sk_entry";
 
+/// What this browser left for the identity provider with: only it can come back.
+pub(crate) const PROOF: &str = "sk_proof";
+
 /// The secret a cookie of the request carries, if it can be one.
 pub(crate) fn read(headers: &HeaderMap, name: &str) -> Option<Secret> {
     headers
@@ -122,9 +125,10 @@ pub(crate) fn open(issued: &identity_application::IssuedSecret) -> Result<(), Ap
     Ok(())
 }
 
-/// The owner sending the current request, for a private page being read.
-/// Anyone else is refused (`403`), and a page being rendered is sent to the
-/// sign-in page in `language` instead (`302`).
+/// The owner sending the current request, for a page of the workshop being
+/// read. Anyone else is refused (`403`). Asked from a page already open, whose
+/// session ended meanwhile, it leads to signing in; a page being rendered is
+/// left to answer as an unknown address does.
 ///
 /// # Errors
 ///
@@ -139,7 +143,13 @@ pub(crate) async fn owner_or_sign_in(language: crate::i18n::Locale) -> Result<Ac
     }
 
     let refused = AppError::forbidden();
-    leptos_axum::redirect(&Page::SignIn.path(language));
+    let from_open_page = use_context::<axum::http::request::Parts>()
+        .is_some_and(|request| request.uri.path().starts_with("/api/"));
+
+    if from_open_page {
+        leptos_axum::redirect(&Page::SignIn.path(language));
+    }
+
     Err(refused)
 }
 

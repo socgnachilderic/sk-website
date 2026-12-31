@@ -42,8 +42,10 @@ Le site est servi sur <http://localhost:3100>. Les passkeys exigent un nom de
 domaine : ouvrez `localhost`, pas `127.0.0.1`. Sans empreinte dans les noms de
 fichiers (`LEPTOS_HASH_FILES=false`), chaque reconstruction est servie aussitôt.
 
-L'administration est sous `/fr/admin`. La connexion (`/fr/admin/auth/sign-in`) demande l'email ou le téléphone du compte, puis un
-mot de passe, un code reçu ou une passkey. En développement, `make dev`
+Tout le monde se connecte sur `/fr/sign-in` ; le propriétaire arrive ensuite
+dans l'atelier (`/fr/admin`), les autres sur leur compte. Sans la session du
+propriétaire, l'atelier répond « page introuvable ». La connexion demande
+l'email ou le téléphone du compte, puis un mot de passe, un code reçu ou une passkey. En développement, `make dev`
 démarre aussi une boîte mail locale (maildev, conteneur `sk-dev-mail`) : les
 codes, les invitations et les liens de connexion y arrivent, lisibles sur
 <http://localhost:51080>, et rien ne sort de la machine. En production,
@@ -58,8 +60,15 @@ son utilisateur. Si Casdoor ne répond pas (pas de réseau, instance arrêtée),
 site prend le relais : il garde une copie du dernier mot de passe accepté et
 envoie ses propres codes. Sans `IDP_TYPE`, le site se connecte seul.
 
+Un visiteur devient membre sur `/fr/join`, par un lien reçu par e-mail ou avec
+un compte tenu ailleurs. Google et GitHub se règlent dans Casdoor, jamais sur
+le site : créer le fournisseur dans sa console, l'ajouter à l'application avec
+la connexion et l'inscription permises, et déclarer `<SITE_URL>/auth/callback`
+dans les adresses de retour de l'application. Le bouton apparaît de lui-même,
+cinq minutes plus tard au plus.
+
 Sur une base vide, ouvrir `/fr/admin` mène à l'installation
-(`/fr/admin/auth/setup`) : le formulaire crée le compte propriétaire, chez
+(`/fr/setup`) : le formulaire crée le compte propriétaire, chez
 Casdoor aussi. Le pays et la ville se cherchent dans la liste des pays
 (keshvar) et dans les villes de plus de 5 000 habitants de GeoNames
 (CC BY 4.0), importées par `sk-cli import-cities` ; le numéro de téléphone est

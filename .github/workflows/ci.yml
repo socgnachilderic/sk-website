@@ -69,6 +69,8 @@ jobs:
       - run: cargo test -p sk-web --features ssr
       - name: PostgreSQL integration tests
         run: cargo test --workspace -- --ignored
+      - name: Every page is found from the home page
+        run: cargo test -p sk-web --features ssr --lib -- --ignored
 
   bundle:
     name: Check sk-deploy

@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use chrono::{DateTime, Utc};
 use client_domain::{
-    Author, Deliverable, Event, EventKind, Note, OrganisationId, Phase, Project, ProjectId,
+    Deliverable, Event, EventKind, Note, OrganisationId, Phase, Project, ProjectId,
     ProjectRepository, Saved, ValidationError,
 };
 use serde::{Deserialize, Serialize};
@@ -11,7 +11,7 @@ use sqlx::types::Json;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use super::corrupted;
+use super::{corrupted, signature, signed};
 
 #[derive(Debug, sqlx::FromRow)]
 struct ProjectRow {
@@ -73,15 +73,13 @@ impl TryFrom<EventRow> for Event {
             "stopped" => EventKind::Stopped(note),
             "resumed" => EventKind::Resumed,
             "reviewed" => EventKind::Reviewed(note.ok_or_else(unreadable)?),
+            "renamed" => EventKind::Renamed(note.map(|name| name.as_str().to_owned())),
             _ => return Err(unreadable()),
         };
 
         Ok(Self {
             at: row.occurred_at,
-            by: match (row.client_id, row.client_name) {
-                (Some(account), Some(name)) => Author::Client { account, name },
-                _ => Author::Owner,
-            },
+            by: signed(row.client_id, row.client_name),
             kind,
         })
     }
@@ -149,10 +147,7 @@ async fn add(
     event: &Event,
     transaction: &mut Transaction<'_, Postgres>,
 ) -> Result<bool, RepositoryError> {
-    let (client, name) = match &event.by {
-        Author::Owner => (None, None),
-        Author::Client { account, name } => (Some(*account), Some(name.as_str())),
-    };
+    let (client, name) = signature(&event.by);
 
     let phase = match event.kind {
         EventKind::Started(phase) => Some(phase.code()),
@@ -163,6 +158,7 @@ async fn add(
         EventKind::ChangesAsked(note)
         | EventKind::Reviewed(note)
         | EventKind::Stopped(Some(note)) => Some(note.as_str()),
+        EventKind::Renamed(name) => name.as_deref(),
         _ => None,
     };
 
@@ -264,6 +260,19 @@ impl ProjectRepository for PgProjectRepository {
              WHERE organisation_id = ANY($1)",
         )
         .bind(ids)
+        .fetch_all(&self.pool)
+        .await
+        .map_err(RepositoryError::storage)?;
+        self.whole(rows).await
+    }
+
+    async fn moved_since(&self, since: DateTime<Utc>) -> Result<Vec<Project>, RepositoryError> {
+        let rows = sqlx::query_as::<_, ProjectRow>(
+            "SELECT project_id, organisation_id, name, summary FROM client_projects p \
+             WHERE EXISTS (SELECT 1 FROM client_project_events e \
+                 WHERE e.project_id = p.project_id AND e.occurred_at > $1)",
+        )
+        .bind(since)
         .fetch_all(&self.pool)
         .await
         .map_err(RepositoryError::storage)?;

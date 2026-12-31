@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::app::routes::Page;
 use crate::i18n::{Locale, td_string};
 use crate::shared::i18n::Date;
 
@@ -158,6 +159,7 @@ impl From<identity_application::ports::Challenge> for ChallengeView {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct PasskeyView {
+    pub(crate) id: String,
     pub(crate) name: String,
     pub(crate) created: Date,
     pub(crate) last_used: Option<Date>,
@@ -167,6 +169,7 @@ pub(crate) struct PasskeyView {
 impl From<identity_application::PasskeyDto> for PasskeyView {
     fn from(passkey: identity_application::PasskeyDto) -> Self {
         Self {
+            id: passkey.id.to_string(),
             name: passkey.name,
             created: passkey.created_at.into(),
             last_used: passkey.last_used_at.map(Date::from),
@@ -174,15 +177,37 @@ impl From<identity_application::PasskeyDto> for PasskeyView {
     }
 }
 
-/// Who opens the owner's workshop, the administration under `/admin`.
+/// Who opens the owner's workshop, and where the others belong.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) enum DeskAccess {
     /// The owner: the workshop opens.
     Owner,
-    /// Signed in without the owner's right, a recruiter: led to their account.
+    /// Signed in without the owner's right.
     Elsewhere,
-    /// Nobody signed in: led to signing in.
+    /// Nobody signed in.
     Visitor,
+}
+
+#[cfg(feature = "ssr")]
+impl From<&sk_kernel::Actor> for DeskAccess {
+    fn from(actor: &sk_kernel::Actor) -> Self {
+        match actor {
+            sk_kernel::Actor::Visitor => Self::Visitor,
+            actor if actor.holds(sk_kernel::Grant::Owner) => Self::Owner,
+            sk_kernel::Actor::Account { .. } => Self::Elsewhere,
+        }
+    }
+}
+
+impl DeskAccess {
+    /// Where each one's own part of the site starts.
+    pub(crate) fn page(self) -> Page {
+        match self {
+            Self::Owner => Page::Admin,
+            Self::Elsewhere => Page::Account,
+            Self::Visitor => Page::SignIn,
+        }
+    }
 }
 
 /// What the account page shows.

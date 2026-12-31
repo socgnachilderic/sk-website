@@ -1,4 +1,4 @@
-//! The documents' images: `/admin/media/images/{kind}` keeps the one the owner
+//! The documents' images: `/media/{kind}` keeps the one the owner
 //! sends from the editor, `/media/{kind}/{name}` hands them to the pages. Both go
 //! to the media store (RustFS), set by the variables of `S3Settings`; without
 //! it the site runs, and says images are unavailable.
@@ -82,7 +82,7 @@ pub(super) struct SentFile {
     name: String,
 }
 
-/// `POST /admin/media/images/{kind}?name=`: the image the owner sends for a content
+/// `POST /media/{kind}?name=`: the image the owner sends for a content
 /// of that kind, kept; answers the
 /// name, width and height the editor's block needs, as JSON.
 pub(super) async fn upload(

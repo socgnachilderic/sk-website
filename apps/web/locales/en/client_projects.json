@@ -35,7 +35,13 @@
     "approved": "Phase approved: {{ phase }}",
     "stopped": "Collaboration stopped",
     "resumed": "Collaboration resumed, with a review",
-    "reviewed": "Review finished"
+    "reviewed": "Review finished",
+    "renamed": "Project renamed",
+    "retold": "Project description changed",
+    "message": "Message sent",
+    "messages": "{{ count }} messages sent",
+    "document": "Document added: {{ name }}",
+    "document_again": "Document added: {{ name }}, version {{ version }}"
   },
   "back_to_space": "Client space",
   "back_to_clients": "Clients",
@@ -63,7 +69,7 @@
   "renamed_toast": "Project saved.",
   "remove": "Delete",
   "remove_title": "Delete “{{ name }}”?",
-  "remove_lead": "Nothing was handed over to the client yet: the project goes for good.",
+  "remove_lead": "Nothing has been handed over or written to the client yet: the project disappears for good.",
   "removed_toast": "Project deleted.",
   "next_step": "Next step",
   "next": {
@@ -101,5 +107,8 @@
   "findings": "What you found",
   "resumed_phase": "The work goes on at the phase",
   "reviewed_toast": "The project goes on.",
-  "owner": "The contractor"
+  "owner": "The contractor",
+  "unread_one": "1 new message",
+  "unread": "{{ count }} new messages",
+  "gone": "Deleted account"
 }

@@ -617,10 +617,10 @@ notifications. Il peut exporter ses données ou supprimer son compte.
 
 ### Critères d'acceptation
 
-- [ ] L'inscription fonctionne par e-mail, par GitHub et par Google ; une même adresse ne crée qu'un compte.
-- [ ] L'export rassemble toutes les données personnelles du compte dans un format lisible.
-- [ ] La suppression efface le compte et anonymise ce qui en reste visible.
-- [ ] Le compte du propriétaire ne peut pas être supprimé depuis l'interface.
+- [x] L'inscription fonctionne par e-mail, par GitHub et par Google ; une même adresse ne crée qu'un compte.
+- [x] L'export rassemble toutes les données personnelles du compte dans un format lisible.
+- [x] La suppression efface le compte et anonymise ce qui en reste visible.
+- [x] Le compte du propriétaire ne peut pas être supprimé depuis l'interface.
 
 ## Bloquée par
 
@@ -772,9 +772,9 @@ L'historique des actions du projet est consultable.
 
 ### Critères d'acceptation
 
-- [ ] Plusieurs messages rapprochés ne déclenchent qu'un e-mail.
-- [ ] Chaque utilisateur choisit les notifications qu'il reçoit.
-- [ ] L'historique liste toutes les actions du projet, avec leur auteur et leur date.
+- [x] Plusieurs messages rapprochés ne déclenchent qu'un e-mail.
+- [x] Chaque utilisateur choisit les notifications qu'il reçoit.
+- [x] L'historique liste toutes les actions du projet, avec leur auteur et leur date.
 
 ## Bloquée par
 
@@ -794,9 +794,9 @@ les versions précédentes restent accessibles.
 
 ### Critères d'acceptation
 
-- [ ] Déposer un document existant crée une version, sans écraser la précédente.
-- [ ] Le téléchargement passe par une autorisation : une adresse ne donne jamais accès au document d'une autre organisation.
-- [ ] La taille et le type des fichiers sont limités.
+- [x] Déposer un document existant crée une version, sans écraser la précédente.
+- [x] Le téléchargement passe par une autorisation : une adresse ne donne jamais accès au document d'une autre organisation.
+- [x] La taille et le type des fichiers sont limités.
 
 ## Bloquée par
 

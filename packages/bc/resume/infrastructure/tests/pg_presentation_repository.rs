@@ -174,9 +174,10 @@ async fn readings_are_totalled_per_reader_and_spot(pool: PgPool) {
         PresentationSnapshot, ReadingEvent, ReadingSpot, SnapshotContent, SnapshotId,
         SnapshotRepository,
     };
-    use resume_infrastructure::postgres::PgSnapshotRepository;
+    use resume_infrastructure::postgres::{PgReadingRecords, PgSnapshotRepository};
+    use sk_kernel::{Person, PersonalRecords};
 
-    let snapshots = PgSnapshotRepository::new(pool);
+    let snapshots = PgSnapshotRepository::new(pool.clone());
     let snapshot = PresentationSnapshot {
         id: SnapshotId::generate(),
         presentation: None,
@@ -221,4 +222,17 @@ async fn readings_are_totalled_per_reader_and_spot(pool: PgPool) {
     );
     assert_eq!(readings[0].last_at, at(60), "the latest moment is kept");
     assert_eq!((readings[1].seconds, readings[1].opens), (0, 1));
+
+    // The reader may take a copy of it, then have it forgotten.
+    let records = PgReadingRecords::new(pool);
+    let person = Person {
+        account: reader,
+        first_name: "Grace".to_owned(),
+        last_name: "Hopper".to_owned(),
+        email: "grace@example.com".to_owned(),
+    };
+    let gathered = records.gather(&person).await.expect("gathered");
+    assert_eq!(gathered["presentation_readings"][0]["seconds"], 42);
+    records.erase(&person).await.expect("erased");
+    assert_eq!(snapshots.readings(snapshot.id).await.expect("read"), []);
 }

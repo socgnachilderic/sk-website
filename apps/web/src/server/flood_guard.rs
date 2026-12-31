@@ -1,5 +1,5 @@
-//! Keeps the contact form from being flooded: a few messages an hour from
-//! the same place. Counted in memory only, and forgotten within the hour.
+//! Keeps a public form that sends emails from being flooded: a few an hour
+//! from the same place. Counted in memory only, and forgotten within the hour.
 
 use std::net::{IpAddr, Ipv6Addr};
 use std::sync::Arc;
@@ -12,13 +12,13 @@ const MOST_AN_HOUR: usize = 5;
 /// How many places are remembered at once.
 const PLACES: u64 = 10_000;
 
-/// Counts the messages sent from each place.
+/// Counts what was sent from each place.
 #[derive(Debug, Clone)]
-pub(crate) struct ContactGuard {
+pub(crate) struct FloodGuard {
     sent: Cache<IpAddr, Arc<AtomicUsize>>,
 }
 
-impl Default for ContactGuard {
+impl Default for FloodGuard {
     fn default() -> Self {
         Self {
             sent: Cache::builder()
@@ -29,7 +29,7 @@ impl Default for ContactGuard {
     }
 }
 
-impl ContactGuard {
+impl FloodGuard {
     /// Counts one more message from `origin`, and says whether it may pass.
     /// An unknown origin passes: the limit per email address still holds.
     pub(crate) async fn admits(&self, origin: Option<IpAddr>) -> bool {
@@ -62,7 +62,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_place_sends_a_few_messages_an_hour() {
-        let guard = ContactGuard::default();
+        let guard = FloodGuard::default();
         let from = |address: &str| Some(address.parse().expect("an address"));
 
         for last in 0..MOST_AN_HOUR {

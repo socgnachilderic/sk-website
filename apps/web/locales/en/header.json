@@ -13,5 +13,8 @@
   "articles": "Articles",
   "home": "Home",
   "loading": "Loading the page…",
-  "workshops": "Workshops"
+  "workshops": "Workshops",
+  "sign_in": "Sign in",
+  "account": "My account",
+  "workshop": "Workshop"
 }

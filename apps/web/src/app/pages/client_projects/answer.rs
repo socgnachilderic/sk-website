@@ -19,7 +19,7 @@ pub(super) fn AnswerCard(
     let doing = Doing::new(changed);
     let approving = RwSignal::new(false);
     let asking = RwSignal::new(false);
-    let seen = project.history.len();
+    let seen = project.seen;
     let id = StoredValue::new(project.id);
     let approve = Callback::new(move |()| {
         doing.send(

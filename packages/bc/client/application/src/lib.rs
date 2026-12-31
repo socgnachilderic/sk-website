@@ -5,12 +5,16 @@
 //! invites colleagues. Who may see an organisation is decided here, by one
 //! rule (`organisation_for`): the owner, and its members. Anyone else gets
 //! the answer an organisation that does not exist gets. The projects follow
-//! the same rule: the owner leads them, the members approve their phases.
+//! the same rule: the owner leads them, the members approve their phases, and
+//! both talk in their thread. What happens is told by email, grouped.
 
 mod board;
 mod commands;
+mod conversation;
+mod documents;
 mod dto;
 mod error;
+mod news;
 mod ports;
 mod projects;
 mod queries;
@@ -26,15 +30,26 @@ pub use commands::{
     AcceptRequest, DeclineRequest, EraseOldRequests, InviteMember, NewMember, RemoveMember,
     ResendMemberInvitation, SendContactRequest,
 };
+pub use conversation::{
+    ChooseNews, ConversationHandler, CountUnread, GetWantedNews, MarkRead, ReadThread, SendMessage,
+    SentMessage,
+};
+pub use documents::{
+    DepositDocument, DepositedDocument, DocumentHandler, ListDocuments, OpenDocument, OpenedFile,
+};
 pub use dto::{
-    AcceptedDto, BoardDto, ContactRequestDto, DeliverableDto, EventDto, MemberDto, OrganisationDto,
-    PhaseDto, ProjectDto, TaskDto,
+    AcceptedDto, BoardDto, ContactRequestDto, DeliverableDto, DocumentDto, EventDto, MemberDto,
+    MessageDto, OrganisationDto, PhaseDto, ProjectDto, TaskDto, ThreadDto, VersionDto,
 };
 pub use error::ClientError;
-pub use ports::{ClientAccountError, ClientAccounts, ClientMailer, DeclinedMessage, MailError};
+pub use news::{NewsHandler, NewsSent, SendNews};
+pub use ports::{
+    ClientAccountError, ClientAccounts, ClientMailer, DeclinedMessage, DocumentStore,
+    DocumentStoreError, MailError, NewsMail,
+};
 pub use projects::{
-    Answer, AnswerPhase, GetProject, ListProjects, MoveProject, OpenProject, ProjectCommandHandler,
-    ProjectQueryHandler, RemoveProject, RenameProject, Step,
+    Answer, AnswerPhase, GetHistory, GetProject, ListProjects, MoveProject, OpenProject,
+    ProjectCommandHandler, ProjectQueryHandler, RemoveProject, RenameProject, Step,
 };
 pub use queries::{GetOrganisation, ListContactRequests, ListOrganisations, MyOrganisations};
 

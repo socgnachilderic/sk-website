@@ -3,7 +3,7 @@ use std::collections::BTreeSet;
 use sk_kernel::{Grant, Language};
 
 use crate::value_objects::{
-    AccountId, Birthdate, Email, JobTitle, Location, PersonName, PhoneNumber,
+    AccountId, Birthdate, DisplayName, Email, JobTitle, Location, PersonName, PhoneNumber,
 };
 
 /// Who is behind an account: a name and an email for everyone, the rest
@@ -32,6 +32,7 @@ pub struct PersonalDetails {
 pub struct Account {
     id: AccountId,
     profile: Profile,
+    display_name: Option<DisplayName>,
     language: Language,
     grants: BTreeSet<Grant>,
 }
@@ -42,6 +43,7 @@ impl Account {
         Self {
             id: AccountId::generate(),
             profile,
+            display_name: None,
             language: Language::French,
             grants: BTreeSet::new(),
         }
@@ -57,16 +59,22 @@ impl Account {
     /// Registers a recruiter the owner invites, known by name and email,
     /// spoken to in `language`.
     pub fn register_recruiter(name: PersonName, email: Email, language: Language) -> Self {
-        Self::register_guest(name, email, language, Grant::Recruiter)
+        let mut account = Self::register_member(name, email, language);
+        account.grants.insert(Grant::Recruiter);
+        account
     }
 
     /// Registers someone who follows a project for a client, known by name
     /// and email, spoken to in `language`.
     pub fn register_client(name: PersonName, email: Email, language: Language) -> Self {
-        Self::register_guest(name, email, language, Grant::Client)
+        let mut account = Self::register_member(name, email, language);
+        account.grants.insert(Grant::Client);
+        account
     }
 
-    fn register_guest(name: PersonName, email: Email, language: Language, grant: Grant) -> Self {
+    /// Registers someone who asked for an account, known by name and email,
+    /// spoken to in `language`: without any grant, a member.
+    pub fn register_member(name: PersonName, email: Email, language: Language) -> Self {
         let mut account = Self::register(Profile {
             name,
             email,
@@ -74,7 +82,6 @@ impl Account {
             details: None,
         });
         account.language = language;
-        account.grants.insert(grant);
         account
     }
 
@@ -94,9 +101,45 @@ impl Account {
         Self {
             id,
             profile,
+            display_name: None,
             language,
             grants: grants.into_iter().collect(),
         }
+    }
+
+    /// The same account, appearing under `name` if there is one.
+    #[must_use]
+    pub fn appearing_as(mut self, name: Option<DisplayName>) -> Self {
+        self.display_name = name;
+        self
+    }
+
+    /// Its holder tells who they are, how they appear and what they read.
+    pub fn describe(
+        &mut self,
+        name: PersonName,
+        display_name: Option<DisplayName>,
+        language: Language,
+    ) {
+        self.profile.name = name;
+        self.display_name = display_name;
+        self.language = language;
+    }
+
+    /// The name chosen to appear under, if any.
+    pub fn display_name(&self) -> Option<&DisplayName> {
+        self.display_name.as_ref()
+    }
+
+    /// The name others see.
+    pub fn shown_name(&self) -> String {
+        self.display_name.as_ref().map_or_else(
+            || {
+                let name = &self.profile.name;
+                format!("{} {}", name.first_name(), name.last_name())
+            },
+            ToString::to_string,
+        )
     }
 
     pub fn id(&self) -> AccountId {
@@ -179,6 +222,27 @@ mod tests {
         assert_eq!(recruiter.language(), Language::English);
         assert!(recruiter.profile().details.is_none());
         assert!(!recruiter.grant(Grant::Recruiter));
+    }
+
+    #[test]
+    fn a_member_appears_under_the_name_they_choose() {
+        let mut member = Account::register_member(
+            PersonName::new("Grace", "Hopper").expect("valid name"),
+            Email::parse("grace@example.com").expect("valid email"),
+            Language::English,
+        );
+        assert_eq!(member.grants().count(), 0);
+        assert_eq!(member.shown_name(), "Grace Hopper");
+
+        member.describe(
+            PersonName::new("Grace", "Murray").expect("valid name"),
+            Some(DisplayName::new("Amazing Grace").expect("valid name")),
+            Language::French,
+        );
+
+        assert_eq!(member.shown_name(), "Amazing Grace");
+        assert_eq!(member.profile().name.last_name(), "Murray");
+        assert_eq!(member.language(), Language::French);
     }
 
     #[test]

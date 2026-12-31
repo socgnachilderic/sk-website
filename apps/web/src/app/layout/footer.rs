@@ -84,7 +84,7 @@ pub(crate) fn SiteFooter(owner: OwnerIdentity) -> impl IntoView {
 }
 
 /// The public pages, the home page's path included: the bar keeps only the
-/// main ones, and the reading notebook is reached from the passage above.
+/// main ones.
 #[component]
 fn Explore() -> impl IntoView {
     let i18n = use_i18n();
@@ -112,6 +112,9 @@ fn Explore() -> impl IntoView {
                 </li>
                 <li>
                     <a href=page(Page::Resume)>{move || t_string!(i18n, header.resume)}</a>
+                </li>
+                <li>
+                    <a href=page(Page::Reading)>{move || t_string!(i18n, footer.reading)}</a>
                 </li>
                 // The pages the owner writes, once published.
                 {WrittenPage::ALL

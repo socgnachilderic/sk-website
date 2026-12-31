@@ -36,10 +36,13 @@ pub(super) fn robots(origin: &str) -> Response {
 
 fn robots_txt(origin: &str) -> String {
     let mut body = String::from(
-        "User-agent: *\nDisallow: /api/\nDisallow: /admin/\nDisallow: /auth/\nDisallow: /presentation/\n",
+        "User-agent: *\nDisallow: /api/\nDisallow: /auth/\nDisallow: /presentation/\nDisallow: /client-files/\n",
     );
 
-    for page in Page::ALL.into_iter().filter(|page| !page.is_public()) {
+    for page in Page::ALL
+        .into_iter()
+        .filter(|page| page.is_told_to_crawlers())
+    {
         for lang in Locale::ALL {
             _ = writeln!(body, "Disallow: {}", page.path(lang));
         }
@@ -252,18 +255,17 @@ mod tests {
         let robots = robots_txt("https://example.com");
 
         for path in [
-            "/admin/",
-            "/en/admin",
-            "/fr/admin/auth/sign-in",
-            "/en/admin/auth/setup",
-            "/en/admin/account",
-            "/fr/admin/availability",
+            "/fr/sign-in",
+            "/en/setup",
+            "/en/account",
             "/auth/",
             "/fr/presentation/",
         ] {
             assert!(robots.contains(&format!("Disallow: {path}\n")), "{path}");
         }
 
+        // The file is public: it must not tell where the workshop is.
+        assert!(!robots.contains("admin"));
         assert!(!robots.contains("Disallow: /fr\n"));
         assert!(robots.ends_with("Sitemap: https://example.com/sitemap.xml\n"));
     }

@@ -1,5 +1,6 @@
 /* The articles: the list as an index (the day in the margin, then the title,
-   the summary and the topics), each article on a reading column, and the
+   the summary and the topics), each article with its dates and topics in the
+   margin, and the
    cards the home page puts forward. The filter chips, `.back-link`,
    `.draft-tag` and `.draft-note` are the projects' (projects.css); the body
    is `.prose` (components/prose.css), as in the editor. */
@@ -127,13 +128,35 @@
     text-transform: uppercase;
   }
 
-  /* An article: a reading column. */
+  /* An article: its heading across the page, then its text beside a margin
+     that says when it was written and what it is about. */
   .article-page {
     padding-top: 48px;
     padding-bottom: 96px;
   }
-  .article {
-    max-width: 72ch;
+  /* No way back above its title: the room is kept. */
+  .article-page:not(:has(.back-link)) {
+    padding-top: calc(var(--nav-height) + 32px);
+  }
+  .article-columns {
+    display: grid;
+    grid-template-columns: var(--margin-columns);
+    gap: 40px var(--margin-gap);
+    align-items: start;
+  }
+  .article-aside {
+    position: sticky;
+    top: calc(var(--nav-height) + 24px);
+    display: grid;
+    justify-items: start;
+    gap: 28px;
+  }
+  .article-aside .article-foot {
+    width: 100%;
+  }
+  .article-aside .article-dates {
+    display: grid;
+    justify-items: start;
   }
   .article-head {
     display: grid;
@@ -148,6 +171,7 @@
     line-height: 1.04;
   }
   .article-lede {
+    max-width: 62ch;
     font-size: 1.25rem;
     line-height: 1.5;
     color: var(--ink-2);
@@ -181,13 +205,11 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 12px;
-    margin-top: 56px;
     padding-top: 24px;
     border-top: 1px solid var(--line);
   }
   .article-foot .chip-row-label {
-    min-width: 0;
-    margin-right: 4px;
+    width: 100%;
   }
 
   /* Not told in the reader's language: where to read it. */
@@ -245,6 +267,14 @@
     gap: 20px;
   }
 
+  @media (max-width: 900px) {
+    .article-columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .article-aside {
+      position: static;
+    }
+  }
   @media (max-width: 720px) {
     .article-row {
       grid-template-columns: minmax(0, 1fr);
@@ -255,12 +285,4 @@
     }
   }
 
-  /* What a page told as a document ends on: the way to write. */
-  .written-end {
-    margin-top: 40px;
-  }
-  /* No way back above its title: the room is kept. */
-  .article-page:has(.written-end) {
-    padding-top: 88px;
-  }
 }

@@ -1,9 +1,13 @@
 //! The identity provider that checks passwords and codes first, read from
 //! the environment. Without one, the site signs in alone.
 
+use super::SiteConfig;
 use identity_infrastructure::identity_provider::{
     Casdoor, CasdoorSettings, ConfiguredProvider, InvalidCasdoor,
 };
+
+/// Where the identity provider sends the browser back.
+pub(super) const CALLBACK_PATH: &str = "/auth/callback";
 
 /// Why the identity provider settings are invalid.
 #[derive(Debug, thiserror::Error)]
@@ -18,13 +22,16 @@ pub enum InvalidProvider {
 
 /// Reads `IDP_TYPE` (`casdoor`, or unset for none) and, for Casdoor,
 /// `IDP_ISSUER`, `IDP_CLIENT_ID`, `IDP_CLIENT_SECRET`, `IDP_ORGANIZATION`,
-/// `IDP_APPLICATION` and `IDP_CALLBACK_URL`.
+/// `IDP_APPLICATION` and `IDP_CALLBACK_URL`. People who sign in there with
+/// Google or GitHub come back to `/auth/callback` on `site`.
 ///
 /// # Errors
 ///
 /// [`InvalidProvider`] when the type is unknown or a setting is missing.
-pub fn identity_provider_from_env() -> Result<ConfiguredProvider, InvalidProvider> {
-    identity_provider(|name| {
+pub fn identity_provider_from_env(
+    site: &SiteConfig,
+) -> Result<ConfiguredProvider, InvalidProvider> {
+    identity_provider(site, |name| {
         std::env::var(name)
             .ok()
             .filter(|value| !value.trim().is_empty())
@@ -32,6 +39,7 @@ pub fn identity_provider_from_env() -> Result<ConfiguredProvider, InvalidProvide
 }
 
 fn identity_provider(
+    site: &SiteConfig,
     variable: impl Fn(&'static str) -> Option<String>,
 ) -> Result<ConfiguredProvider, InvalidProvider> {
     let Some(kind) = variable("IDP_TYPE") else {
@@ -51,6 +59,7 @@ fn identity_provider(
         organization: required("IDP_ORGANIZATION")?,
         application: required("IDP_APPLICATION")?,
         redirect_uri: required("IDP_CALLBACK_URL")?,
+        return_to: format!("{}{CALLBACK_PATH}", site.origin()),
     };
     tracing::info!(issuer = %settings.endpoint, "passwords and codes are checked by Casdoor first");
     Ok(ConfiguredProvider::casdoor(Casdoor::new(settings)?))
@@ -64,7 +73,10 @@ mod tests {
 
     fn read(pairs: &[(&'static str, &str)]) -> Result<ConfiguredProvider, InvalidProvider> {
         let values: HashMap<_, _> = pairs.iter().copied().collect();
-        identity_provider(|name| values.get(name).map(|value| (*value).to_owned()))
+        let site = SiteConfig::new("https://example.com").expect("valid origin");
+        identity_provider(&site, |name| {
+            values.get(name).map(|value| (*value).to_owned())
+        })
     }
 
     #[test]

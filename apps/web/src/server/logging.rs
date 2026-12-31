@@ -30,7 +30,7 @@ const ASSETS: [&str; 6] = [
     "/logo",
 ];
 /// Addresses whose last segment is a secret.
-const SECRET_PATHS: [&str; 1] = ["/admin/auth/link/"];
+const SECRET_PATHS: [&str; 2] = ["/auth/passkey/", "/auth/link/"];
 
 /// Starts the journal; call once, before anything logs.
 pub fn init() {
@@ -104,15 +104,13 @@ mod tests {
 
     #[test]
     fn a_sign_in_link_loses_its_secret() {
-        assert_eq!(
-            loggable_path("/admin/auth/link/s3cr3t"),
-            "/admin/auth/link/…"
-        );
+        assert_eq!(loggable_path("/auth/passkey/s3cr3t"), "/auth/passkey/…");
+        assert_eq!(loggable_path("/auth/link/s3cr3t"), "/auth/link/…");
     }
 
     #[test]
     fn other_paths_are_kept() {
         assert_eq!(loggable_path("/fr/projects/maduka"), "/fr/projects/maduka");
-        assert_eq!(loggable_path("/admin/auth/link/"), "/admin/auth/link/");
+        assert_eq!(loggable_path("/auth/link/"), "/auth/link/");
     }
 }

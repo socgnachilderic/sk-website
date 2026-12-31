@@ -92,47 +92,51 @@ fn AskForLink() -> impl IntoView {
 
     view! {
         <section class="access-notice client-door">
-            <h1>{move || t_string!(i18n, client_space.heading)}</h1>
-            <p>{move || t_string!(i18n, client_space.visitor_lead)}</p>
-            <ActionForm action=request attr:class="modal-form">
-                <div class="field">
-                    <label for="client-email">{move || t_string!(i18n, contact.email)}</label>
-                    <input
-                        id="client-email"
-                        name="email"
-                        type="email"
-                        required
-                        autocomplete="email webauthn"
-                        spellcheck="false"
-                        prop:value=move || email.get()
-                        on:input=move |event| email.set(event_target_value(&event))
-                    />
-                </div>
-                <div class="actions">
-                    <button class="btn" type="submit" disabled=move || request.pending().get()>
-                        {move || t_string!(i18n, client_space.ask_link)}
-                    </button>
-                    <button
-                        class="btn btn-line"
-                        type="button"
-                        disabled=move || {
-                            pending.get() || !hydrated.get() || email.with(|email| email.trim().is_empty())
-                        }
-                        on:click=with_passkey
-                    >
-                        {move || t_string!(i18n, client_space.use_passkey)}
-                    </button>
-                </div>
-            </ActionForm>
-            <Alert tone=Tone::Success message=sent />
-            <Alert message=failure />
-            <p class="hint">
-                {move || t_string!(i18n, client_space.not_client)}
-                " "
-                <a class="pencil" href=move || Page::Contact.path(i18n.get_locale())>
-                    {move || t_string!(i18n, client_space.describe)}
-                </a>
-            </p>
+            <div class="door-told">
+                <h1>{move || t_string!(i18n, client_space.heading)}</h1>
+                <p>{move || t_string!(i18n, client_space.visitor_lead)}</p>
+            </div>
+            <div class="door-asks">
+                <ActionForm action=request attr:class="modal-form">
+                    <div class="field">
+                        <label for="client-email">{move || t_string!(i18n, contact.email)}</label>
+                        <input
+                            id="client-email"
+                            name="email"
+                            type="email"
+                            required
+                            autocomplete="email webauthn"
+                            spellcheck="false"
+                            prop:value=move || email.get()
+                            on:input=move |event| email.set(event_target_value(&event))
+                        />
+                    </div>
+                    <div class="actions">
+                        <button class="btn" type="submit" disabled=move || request.pending().get()>
+                            {move || t_string!(i18n, client_space.ask_link)}
+                        </button>
+                        <button
+                            class="btn btn-line"
+                            type="button"
+                            disabled=move || {
+                                pending.get() || !hydrated.get() || email.with(|email| email.trim().is_empty())
+                            }
+                            on:click=with_passkey
+                        >
+                            {move || t_string!(i18n, client_space.use_passkey)}
+                        </button>
+                    </div>
+                </ActionForm>
+                <Alert tone=Tone::Success message=sent />
+                <Alert message=failure />
+                <p class="hint">
+                    {move || t_string!(i18n, client_space.not_client)}
+                    " "
+                    <a class="pencil" href=move || Page::Contact.path(i18n.get_locale())>
+                        {move || t_string!(i18n, client_space.describe)}
+                    </a>
+                </p>
+            </div>
         </section>
     }
 }

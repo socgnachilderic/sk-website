@@ -5,6 +5,7 @@ use leptos::prelude::*;
 use sk_web::server::{
     AppState, SiteConfig, asked_to_stop, deliveries_from_env, empty_trash_on_time,
     identity_provider_from_env, listen_for_content_changes, logging, media_from_env, router,
+    send_news_on_time,
 };
 use sqlx::PgPool;
 
@@ -24,7 +25,7 @@ async fn main() -> anyhow::Result<()> {
         "HOSTING_PROVIDER must name the host (name, address, contact) when SITE_URL is https"
     );
     let deliveries = deliveries_from_env(&site)?;
-    let provider = identity_provider_from_env()?;
+    let provider = identity_provider_from_env(&site)?;
     let media = media_from_env().await?;
 
     let database_url = std::env::var("DATABASE_URL").context("DATABASE_URL must be set")?;
@@ -36,6 +37,7 @@ async fn main() -> anyhow::Result<()> {
     // `sk-cli` announces what it imports: the cache forgets it.
     tokio::spawn(listen_for_content_changes(pool, state.cache()));
     tokio::spawn(empty_trash_on_time(state.clone()));
+    tokio::spawn(send_news_on_time(state.clone()));
     let app = router(state, leptos_options);
     let listener = tokio::net::TcpListener::bind(address)
         .await

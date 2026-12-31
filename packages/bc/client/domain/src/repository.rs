@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::future::Future;
 
 use chrono::{DateTime, Utc};
@@ -5,7 +6,8 @@ use sk_kernel::RepositoryError;
 use uuid::Uuid;
 
 use crate::{
-    Board, ContactRequest, Member, Organisation, OrganisationId, Project, ProjectId, RequestId,
+    Board, ContactRequest, Document, Member, Message, News, NewsTopic, Organisation,
+    OrganisationId, Project, ProjectId, Reader, RequestId,
 };
 
 /// Persistence port for the [`ContactRequest`]s.
@@ -107,6 +109,114 @@ pub trait ProjectRepository: Send + Sync {
         &self,
         organisations: &[OrganisationId],
     ) -> impl Future<Output = Result<Vec<Project>, RepositoryError>> + Send;
+
+    /// The projects something was decided on after `since`.
+    fn moved_since(
+        &self,
+        since: DateTime<Utc>,
+    ) -> impl Future<Output = Result<Vec<Project>, RepositoryError>> + Send;
+}
+
+/// Persistence port for the threads of [`Message`]s, one per project.
+pub trait MessageRepository: Send + Sync {
+    fn add(
+        &self,
+        project: ProjectId,
+        message: &Message,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// The `most` messages just before `before`, or the last ones, the
+    /// oldest first.
+    fn page(
+        &self,
+        project: ProjectId,
+        before: Option<DateTime<Utc>>,
+        most: usize,
+    ) -> impl Future<Output = Result<Vec<Message>, RepositoryError>> + Send;
+
+    /// How many messages of others `reader` has not read, for the projects
+    /// that have some.
+    fn unread(
+        &self,
+        reader: Reader,
+    ) -> impl Future<Output = Result<HashMap<ProjectId, usize>, RepositoryError>> + Send;
+}
+
+/// Persistence port for the [`Document`]s of the projects; their files are
+/// kept elsewhere.
+pub trait DocumentRepository: Send + Sync {
+    /// Records the last version of a document, and the document itself when
+    /// it is the first one.
+    fn save(
+        &self,
+        document: &Document,
+    ) -> impl Future<Output = Result<Saved, RepositoryError>> + Send;
+
+    fn of_project(
+        &self,
+        project: ProjectId,
+    ) -> impl Future<Output = Result<Vec<Document>, RepositoryError>> + Send;
+}
+
+/// Reads what the people of a project exchange beside its decisions:
+/// messages, documents.
+pub trait ActivityRepository: Send + Sync {
+    /// What was exchanged on a project, the oldest first. Of a message, only
+    /// the beginning.
+    fn of_project(
+        &self,
+        project: ProjectId,
+    ) -> impl Future<Output = Result<Vec<News>, RepositoryError>> + Send;
+
+    /// What was exchanged on any project after `since`, the oldest first.
+    fn since(
+        &self,
+        since: DateTime<Utc>,
+    ) -> impl Future<Output = Result<Vec<(ProjectId, News)>, RepositoryError>> + Send;
+}
+
+/// Persistence port for how far everyone follows each project, and what they
+/// want to be told of.
+pub trait FollowingRepository: Send + Sync {
+    /// Up to when the thread was read; never goes back.
+    fn read_until(
+        &self,
+        project: ProjectId,
+        account: Uuid,
+    ) -> impl Future<Output = Result<Option<DateTime<Utc>>, RepositoryError>> + Send;
+
+    fn mark_read(
+        &self,
+        project: ProjectId,
+        account: Uuid,
+        until: DateTime<Utc>,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// Up to when what happened was told by email.
+    fn told_until(
+        &self,
+        project: ProjectId,
+        account: Uuid,
+    ) -> impl Future<Output = Result<Option<DateTime<Utc>>, RepositoryError>> + Send;
+
+    fn mark_told(
+        &self,
+        project: ProjectId,
+        account: Uuid,
+        until: DateTime<Utc>,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    /// What `account` wants to be told of: everything until they choose.
+    fn wanted(
+        &self,
+        account: Uuid,
+    ) -> impl Future<Output = Result<Vec<NewsTopic>, RepositoryError>> + Send;
+
+    fn choose(
+        &self,
+        account: Uuid,
+        wanted: &[NewsTopic],
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
 }
 
 /// Persistence port for the [`Board`]s. Every project has one, empty until

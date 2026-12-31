@@ -2,9 +2,12 @@ use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use identity_application::ports::{
-    IdentityProvider, NewProviderUser, ProviderError, ProviderIdentity,
+    IdentityProvider, NewProviderUser, ProviderError, ProviderIdentity, SocialAnswer,
+    SocialIdentity, SocialProvider, SocialProviders,
 };
-use identity_domain::access::{Identifier, ProviderLink};
+use identity_domain::access::{Identifier, ProviderLink, Secret};
+
+use super::Casdoor;
 
 /// Stops asking a provider that just failed to answer, for a while: during an
 /// outage, sign-ins go straight to the site's own mechanism instead of each
@@ -114,5 +117,33 @@ impl<P: IdentityProvider> IdentityProvider for Guarded<P> {
     async fn set_password(&self, link: &ProviderLink, password: &str) -> Result<(), ProviderError> {
         self.resting()?;
         self.note(self.provider.set_password(link, password).await)
+    }
+}
+
+impl SocialProviders for Guarded<Casdoor> {
+    async fn offered(&self) -> Vec<SocialProvider> {
+        if self.resting().is_err() {
+            return Vec::new();
+        }
+
+        self.note(self.provider.read_offered().await)
+            .unwrap_or_default()
+    }
+
+    async fn address(&self, name: &str, proof: &Secret) -> Option<String> {
+        self.offered()
+            .await
+            .iter()
+            .any(|provider| provider.name == name)
+            .then(|| self.provider.address_of(name, proof))?
+    }
+
+    async fn identify(
+        &self,
+        answer: &SocialAnswer,
+        proof: &Secret,
+    ) -> Result<SocialIdentity, ProviderError> {
+        self.resting()?;
+        self.note(self.provider.recognise(answer, proof).await)
     }
 }

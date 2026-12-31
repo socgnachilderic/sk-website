@@ -1,8 +1,8 @@
 //! The route table: every page and its address in each language.
 //!
 //! An address is the language, the router's `:lang` parameter, followed by
-//! the same English segments in every language: `/fr/admin/account`,
-//! `/en/admin/account`. Components never write a path by hand, they ask this
+//! the same English segments in every language: `/fr/client-space`,
+//! `/en/client-space`. Components never write a path by hand, they ask this
 //! table. The router in [`super::root`] declares each page once under
 //! `:lang`; a test checks that it serves every address of the table.
 
@@ -56,8 +56,13 @@ pub(crate) enum Page {
     Privacy,
     /// Where a client follows their project, or signs in to.
     ClientSpace,
-    /// `/admin`, the way in: it leads to the account, or to signing in.
+    /// Where a visitor becomes a member.
+    Join,
+    /// The owner's workshop. Its addresses, all under `admin`, answer anyone
+    /// else as if they did not exist.
     Admin,
+    /// Where everyone signs in, the owner too: nothing in it tells of the
+    /// workshop.
     SignIn,
     SetUp,
     Account,
@@ -95,7 +100,7 @@ pub(crate) enum Page {
 
 impl Page {
     #[cfg(any(test, feature = "ssr"))]
-    pub(crate) const ALL: [Self; 33] = [
+    pub(crate) const ALL: [Self; 34] = [
         Self::Home,
         Self::Projects,
         Self::Resume,
@@ -109,6 +114,7 @@ impl Page {
         Self::Legal,
         Self::Privacy,
         Self::ClientSpace,
+        Self::Join,
         Self::Admin,
         Self::SignIn,
         Self::SetUp,
@@ -148,10 +154,11 @@ impl Page {
             Self::Legal => "legal",
             Self::Privacy => "privacy",
             Self::ClientSpace => "client-space",
+            Self::Join => "join",
             Self::Admin => "admin",
-            Self::SignIn => "admin/auth/sign-in",
-            Self::SetUp => "admin/auth/setup",
-            Self::Account => "admin/account",
+            Self::SignIn => "sign-in",
+            Self::SetUp => "setup",
+            Self::Account => "account",
             Self::AdminAvailability => "admin/availability",
             Self::AdminPresentations => "admin/presentations",
             Self::AdminArticles => "admin/articles",
@@ -195,6 +202,13 @@ impl Page {
                 | Self::Legal
                 | Self::Privacy
         )
+    }
+
+    /// Whether crawlers are asked to keep away: the private pages, except the
+    /// workshop, whose addresses are told to nobody.
+    #[cfg(feature = "ssr")]
+    pub(crate) fn is_told_to_crawlers(self) -> bool {
+        !self.is_public() && !in_workshop(self.segments())
     }
 
     /// The page at an address within its language, if the table knows it.
@@ -273,6 +287,30 @@ impl Detail {
     pub(crate) fn path_in_text(self, lang: Locale, slug: &str, text: Locale) -> String {
         format!("{}?language={text}", self.path(lang, slug))
     }
+}
+
+/// Whether an address, its language taken off, is the workshop's.
+#[cfg(any(test, feature = "ssr", feature = "hydrate"))]
+pub(crate) fn in_workshop(segments: &str) -> bool {
+    segments == Page::Admin.segments()
+        || segments
+            .strip_prefix(Page::Admin.segments())
+            .is_some_and(|rest| rest.starts_with('/'))
+}
+
+/// Signing in, then on to a page of the workshop: what the owner's emails
+/// link to, since the workshop itself does not answer who is signed out.
+#[cfg(any(test, feature = "ssr"))]
+pub(crate) fn through_sign_in(lang: Locale, workshop: &str) -> String {
+    format!("{}?next={workshop}", Page::SignIn.path(lang))
+}
+
+/// Where `next` leads, if it is a page of the workshop: never another site.
+#[cfg(any(test, feature = "ssr"))]
+pub(crate) fn next_in_workshop(next: &str) -> Option<&str> {
+    let path = next.split(['?', '#']).next()?;
+    let (_, segments) = split_language(path)?;
+    in_workshop(segments).then_some(next)
 }
 
 /// An address in a language: the language, then the segments, the same in
@@ -391,6 +429,29 @@ mod tests {
                 Page::Privacy,
             ]
         );
+    }
+
+    #[test]
+    fn signing_in_leads_on_to_the_workshop_only() {
+        let requests = Page::AdminRequests.path(Locale::fr);
+        assert_eq!(
+            through_sign_in(Locale::fr, &requests),
+            "/fr/sign-in?next=/fr/admin/requests"
+        );
+
+        for led in [requests.as_str(), "/en/admin/clients/42?view=messages"] {
+            assert_eq!(next_in_workshop(led), Some(led));
+        }
+
+        for elsewhere in [
+            "https://example.com/fr/admin",
+            "//example.com/fr/admin",
+            "/fr/administration",
+            "/fr/projects",
+            "",
+        ] {
+            assert_eq!(next_in_workshop(elsewhere), None, "{elsewhere}");
+        }
     }
 
     #[test]

@@ -17,7 +17,7 @@ use super::pages::{
     AdminProfilePage, AdminProjectPage, AdminQuotesPage, AdminReadingPage, AdminRequestsPage,
     AdminTopicsPage, AdminWorkshopsPage, ArticleEditorPage, ArticlePage, ArticlesPage,
     CaseStudyEditorPage, ClientProjectPage, ClientSpacePage, ContactPage, DashboardPage,
-    InvitationsPage, LegalPage, MethodPage, PageEditorPage, PresentationEditorPage,
+    InvitationsPage, JoinPage, LegalPage, MethodPage, PageEditorPage, PresentationEditorPage,
     PresentationPage, PresentationsPage, PrivacyPage, ReadingPage, ServicesPage, SetUpPage,
     SignInPage, TechnologyPage, WorkshopPage, WorkshopsPage,
 };
@@ -43,11 +43,11 @@ macro_rules! lazy_page {
 }
 
 lazy_page!(
-    /// `/{lang}/admin/auth/sign-in`.
+    /// `/{lang}/sign-in`.
     SignInRoute => SignInPage
 );
 lazy_page!(
-    /// `/{lang}/admin/auth/setup`.
+    /// `/{lang}/setup`.
     SetUpRoute => SetUpPage
 );
 lazy_page!(
@@ -55,7 +55,7 @@ lazy_page!(
     DashboardRoute => DashboardPage
 );
 lazy_page!(
-    /// `/{lang}/admin/account`.
+    /// `/{lang}/account`.
     AccountRoute => AccountPage
 );
 lazy_page!(
@@ -182,6 +182,10 @@ lazy_page!(
 lazy_page!(
     /// `/{lang}/contact`.
     ContactRoute => ContactPage
+);
+lazy_page!(
+    /// `/{lang}/join`.
+    JoinRoute => JoinPage
 );
 lazy_page!(
     /// `/{lang}/client-space`.

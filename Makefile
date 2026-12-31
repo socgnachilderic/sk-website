@@ -239,6 +239,7 @@ test:
 
 test-db: db
 	DATABASE_URL=$(TEST_DATABASE_URL) $(CARGO) test -j $(JOBS) $(INTEGRATION) -- --ignored
+	DATABASE_URL=$(TEST_DATABASE_URL) $(CARGO) test -j $(JOBS) -p sk-web --features ssr --lib -- --ignored
 
 
 #

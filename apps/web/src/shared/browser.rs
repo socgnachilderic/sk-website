@@ -134,6 +134,11 @@ mod imp {
         document().set_title(title);
     }
 
+    /// Whether the page is in a tab nobody is looking at.
+    pub(crate) fn is_hidden() -> bool {
+        document().hidden()
+    }
+
     /// Loads `path` as a new page, rendered by the server.
     pub(crate) fn go_to(path: &str) {
         _ = window().location().set_href(path);
@@ -286,6 +291,10 @@ mod imp {
     }
 
     pub(crate) fn set_document_title(_title: &str) {}
+
+    pub(crate) fn is_hidden() -> bool {
+        false
+    }
 
     pub(crate) fn go_to(_path: &str) {}
 

@@ -4,7 +4,7 @@ use super::Date;
 
 /// An instant, in milliseconds since 1970-01-01 UTC: the server only ever
 /// handles UTC, and the browser shows it in its own time zone.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub(crate) struct Moment(pub(crate) i64);
 
 /// A moment as a clock shows it: the day, the hour and the minute.
@@ -99,6 +99,14 @@ impl Moment {
             hour: u32::try_from(within / 60).unwrap_or(0),
             minute: u32::try_from(within % 60).unwrap_or(0),
         }
+    }
+}
+
+#[cfg(feature = "ssr")]
+impl From<Moment> for chrono::DateTime<chrono::Utc> {
+    fn from(moment: Moment) -> Self {
+        // What no calendar holds comes from no page of ours.
+        Self::from_timestamp_millis(moment.0).unwrap_or_default()
     }
 }
 

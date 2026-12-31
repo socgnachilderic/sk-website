@@ -88,6 +88,17 @@ pub enum Author {
     Client { account: Uuid, name: String },
 }
 
+impl Author {
+    /// Someone of the client whose account was deleted: what they did stays
+    /// in the project's history, without them.
+    pub fn erased() -> Self {
+        Self::Client {
+            account: Uuid::nil(),
+            name: String::new(),
+        }
+    }
+}
+
 /// What happened to a project.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EventKind {
@@ -106,6 +117,9 @@ pub enum EventKind {
     Resumed,
     /// What the review found.
     Reviewed(Note),
+    /// The owner tells the project otherwise: its new name, or nothing when
+    /// only its summary changed.
+    Renamed(Option<String>),
 }
 
 impl EventKind {
@@ -119,6 +133,7 @@ impl EventKind {
             Self::Stopped(_) => "stopped",
             Self::Resumed => "resumed",
             Self::Reviewed(_) => "reviewed",
+            Self::Renamed(_) => "renamed",
         }
     }
 }

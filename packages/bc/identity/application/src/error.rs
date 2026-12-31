@@ -33,6 +33,14 @@ pub enum IdentityError {
     #[error("the owner cannot be invited")]
     OwnerInvited,
 
+    /// The owner has their own way in, and their account stays.
+    #[error("not for the owner's account")]
+    NotForOwner,
+
+    /// What was typed to confirm is not the account's address.
+    #[error("the confirmation does not match")]
+    NotConfirmed,
+
     #[error("the account has no passkey yet")]
     NoPasskey,
 

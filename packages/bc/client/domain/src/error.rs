@@ -46,8 +46,17 @@ pub enum ValidationError {
     #[error("a board holds {most} tasks at most")]
     TooManyTasks { most: usize },
 
-    #[error("the client was already handed something for this project")]
+    #[error("the client was already handed something for this project, or wrote about it")]
     HasHistory,
+
+    #[error("this kind of file is not taken, or the file is not what its name says")]
+    FileRefused,
+
+    #[error("the file is too heavy")]
+    FileTooHeavy,
+
+    #[error("a project holds {most} files at most")]
+    TooManyFiles { most: usize },
 }
 
 /// `value` without the blanks around it, over several lines if need be.

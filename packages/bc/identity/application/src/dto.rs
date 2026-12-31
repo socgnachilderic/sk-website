@@ -66,6 +66,7 @@ pub struct Enrolment {
 /// A passkey as listed to its owner.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PasskeyDto {
+    pub id: uuid::Uuid,
     pub name: String,
     pub created_at: DateTime<Utc>,
     pub last_used_at: Option<DateTime<Utc>>,
@@ -74,6 +75,7 @@ pub struct PasskeyDto {
 impl From<&Passkey> for PasskeyDto {
     fn from(passkey: &Passkey) -> Self {
         Self {
+            id: *passkey.id.as_uuid(),
             name: passkey.name.as_str().to_owned(),
             created_at: passkey.created_at,
             last_used_at: passkey.last_used_at,

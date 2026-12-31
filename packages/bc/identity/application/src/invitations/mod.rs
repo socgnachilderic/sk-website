@@ -13,6 +13,7 @@ mod read;
 pub use clients::{InviteClient, OpenClientAccount};
 pub use dto::{InvitationAccess, InvitationDto, LinkPreview, OpenedLink, RecruiterInvitationDto};
 pub use invite::{InviteRecruiter, ResendInvitation};
+pub(crate) use links::{LINKS_PER_HOUR, mail_sign_in_link};
 pub use links::{OpenLink, PreviewLink, SendSignInLink};
 pub use manage::{ExtendInvitation, RevokeInvitation};
 pub use read::{CheckInvitation, ListInvitations, MyInvitations};

@@ -1,0 +1,19 @@
+{
+  "heading": "Messages",
+  "label": "Messages du projet",
+  "empty": "Aucun message pour l'instant",
+  "empty_body": "Écrivez ici tout ce qui concerne le projet. L'autre partie est prévenue par e-mail.",
+  "write": "Votre message",
+  "hint": "Ctrl + Entrée pour envoyer",
+  "send": "Envoyer",
+  "older": "Messages plus anciens",
+  "unread": "Nouveaux messages",
+  "you": "Vous",
+  "sent": "Message envoyé.",
+  "news_heading": "E-mails sur les projets",
+  "news_lead": "Un seul e-mail regroupe ce qui se passe à quelques minutes d'intervalle.",
+  "news_messages": "Les nouveaux messages",
+  "news_phases": "L'avancement\u00a0: livrables à valider, phases validées, arrêt ou reprise",
+  "news_saved": "Choix enregistré.",
+  "news_documents": "Les documents déposés"
+}

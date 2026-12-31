@@ -3,6 +3,16 @@ use serde::{Deserialize, Serialize};
 use crate::i18n::{Locale, td_string};
 use crate::shared::i18n::Moment;
 
+/// Who did something on a project: the owner, someone of the client, or
+/// someone whose account was deleted, who left no name.
+pub(crate) fn signed(client: Option<&str>, locale: Locale) -> String {
+    match client {
+        None => td_string!(locale, client_projects.owner).to_owned(),
+        Some("") => td_string!(locale, client_projects.gone).to_owned(),
+        Some(name) => name.to_owned(),
+    }
+}
+
 /// The phases of a project, in their usual order.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -130,6 +140,11 @@ pub(crate) enum EventKind {
     Stopped,
     Resumed,
     Reviewed,
+    Renamed,
+    /// Messages of a day, by one person, told as one line.
+    Messages(usize),
+    /// A version of a document; its name is the line's note.
+    Document(usize),
 }
 
 /// A line of a project's history.
@@ -160,6 +175,11 @@ pub(crate) struct ProjectView {
     pub(crate) phases: Vec<(Phase, Standing)>,
     /// The oldest first.
     pub(crate) history: Vec<EventView>,
+    /// How many decisions its history held when it was read: what an answer
+    /// was given to.
+    pub(crate) seen: usize,
+    /// The messages the reader has not read.
+    pub(crate) unread: usize,
     pub(crate) removable: bool,
 }
 
@@ -270,6 +290,9 @@ mod from_the_context {
                     "stopped" => EventKind::Stopped,
                     "resumed" => EventKind::Resumed,
                     "reviewed" => EventKind::Reviewed,
+                    "renamed" => EventKind::Renamed,
+                    EventDto::MESSAGE => EventKind::Messages(event.count),
+                    EventDto::DOCUMENT => EventKind::Document(event.count),
                     _ => EventKind::Opened,
                 },
                 phase: event.phase.and_then(Phase::named),
@@ -312,6 +335,8 @@ mod from_the_context {
                         Some((Phase::named(known.phase)?, standing))
                     })
                     .collect(),
+                seen: project.history.len(),
+                unread: 0,
                 history: project.history.into_iter().map(Into::into).collect(),
                 removable: project.removable,
             }

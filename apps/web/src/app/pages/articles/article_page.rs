@@ -144,33 +144,37 @@ fn ArticleSheet(article: ArticleView) -> impl IntoView {
                             </a>
                             <h1>{title}</h1>
                             {(!summary.is_empty()).then(|| view! { <p class="article-lede">{summary}</p> })}
-                            <p class="article-dates">
-                                {move || dates().map(|dates| view! { <span>{dates}</span> })}
-                                {others
-                                    .into_iter()
-                                    .map(|(lang, path)| view! {
-                                        <a class="article-translation" href=path hreflang=lang.code() lang=lang.code()>
-                                            {read_in(lang)}
-                                        </a>
-                                    })
-                                    .collect_view()}
-                                <a class="article-pdf" href=pdf download>
-                                    {move || t_string!(i18n, article.download)}
-                                </a>
-                            </p>
                             {draft.then(|| view! {
                                 <p class="draft-note" role="note">{move || t_string!(i18n, article.draft_note)}</p>
                             })}
                         </header>
-                        <div class="article-body prose">
-                            <DocumentBlocks blocks />
+                        <div class="article-columns">
+                            <aside class="article-aside">
+                                <p class="article-dates">
+                                    {move || dates().map(|dates| view! { <span>{dates}</span> })}
+                                    {others
+                                        .into_iter()
+                                        .map(|(lang, path)| view! {
+                                            <a class="article-translation" href=path hreflang=lang.code() lang=lang.code()>
+                                                {read_in(lang)}
+                                            </a>
+                                        })
+                                        .collect_view()}
+                                    <a class="article-pdf" href=pdf download>
+                                        {move || t_string!(i18n, article.download)}
+                                    </a>
+                                </p>
+                                {has_topics.then(|| view! {
+                                    <footer class="article-foot">
+                                        <span class="chip-row-label">{move || t_string!(i18n, article.topics)}</span>
+                                        <TopicLinks form topics />
+                                    </footer>
+                                })}
+                            </aside>
+                            <div class="article-body prose">
+                                <DocumentBlocks blocks />
+                            </div>
                         </div>
-                        {has_topics.then(|| view! {
-                            <footer class="article-foot">
-                                <span class="chip-row-label">{move || t_string!(i18n, article.topics)}</span>
-                                <TopicLinks form topics />
-                            </footer>
-                        })}
                     </article>
                 </main>
                 <SiteFooter owner />

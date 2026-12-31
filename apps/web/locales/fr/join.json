@@ -1,0 +1,27 @@
+{
+  "title": "Devenir membre · {{ name }}",
+  "sheet": "SKC · planche 00 / membre",
+  "heading": "Devenir membre",
+  "lead": "Un compte, sans mot de passe à retenir. Indiquez votre adresse e-mail\u00a0: un lien vous mène à la suite.",
+  "with": "Continuer avec {{ account }}",
+  "email": "Adresse e-mail",
+  "ask": "Recevoir un lien",
+  "sent": "Le lien vient de partir. Ouvrez-le dans ce navigateur, il vaut une demi-heure.",
+  "privacy": "Ce que le site garde de vous, et comment le reprendre ou l'effacer\u00a0:",
+  "privacy_link": "confidentialité",
+  "name_heading": "Votre nom",
+  "name_lead": "Votre adresse est confirmée\u00a0: {{ email }}. Il ne manque que votre nom.",
+  "first_name": "Prénom",
+  "last_name": "Nom",
+  "create": "Créer mon compte",
+  "no_account": "Pas encore de compte\u202f?",
+  "setback": {
+    "expired": "Ce lien a expiré. Demandez-en un autre.",
+    "used": "Ce lien a déjà servi. Demandez-en un autre pour vous connecter.",
+    "refused": "La connexion n'a pas abouti. Réessayez, ou recevez un lien par e-mail.",
+    "owner": "Ce compte se connecte depuis la page de connexion.",
+    "failed": "Le service n'a pas répondu. Réessayez, ou recevez un lien par e-mail.",
+    "sent": "Il reste à prouver que votre adresse e-mail est à vous. Un lien vient d'y partir, ouvrez-le dans ce navigateur."
+  },
+  "known": "Déjà un compte\u202f?"
+}

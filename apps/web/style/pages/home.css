@@ -81,7 +81,7 @@
   }
   .chapter .inner {
     display: flex;
-    width: min(1240px, 100% - 2 * clamp(20px, 5vw, 56px));
+    width: var(--container);
     margin-inline: auto;
   }
   .chapter .copy {

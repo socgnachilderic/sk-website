@@ -2,10 +2,6 @@
    sign-in is drawn as a sequence diagram while it happens. */
 
 @layer components {
-  .desk:has(.access) {
-    max-width: 1080px;
-  }
-
   .access {
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
@@ -407,5 +403,27 @@
       top: 9px;
       right: 9px;
     }
+  }
+
+  /* The ways in with an account elsewhere, side by side where they fit. */
+  .elsewhere {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+  }
+  .elsewhere .btn {
+    flex: 1 1 14rem;
+    justify-content: center;
+  }
+
+  /* The account's profile: two names on a line, the rest below. */
+  .profile-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 16px;
+  }
+  .profile-form .wide {
+    grid-column: 1 / -1;
   }
 }

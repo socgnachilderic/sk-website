@@ -2,8 +2,10 @@
 //! `DATABASE_URL`, so they are ignored by default: `make test-db`.
 
 use chrono::{DateTime, Duration, TimeZone, Utc};
-use sk_audit::PgAuditTrail;
-use sk_kernel::{Actor, AuditEntry, AuditNote, AuditTrail, Grant, JournalQuery, Subject};
+use sk_audit::{PgAuditTrail, PgJournalRecords};
+use sk_kernel::{
+    Actor, AuditEntry, AuditNote, AuditTrail, Grant, JournalQuery, Person, PersonalRecords, Subject,
+};
 use sqlx::PgPool;
 
 fn at(minute: i64) -> DateTime<Utc> {
@@ -119,4 +121,48 @@ async fn the_journal_is_read_by_kind_and_name(pool: PgPool) {
     assert_eq!(topics.kinds.len(), 2, "every kind is counted");
     assert_eq!(named.entries.items[0].id, "a");
     assert_eq!(nothing.entries.total, 0);
+}
+
+#[sqlx::test(migrations = "../../../migrations")]
+#[ignore = "needs DATABASE_URL"]
+async fn a_name_goes_off_the_journal(pool: PgPool) {
+    let journal = PgAuditTrail::new(pool.clone());
+    let grace = uuid::Uuid::new_v4();
+    let client = Actor::Account {
+        id: grace,
+        grants: vec![Grant::Client],
+    };
+
+    for (actor, id, label) in [
+        (&Actor::Visitor, "a", "Acme · Grace Hopper"),
+        (&client, "b", "Acme · Stock"),
+        (&Actor::Visitor, "c", "Le cache"),
+    ] {
+        journal
+            .record(entry(actor, "done", id, label, 0))
+            .await
+            .expect("recorded");
+    }
+
+    let records = PgJournalRecords::new(pool);
+    let person = Person {
+        account: grace,
+        first_name: "Grace".to_owned(),
+        last_name: "Hopper".to_owned(),
+        email: "grace@example.com".to_owned(),
+    };
+    let gathered = records.gather(&person).await.expect("gathered");
+    assert_eq!(gathered["journal"].as_array().map(Vec::len), Some(2));
+
+    records.erase(&person).await.expect("erased");
+    let page = journal
+        .entries(JournalQuery::default())
+        .await
+        .expect("read");
+    assert!(
+        page.entries
+            .items
+            .iter()
+            .any(|line| line.label == "Acme · …")
+    );
 }

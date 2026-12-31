@@ -1,0 +1,27 @@
+{
+  "title": "Become a member · {{ name }}",
+  "sheet": "SKC · sheet 00 / member",
+  "heading": "Become a member",
+  "lead": "An account, with no password to remember. Give your email address: a link leads you to the next step.",
+  "with": "Continue with {{ account }}",
+  "email": "Email address",
+  "ask": "Get a link",
+  "sent": "The link is on its way. Open it in this browser within half an hour.",
+  "privacy": "What the site keeps about you, and how to take it back or erase it:",
+  "privacy_link": "privacy",
+  "name_heading": "Your name",
+  "name_lead": "Your address is confirmed: {{ email }}. Only your name is missing.",
+  "first_name": "First name",
+  "last_name": "Last name",
+  "create": "Create my account",
+  "no_account": "No account yet?",
+  "setback": {
+    "expired": "This link has expired. Ask for another one.",
+    "used": "This link has already been used. Ask for another one to sign in.",
+    "refused": "The sign-in did not go through. Try again, or get a link by email.",
+    "owner": "This account signs in from the sign-in page.",
+    "failed": "The service did not answer. Try again, or get a link by email.",
+    "sent": "Your email address is still to be proved yours. A link has just left for it: open it in this browser."
+  },
+  "known": "Already have an account?"
+}

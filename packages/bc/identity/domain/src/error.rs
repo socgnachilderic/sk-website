@@ -4,6 +4,9 @@ pub enum ValidationError {
     #[error("{field} must not be empty")]
     Empty { field: &'static str },
 
+    #[error("{field} must hold in {max} characters")]
+    TooLong { field: &'static str, max: usize },
+
     #[error("`{value}` is not a valid email address")]
     InvalidEmail { value: String },
 
@@ -39,4 +42,19 @@ pub(crate) fn non_empty(field: &'static str, value: &str) -> Result<String, Vali
     }
 
     Ok(trimmed.to_owned())
+}
+
+/// As [`non_empty`], and rejects more than `max` characters.
+pub(crate) fn short(
+    field: &'static str,
+    value: &str,
+    max: usize,
+) -> Result<String, ValidationError> {
+    let text = non_empty(field, value)?;
+
+    if text.chars().count() > max {
+        return Err(ValidationError::TooLong { field, max });
+    }
+
+    Ok(text)
 }

@@ -46,7 +46,7 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 | `portfolio` | en place | Études de cas des projets (faits, chiffres, récit structuré, schémas SVG) et technologies qui les relient. |
 | `audience` | en place | Fréquentation du site public comptée sans suivre personne : un total par jour, heure (UTC), page sans sa langue et famille de provenance ; ni cookie, ni adresse IP, ni ligne par visiteur. Le navigateur range ces heures dans son propre fuseau. |
 | `blog` | en place | Ateliers de programmation compris. Articles racontés dans chaque langue : un brouillon et le texte publié par langue, une adresse traduite, des thèmes gérés, une mise à la une sur l'accueil ; à venir : commentaires. |
-| `client` | en place | Demandes des prospects (page de contact), organisations clientes et leurs interlocuteurs, projets suivis phase par phase, tâches du propriétaire ; à venir : échanges, documents et factures. |
+| `client` | en place | Demandes des prospects (page de contact), organisations clientes et leurs interlocuteurs, projets suivis phase par phase, tâches du propriétaire, messages, documents versionnés et e-mails groupés ; à venir : factures. |
 
 ## Arborescence
 
@@ -144,7 +144,7 @@ docs/
   ralenti quatre fois).
 - **Deux langues, une adresse par langue.** Chaque page existe en français et en
   anglais, sous `/fr/…` et `/en/…` ; seul ce préfixe change, les segments
-  sont en anglais dans les deux langues (`/fr/admin/account`, `/en/admin/account`), comme
+  sont en anglais dans les deux langues (`/fr/client-space`, `/en/client-space`), comme
   les ancres de l'accueil (`#method`). Les deux langues ont la même place : pas
   de langue sans préfixe, donc une seule adresse par page et par langue. Le
   routeur déclare chaque page une seule fois sous un paramètre `:lang`
@@ -216,7 +216,7 @@ docs/
   une étude de cas s'ouvre et se modifie sans perte. Il enregistre seul ;
   publier copie le brouillon pour les lecteurs.
 - **Images dans un stockage objet (RustFS).** Une image choisie dans
-  l'éditeur part aussitôt au serveur (`/admin/media/images/{type}`, propriétaire
+  l'éditeur part aussitôt au serveur (`/media/{type}`, propriétaire
   seul), qui la redresse selon l'appareil photo, la ramène à 1600 pixels de
   large au plus et l'encode à nouveau (`packages/shared/media`, crate
   `sk_media`) : JPEG pour une photo, PNG pour une capture ou ce qui a de la
@@ -314,6 +314,27 @@ docs/
   l'organisation valide les livrables qu'il a sous les yeux (une validation
   faite sur une page dépassée est refusée). Après un arrêt, la reprise passe
   par un état des lieux, que le client lit.
+- **Un fil de messages par projet, et des e-mails déduits des faits.** Le client
+  et le propriétaire s'écrivent dans `client_messages` ; un message envoyé ne se
+  modifie plus. Rien n'est mis en file d'attente : toutes les minutes, `SendNews`
+  relit ce qui s'est passé depuis la dernière annonce faite à chacun
+  (`client_project_followers`) et n'annonce ni ce qu'il a fait lui-même, ni ce
+  qu'il a déjà lu, ni ce qu'il a refusé (`client_news_refused`). L'e-mail part
+  après cinq minutes de calme, trente au plus : des messages rapprochés n'en font
+  qu'un. Il est marqué après l'envoi : un échec est retenté, une panne ne perd
+  rien ; au bout d'un jour, une nouvelle n'en est plus une.
+- **Des documents par versions, jamais remplacés.** Un `Document` d'un projet est
+  la suite de ses versions (`client_documents`, `client_document_versions`) :
+  déposer un fichier du même nom, ou choisir « Nouvelle version », en ajoute une.
+  Le format se lit dans les premiers octets du fichier, pas seulement dans son
+  nom ; 25 Mo au plus. Les fichiers sont dans le stockage objet, sous
+  `clients/{projet}/{document}/`, qu'aucune adresse publique ne sert : le site
+  les remet lui-même (`/client-files/…`), en téléchargement seulement, après la
+  même règle d'accès que le projet (`project_for`). L'adresse d'un document
+  d'une autre organisation répond comme une adresse qui n'existe pas. Un dépôt
+  entre dans l'historique et dans les e-mails groupés. La sauvegarde de
+  `sk-deploy` les copie avec les images dès qu'un second serveur S3 lui est
+  donné (`BACKUP_S3_*`) ; sinon, seule la base est sauvegardée.
 - **Les tâches d'un projet restent au propriétaire.** Chaque projet a son
   tableau (à faire, en cours, à vérifier, terminé), que le client ne voit
   jamais. Une tâche se déplace à la souris, au doigt par sa poignée, aux
@@ -368,7 +389,7 @@ docs/
   attend un fournisseur. En développement, `LOG_SIGN_IN_CODES=true` écrit les
   codes dans le journal (refusé si `SITE_URL` est en HTTPS). L'administration
   reste réservée au propriétaire. `sk-cli passkey-link`
-  émet un lien à usage unique valable 15 minutes (`/admin/auth/link/…`, sans langue :
+  émet un lien à usage unique valable 15 minutes (`/auth/passkey/…`, sans langue :
   il redirige vers la langue du compte). L'ouvrir ne le consomme pas, un
   scanner de courriel peut le suivre sans dommage : le secret passe dans un
   cookie et sort de l'adresse, et c'est l'enregistrement de la passkey qui le
@@ -386,6 +407,31 @@ docs/
   de l'identifiant, pas ceux de l'adresse ; un compte oublie ses échecs après
   24 h. Derrière Caddy (`BEHIND_PROXY=true`), l'adresse est la dernière
   ajoutée à `X-Forwarded-For`, les précédentes pouvant être forgées.
+- **Membres : l'adresse est prouvée avant que le compte existe.** Sur
+  `/{lang}/join`, un visiteur donne son adresse ou passe par un compte tenu
+  ailleurs (Google, GitHub) ; l'inscription en cours (`sign_ups`, une
+  demi-heure) ne devient un compte qu'une fois l'adresse prouvée et le nom
+  donné. Une adresse connue reçoit un lien de connexion, sans que la page le
+  dise : une adresse, un compte, quel que soit le chemin.
+- **Google et GitHub passent par Casdoor.** Lui seul les connaît et garde leurs
+  clés ; le site lit dans l'application ce qu'elle propose
+  (`SocialProviders::offered`, gardé cinq minutes) et envoie le navigateur à
+  Casdoor avec `provider_hint`, qui le conduit droit au bon fournisseur. Le
+  retour se fait sur `/auth/callback` (code d'autorisation avec PKCE, preuve
+  gardée dans le cookie `sk_proof`, jeton jamais conservé). Une adresse que
+  Casdoor ne dit pas vérifiée (`email_verified`) n'ouvre et ne lie rien : le
+  site y envoie son propre lien. Ce chemin n'ouvre jamais le compte du
+  propriétaire. Casdoor absent, les boutons disparaissent et le lien par e-mail
+  reste.
+- **Chaque contexte rend et efface ce qu'il sait d'une personne.** Le port
+  `sk_kernel::PersonalRecords` (rassembler, renommer, effacer) a une
+  implémentation par contexte qui garde quelque chose sur quelqu'un ; `AppState`
+  les compose. L'export (`/auth/my-data`) les réunit dans un fichier JSON. La
+  suppression efface tout, le compte en dernier ; ce qui appartient à un projet
+  client (messages, décisions, documents) reste, signé « Compte supprimé ». Le
+  compte du propriétaire ne se supprime pas : refusé dans le cas d'usage et par
+  la requête. Un contexte qui se met à garder des données sur quelqu'un ajoute
+  sa part.
 - **Casdoor d'abord, le site en relais.** Un fournisseur d'identité (Casdoor
   aujourd'hui, `IDP_TYPE=casdoor`) vérifie d'abord les mots de passe et les
   codes, appelé par le serveur à travers son API comme le ferait sa propre page
@@ -400,17 +446,22 @@ docs/
   Le port `IdentityProvider` ne connaît que « qui s'est connecté » : remplacer
   Casdoor, c'est un autre adaptateur et un autre nom de fournisseur. Les
   passkeys restent au site, sur son propre domaine.
-- **L'administration sous `/admin`.** Tout ce qui est privé vit sous
-  `/fr/admin/…` : l'entrée `/fr/admin` (vers le compte, ou la connexion), la
-  connexion `/fr/admin/auth/sign-in`, l'installation `/fr/admin/auth/setup`, le
-  compte `/fr/admin/account` et les écrans d'administration. Cette connexion
-  sert au propriétaire et aux recruteurs autorisés ; les autres utilisateurs
-  (clients…) auront plus tard la leur, hors de `/admin`. Une fois connecté, on
-  n'atteint plus aucun formulaire de connexion avant de se déconnecter : il
-  mène au compte. `robots.txt` interdit `/admin/`.
+- **Un portail pour tous, un atelier caché.** Tout le monde se connecte au même
+  endroit, `/fr/sign-in`, et a son compte sur `/fr/account` : rien dans ces
+  adresses ni dans ces pages ne parle d'administration. C'est la session ouverte
+  qui décide de la suite : le propriétaire arrive dans l'atelier
+  (`/fr/admin/…`), les autres sur leur compte ou leur espace. Pour toute autre
+  personne, connectée ou non, chaque adresse de l'atelier répond comme une
+  adresse inconnue, `404` et la même page (`server/workshop_wall.rs`), sans
+  renvoyer vers la connexion ; `robots.txt` et le plan du site n'en disent rien.
+  Les e-mails du propriétaire passent par `/fr/sign-in?next=…`, qui ne mène qu'à
+  une page de l'atelier. Cacher n'est pas protéger : le code du site est
+  consultable, donc la vraie barrière reste la vérification du droit dans chaque
+  cas d'usage. Une fois connecté, on n'atteint plus aucun formulaire de
+  connexion avant de se déconnecter.
 - **Installation par l'administration.** Tant que le site n'a pas de
   propriétaire, les pages publiques restent indisponibles et les pages de
-  l'administration mènent à `/fr/admin/auth/setup` : le premier
+  l'administration mènent à `/fr/setup` : le premier
   formulaire rempli crée le propriétaire, chez Casdoor aussi (`add-user`), le
   lie et ouvre sa session. Si Casdoor a déjà un utilisateur avec cet email, son
   mot de passe le prouve et les deux sont liés ; Casdoor n'est jamais écrasé.

@@ -5,6 +5,7 @@
 //! owner only.
 
 mod postgres;
+mod records;
 
 use std::sync::Arc;
 
@@ -14,6 +15,7 @@ use sk_kernel::{
 };
 
 pub use postgres::PgAuditTrail;
+pub use records::PgJournalRecords;
 
 /// Reads a page of the journal.
 #[derive(Debug, Clone)]

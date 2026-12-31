@@ -3,5 +3,20 @@
   "received_body": "{{ name }} ({{ email }}) vous écrit\u00a0:\n\n{{ need }}\n\nAccepter ou décliner la demande\u00a0:\n{{ url }}\n",
   "declined_subject": "Votre demande à {{ owner }}",
   "declined_body": "Bonjour {{ name }},\n\nMerci pour votre message. Je ne peux pas prendre votre projet pour le moment.\n\n{{ owner }}\n",
-  "declined_body_note": "Bonjour {{ name }},\n\nMerci pour votre message. Je ne peux pas prendre votre projet pour le moment.\n\n{{ note }}\n\n{{ owner }}\n"
+  "declined_body_note": "Bonjour {{ name }},\n\nMerci pour votre message. Je ne peux pas prendre votre projet pour le moment.\n\n{{ note }}\n\n{{ owner }}\n",
+  "news_subject": "Du nouveau sur «\u202f{{ project }}\u202f»",
+  "news_subject_message": "Message de {{ name }} · {{ project }}",
+  "news_subject_approve": "À valider\u00a0: {{ phase }} · {{ project }}",
+  "news_body": "Bonjour {{ name }},\n\nVoici ce qui s'est passé sur le projet «\u202f{{ project }}\u202f»\u00a0:\n\n{{ news }}\n\nLire et répondre\u00a0:\n{{ url }}\n\nChoisir les e-mails que vous recevez\u00a0:\n{{ choices }}\n",
+  "news_others": "Avant cela, {{ count }} autres nouvelles",
+  "news_said": "{{ name }} vous a écrit\u00a0: «\u202f{{ text }}\u202f»",
+  "news_opened": "Le projet est ouvert dans votre espace",
+  "news_submitted": "Les livrables de la phase «\u202f{{ phase }}\u202f» attendent votre validation",
+  "news_changes_asked": "{{ name }} demande des changements sur la phase «\u202f{{ phase }}\u202f»",
+  "news_approved": "{{ name }} a validé la phase «\u202f{{ phase }}\u202f»",
+  "news_stopped": "La collaboration est arrêtée",
+  "news_resumed": "La collaboration reprend, avec un état des lieux",
+  "news_reviewed": "L'état des lieux est terminé, le travail reprend",
+  "news_deposited": "{{ name }} a déposé «\u202f{{ document }}\u202f»",
+  "news_renewed": "{{ name }} a déposé la version {{ version }} de «\u202f{{ document }}\u202f»"
 }

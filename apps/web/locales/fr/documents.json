@@ -1,0 +1,21 @@
+{
+  "heading": "Documents",
+  "deposit": "Déposer un document",
+  "sending": "Envoi en cours…",
+  "sent": "Document déposé.",
+  "empty": "Aucun document pour l'instant",
+  "empty_body": "Cahier des charges, maquettes, comptes rendus\u00a0: déposez ici ce qui sert au projet.",
+  "help": "PDF, documents bureautiques, images, textes et archives ZIP, 25\u00a0Mo au plus. Un fichier du même nom devient une nouvelle version\u202f; les précédentes restent accessibles.",
+  "renew": "Nouvelle version",
+  "renew_named": "Déposer une nouvelle version de «\u202f{{ name }}\u202f»",
+  "version": "Version {{ number }}",
+  "earlier_one": "1 version précédente",
+  "earlier": "{{ count }} versions précédentes",
+  "kilobytes": "{{ size }}\u00a0Ko",
+  "megabytes": "{{ size }}\u00a0Mo",
+  "too_heavy": "Ce fichier dépasse 25\u00a0Mo.",
+  "not_taken": "Ce type de fichier n'est pas accepté, ou le fichier est abîmé.",
+  "too_many": "Le projet ne peut plus recevoir de fichier. Réessayez, ou écrivez un message.",
+  "refused": "Vous n'avez pas accès à ce projet.",
+  "failed": "Le fichier n'a pas pu être envoyé. Réessayez dans un instant."
+}
