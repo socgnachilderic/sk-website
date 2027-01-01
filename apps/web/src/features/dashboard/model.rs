@@ -93,6 +93,23 @@ pub(crate) struct ReaderMark {
 /// Something to do, with what it needs to be done from the dashboard.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) enum TodoView {
+    /// Someone described a need and waits for an answer.
+    Request {
+        person: String,
+        company: Option<String>,
+        received: Date,
+    },
+    /// A client's messages were not read.
+    Messages {
+        project: String,
+        name: String,
+        organisation: String,
+        count: usize,
+    },
+    /// Readers reported comments.
+    Reported { count: usize },
+    /// Comments wait to be published.
+    Comments { count: usize },
     /// A recruiter came back lately.
     Reread {
         presentation: String,

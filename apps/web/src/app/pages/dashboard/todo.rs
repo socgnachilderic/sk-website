@@ -65,6 +65,10 @@ fn TodoItem(item: TodoView) -> impl IntoView {
 
 fn glyph(item: &TodoView) -> (&'static str, icondata_core::Icon) {
     match item {
+        TodoView::Request { .. } => ("warn", icondata_lu::LuInbox),
+        TodoView::Messages { .. } => ("warn", icondata_lu::LuMessagesSquare),
+        TodoView::Reported { .. } => ("warn", icondata_lu::LuFlag),
+        TodoView::Comments { .. } => ("", icondata_lu::LuMessageSquare),
         TodoView::Reread { .. } => ("read", icondata_lu::LuEye),
         TodoView::Expiring { .. } => ("warn", icondata_lu::LuClock),
         TodoView::Unopened { .. } => ("", icondata_lu::LuMail),
@@ -79,8 +83,10 @@ fn subject(item: &TodoView) -> Option<Box<dyn Fn(Locale) -> String + Send + Sync
         TodoView::Reread { recruiter, .. }
         | TodoView::Expiring { recruiter, .. }
         | TodoView::Unopened { recruiter, .. } => Some(Box::new(move |_| recruiter.clone())),
+        TodoView::Request { person, .. } => Some(Box::new(move |_| person.clone())),
+        TodoView::Messages { organisation, .. } => Some(Box::new(move |_| organisation.clone())),
         TodoView::NeverSent { title, .. } => Some(Box::new(move |locale| quoted(locale, &title))),
-        TodoView::Unstated => None,
+        TodoView::Reported { .. } | TodoView::Comments { .. } | TodoView::Unstated => None,
     }
 }
 
@@ -92,6 +98,32 @@ pub(super) fn quoted(locale: Locale, title: &str) -> String {
 /// The sentence after the subject.
 fn rest(item: &TodoView, locale: Locale) -> String {
     match item {
+        TodoView::Request { .. } => td_string!(locale, admin.dashboard.todo.request).to_owned(),
+        TodoView::Messages { name, count: 1, .. } => td_string!(
+            locale,
+            admin.dashboard.todo.message,
+            project = quoted(locale, name)
+        )
+        .to_string(),
+        TodoView::Messages { name, count, .. } => td_string!(
+            locale,
+            admin.dashboard.todo.messages,
+            count = count,
+            project = quoted(locale, name)
+        )
+        .to_string(),
+        TodoView::Reported { count: 1 } => {
+            td_string!(locale, admin.dashboard.todo.reported).to_owned()
+        }
+        TodoView::Reported { count } => {
+            td_string!(locale, admin.dashboard.todo.reported_many, count = count).to_string()
+        }
+        TodoView::Comments { count: 1 } => {
+            td_string!(locale, admin.dashboard.todo.comment).to_owned()
+        }
+        TodoView::Comments { count } => {
+            td_string!(locale, admin.dashboard.todo.comments, count = count).to_string()
+        }
         TodoView::Reread { title, visits, .. } => td_string!(
             locale,
             admin.dashboard.todo.reread,
@@ -119,6 +151,25 @@ fn rest(item: &TodoView, locale: Locale) -> String {
 /// The small line under it: the company, then since when.
 fn when_of(item: &TodoView, locale: Locale) -> String {
     let (company, since) = match item {
+        TodoView::Request {
+            company, received, ..
+        } => (
+            company.as_deref(),
+            td_string!(
+                locale,
+                admin.dashboard.todo.received,
+                date = received.short()
+            )
+            .to_string(),
+        ),
+        TodoView::Messages { .. } => (
+            None,
+            td_string!(locale, admin.dashboard.todo.client_space).to_owned(),
+        ),
+        TodoView::Reported { .. } | TodoView::Comments { .. } => (
+            None,
+            td_string!(locale, admin.dashboard.todo.moderation).to_owned(),
+        ),
         TodoView::Reread { company, last, .. } => (
             company.as_deref(),
             td_string!(locale, admin.dashboard.todo.last_visit, date = last.short()).to_string(),
@@ -149,6 +200,23 @@ fn when_of(item: &TodoView, locale: Locale) -> String {
 
 fn action(item: TodoView) -> AnyView {
     match item {
+        TodoView::Request { .. } => view! {
+            <TodoLink to=|locale| Page::AdminRequests.path(locale) label=|locale| {
+                td_string!(locale, admin.dashboard.todo.answer)
+            } />
+        }
+        .into_any(),
+        TodoView::Messages { project, .. } => view! {
+            <TodoLink
+                to=move |locale| {
+                    format!("{}?view=messages", Detail::AdminProject.path(locale, &project))
+                }
+                label=|locale| td_string!(locale, admin.dashboard.todo.answer)
+            />
+        }
+        .into_any(),
+        TodoView::Reported { .. } => view! { <Moderate filter="reported" /> }.into_any(),
+        TodoView::Comments { .. } => view! { <Moderate filter="waiting" /> }.into_any(),
         TodoView::Reread { presentation, .. } => view! {
             <TodoLink to=move |locale| Detail::AdminPresentation.path(locale, &presentation) label=|locale| {
                 td_string!(locale, admin.dashboard.todo.see_visits)
@@ -173,6 +241,17 @@ fn action(item: TodoView) -> AnyView {
         TodoView::Unopened { invitation, .. } => {
             view! { <TodoAction followup=Followup::Resend { invitation } /> }.into_any()
         }
+    }
+}
+
+/// To the comments that wait, and only them.
+#[component]
+fn Moderate(filter: &'static str) -> impl IntoView {
+    view! {
+        <TodoLink
+            to=move |locale| format!("{}?filter={filter}", Page::AdminComments.path(locale))
+            label=|locale| td_string!(locale, admin.dashboard.todo.moderate)
+        />
     }
 }
 

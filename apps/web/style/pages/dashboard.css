@@ -159,6 +159,8 @@
     .board .facts > div:nth-child(3) { border-bottom-left-radius: 18px; }
   }
   @media (max-width: 760px) {
+    /* On a phone, what waits for an answer comes before the figures. */
+    .board > .todo-card { order: -1; }
     .board .circuit-card { padding: 18px 16px 20px; }
     .board .circuit-card .card-top { flex-direction: column; gap: 10px; margin-bottom: 20px; }
     .board .circuit { grid-template-columns: 1fr; row-gap: 28px; --gap: 28px; }

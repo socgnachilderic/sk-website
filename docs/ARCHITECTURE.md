@@ -361,6 +361,14 @@ docs/
   flèches du clavier, ou depuis sa fiche. Un déplacement s'affiche aussitôt et
   part ensuite, dans l'ordre ; le tableau porte un numéro de révision, si bien
   que deux fenêtres ouvertes ne s'écrasent pas.
+- **Le tableau de bord commence par ceux qui attendent.** Sa liste « À faire »
+  réunit ce que plusieurs contextes savent : les demandes de contact sans
+  réponse (la plus ancienne d'abord), les messages de clients non lus, les
+  commentaires signalés puis en attente, et ensuite les candidatures. Chaque
+  ligne mène à l'endroit où l'on agit : le fil du projet, la liste des
+  commentaires déjà filtrée. `board::draw` reste une fonction pure, testée sans
+  base. Modérer, répondre et déclarer ses disponibilités se font sur un
+  téléphone, sans défilement horizontal.
 - **Un catalogue, plusieurs angles.** Chaque expérience, formation, compétence
   ou certification est saisie une fois, dans chaque langue du site, et peut se
   raconter sous plusieurs angles (`leadership`, `management`…) : un angle

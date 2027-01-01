@@ -90,7 +90,19 @@
       "state": "State it",
       "extended": "Extended until {{ date }}.",
       "resent": "New link sent.",
-      "action_failed": "The action failed; try again."
+      "action_failed": "The action failed; try again.",
+      "request": " described a need.",
+      "message": " wrote a message about {{ project }}.",
+      "messages": " wrote {{ count }} messages about {{ project }}.",
+      "reported": "A comment was reported.",
+      "reported_many": "{{ count }} comments were reported.",
+      "comment": "A comment waits for your approval.",
+      "comments": "{{ count }} comments wait for your approval.",
+      "received": "received on {{ date }}",
+      "client_space": "client space",
+      "moderation": "moderation",
+      "answer": "Answer",
+      "moderate": "Moderate"
     },
     "journal": {
       "title": "Journal",
@@ -176,7 +188,10 @@
       "lingered": "Read at length",
       "spot": "{{ part }}: {{ time }}",
       "strip_label": "Time spent on each part"
-    }
+    },
+    "lead_request": "{{ name }} wrote to you and waits for an answer.",
+    "lead_messages": "New messages from {{ name }}.",
+    "lead_comments": "Comments wait for you."
   },
   "availability_title": "Availability · {{ name }}",
   "availability_heading": "My availability",

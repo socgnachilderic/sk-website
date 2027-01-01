@@ -90,7 +90,19 @@
       "state": "Déclarer",
       "extended": "Prolongé jusqu'au {{ date }}.",
       "resent": "Nouveau lien envoyé.",
-      "action_failed": "L'action a échoué\u202f; réessayez."
+      "action_failed": "L'action a échoué\u202f; réessayez.",
+      "request": " a décrit un besoin.",
+      "message": " a écrit un message sur {{ project }}.",
+      "messages": " a écrit {{ count }} messages sur {{ project }}.",
+      "reported": "Un commentaire a été signalé.",
+      "reported_many": "{{ count }} commentaires ont été signalés.",
+      "comment": "Un commentaire attend votre accord.",
+      "comments": "{{ count }} commentaires attendent votre accord.",
+      "received": "reçu le {{ date }}",
+      "client_space": "espace client",
+      "moderation": "modération",
+      "answer": "Répondre",
+      "moderate": "Modérer"
     },
     "journal": {
       "title": "Journal",
@@ -176,7 +188,10 @@
       "lingered": "Lu longuement",
       "spot": "{{ part }}\u00a0: {{ time }}",
       "strip_label": "Temps passé sur chaque partie"
-    }
+    },
+    "lead_request": "{{ name }} vous a écrit et attend une réponse.",
+    "lead_messages": "Nouveaux messages de {{ name }}.",
+    "lead_comments": "Des commentaires vous attendent."
   },
   "availability_title": "Disponibilités · {{ name }}",
   "availability_heading": "Mes disponibilités",

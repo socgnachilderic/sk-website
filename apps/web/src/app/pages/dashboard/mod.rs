@@ -117,6 +117,15 @@ fn lead(board: &DashboardView, locale: Locale, hydrated: bool) -> String {
         .todo
         .iter()
         .find_map(|todo| match todo {
+            TodoView::Request { person, .. } => {
+                Some(td_string!(locale, admin.dashboard.lead_request, name = person).to_string())
+            }
+            TodoView::Messages { organisation, .. } => Some(
+                td_string!(locale, admin.dashboard.lead_messages, name = organisation).to_string(),
+            ),
+            TodoView::Reported { .. } | TodoView::Comments { .. } => {
+                Some(td_string!(locale, admin.dashboard.lead_comments).to_owned())
+            }
             TodoView::Reread {
                 recruiter, title, ..
             } => Some(

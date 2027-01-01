@@ -900,8 +900,8 @@ actions courantes de l'administration se font confortablement sur téléphone.
 
 ### Critères d'acceptation
 
-- [ ] Chaque élément du tableau de bord mène directement à l'action à faire.
-- [ ] Modérer un commentaire, répondre à un message et régler les disponibilités se font sur un écran de téléphone sans défilement horizontal.
+- [x] Chaque élément du tableau de bord mène directement à l'action à faire.
+- [x] Modérer un commentaire, répondre à un message et régler les disponibilités se font sur un écran de téléphone sans défilement horizontal.
 
 ## Bloquée par
 

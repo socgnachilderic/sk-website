@@ -133,6 +133,7 @@
     .board.audience > .bar-card { grid-column: 1 / -1; }
   }
   @media (max-width: 760px) {
+    .board .view-toggle button { height: 38px; padding-inline: 16px; }
     .kpis .kpi { padding: 16px; }
     .kpis .k-value { font-size: 28px; }
     .kpis .k-delta .vs { display: none; }
