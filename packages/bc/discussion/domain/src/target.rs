@@ -8,14 +8,17 @@ use uuid::Uuid;
 pub enum TargetKind {
     /// An article or a workshop.
     Article,
+    /// What a client said, published.
+    Testimonial,
 }
 
 impl TargetKind {
-    pub const ALL: [Self; 1] = [Self::Article];
+    pub const ALL: [Self; 2] = [Self::Article, Self::Testimonial];
 
     pub fn code(self) -> &'static str {
         match self {
             Self::Article => "article",
+            Self::Testimonial => "testimonial",
         }
     }
 }

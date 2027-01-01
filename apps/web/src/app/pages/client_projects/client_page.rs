@@ -13,7 +13,12 @@ use crate::shared::components::{Card, PageHead, ToastShelf, Toaster};
 use crate::shared::error::AppError;
 
 /// What the client's side shows of a project.
-const SIDE: &[View] = &[View::Follow, View::Messages, View::Documents];
+const SIDE: &[View] = &[
+    View::Follow,
+    View::Messages,
+    View::Documents,
+    View::Feedback,
+];
 
 /// `/{lang}/client-space/{id}`: a project, for the organisation it is done
 /// for.

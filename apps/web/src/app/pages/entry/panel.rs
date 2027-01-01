@@ -99,7 +99,7 @@ fn EntryForm<T: Managed>(
     }
 }
 
-fn incomplete(locale: Locale, missing: Locale) -> String {
+pub(crate) fn incomplete(locale: Locale, missing: Locale) -> String {
     match missing {
         Locale::fr => td_string!(locale, entry.missing_french),
         Locale::en => td_string!(locale, entry.missing_english),

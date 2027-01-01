@@ -145,6 +145,10 @@ pub(crate) enum EventKind {
     Messages(usize),
     /// A version of a document; its name is the line's note.
     Document(usize),
+    Feedback,
+    StoryAsked,
+    StoryAgreed,
+    StoryDeclined,
 }
 
 /// A line of a project's history.
@@ -291,6 +295,10 @@ mod from_the_context {
                     "resumed" => EventKind::Resumed,
                     "reviewed" => EventKind::Reviewed,
                     "renamed" => EventKind::Renamed,
+                    "feedback" => EventKind::Feedback,
+                    "story_asked" => EventKind::StoryAsked,
+                    "story_agreed" => EventKind::StoryAgreed,
+                    "story_declined" => EventKind::StoryDeclined,
                     EventDto::MESSAGE => EventKind::Messages(event.count),
                     EventDto::DOCUMENT => EventKind::Document(event.count),
                     _ => EventKind::Opened,

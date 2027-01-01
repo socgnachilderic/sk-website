@@ -5024,6 +5024,7 @@ version = "0.1.0"
 dependencies = [
  "portfolio_domain",
  "serde",
+ "serde_json",
  "sk_document",
  "sk_kernel",
  "thiserror 2.0.21",

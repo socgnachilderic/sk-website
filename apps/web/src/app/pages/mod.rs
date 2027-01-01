@@ -35,6 +35,7 @@ mod projects;
 mod reading;
 mod resume;
 mod shelf;
+mod testimonials;
 mod unavailable;
 mod written;
 
@@ -72,5 +73,6 @@ pub(crate) use presentations::{PresentationEditorPage, PresentationsPage};
 pub(crate) use projects::{CaseStudyPage, ProjectsPage, TechnologyPage};
 pub(crate) use reading::ReadingPage;
 pub(crate) use resume::ResumePage;
+pub(crate) use testimonials::{TestimonialPage, TestimonialsPage};
 pub(crate) use unavailable::UnavailablePage;
 pub(crate) use written::{AboutPage, ServicesPage};

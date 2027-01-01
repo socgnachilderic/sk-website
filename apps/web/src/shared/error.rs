@@ -65,6 +65,14 @@ pub(crate) enum Refusal {
     BrokenFigure(String),
     /// A figure weighs more than a page can carry, in kilobytes.
     HeavyFigure(usize),
+    /// The person concerned did not agree to it being published.
+    NotAgreed,
+    /// The words to keep private are too short, too long or too many.
+    PrivateWords,
+    /// The address tells something the client keeps private.
+    PrivateAddress,
+    /// Another page is already at this address.
+    AddressTaken,
     /// Another rule, as the domain states it. Only the owner's workshop
     /// shows it.
     Rule(String),
@@ -105,6 +113,16 @@ impl AppError {
             Self::Refused(Refusal::InvalidLink) => {
                 td_string!(locale, errors.invalid_link).to_owned()
             }
+            Self::Refused(Refusal::NotAgreed) => td_string!(locale, errors.not_agreed).to_owned(),
+            Self::Refused(Refusal::PrivateWords) => {
+                td_string!(locale, errors.private_words).to_owned()
+            }
+            Self::Refused(Refusal::PrivateAddress) => {
+                td_string!(locale, errors.private_address).to_owned()
+            }
+            Self::Refused(Refusal::AddressTaken) => {
+                td_string!(locale, errors.address_taken).to_owned()
+            }
             Self::Refused(Refusal::BrokenFigure(why)) => {
                 td_string!(locale, errors.broken_figure, why = why).to_string()
             }
@@ -139,6 +157,10 @@ impl fmt::Display for AppError {
             Self::Refused(Refusal::AlreadyMember) => formatter.write_str("already a member"),
             Self::Refused(Refusal::Outdated) => formatter.write_str("changed since it was read"),
             Self::Refused(Refusal::InvalidLink) => formatter.write_str("invalid link"),
+            Self::Refused(Refusal::NotAgreed) => formatter.write_str("not agreed to"),
+            Self::Refused(Refusal::PrivateWords) => formatter.write_str("invalid private words"),
+            Self::Refused(Refusal::PrivateAddress) => formatter.write_str("address kept private"),
+            Self::Refused(Refusal::AddressTaken) => formatter.write_str("address taken"),
             Self::Refused(Refusal::BrokenFigure(why)) => write!(formatter, "broken figure: {why}"),
             Self::Refused(Refusal::HeavyFigure(weight)) => {
                 write!(formatter, "figure of {weight} kB")

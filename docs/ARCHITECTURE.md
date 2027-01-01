@@ -336,6 +336,25 @@ docs/
   entre dans l'historique et dans les e-mails groupés. La sauvegarde de
   `sk-deploy` les copie avec les images dès qu'un second serveur S3 lui est
   donné (`BACKUP_S3_*`) ; sinon, seule la base est sauvegardée.
+- **Rien d'un client ne se publie sans son accord, daté.** Sur la page du
+  projet, un membre donne son avis ; l'accord de publication est une case à
+  part, jamais cochée d'avance, qui porte sur ces mots précis et dit si le nom
+  de l'organisation peut apparaître. Le domaine refuse de publier sans accord
+  (et la base aussi, par une contrainte) ; d'autres mots demandent un nouvel
+  accord et une nouvelle publication ; l'accord retiré, le témoignage quitte
+  le site aussitôt. Un témoignage publié se lit à `/{langue}/testimonials/{id}`
+  et se commente comme un article ; tant qu'il n'y en a aucun, ni la page, ni
+  le lien, ni la section de l'accueil n'existent.
+- **Une étude de cas tirée d'un projet suit l'accord du client.** Le
+  propriétaire demande, un membre accepte avec la liste des mots à garder
+  privés, ou refuse, et peut changer d'avis. L'étude de cas garde le lien vers
+  le projet, et les lecteurs la reçoivent par un dépôt intermédiaire (`Agreed`,
+  port `ClientAgreements`) : sans accord, elle redevient un brouillon pour
+  tous ; avec accord, `Mask` remplace chaque mot privé par « ••• » dans les
+  titres, le texte, les chiffres et les schémas, pour tout le monde. Seul
+  l'éditeur du propriétaire lit l'original. L'adresse ne se masque pas : une
+  adresse qui contient un mot privé est refusée. Une présentation déjà envoyée
+  à un recruteur reste, elle, telle qu'elle a été figée.
 - **Les tâches d'un projet restent au propriétaire.** Chaque projet a son
   tableau (à faire, en cours, à vérifier, terminé), que le client ne voit
   jamais. Une tâche se déplace à la souris, au doigt par sa poignée, aux

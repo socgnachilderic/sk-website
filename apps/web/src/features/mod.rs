@@ -25,3 +25,4 @@ pub(crate) mod reading;
 pub(crate) mod resume;
 pub(crate) mod shelf;
 pub(crate) mod site_pages;
+pub(crate) mod testimonials;

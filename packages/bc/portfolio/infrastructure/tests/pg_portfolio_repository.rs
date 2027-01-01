@@ -140,3 +140,24 @@ async fn an_unknown_technology_saves_nothing(pool: PgPool) {
         [] as [portfolio_domain::CaseStudy; 0]
     );
 }
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn an_import_never_unties_a_client_s_project(pool: PgPool) {
+    let repository = PgPortfolioRepository::new(pool);
+    technologies(&repository).await;
+    let project = uuid::Uuid::from_u128(7);
+    let imported = case_study(Visibility::Public, "Told");
+    repository
+        .save_case_study(&imported.clone().drawn_from(project))
+        .await
+        .expect("saved");
+    repository.save_case_study(&imported).await.expect("saved");
+
+    let found = repository
+        .find_case_study(&slug("sk-website"))
+        .await
+        .expect("read")
+        .expect("found");
+    assert_eq!(found.client_project(), Some(project));
+}

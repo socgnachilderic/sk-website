@@ -76,6 +76,14 @@ pub(super) async fn sitemap(state: AppState) -> Response {
         tracing::error!(?error, "cannot list the published pages for the sitemap");
         Vec::new()
     }));
+    details.extend(
+        published_testimonials(&state)
+            .await
+            .unwrap_or_else(|error| {
+                tracing::error!(?error, "cannot list the testimonials for the sitemap");
+                Vec::new()
+            }),
+    );
     (
         [(CONTENT_TYPE, "application/xml; charset=utf-8")],
         sitemap_xml(state.site().origin(), &details),
@@ -156,11 +164,12 @@ async fn published_articles(
         .collect())
 }
 
-/// Whether the owner writes the page, which exists once published.
-fn written(page: Page) -> bool {
-    WrittenPage::ALL
-        .into_iter()
-        .any(|known| known.page() == page)
+/// Whether the page exists only once something is published on it.
+fn awaited(page: Page) -> bool {
+    page == Page::Testimonials
+        || WrittenPage::ALL
+            .into_iter()
+            .any(|known| known.page() == page)
 }
 
 /// A page's address in each language: the same segments in all of them.
@@ -180,6 +189,26 @@ async fn published_pages(state: &AppState) -> Result<Vec<Addresses>, site_applic
         .collect())
 }
 
+/// The testimonials, and the page that gathers them.
+async fn published_testimonials(
+    state: &AppState,
+) -> Result<Vec<Addresses>, client_application::ClientError> {
+    use client_application::ListTestimonials;
+    use sk_kernel::QueryHandler;
+
+    let told = state.testimonials.handle(ListTestimonials).await?;
+    let list = (!told.is_empty()).then(|| translations(Page::Testimonials));
+    Ok(list
+        .into_iter()
+        .chain(told.into_iter().map(|told| {
+            let id = told.id.to_string();
+            Locale::ALL
+                .map(|lang| (lang, Detail::Testimonial.path(lang, &id)))
+                .to_vec()
+        }))
+        .collect())
+}
+
 /// One `<url>` per page and language, each listing all the translations.
 fn sitemap_xml(origin: &str, details: &[Addresses]) -> String {
     let mut xml = String::from(concat!(
@@ -190,7 +219,7 @@ fn sitemap_xml(origin: &str, details: &[Addresses]) -> String {
     ));
     let pages = Page::ALL
         .into_iter()
-        .filter(|page| page.is_public() && !written(*page))
+        .filter(|page| page.is_public() && !awaited(*page))
         .map(translations);
 
     for paths in pages.chain(details.iter().cloned()) {
@@ -230,7 +259,7 @@ mod tests {
         let xml = sitemap_xml("https://example.com", &[case_study, french_article]);
         let public = Page::ALL
             .iter()
-            .filter(|page| page.is_public() && !written(**page))
+            .filter(|page| page.is_public() && !awaited(**page))
             .count();
         assert_eq!(
             xml.matches("<url>").count(),
@@ -244,6 +273,7 @@ mod tests {
         assert!(!xml.contains("/admin"));
         // A page the owner has not published is not there.
         assert!(!xml.contains("/about"));
+        assert!(!xml.contains("/testimonials"));
         assert!(xml.contains("<loc>https://example.com/fr</loc>"));
         assert!(xml.contains(r#"hreflang="en" href="https://example.com/en""#));
         assert!(xml.contains(r#"hreflang="x-default" href="https://example.com/""#));

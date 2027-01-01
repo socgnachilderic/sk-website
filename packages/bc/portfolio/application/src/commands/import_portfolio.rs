@@ -230,15 +230,19 @@ mod tests {
                 text: "Told again".to_owned(),
             }],
         }];
-        PortfolioCommandHandler::new(portfolio.clone(), Arc::new(sk_document::Unchecked))
-            .handle(RewriteCaseStudy {
-                actor: owner(),
-                slug: "booking".parse().expect("a slug"),
-                language: Language::English,
-                body: Document::new(rewritten.clone()).expect("a document"),
-            })
-            .await
-            .expect("rewritten");
+        PortfolioCommandHandler::new(
+            portfolio.clone(),
+            Arc::new(sk_document::Unchecked),
+            Arc::new(crate::testing::Agreements(None)),
+        )
+        .handle(RewriteCaseStudy {
+            actor: owner(),
+            slug: "booking".parse().expect("a slug"),
+            language: Language::English,
+            body: Document::new(rewritten.clone()).expect("a document"),
+        })
+        .await
+        .expect("rewritten");
         let english = |case_study: &CaseStudy| {
             let text = case_study.translation(Language::English);
             (text.body().blocks().to_vec(), text.rewritten())

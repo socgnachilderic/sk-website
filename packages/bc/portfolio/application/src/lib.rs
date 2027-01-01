@@ -7,6 +7,7 @@
 //! [`PortfolioRepository`]: portfolio_domain::PortfolioRepository
 //! [`Document`]: portfolio_domain::Document
 
+mod agreements;
 pub mod commands;
 mod dto;
 mod error;
@@ -14,6 +15,7 @@ pub mod queries;
 #[cfg(test)]
 mod testing;
 
+pub use agreements::{Agreed, ClientAgreements};
 pub use dto::{
     CaseStudyDto, CaseStudyLine, CaseStudyList, CaseStudySummary, EditableCaseStudy, FacetDto,
     FigureDto, TechnologyDto, TechnologyPage,

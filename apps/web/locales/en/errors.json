@@ -19,5 +19,9 @@
   "comments_until": "You wrote ten comments within an hour. The next one can be written at {{ time }}.",
   "comment_markup": "A comment holds text, lists, links, code and formulas: no image, heading, table or HTML. Put code between backticks.",
   "too_late": "The fifteen minutes to correct this comment have passed.",
-  "blocked": "You can no longer comment on this site."
+  "blocked": "You can no longer comment on this site.",
+  "not_agreed": "The person concerned did not agree to it being published.",
+  "private_words": "The words to keep private hold 2 to 100 characters each, 30 at most.",
+  "private_address": "This address tells something the client keeps private: choose another.",
+  "address_taken": "Another case study is already at this address."
 }

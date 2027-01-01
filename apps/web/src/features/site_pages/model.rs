@@ -54,6 +54,8 @@ pub(crate) struct WrittenLine {
 pub(crate) struct SiteWords {
     pub(crate) lines: Vec<WrittenLine>,
     pub(crate) pages: Vec<WrittenPage>,
+    /// Whether a client's testimonial is published.
+    pub(crate) testimonials: bool,
 }
 
 impl SiteWords {
@@ -117,6 +119,7 @@ mod tests {
                 text: "Bonjour.".to_owned(),
             }],
             pages: Vec::new(),
+            testimonials: false,
         };
 
         assert_eq!(words.text(Spot::HomeLede, Locale::fr), "Bonjour.");

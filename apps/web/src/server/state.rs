@@ -7,12 +7,12 @@ use blog_application::queries::BlogQueryHandler;
 use blog_infrastructure::postgres::PgBlogRepository;
 use client_application::{
     BoardHandler, ClientCommandHandler, ClientQueryHandler, ConversationHandler, DocumentHandler,
-    NewsHandler, ProjectCommandHandler, ProjectQueryHandler,
+    FeedbackHandler, NewsHandler, ProjectCommandHandler, ProjectQueryHandler,
 };
 use client_infrastructure::postgres::{
     PgActivityRepository, PgBoardRepository, PgClientRecords, PgContactRequestRepository,
-    PgDocumentRepository, PgFollowingRepository, PgMessageRepository, PgOrganisationRepository,
-    PgProjectRepository,
+    PgDocumentRepository, PgFeedbackRepository, PgFollowingRepository, PgMessageRepository,
+    PgOrganisationRepository, PgProjectRepository,
 };
 use discussion_application::{DiscussionCommandHandler, DiscussionQueryHandler};
 use discussion_infrastructure::postgres::{PgDiscussionRecords, PgDiscussionRepository};
@@ -40,6 +40,7 @@ use identity_infrastructure::postgres::{
     PgSignUpRepository, PgThrottleRepository,
 };
 use identity_infrastructure::webauthn::{InvalidRelyingParty, WebauthnCeremony};
+use portfolio_application::Agreed;
 use portfolio_application::commands::PortfolioCommandHandler;
 use portfolio_application::queries::PortfolioQueryHandler;
 
@@ -72,6 +73,7 @@ use sk_media::s3::S3Store;
 use sk_search::PgSearchIndex;
 use sqlx::PgPool;
 
+use super::agreements::SiteAgreements;
 use super::client_files::ClientFiles;
 use super::clients::SiteClients;
 use super::discussions::SiteDiscussions;
@@ -164,8 +166,16 @@ pub(crate) type DiscussionWriter =
 pub(crate) type Boards =
     BoardHandler<PgBoardRepository, PgProjectRepository, PgOrganisationRepository>;
 
-/// The case studies, answered from memory when they can be.
-pub(crate) type Portfolio = Cached<PortfolioQueryHandler<PgPortfolioRepository>>;
+/// What clients say of the collaboration, and agree to show of it.
+pub(crate) type Feedbacks =
+    FeedbackHandler<PgFeedbackRepository, PgProjectRepository, PgOrganisationRepository>;
+
+/// The case studies as their clients let them be read, answered from memory
+/// when they can be.
+pub(crate) type Portfolio =
+    Cached<PortfolioQueryHandler<Agreed<PgPortfolioRepository, SiteAgreements>>>;
+type PortfolioWriter =
+    Recorded<PortfolioCommandHandler<PgPortfolioRepository, SiteAgreements>, PgAuditTrail>;
 pub(crate) type Blog = Cached<BlogQueryHandler<PgBlogRepository>>;
 
 /// `handler`, answering from `cache` what it already read.
@@ -220,10 +230,10 @@ pub struct AppState {
     pub(crate) search_cities: Arc<SearchCitiesHandler<PgCityRepository>>,
     pub(crate) resolve_place: Arc<ResolvePlaceHandler<KeshvarCountries, PgCityRepository>>,
     pub(crate) portfolio: Arc<Portfolio>,
-    /// The owner's reads of the case studies, every section: never cached.
+    /// The owner's reads of the case studies, every section and every word:
+    /// never cached.
     pub(crate) portfolio_desk: Arc<PortfolioQueryHandler<PgPortfolioRepository>>,
-    pub(crate) portfolio_writer:
-        Arc<Recorded<PortfolioCommandHandler<PgPortfolioRepository>, PgAuditTrail>>,
+    pub(crate) portfolio_writer: Arc<PortfolioWriter>,
     pub(crate) blog: Arc<Blog>,
     /// The owner's reads of the articles, drafts included: never cached.
     pub(crate) blog_desk: Arc<BlogQueryHandler<PgBlogRepository>>,
@@ -264,6 +274,10 @@ pub struct AppState {
     pub(crate) news: Arc<Newsroom>,
     pub(crate) documents: Arc<Documents>,
     pub(crate) document_writer: Arc<Recorded<Documents, PgAuditTrail>>,
+    pub(crate) feedback: Arc<Feedbacks>,
+    pub(crate) feedback_writer: Arc<Recorded<Feedbacks, PgAuditTrail>>,
+    /// What clients agreed to publish, for everyone.
+    pub(crate) testimonials: Arc<Cached<Feedbacks>>,
     pub(crate) board_writer: Arc<Recorded<Boards, PgAuditTrail>>,
     pub(crate) discussions: Arc<DiscussionQueryHandler<PgDiscussionRepository, SiteDiscussions>>,
     pub(crate) discussion_writer: Arc<Recorded<DiscussionWriter, PgAuditTrail>>,
@@ -344,12 +358,22 @@ impl AppState {
         let files = Arc::new(ClientFiles(media.clone()));
         let following = Arc::new(PgFollowingRepository::new(pool.clone()));
         let case_studies = Arc::new(PgPortfolioRepository::new(pool.clone()));
+        let said = Arc::new(PgFeedbackRepository::new(pool.clone()));
+        let feedback = Arc::new(FeedbackHandler::new(
+            said.clone(),
+            client_projects.clone(),
+            organisations.clone(),
+        ));
+        let agreements = Arc::new(SiteAgreements(feedback.clone()));
         let portfolio_desk = Arc::new(PortfolioQueryHandler::new(case_studies.clone()));
         let portfolio_writer = Arc::new(Recorded::new(
-            PortfolioCommandHandler::new(case_studies, figures.clone()),
+            PortfolioCommandHandler::new(case_studies.clone(), figures.clone(), agreements.clone()),
             trail.clone(),
         ));
-        let portfolio = Arc::new(Cached::new(portfolio_desk.clone(), cache.clone()));
+        let portfolio = cached(
+            PortfolioQueryHandler::new(Arc::new(Agreed::new(case_studies, agreements))),
+            &cache,
+        );
         let projects = Arc::new(PortfolioProjects::new(portfolio.clone()));
         let readers = Arc::new(InvitedReaders::new(invitation_queries.clone()));
         let countries = Arc::new(KeshvarCountries);
@@ -377,6 +401,7 @@ impl AppState {
         let site_discussions = Arc::new(SiteDiscussions::new(
             accounts.clone(),
             blog_desk.clone(),
+            feedback.clone(),
             links.clone(),
         ));
         let sessions = Arc::new(SessionHandler::new(access.clone()));
@@ -510,6 +535,12 @@ impl AppState {
                 organisations.clone(),
                 site_clients.clone(),
                 site_clients.clone(),
+            )),
+            testimonials: Arc::new(Cached::new(feedback.clone(), cache.clone())),
+            feedback,
+            feedback_writer: Arc::new(Recorded::new(
+                FeedbackHandler::new(said, client_projects.clone(), organisations.clone()),
+                trail.clone(),
             )),
             boards: Arc::new(BoardHandler::new(
                 boards.clone(),

@@ -39,13 +39,21 @@ pub(crate) struct CaseStudyEditorView {
 
 /// Maps a refused or failed use case to the answer the browser gets.
 #[cfg(feature = "ssr")]
-fn failure(error: portfolio_application::PortfolioError, doing: &'static str) -> AppError {
+pub(super) fn failure(
+    error: portfolio_application::PortfolioError,
+    doing: &'static str,
+) -> AppError {
     use portfolio_application::PortfolioError;
+
+    use crate::shared::error::Refusal;
 
     match error {
         PortfolioError::Denied(_) => AppError::forbidden(),
         PortfolioError::UnknownCaseStudy(_) => AppError::not_found(),
         PortfolioError::Figure(problem) => AppError::figure(problem),
+        PortfolioError::NotAgreed => AppError::refused(Refusal::NotAgreed),
+        PortfolioError::PrivateSlug(_) => AppError::refused(Refusal::PrivateAddress),
+        PortfolioError::DuplicateCaseStudy(_) => AppError::refused(Refusal::AddressTaken),
         PortfolioError::Repository(error) => AppError::failed(&error, doing),
         refused => AppError::rule(&refused),
     }

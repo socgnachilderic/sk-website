@@ -4,7 +4,7 @@ use portfolio_domain::{Document, PortfolioRepository, Slug};
 use sk_document::FigureCheck;
 use sk_kernel::{Actor, AuditNote, Audited, CommandHandler, Grant, Language, Subject};
 
-use crate::PortfolioError;
+use crate::{ClientAgreements, PortfolioError};
 
 /// Replaces the text of a case study in one language, the owner's alone.
 /// The rest (figures, technologies, drawings, visibility) stays as the
@@ -29,19 +29,28 @@ impl Audited<()> for RewriteCaseStudy {
 }
 
 #[derive(Debug)]
-pub struct PortfolioCommandHandler<R> {
-    portfolio: Arc<R>,
+pub struct PortfolioCommandHandler<R, A> {
+    pub(super) portfolio: Arc<R>,
     /// Whether readers can be given a text's formulas and figures.
     figures: Arc<dyn FigureCheck>,
+    pub(super) agreements: Arc<A>,
 }
 
-impl<R> PortfolioCommandHandler<R> {
-    pub fn new(portfolio: Arc<R>, figures: Arc<dyn FigureCheck>) -> Self {
-        Self { portfolio, figures }
+impl<R, A> PortfolioCommandHandler<R, A> {
+    pub fn new(portfolio: Arc<R>, figures: Arc<dyn FigureCheck>, agreements: Arc<A>) -> Self {
+        Self {
+            portfolio,
+            figures,
+            agreements,
+        }
     }
 }
 
-impl<R: PortfolioRepository> CommandHandler<RewriteCaseStudy> for PortfolioCommandHandler<R> {
+impl<R, A> CommandHandler<RewriteCaseStudy> for PortfolioCommandHandler<R, A>
+where
+    R: PortfolioRepository,
+    A: ClientAgreements,
+{
     type Output = ();
     type Error = PortfolioError;
 
@@ -67,7 +76,7 @@ mod tests {
     use sk_kernel::Visibility;
 
     use super::*;
-    use crate::testing::{owner, recruiter, with};
+    use crate::testing::{Agreements, owner, recruiter, with};
 
     fn rewrite(actor: Actor, slug: &str, blocks: Vec<Block>) -> RewriteCaseStudy {
         RewriteCaseStudy {
@@ -89,7 +98,11 @@ mod tests {
     #[tokio::test]
     async fn the_owner_rewrites_one_language_and_keeps_the_other() {
         let portfolio = with(&[("booking", &["rust", "leptos", "sql"], Visibility::Public)]).await;
-        let handler = PortfolioCommandHandler::new(Arc::clone(&portfolio), Arc::new(Unchecked));
+        let handler = PortfolioCommandHandler::new(
+            Arc::clone(&portfolio),
+            Arc::new(Unchecked),
+            Arc::new(Agreements(None)),
+        );
 
         handler
             .handle(rewrite(owner(), "booking", vec![heading("Why")]))
@@ -118,7 +131,11 @@ mod tests {
     #[tokio::test]
     async fn nobody_else_rewrites_and_drawings_come_with_the_import() {
         let portfolio = with(&[("booking", &["rust", "leptos", "sql"], Visibility::Public)]).await;
-        let handler = PortfolioCommandHandler::new(portfolio, Arc::new(Unchecked));
+        let handler = PortfolioCommandHandler::new(
+            portfolio,
+            Arc::new(Unchecked),
+            Arc::new(Agreements(None)),
+        );
 
         let recruiter = handler
             .handle(rewrite(recruiter(), "booking", vec![heading("Why")]))

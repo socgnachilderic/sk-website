@@ -42,5 +42,9 @@
   "comments": {
     "heading": "Comments",
     "body": "A comment keeps the name you appear under, its text, its language and its date; anyone may read it once published. You may delete it at any time. A report keeps its reason and, if you are signed in, your account; only the site's owner sees them, and they are erased once they decide. You receive an email when someone answers in a discussion you take part in, and may refuse these from your account. If you delete your account, your comments are erased with it."
+  },
+  "feedback": {
+    "heading": "Client feedback",
+    "body": "A client's feedback on a project is read by them and the site's owner only, unless they agree to it being published, signed with their name and, if they say so, their organisation. The agreement is dated and can be taken back at any time from the project's page, or by writing to the site's owner once they no longer have access to it: the text then leaves the site. A project is told as a case study only while the client agrees, without the words they asked to keep private; who agreed and when is kept with the project. Deleting an account erases its feedback."
   }
 }

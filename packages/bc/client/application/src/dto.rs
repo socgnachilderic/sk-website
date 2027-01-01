@@ -1,7 +1,8 @@
 use chrono::{DateTime, Utc};
 use client_domain::{
-    Author, Board, Column, ContactRequest, Deliverable, Document, Event, EventKind, Member,
-    Message, News, Organisation, Project, Reader, RequestState, Standing, What,
+    Author, Board, Column, ContactRequest, Deliverable, Document, Event, EventKind, Feedback,
+    Member, Message, News, Organisation, Project, Reader, RequestState, Standing, StoryAgreement,
+    What,
 };
 use sk_kernel::Language;
 use uuid::Uuid;
@@ -148,6 +149,10 @@ impl EventDto {
         let (kind, count, note) = match &news.what {
             What::Said(_) => (Self::MESSAGE, 1, None),
             What::Deposited { name, version } => (Self::DOCUMENT, *version, Some(name.clone())),
+            What::GaveFeedback => ("feedback", 1, None),
+            What::StoryAsked => ("story_asked", 1, None),
+            What::StoryAgreed => ("story_agreed", 1, None),
+            What::StoryDeclined => ("story_declined", 1, None),
             _ => return None,
         };
 
@@ -389,5 +394,100 @@ impl BoardDto {
                     .collect()
             }),
         }
+    }
+}
+
+/// What a client said about the collaboration, for them and the owner.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FeedbackDto {
+    pub id: String,
+    pub name: String,
+    pub text: String,
+    pub language: Language,
+    pub written_at: DateTime<Utc>,
+    /// When its author agreed to it being published.
+    pub agreed_at: Option<DateTime<Utc>>,
+    /// The organisation they let appear beside their name.
+    pub organisation: Option<String>,
+    pub published_at: Option<DateTime<Utc>>,
+}
+
+impl From<&Feedback> for FeedbackDto {
+    fn from(feedback: &Feedback) -> Self {
+        let agreement = feedback.agreement();
+        Self {
+            id: feedback.id().to_string(),
+            name: feedback.by().name.clone(),
+            text: feedback.text().to_owned(),
+            language: feedback.language(),
+            written_at: feedback.written_at(),
+            agreed_at: agreement.map(|agreement| agreement.at),
+            organisation: agreement.and_then(|agreement| agreement.organisation.clone()),
+            published_at: feedback.published_at(),
+        }
+    }
+}
+
+/// Whether the project may be told as a case study.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StoryDto {
+    pub asked_at: DateTime<Utc>,
+    /// `None` until the client answers.
+    pub agreed: Option<bool>,
+    pub answered_at: Option<DateTime<Utc>>,
+    /// Who answered.
+    pub client: Option<String>,
+    pub kept_private: Vec<String>,
+}
+
+impl From<&StoryAgreement> for StoryDto {
+    fn from(story: &StoryAgreement) -> Self {
+        let answer = story.answered();
+        Self {
+            asked_at: story.asked_at(),
+            agreed: answer.map(|_| story.standing().is_some()),
+            answered_at: answer.map(|answer| answer.at),
+            client: answer.and_then(|answer| match &answer.by {
+                Author::Owner => None,
+                Author::Client { name, .. } => Some(name.clone()),
+            }),
+            kept_private: story
+                .standing()
+                .map(|kept| kept.words().to_vec())
+                .unwrap_or_default(),
+        }
+    }
+}
+
+/// What was said about a project: everything for the owner, only their own
+/// for a member.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FeedbackDeskDto {
+    pub feedback: Vec<FeedbackDto>,
+    pub story: Option<StoryDto>,
+}
+
+/// A feedback its author agreed to and the owner published.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TestimonialDto {
+    pub id: Uuid,
+    pub name: String,
+    pub organisation: Option<String>,
+    pub text: String,
+    pub language: Language,
+    pub published_at: DateTime<Utc>,
+}
+
+impl TestimonialDto {
+    /// `None` unless it is published.
+    pub(crate) fn of(feedback: &Feedback) -> Option<Self> {
+        Some(Self {
+            id: feedback.id().as_uuid(),
+            name: feedback.by().name.clone(),
+            organisation: feedback.agreement()?.organisation.clone(),
+            text: feedback.text().to_owned(),
+            language: feedback.language(),
+            published_at: feedback.published_at()?,
+        })
     }
 }

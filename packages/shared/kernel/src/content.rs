@@ -13,7 +13,7 @@ pub enum ContentTopic {
     Portfolio,
     /// The résumé: profile and career catalogue.
     Resume,
-    /// Quotes, the reading notebook and notable posts.
+    /// Quotes, the reading notebook, notable posts and testimonials.
     Site,
     /// The owner's account.
     Identity,

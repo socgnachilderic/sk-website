@@ -1,0 +1,9 @@
+{
+  "title": "Testimonials · {{ name }}",
+  "kicker": "What clients say",
+  "heading": "Testimonials",
+  "lede": "In their own words, published with their agreement. Each one can be commented.",
+  "all": "Every testimonial",
+  "react": "Read and react",
+  "of": "Testimonial of {{ name }}"
+}

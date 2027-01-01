@@ -40,6 +40,14 @@ impl PersonalRecords for PgClientRecords {
                         'deposited_at', deposited_at, 'format', format, 'bytes', size) ORDER BY deposited_at), '[]')
                     FROM client_document_versions JOIN client_documents d USING (document_id)
                     JOIN client_projects p USING (project_id) WHERE client_id = $1),
+                'feedback', (SELECT coalesce(jsonb_agg(jsonb_build_object('project', name, 'written_at', written_at, 'text', text,
+                        'agreed_at', agreed_at, 'shown_organisation', shown_organisation, 'published_at', published_at) ORDER BY written_at), '[]')
+                    FROM client_feedback JOIN client_projects USING (project_id)
+                    WHERE author_id = $1),
+                'case_study_answers', (SELECT coalesce(jsonb_agg(jsonb_build_object('project', name, 'answered_at', answered_at,
+                        'agreed', agreed, 'kept_private', kept_private) ORDER BY answered_at), '[]')
+                    FROM client_story_agreements JOIN client_projects USING (project_id)
+                    WHERE client_id = $1),
                 'projects_followed', (SELECT coalesce(jsonb_agg(jsonb_build_object('project', name, 'read_until', read_until,
                         'emailed_until', told_until) ORDER BY name), '[]')
                     FROM client_project_followers JOIN client_projects USING (project_id)
@@ -65,11 +73,18 @@ impl PersonalRecords for PgClientRecords {
         .execute(&self.pool)
         .await
         .map_err(RepositoryError::storage)?;
+        sqlx::query("UPDATE client_feedback SET author_name = $2 WHERE author_id = $1")
+            .bind(person.account)
+            .bind(format!("{} {}", person.first_name, person.last_name))
+            .execute(&self.pool)
+            .await
+            .map_err(RepositoryError::storage)?;
         Ok(())
     }
 
     /// What they wrote and decided belongs to the project: it stays, signed
-    /// by nobody ([`Author::erased`]).
+    /// by nobody ([`Author::erased`]). What they think of the collaboration
+    /// is theirs, and leaves with them.
     async fn erase(&self, person: &Person) -> Result<(), RepositoryError> {
         let erased = Author::erased();
         let (nobody, nameless) = signature(&erased);
@@ -78,6 +93,7 @@ impl PersonalRecords for PgClientRecords {
         for unsign in [
             "UPDATE client_messages SET client_id = $2, client_name = $3 WHERE client_id = $1",
             "UPDATE client_project_events SET client_id = $2, client_name = $3 WHERE client_id = $1",
+            "UPDATE client_story_agreements SET client_id = $2, client_name = $3 WHERE client_id = $1",
             "UPDATE client_document_versions SET client_id = $2, client_name = $3 WHERE client_id = $1",
         ] {
             sqlx::query(unsign)
@@ -89,6 +105,11 @@ impl PersonalRecords for PgClientRecords {
                 .map_err(RepositoryError::storage)?;
         }
 
+        sqlx::query("DELETE FROM client_feedback WHERE author_id = $1")
+            .bind(person.account)
+            .execute(&mut *transaction)
+            .await
+            .map_err(RepositoryError::storage)?;
         sqlx::query("DELETE FROM organisation_members WHERE account_id = $1")
             .bind(person.account)
             .execute(&mut *transaction)

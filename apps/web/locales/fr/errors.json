@@ -19,5 +19,9 @@
   "comments_until": "Vous avez écrit dix commentaires en une heure. Le prochain sera possible à {{ time }}.",
   "comment_markup": "Un commentaire contient du texte, des listes, des liens, du code et des formules\u00a0: ni image, ni titre, ni tableau, ni HTML. Mettez le code entre accents graves.",
   "too_late": "Les quinze minutes pour corriger ce commentaire sont passées.",
-  "blocked": "Vous ne pouvez plus commenter sur ce site."
+  "blocked": "Vous ne pouvez plus commenter sur ce site.",
+  "not_agreed": "La personne concernée n'a pas accepté que ce soit publié.",
+  "private_words": "Les mots à garder privés font de 2 à 100 caractères chacun, 30 au plus.",
+  "private_address": "Cette adresse dit quelque chose que le client garde privé\u00a0: choisissez-en une autre.",
+  "address_taken": "Une autre étude de cas est déjà à cette adresse."
 }

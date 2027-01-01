@@ -19,7 +19,8 @@ use super::pages::{
     ArticlesPage, CaseStudyEditorPage, ClientProjectPage, ClientSpacePage, ContactPage,
     DashboardPage, InvitationsPage, JoinPage, LegalPage, MethodPage, PageEditorPage,
     PresentationEditorPage, PresentationPage, PresentationsPage, PrivacyPage, ReadingPage,
-    ServicesPage, SetUpPage, SignInPage, TechnologyPage, WorkshopPage, WorkshopsPage,
+    ServicesPage, SetUpPage, SignInPage, TechnologyPage, TestimonialPage, TestimonialsPage,
+    WorkshopPage, WorkshopsPage,
 };
 
 /// A route that loads `$page` on demand. The page fetches its own data.
@@ -42,6 +43,14 @@ macro_rules! lazy_page {
     };
 }
 
+lazy_page!(
+    /// `/{lang}/testimonials`.
+    TestimonialsRoute => TestimonialsPage
+);
+lazy_page!(
+    /// `/{lang}/testimonials/{id}`.
+    TestimonialRoute => TestimonialPage
+);
 lazy_page!(
     /// `/{lang}/sign-in`.
     SignInRoute => SignInPage

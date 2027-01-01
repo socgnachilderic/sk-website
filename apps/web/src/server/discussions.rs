@@ -1,11 +1,12 @@
 //! What the discussion context asks of the others, through the port it
 //! declares: names from the identity context, what is commented from the
-//! blog, and the emails around a comment.
+//! blog and the clients' testimonials, and the emails around a comment.
 
 use std::sync::Arc;
 
 use blog_application::queries::{BlogQueryHandler, NameWriting, WritingName};
 use blog_infrastructure::postgres::PgBlogRepository;
+use client_application::{FeedbackName, NameFeedback};
 use discussion_application::{DiscussionHost, Notice, NoticeKind, TargetName};
 use discussion_domain::{Target, TargetKind};
 use identity_domain::value_objects::AccountId;
@@ -17,15 +18,24 @@ use sk_kernel::{Language, QueryHandler, RepositoryError};
 use uuid::Uuid;
 
 use super::figures::SiteFigures;
-use crate::app::routes::{Page, through_sign_in};
+use super::state::Feedbacks;
+use crate::app::routes::{Detail, Page, through_sign_in};
 use crate::features::blog::Form;
 use crate::i18n::{Locale, td_string};
 
-/// [`DiscussionHost`] over the identity and blog contexts.
+/// What is commented, as the context that publishes it knows it.
+enum Named {
+    Unknown,
+    Unpublished,
+    Published(TargetName),
+}
+
+/// [`DiscussionHost`] over the identity, blog and client contexts.
 #[derive(Debug, Clone)]
 pub(crate) struct SiteDiscussions {
     accounts: Arc<PgAccountRepository>,
     blog: Arc<BlogQueryHandler<PgBlogRepository>>,
+    testimonials: Arc<Feedbacks>,
     mail: Arc<LinkDelivery>,
 }
 
@@ -33,30 +43,62 @@ impl SiteDiscussions {
     pub(crate) fn new(
         accounts: Arc<PgAccountRepository>,
         blog: Arc<BlogQueryHandler<PgBlogRepository>>,
+        testimonials: Arc<Feedbacks>,
         mail: Arc<LinkDelivery>,
     ) -> Self {
         Self {
             accounts,
             blog,
+            testimonials,
             mail,
         }
     }
 
-    async fn named(
-        &self,
-        target: Target,
-        language: Language,
-    ) -> Result<WritingName, RepositoryError> {
+    async fn named(&self, target: Target, language: Language) -> Result<Named, RepositoryError> {
         match target.kind {
-            TargetKind::Article => self
-                .blog
-                .handle(NameWriting {
-                    id: target.id,
-                    language,
-                })
-                .await
-                .map_err(RepositoryError::storage),
+            TargetKind::Article => self.writing(target.id, language).await,
+            TargetKind::Testimonial => self.testimonial(target.id, language).await,
         }
+    }
+
+    async fn writing(&self, id: Uuid, language: Language) -> Result<Named, RepositoryError> {
+        let named = self
+            .blog
+            .handle(NameWriting { id, language })
+            .await
+            .map_err(RepositoryError::storage)?;
+        Ok(match named {
+            WritingName::Unknown => Named::Unknown,
+            WritingName::Unpublished => Named::Unpublished,
+            WritingName::Published {
+                form,
+                language,
+                slug,
+                title,
+            } => Named::Published(TargetName {
+                title,
+                address: Form::from(form)
+                    .detail()
+                    .path(language.into(), &slug.to_string()),
+            }),
+        })
+    }
+
+    async fn testimonial(&self, id: Uuid, language: Language) -> Result<Named, RepositoryError> {
+        let named = self
+            .testimonials
+            .handle(NameFeedback { id })
+            .await
+            .map_err(RepositoryError::storage)?;
+        let locale = Locale::from(language);
+        Ok(match named {
+            FeedbackName::Unknown => Named::Unknown,
+            FeedbackName::Unpublished => Named::Unpublished,
+            FeedbackName::Published(name) => Named::Published(TargetName {
+                title: td_string!(locale, testimonials.of, name = name).to_string(),
+                address: Detail::Testimonial.path(locale, &id.to_string()),
+            }),
+        })
     }
 
     /// Writes and sends the email of a notice.
@@ -104,24 +146,15 @@ impl DiscussionHost for SiteDiscussions {
         language: Language,
     ) -> Result<Option<TargetName>, RepositoryError> {
         Ok(match self.named(target, language).await? {
-            WritingName::Published {
-                form,
-                language,
-                slug,
-                title,
-            } => Some(TargetName {
-                title,
-                address: Form::from(form)
-                    .detail()
-                    .path(language.into(), &slug.to_string()),
-            }),
-            WritingName::Unknown | WritingName::Unpublished => None,
+            Named::Published(target) => Some(target),
+            Named::Unknown | Named::Unpublished => None,
         })
     }
 
     async fn exists(&self, target: Target) -> Result<bool, RepositoryError> {
         // The language changes nothing to whether it is there.
-        Ok(self.named(target, Language::French).await? != WritingName::Unknown)
+        let named = self.named(target, Language::French).await?;
+        Ok(!matches!(named, Named::Unknown))
     }
 
     fn tell(&self, notice: Notice) {

@@ -71,6 +71,12 @@ impl SiteCopy {
         })
     }
 
+    /// Whether there is a testimonial to read.
+    pub(crate) fn has_testimonials(self) -> bool {
+        self.words
+            .with(|words| words.as_ref().is_some_and(|words| words.testimonials))
+    }
+
     /// Reads them again, once the owner changed them.
     pub(crate) async fn refresh(self) {
         if let Ok(words) = fetch_site_words().await {

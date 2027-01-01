@@ -41,7 +41,11 @@
     "message": "Message sent",
     "messages": "{{ count }} messages sent",
     "document": "Document added: {{ name }}",
-    "document_again": "Document added: {{ name }}, version {{ version }}"
+    "document_again": "Document added: {{ name }}, version {{ version }}",
+    "feedback": "Feedback given",
+    "story_asked": "Agreement asked for a case study",
+    "story_agreed": "Case study agreed to",
+    "story_declined": "Case study declined"
   },
   "back_to_space": "Client space",
   "back_to_clients": "Clients",

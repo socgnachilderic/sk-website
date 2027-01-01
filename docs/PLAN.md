@@ -816,9 +816,9 @@ projet client devient une étude de cas.
 
 ### Critères d'acceptation
 
-- [ ] Un retour n'est publié qu'avec l'accord explicite de son auteur, qui reste enregistré.
-- [ ] Un témoignage publié se commente comme un article.
-- [ ] Une étude de cas tirée d'un projet client conserve l'accord du client et masque ce qu'il a demandé de garder privé.
+- [x] Un retour n'est publié qu'avec l'accord explicite de son auteur, qui reste enregistré.
+- [x] Un témoignage publié se commente comme un article.
+- [x] Une étude de cas tirée d'un projet client conserve l'accord du client et masque ce qu'il a demandé de garder privé.
 
 ## Bloquée par
 

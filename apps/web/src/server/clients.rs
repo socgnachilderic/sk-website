@@ -242,6 +242,13 @@ fn told(
         "?view=messages"
     } else if only(NewsTopic::Documents) {
         "?view=documents"
+    } else if mail.news.iter().all(|news| {
+        matches!(
+            news.what,
+            What::GaveFeedback | What::StoryAsked | What::StoryAgreed | What::StoryDeclined
+        )
+    }) {
+        "?view=feedback"
     } else {
         ""
     };
@@ -326,6 +333,14 @@ fn line(locale: Locale, news: &News, by: &str) -> String {
         .to_string(),
         What::Stopped => td_string!(locale, client_mail.news_stopped).to_owned(),
         What::Resumed => td_string!(locale, client_mail.news_resumed).to_owned(),
+        What::GaveFeedback => td_string!(locale, client_mail.news_feedback, name = by).to_string(),
+        What::StoryAsked => td_string!(locale, client_mail.news_story_asked).to_owned(),
+        What::StoryAgreed => {
+            td_string!(locale, client_mail.news_story_agreed, name = by).to_string()
+        }
+        What::StoryDeclined => {
+            td_string!(locale, client_mail.news_story_declined, name = by).to_string()
+        }
         What::Reviewed => td_string!(locale, client_mail.news_reviewed).to_owned(),
     }
 }

@@ -122,6 +122,15 @@ pub(super) fn action(locale: Locale, action: &str) -> String {
         "blocked" => td_string!(locale, journal.actions.blocked),
         "unblocked" => td_string!(locale, journal.actions.unblocked),
         "tasks_changed" => td_string!(locale, journal.actions.tasks_changed),
+        "restricted" => td_string!(locale, journal.actions.restricted),
+        "feedback_given" => td_string!(locale, journal.actions.feedback_given),
+        "feedback_agreed" => td_string!(locale, journal.actions.feedback_agreed),
+        "feedback_removed" => td_string!(locale, journal.actions.feedback_removed),
+        "testimonial_published" => td_string!(locale, journal.actions.testimonial_published),
+        "testimonial_removed" => td_string!(locale, journal.actions.testimonial_removed),
+        "story_asked" => td_string!(locale, journal.actions.story_asked),
+        "story_agreed" => td_string!(locale, journal.actions.story_agreed),
+        "story_declined" => td_string!(locale, journal.actions.story_declined),
         other => return other.to_owned(),
     };
 

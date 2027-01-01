@@ -42,5 +42,9 @@
   "comments": {
     "heading": "Commentaires",
     "body": "Un commentaire garde votre nom affiché, son texte, sa langue et sa date\u202f; tout le monde peut le lire une fois publié. Vous pouvez le supprimer à tout moment. Un signalement garde sa raison et, si vous êtes connecté, votre compte\u202f; seul le propriétaire du site les voit, et ils sont effacés dès qu'il a décidé. Vous recevez un e-mail quand on répond dans une discussion à laquelle vous participez, et vous pouvez y renoncer depuis votre compte. Si vous supprimez votre compte, vos commentaires sont effacés avec lui."
+  },
+  "feedback": {
+    "heading": "Avis des clients",
+    "body": "L'avis d'un client sur un projet n'est lu que par lui et le propriétaire du site, sauf s'il accepte qu'il soit publié, signé de son nom et, s'il le précise, de son organisation. L'accord est daté et peut être retiré à tout moment depuis la page du projet, ou en écrivant au propriétaire du site quand on n'y a plus accès\u00a0: le texte quitte alors le site. Un projet n'est raconté dans une étude de cas que tant que le client est d'accord, sans les mots qu'il a demandé à garder privés\u202f; qui a accepté et quand est conservé avec le projet. Supprimer un compte efface son avis."
   }
 }

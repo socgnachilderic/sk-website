@@ -11,6 +11,7 @@ mod featured_articles;
 mod posts;
 mod project_rail;
 mod project_tile;
+mod testimonials;
 mod track;
 mod typewriter;
 
@@ -26,6 +27,7 @@ use self::contact::ContactCard;
 pub(crate) use self::early_step::EARLY_STEP;
 use self::featured_articles::FeaturedArticles;
 use self::posts::NotablePosts;
+use self::testimonials::Testimonials;
 use self::track::{CHAPTERS, Stops, Track};
 use crate::app::layout::{
     PageMeta, SOURCE_REPOSITORY, SiteFooter, SiteHeader, WithOwner, use_readout,
@@ -127,6 +129,7 @@ pub(crate) fn HomePage() -> impl IntoView {
                 <main id="content" tabindex="-1">
                     <JourneyView first_name=owner.first_name.clone() quotes />
                     <FeaturedArticles />
+                    <Testimonials />
                     <NotablePosts />
                     <ContactCard first_name=owner.first_name.clone() />
                 </main>

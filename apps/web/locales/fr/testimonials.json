@@ -1,0 +1,9 @@
+{
+  "title": "Témoignages · {{ name }}",
+  "kicker": "La parole aux clients",
+  "heading": "Témoignages",
+  "lede": "Leurs mots, publiés avec leur accord. Chacun peut être commenté.",
+  "all": "Tous les témoignages",
+  "react": "Lire et réagir",
+  "of": "Témoignage de {{ name }}"
+}

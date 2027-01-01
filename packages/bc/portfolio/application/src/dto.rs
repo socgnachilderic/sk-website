@@ -178,6 +178,8 @@ pub struct CaseStudyLine {
     pub visibility: Visibility,
     /// `YYYY-MM`.
     pub started: String,
+    /// The client's project it is drawn from.
+    pub client_project: Option<uuid::Uuid>,
 }
 
 /// One language of a case study, as the editor opens it: its title, its
