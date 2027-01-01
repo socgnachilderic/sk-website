@@ -1,0 +1,23 @@
+[package]
+name = "discussion_infrastructure"
+description = "Discussion adapters: PostgreSQL persistence"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+discussion_domain.workspace = true
+sk_kernel.workspace = true
+
+chrono.workspace = true
+sqlx.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints]
+workspace = true

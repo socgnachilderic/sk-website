@@ -6,13 +6,13 @@ use leptos_router::{Lazy, SsrMode, path};
 use super::layout::LanguageShell;
 use super::lazy_pages::{
     AboutRoute, AccountRoute, AdminArticlesRoute, AdminCaseStudiesRoute, AdminCatalogueRoute,
-    AdminClientsRoute, AdminJournalRoute, AdminPagesRoute, AdminPostsRoute, AdminProfileRoute,
-    AdminProjectRoute, AdminQuotesRoute, AdminReadingRoute, AdminRequestsRoute, AdminTopicsRoute,
-    AdminWorkshopsRoute, ArticleEditorRoute, ArticleRoute, ArticlesRoute, AvailabilityRoute,
-    CaseStudyEditorRoute, ClientProjectRoute, ClientSpaceRoute, ContactRoute, DashboardRoute,
-    InvitationsRoute, JoinRoute, LegalRoute, MethodRoute, PageEditorRoute, PresentationEditorRoute,
-    PresentationRoute, PresentationsRoute, PrivacyRoute, ReadingRoute, ServicesRoute, SetUpRoute,
-    SignInRoute, TechnologyRoute, WorkshopRoute, WorkshopsRoute,
+    AdminClientsRoute, AdminCommentsRoute, AdminJournalRoute, AdminPagesRoute, AdminPostsRoute,
+    AdminProfileRoute, AdminProjectRoute, AdminQuotesRoute, AdminReadingRoute, AdminRequestsRoute,
+    AdminTopicsRoute, AdminWorkshopsRoute, ArticleEditorRoute, ArticleRoute, ArticlesRoute,
+    AvailabilityRoute, CaseStudyEditorRoute, ClientProjectRoute, ClientSpaceRoute, ContactRoute,
+    DashboardRoute, InvitationsRoute, JoinRoute, LegalRoute, MethodRoute, PageEditorRoute,
+    PresentationEditorRoute, PresentationRoute, PresentationsRoute, PrivacyRoute, ReadingRoute,
+    ServicesRoute, SetUpRoute, SignInRoute, TechnologyRoute, WorkshopRoute, WorkshopsRoute,
 };
 use super::pages::{CaseStudyPage, HomePage, NotFoundPage, ProjectsPage, ResumePage};
 use crate::features::profile::provide_owner;
@@ -125,6 +125,7 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("admin/pages/:slug") view={Lazy::<PageEditorRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/requests") view={Lazy::<AdminRequestsRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/clients") view={Lazy::<AdminClientsRoute>::new()} ssr=SsrMode::Async />
+                    <Route path=path!("admin/comments") view={Lazy::<AdminCommentsRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/clients/:slug") view={Lazy::<AdminProjectRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/journal") view={Lazy::<AdminJournalRoute>::new()} ssr=SsrMode::Async />
                     <Route path=path!("admin/presentations") view={Lazy::<PresentationsRoute>::new()} ssr=SsrMode::Async />

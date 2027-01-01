@@ -59,9 +59,12 @@ pub(crate) async fn fetch_article(
     form: Form,
     slug: String,
 ) -> Result<ArticleAnswer, AppError> {
+    use blog_application::ArticleLookup;
     use blog_application::queries::GetArticle;
+    use discussion_domain::TargetKind;
     use sk_kernel::QueryHandler;
 
+    use crate::features::discussion::discussion_about;
     use crate::features::document::name_technologies;
     use crate::server::session::{actor, app_state};
 
@@ -81,10 +84,20 @@ pub(crate) async fn fetch_article(
         })
         .await
         .map_err(|error| failed(&error))?;
+
+    let published = match &lookup {
+        ArticleLookup::Found(article) if article.published.is_some() => Some(article.id),
+        _ => None,
+    };
+
     let mut answer = ArticleAnswer::from(lookup);
 
     if let ArticleAnswer::Found(article) = &mut answer {
         name_technologies(&mut article.blocks, &state, &actor, language).await;
+
+        if let Some(id) = published {
+            article.discussion = discussion_about(TargetKind::Article, id, &state, &actor).await;
+        }
     }
 
     Ok(answer)

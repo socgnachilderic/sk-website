@@ -8,6 +8,7 @@ pub(crate) mod blog;
 pub(crate) mod catalogue;
 pub(crate) mod clients;
 pub(crate) mod dashboard;
+pub(crate) mod discussion;
 pub(crate) mod document;
 pub(crate) mod geography;
 pub(crate) mod invitations;

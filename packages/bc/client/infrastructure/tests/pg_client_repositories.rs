@@ -464,6 +464,7 @@ async fn whoever_leaves_takes_a_copy_and_their_name(pool: PgPool) {
         account: grace.account,
         first_name: "Grace".to_owned(),
         last_name: "Murray".to_owned(),
+        shown_name: "Grace Murray".to_owned(),
         email: "grace@example.com".to_owned(),
     };
     let count = |records: &sk_kernel::Records, share: &str| records[share].as_array().map(Vec::len);

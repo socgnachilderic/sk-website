@@ -15,5 +15,9 @@
   "outdated": "Le projet a changé depuis que vous avez ouvert la page. Rechargez-la, puis recommencez.",
   "invalid_link": "Le lien doit être une adresse web complète, avec https en tête.",
   "broken_figure": "Une formule ou une figure ne se dessine pas, corrigez-la avant de publier. {{ why }}",
-  "heavy_figure": "Une figure pèse {{ weight }} Ko, le maximum est de 200 Ko. Simplifiez-la avant de publier."
+  "heavy_figure": "Une figure pèse {{ weight }} Ko, le maximum est de 200 Ko. Simplifiez-la avant de publier.",
+  "comments_until": "Vous avez écrit dix commentaires en une heure. Le prochain sera possible à {{ time }}.",
+  "comment_markup": "Un commentaire contient du texte, des listes, des liens, du code et des formules\u00a0: ni image, ni titre, ni tableau, ni HTML. Mettez le code entre accents graves.",
+  "too_late": "Les quinze minutes pour corriger ce commentaire sont passées.",
+  "blocked": "Vous ne pouvez plus commenter sur ce site."
 }

@@ -14,8 +14,10 @@ mod figure;
 mod image;
 #[cfg(feature = "markdown")]
 pub mod markdown;
+mod web_address;
 
 pub use document::{Block, Document, Inline, Step, Tone};
 pub use error::DocumentError;
 pub use figure::{FigureCheck, FigureProblem, MOST_WEIGHT, Unchecked};
 pub use image::{ContentKind, ImageFormat, ImageName, InvalidImageName, UnknownContentKind};
+pub use web_address::{Run, web_runs};

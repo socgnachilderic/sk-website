@@ -14,6 +14,8 @@ use client_infrastructure::postgres::{
     PgDocumentRepository, PgFollowingRepository, PgMessageRepository, PgOrganisationRepository,
     PgProjectRepository,
 };
+use discussion_application::{DiscussionCommandHandler, DiscussionQueryHandler};
+use discussion_infrastructure::postgres::{PgDiscussionRecords, PgDiscussionRepository};
 use geography_application::queries::{
     ResolvePlaceHandler, SearchCitiesHandler, SearchCountriesHandler,
 };
@@ -72,6 +74,7 @@ use sqlx::PgPool;
 
 use super::client_files::ClientFiles;
 use super::clients::SiteClients;
+use super::discussions::SiteDiscussions;
 use super::figures::SiteFigures;
 use super::flood_guard::FloodGuard;
 use super::media::Media;
@@ -125,7 +128,7 @@ pub(crate) type Membership =
 /// Everything the site keeps about a person, each context its share. The
 /// account goes last: the others are found by it.
 pub(crate) type SiteRecords = (
-    (PgClientRecords, PgReadingRecords),
+    (PgClientRecords, (PgReadingRecords, PgDiscussionRecords)),
     (
         (PgJournalRecords, DirectoryRecords<PgSearchIndex>),
         PgAccountRecords,
@@ -152,6 +155,10 @@ pub(crate) type Newsroom = NewsHandler<
     SiteClients,
     SiteClients,
 >;
+
+/// What readers write, then what the owner decides about it.
+pub(crate) type DiscussionWriter =
+    DiscussionCommandHandler<PgDiscussionRepository, SiteDiscussions>;
 
 /// The owner's boards of tasks, one per project.
 pub(crate) type Boards =
@@ -258,6 +265,10 @@ pub struct AppState {
     pub(crate) documents: Arc<Documents>,
     pub(crate) document_writer: Arc<Recorded<Documents, PgAuditTrail>>,
     pub(crate) board_writer: Arc<Recorded<Boards, PgAuditTrail>>,
+    pub(crate) discussions: Arc<DiscussionQueryHandler<PgDiscussionRepository, SiteDiscussions>>,
+    pub(crate) discussion_writer: Arc<Recorded<DiscussionWriter, PgAuditTrail>>,
+    /// Counts the comments visitors report.
+    pub(crate) report_guard: FloodGuard,
     pub(crate) contact_guard: FloodGuard,
     /// Counts the links new members ask for.
     pub(crate) join_guard: FloodGuard,
@@ -360,6 +371,12 @@ impl AppState {
         let site_clients = Arc::new(SiteClients::new(
             invite.clone(),
             accounts.clone(),
+            links.clone(),
+        ));
+        let discussions = Arc::new(PgDiscussionRepository::new(pool.clone()));
+        let site_discussions = Arc::new(SiteDiscussions::new(
+            accounts.clone(),
+            blog_desk.clone(),
             links.clone(),
         ));
         let sessions = Arc::new(SessionHandler::new(access.clone()));
@@ -525,6 +542,15 @@ impl AppState {
                 ),
                 trail.clone(),
             )),
+            discussions: Arc::new(DiscussionQueryHandler::new(
+                discussions.clone(),
+                site_discussions.clone(),
+            )),
+            discussion_writer: Arc::new(Recorded::new(
+                DiscussionCommandHandler::new(discussions, site_discussions),
+                trail.clone(),
+            )),
+            report_guard: FloodGuard::default(),
             contact_guard: FloodGuard::default(),
             join_guard: FloodGuard::default(),
             membership: Arc::new(MembershipHandler::new(
@@ -541,7 +567,10 @@ impl AppState {
                 Arc::new((
                     (
                         PgClientRecords::new(pool.clone()),
-                        PgReadingRecords::new(pool.clone()),
+                        (
+                            PgReadingRecords::new(pool.clone()),
+                            PgDiscussionRecords::new(pool.clone()),
+                        ),
                     ),
                     (
                         (
@@ -590,6 +619,7 @@ impl AppState {
     pub(crate) async fn purge_trash(&self) {
         use blog_application::commands::PurgeTrash;
         use client_application::EraseOldRequests;
+        use discussion_application::TidyDiscussions;
         use identity_application::members::EraseOldSignUps;
         use resume_application::presentation::PurgePresentationTrash;
         use sk_kernel::CommandHandler;
@@ -625,6 +655,15 @@ impl AppState {
             Ok(0) => {}
             Ok(count) => tracing::info!(count, "old contact requests erased"),
             Err(error) => tracing::error!(%error, "cannot erase the old contact requests"),
+        }
+
+        if let Err(error) = self
+            .discussion_writer
+            .inner()
+            .handle(TidyDiscussions { now })
+            .await
+        {
+            tracing::error!(%error, "cannot erase the discussions nobody needs");
         }
 
         if let Err(error) = self.membership.handle(EraseOldSignUps { now }).await {

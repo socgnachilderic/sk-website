@@ -94,13 +94,15 @@ pub(crate) enum Page {
     AdminRequests,
     /// The organisations the owner works for, and their people.
     AdminClients,
+    /// The readers' comments, to accept, hide or remove.
+    AdminComments,
     /// The journal of the owner's changes.
     AdminJournal,
 }
 
 impl Page {
     #[cfg(any(test, feature = "ssr"))]
-    pub(crate) const ALL: [Self; 34] = [
+    pub(crate) const ALL: [Self; 35] = [
         Self::Home,
         Self::Projects,
         Self::Resume,
@@ -134,6 +136,7 @@ impl Page {
         Self::AdminPages,
         Self::AdminRequests,
         Self::AdminClients,
+        Self::AdminComments,
         Self::AdminJournal,
     ];
 
@@ -174,6 +177,7 @@ impl Page {
             Self::AdminPages => "admin/pages",
             Self::AdminRequests => "admin/requests",
             Self::AdminClients => "admin/clients",
+            Self::AdminComments => "admin/comments",
             Self::AdminJournal => "admin/journal",
         }
     }

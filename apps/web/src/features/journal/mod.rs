@@ -33,6 +33,8 @@ pub(crate) const JOURNAL: ListShape = ListShape {
         "contact_request",
         "organisation",
         "project",
+        "comment",
+        "commenter",
     ],
     sorts: &[],
 };

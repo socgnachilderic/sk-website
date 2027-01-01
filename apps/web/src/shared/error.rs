@@ -13,6 +13,7 @@ use leptos::server_fn::error::{FromServerFnError, ServerFnErrorErr};
 use serde::{Deserialize, Serialize};
 
 use crate::i18n::{Locale, td_string};
+use crate::shared::i18n::Moment;
 
 /// Why a server function did not succeed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -46,6 +47,14 @@ pub(crate) enum Refusal {
     Unreadable,
     /// Too many messages from the same place: later.
     TooOften,
+    /// Ten comments within the hour: when the next may be written.
+    CommentsUntil(Moment),
+    /// A comment holds an image, HTML, a heading: more than it may.
+    CommentMarkup,
+    /// The time to correct a comment has passed.
+    TooLate,
+    /// The owner keeps this account from commenting.
+    Blocked,
     /// This person already belongs to the organisation.
     AlreadyMember,
     /// What it was about changed since the page was read.
@@ -81,6 +90,14 @@ impl AppError {
             }
             Self::Refused(Refusal::Unreadable) => td_string!(locale, errors.unreadable).to_owned(),
             Self::Refused(Refusal::TooOften) => td_string!(locale, errors.too_often).to_owned(),
+            Self::Refused(Refusal::CommentsUntil(again)) => {
+                td_string!(locale, errors.comments_until, time = again.local().time()).to_string()
+            }
+            Self::Refused(Refusal::CommentMarkup) => {
+                td_string!(locale, errors.comment_markup).to_owned()
+            }
+            Self::Refused(Refusal::TooLate) => td_string!(locale, errors.too_late).to_owned(),
+            Self::Refused(Refusal::Blocked) => td_string!(locale, errors.blocked).to_owned(),
             Self::Refused(Refusal::AlreadyMember) => {
                 td_string!(locale, errors.already_member).to_owned()
             }
@@ -115,6 +132,10 @@ impl fmt::Display for AppError {
             Self::Refused(Refusal::GroupInUse) => formatter.write_str("the group holds skills"),
             Self::Refused(Refusal::Unreadable) => formatter.write_str("unreadable text"),
             Self::Refused(Refusal::TooOften) => formatter.write_str("too many messages"),
+            Self::Refused(Refusal::CommentsUntil(_)) => formatter.write_str("too many comments"),
+            Self::Refused(Refusal::CommentMarkup) => formatter.write_str("unsupported markup"),
+            Self::Refused(Refusal::TooLate) => formatter.write_str("too late"),
+            Self::Refused(Refusal::Blocked) => formatter.write_str("blocked"),
             Self::Refused(Refusal::AlreadyMember) => formatter.write_str("already a member"),
             Self::Refused(Refusal::Outdated) => formatter.write_str("changed since it was read"),
             Self::Refused(Refusal::InvalidLink) => formatter.write_str("invalid link"),

@@ -50,6 +50,8 @@ pub(super) fn kinds(locale: Locale, filter: &str) -> &'static str {
         "contact_request" => td_string!(locale, journal.kinds.contact_request),
         "organisation" => td_string!(locale, journal.kinds.organisation),
         "project" => td_string!(locale, journal.kinds.project),
+        "comment" => td_string!(locale, journal.kinds.comment),
+        "commenter" => td_string!(locale, journal.kinds.commenter),
         _ => td_string!(locale, journal.kinds.all),
     }
 }
@@ -72,6 +74,8 @@ pub(super) fn kind(locale: Locale, kind: &str) -> &'static str {
         "contact_request" => td_string!(locale, journal.kind.contact_request),
         "organisation" => td_string!(locale, journal.kind.organisation),
         "project" => td_string!(locale, journal.kind.project),
+        "comment" => td_string!(locale, journal.kind.comment),
+        "commenter" => td_string!(locale, journal.kind.commenter),
         _ => td_string!(locale, journal.kind.other),
     }
 }
@@ -114,6 +118,9 @@ pub(super) fn action(locale: Locale, action: &str) -> String {
         "changes_asked" => td_string!(locale, journal.actions.changes_asked),
         "document_deposited" => td_string!(locale, journal.actions.document_deposited),
         "message_sent" => td_string!(locale, journal.actions.message_sent),
+        "hidden" => td_string!(locale, journal.actions.hidden),
+        "blocked" => td_string!(locale, journal.actions.blocked),
+        "unblocked" => td_string!(locale, journal.actions.unblocked),
         "tasks_changed" => td_string!(locale, journal.actions.tasks_changed),
         other => return other.to_owned(),
     };

@@ -149,6 +149,7 @@ async fn a_name_goes_off_the_journal(pool: PgPool) {
         account: grace,
         first_name: "Grace".to_owned(),
         last_name: "Hopper".to_owned(),
+        shown_name: "Grace Hopper".to_owned(),
         email: "grace@example.com".to_owned(),
     };
     let gathered = records.gather(&person).await.expect("gathered");

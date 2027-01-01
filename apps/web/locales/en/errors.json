@@ -15,5 +15,9 @@
   "outdated": "The project changed since you opened the page. Reload it, then try again.",
   "invalid_link": "The link must be a complete web address, starting with https.",
   "broken_figure": "A formula or a figure cannot be drawn, correct it before publishing. {{ why }}",
-  "heavy_figure": "A figure weighs {{ weight }} kB, the limit is 200 kB. Make it simpler before publishing."
+  "heavy_figure": "A figure weighs {{ weight }} kB, the limit is 200 kB. Make it simpler before publishing.",
+  "comments_until": "You wrote ten comments within an hour. The next one can be written at {{ time }}.",
+  "comment_markup": "A comment holds text, lists, links, code and formulas: no image, heading, table or HTML. Put code between backticks.",
+  "too_late": "The fifteen minutes to correct this comment have passed.",
+  "blocked": "You can no longer comment on this site."
 }

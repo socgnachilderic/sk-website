@@ -1,3 +1,4 @@
+mod comments;
 mod my_data;
 mod my_presentations;
 mod news;
@@ -9,6 +10,7 @@ mod recovery;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 
+use self::comments::AnswerNewsCard;
 use self::my_data::MyDataCard;
 use self::my_presentations::MyPresentations;
 use self::news::NewsCard;
@@ -22,6 +24,7 @@ use crate::features::account::{
     AccountView, PasskeyView, ProfileView, fetch_account, fetch_profile, sign_out,
 };
 use crate::features::clients::{NewsTopic, fetch_wanted_news};
+use crate::features::discussion::wants_answer_news;
 use crate::features::invitations::{MyInvitationView, fetch_my_invitations};
 use crate::i18n::{t_string, td_string, use_i18n};
 use crate::shared::browser;
@@ -42,6 +45,7 @@ pub(crate) fn AccountPage() -> impl IntoView {
     // loses the request's context when the server draws it again.
     let invitations = Resource::new(|| (), |()| fetch_my_invitations());
     let wanted_news = Resource::new(|| (), |()| fetch_wanted_news());
+    let answer_news = Resource::new(|| (), |()| wants_answer_news());
     let profile = Resource::new(|| (), |()| fetch_profile());
     // Shown once, right after they were printed.
     let new_codes = RwSignal::new(None::<Vec<String>>);
@@ -61,6 +65,7 @@ pub(crate) fn AccountPage() -> impl IntoView {
                 {move || Suspend::new(async move {
                     let invitations = invitations.await.unwrap_or_default();
                     let wanted_news = wanted_news.await.ok();
+                    let answer_news = answer_news.await.ok();
                     let profile = profile.await.ok();
 
                     match account.await {
@@ -74,6 +79,7 @@ pub(crate) fn AccountPage() -> impl IntoView {
                                     unused_codes
                                     invitations
                                     wanted_news
+                                    answer_news
                                     profile
                                     account
                                     new_codes
@@ -136,6 +142,7 @@ fn AccountDesk(
     invitations: Vec<MyInvitationView>,
     /// `None` when it could not be read.
     wanted_news: Option<Vec<NewsTopic>>,
+    answer_news: Option<bool>,
     profile: Option<ProfileView>,
     account: AccountResource,
     new_codes: RwSignal<Option<Vec<String>>>,
@@ -172,6 +179,7 @@ fn AccountDesk(
             {wanted_news
                 .filter(|_| is_owner || is_client)
                 .map(|wanted| view! { <NewsCard wanted notice /> })}
+            {answer_news.map(|wanted| view! { <AnswerNewsCard wanted notice /> })}
             <PasskeysCard passkeys account notice />
             {is_owner.then(|| view! { <RecoveryCard unused_codes account new_codes /> })}
             {email.map(|email| view! { <MyDataCard email is_owner /> })}

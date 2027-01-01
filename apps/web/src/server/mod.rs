@@ -8,6 +8,7 @@ mod client_files;
 mod clients;
 mod config;
 mod delivery;
+mod discussions;
 mod entry_link;
 pub(crate) mod figures;
 mod flood_guard;

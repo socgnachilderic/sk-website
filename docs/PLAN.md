@@ -651,11 +651,11 @@ devenir membre.
 
 ### Critères d'acceptation
 
-- [ ] Images et HTML sont refusés ; code et formules sont rendus.
-- [ ] Le nouveau membre est informé que son premier commentaire attend une validation.
-- [ ] Après 15 minutes, un commentaire n'est plus modifiable et porte la mention « modifié » s'il l'a été.
-- [ ] Le 11e commentaire de l'heure est refusé, avec l'heure de la prochaine possibilité.
-- [ ] Un membre bloqué ne peut plus commenter ; ses commentaires masqués ne sont plus visibles du public.
+- [x] Images et HTML sont refusés ; code et formules sont rendus.
+- [x] Le nouveau membre est informé que son premier commentaire attend une validation.
+- [x] Après 15 minutes, un commentaire n'est plus modifiable et porte la mention « modifié » s'il l'a été.
+- [x] Le 11e commentaire de l'heure est refusé, avec l'heure de la prochaine possibilité.
+- [x] Un membre bloqué ne peut plus commenter ; ses commentaires masqués ne sont plus visibles du public.
 
 ## Bloquée par
 

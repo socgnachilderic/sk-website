@@ -43,6 +43,9 @@ members = [
     "packages/bc/client/domain",
     "packages/bc/client/application",
     "packages/bc/client/infrastructure",
+    "packages/bc/discussion/domain",
+    "packages/bc/discussion/application",
+    "packages/bc/discussion/infrastructure",
 
     # Applications (presentation layer)
     "apps/web",
@@ -86,6 +89,11 @@ portfolio_infrastructure = { path = "packages/bc/portfolio/infrastructure" }
 client_domain = { path = "packages/bc/client/domain" }
 client_application = { path = "packages/bc/client/application" }
 client_infrastructure = { path = "packages/bc/client/infrastructure" }
+
+# Discussion
+discussion_domain = { path = "packages/bc/discussion/domain" }
+discussion_application = { path = "packages/bc/discussion/application" }
+discussion_infrastructure = { path = "packages/bc/discussion/infrastructure" }
 audience_domain = { path = "packages/bc/audience/domain" }
 audience_application = { path = "packages/bc/audience/application" }
 audience_infrastructure = { path = "packages/bc/audience/infrastructure" }

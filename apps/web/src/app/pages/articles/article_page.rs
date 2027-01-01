@@ -4,6 +4,7 @@ use leptos_router::hooks::use_params_map;
 
 use super::card::TopicLinks;
 use crate::app::layout::{PageMeta, PageTranslations, SiteFooter, SiteHeader, WithOwner};
+use crate::app::pages::discussion::Discussion;
 use crate::app::pages::{NotFoundPage, UnavailablePage};
 use crate::features::blog::{ArticleAnswer, ArticleView, Form, fetch_article};
 use crate::features::document::DocumentBlocks;
@@ -93,6 +94,7 @@ fn ArticleSheet(article: ArticleView) -> impl IntoView {
                 revised,
                 topics,
                 draft,
+                discussion,
                 ..
             } = article.clone();
             let name = owner.full_name();
@@ -176,6 +178,7 @@ fn ArticleSheet(article: ArticleView) -> impl IntoView {
                             </div>
                         </div>
                     </article>
+                    {discussion.map(|discussion| view! { <Discussion discussion /> })}
                 </main>
                 <SiteFooter owner />
             }

@@ -29,7 +29,8 @@
     "posts": "Posts",
     "pages": "Pages",
     "requests": "Requests",
-    "clients": "Clients"
+    "clients": "Clients",
+    "comments": "Comments"
   },
   "soon": "soon",
   "fold": "Fold the sidebar",

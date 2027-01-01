@@ -11,6 +11,8 @@ pub struct Person {
     pub account: Uuid,
     pub first_name: String,
     pub last_name: String,
+    /// The name they chose to appear under, or their own.
+    pub shown_name: String,
     pub email: String,
 }
 

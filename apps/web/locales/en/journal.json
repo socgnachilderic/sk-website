@@ -32,7 +32,9 @@
     "profile": "Profile",
     "contact_request": "Requests",
     "organisation": "Clients",
-    "project": "Projects"
+    "project": "Projects",
+    "comment": "Comments",
+    "commenter": "Blocked members"
   },
   "kind": {
     "article": "Article",
@@ -50,7 +52,9 @@
     "profile": "Profile",
     "contact_request": "Request",
     "organisation": "Client",
-    "project": "Project"
+    "project": "Project",
+    "comment": "Comment",
+    "commenter": "Member"
   },
   "actions": {
     "created": "Created",
@@ -88,6 +92,9 @@
     "changes_asked": "Changes asked for",
     "tasks_changed": "Tasks changed",
     "message_sent": "Message sent",
-    "document_deposited": "Document added"
+    "document_deposited": "Document added",
+    "hidden": "Hidden",
+    "blocked": "Blocked",
+    "unblocked": "Unblocked"
   }
 }

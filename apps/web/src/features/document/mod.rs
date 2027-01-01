@@ -16,4 +16,4 @@ pub(crate) use model::BlockView;
 pub(crate) use preview::{Preview, Problem, draw_block, list_technologies};
 #[cfg(feature = "ssr")]
 pub(crate) use render::{name_technologies, shown_blocks, technology_named};
-pub(crate) use view::DocumentBlocks;
+pub(crate) use view::{DocumentBlocks, ReaderBlocks};
