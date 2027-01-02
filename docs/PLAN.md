@@ -908,3 +908,42 @@ actions courantes de l'administration se font confortablement sur téléphone.
 - Phase 8
 - Phase 16
 - Phase 21
+
+---
+
+## Phase 27 : Atelier complet
+
+À livrer avant les phases 24 et 25 : elle sert au quotidien.
+
+**User stories** : US-95, US-96, US-97
+
+### Ce qu'on livre
+
+**Les recruteurs.** Une liste des recruteurs invités, avec recherche, filtres et
+tri, puis une fiche par personne : son entreprise, les invitations reçues et leur
+échéance, ses visites et ce qu'elle a lu.
+
+**Les technologies.** Le propriétaire crée, modifie et retire une fiche de
+technologie dans les deux langues. L'import ne remplace pas ce qui a été modifié
+dans l'atelier.
+
+**Les études de cas.** Le propriétaire crée une étude de cas de zéro : ses
+repères (rôle, période, équipe, chiffres clés, technologies), son texte et ses
+dessins. Elle naît privée, et il choisit ensuite qui la voit.
+
+**Le tableau de bord.** « Pages les plus lues » donne le nom des pages dans la
+langue du propriétaire, pas un morceau de leur adresse.
+
+### Critères d'acceptation
+
+- [ ] Plus aucune section de l'atelier n'est marquée « bientôt ».
+- [ ] La fiche d'un recruteur réunit ses invitations, ses visites et ses lectures, et mène à chaque présentation envoyée.
+- [ ] Une technologie utilisée par une étude de cas ou le CV ne se retire qu'après une confirmation qui le dit.
+- [ ] Une étude de cas créée dans l'atelier se publie sans passer par l'import, et reste invisible des visiteurs tant qu'elle est privée.
+- [ ] Chaque page du site a son nom dans « Pages les plus lues », dans les deux langues (test).
+
+## Bloquée par
+
+- Phase 5
+- Phase 7
+- Phase 14
