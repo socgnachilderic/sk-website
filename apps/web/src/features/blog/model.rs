@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::Form;
+use crate::features::discussion::DiscussionView;
 use crate::features::document::BlockView;
 use crate::i18n::Locale;
 use crate::shared::i18n::Date;
@@ -52,6 +53,9 @@ pub(crate) struct ArticleView {
     pub(crate) translations: Vec<(Locale, String)>,
     /// The owner reads the draft: never published, or changed since.
     pub(crate) draft: bool,
+    /// What is said about it; `None` until it is published, or when it
+    /// could not be read.
+    pub(crate) discussion: Option<DiscussionView>,
 }
 
 /// What a reader finds at an article's address.
@@ -134,6 +138,7 @@ mod from_dto {
                     .map(|(language, slug)| (language.into(), slug.to_string()))
                     .collect(),
                 draft: dto.draft,
+                discussion: None,
             }
         }
     }

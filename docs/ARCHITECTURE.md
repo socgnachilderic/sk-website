@@ -45,7 +45,8 @@ crate du domaine ne peut pas dépendre de `sqlx` ou de Leptos.
 | `geography` | en place | Pays (keshvar : noms en français et en anglais, drapeaux, indicatifs) et villes de GeoNames, cherchés par le début de leur nom. |
 | `portfolio` | en place | Études de cas des projets (faits, chiffres, récit structuré, schémas SVG) et technologies qui les relient. |
 | `audience` | en place | Fréquentation du site public comptée sans suivre personne : un total par jour, heure (UTC), page sans sa langue et famille de provenance ; ni cookie, ni adresse IP, ni ligne par visiteur. Le navigateur range ces heures dans son propre fuseau. |
-| `blog` | en place | Ateliers de programmation compris. Articles racontés dans chaque langue : un brouillon et le texte publié par langue, une adresse traduite, des thèmes gérés, une mise à la une sur l'accueil ; à venir : commentaires. |
+| `blog` | en place | Ateliers de programmation compris. Articles racontés dans chaque langue : un brouillon et le texte publié par langue, une adresse traduite, des thèmes gérés, une mise à la une sur l'accueil. |
+| `discussion` | en place | Les commentaires des membres sous les articles et les ateliers, quelle que soit la langue lue : le premier attend une validation, les suivants sont publiés aussitôt ; un niveau de réponse, 15 minutes pour corriger, 10 par heure. Signalements, décisions du propriétaire, membres bloqués. Ce qui est commenté est nommé par son type et son identifiant, sans clé étrangère vers un autre contexte. |
 | `client` | en place | Demandes des prospects (page de contact), organisations clientes et leurs interlocuteurs, projets suivis phase par phase, tâches du propriétaire, messages, documents versionnés et e-mails groupés ; à venir : factures. |
 
 ## Arborescence
@@ -335,12 +336,39 @@ docs/
   entre dans l'historique et dans les e-mails groupés. La sauvegarde de
   `sk-deploy` les copie avec les images dès qu'un second serveur S3 lui est
   donné (`BACKUP_S3_*`) ; sinon, seule la base est sauvegardée.
+- **Rien d'un client ne se publie sans son accord, daté.** Sur la page du
+  projet, un membre donne son avis ; l'accord de publication est une case à
+  part, jamais cochée d'avance, qui porte sur ces mots précis et dit si le nom
+  de l'organisation peut apparaître. Le domaine refuse de publier sans accord
+  (et la base aussi, par une contrainte) ; d'autres mots demandent un nouvel
+  accord et une nouvelle publication ; l'accord retiré, le témoignage quitte
+  le site aussitôt. Un témoignage publié se lit à `/{langue}/testimonials/{id}`
+  et se commente comme un article ; tant qu'il n'y en a aucun, ni la page, ni
+  le lien, ni la section de l'accueil n'existent.
+- **Une étude de cas tirée d'un projet suit l'accord du client.** Le
+  propriétaire demande, un membre accepte avec la liste des mots à garder
+  privés, ou refuse, et peut changer d'avis. L'étude de cas garde le lien vers
+  le projet, et les lecteurs la reçoivent par un dépôt intermédiaire (`Agreed`,
+  port `ClientAgreements`) : sans accord, elle redevient un brouillon pour
+  tous ; avec accord, `Mask` remplace chaque mot privé par « ••• » dans les
+  titres, le texte, les chiffres et les schémas, pour tout le monde. Seul
+  l'éditeur du propriétaire lit l'original. L'adresse ne se masque pas : une
+  adresse qui contient un mot privé est refusée. Une présentation déjà envoyée
+  à un recruteur reste, elle, telle qu'elle a été figée.
 - **Les tâches d'un projet restent au propriétaire.** Chaque projet a son
   tableau (à faire, en cours, à vérifier, terminé), que le client ne voit
   jamais. Une tâche se déplace à la souris, au doigt par sa poignée, aux
   flèches du clavier, ou depuis sa fiche. Un déplacement s'affiche aussitôt et
   part ensuite, dans l'ordre ; le tableau porte un numéro de révision, si bien
   que deux fenêtres ouvertes ne s'écrasent pas.
+- **Le tableau de bord commence par ceux qui attendent.** Sa liste « À faire »
+  réunit ce que plusieurs contextes savent : les demandes de contact sans
+  réponse (la plus ancienne d'abord), les messages de clients non lus, les
+  commentaires signalés puis en attente, et ensuite les candidatures. Chaque
+  ligne mène à l'endroit où l'on agit : le fil du projet, la liste des
+  commentaires déjà filtrée. `board::draw` reste une fonction pure, testée sans
+  base. Modérer, répondre et déclarer ses disponibilités se font sur un
+  téléphone, sans défilement horizontal.
 - **Un catalogue, plusieurs angles.** Chaque expérience, formation, compétence
   ou certification est saisie une fois, dans chaque langue du site, et peut se
   raconter sous plusieurs angles (`leadership`, `management`…) : un angle

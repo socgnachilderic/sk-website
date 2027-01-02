@@ -10,6 +10,7 @@ mod deliverables;
 mod desk_page;
 mod documents;
 mod doing;
+mod feedback;
 mod history;
 mod phase_line;
 mod project_forms;

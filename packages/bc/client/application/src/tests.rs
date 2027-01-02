@@ -25,6 +25,8 @@ type Newsroom = NewsHandler<
 type Documents =
     DocumentHandler<InMemoryClients, InMemoryClients, InMemoryClients, InMemoryClients>;
 
+type Feedbacks = FeedbackHandler<InMemoryClients, InMemoryClients, InMemoryClients>;
+
 struct World {
     store: Arc<InMemoryClients>,
     accounts: Arc<InMemoryAccounts>,
@@ -38,6 +40,7 @@ struct World {
     conversations: Conversations,
     news: Newsroom,
     documents: Documents,
+    feedback: Feedbacks,
 }
 
 fn world() -> World {
@@ -62,6 +65,7 @@ fn world() -> World {
             store.clone(),
         ),
         documents: DocumentHandler::new(store.clone(), store.clone(), store.clone(), store.clone()),
+        feedback: FeedbackHandler::new(store.clone(), store.clone(), store.clone()),
         news: NewsHandler::new(
             store.clone(),
             store.clone(),
@@ -1175,4 +1179,170 @@ async fn a_document_handed_over_is_told_and_kept_in_the_history() {
             .await,
         Err(ClientError::Invalid(ValidationError::HasHistory))
     ));
+}
+
+fn feedback(actor: &Actor, project: &ProjectDto, agrees: bool) -> GiveFeedback {
+    GiveFeedback {
+        actor: actor.clone(),
+        project: project.id.clone(),
+        text: "Clear from end to end.".to_owned(),
+        language: Language::English,
+        agrees,
+        shows_organisation: true,
+    }
+}
+
+impl World {
+    async fn does<C>(&self, command: C) -> Result<String, ClientError>
+    where
+        Feedbacks: CommandHandler<C, Output = String, Error = ClientError>,
+    {
+        CommandHandler::handle(&self.feedback, command).await
+    }
+
+    async fn learns<Q>(
+        &self,
+        query: Q,
+    ) -> Result<<Feedbacks as QueryHandler<Q>>::Output, ClientError>
+    where
+        Feedbacks: QueryHandler<Q, Error = ClientError>,
+    {
+        QueryHandler::handle(&self.feedback, query).await
+    }
+
+    async fn said(&self, actor: &Actor, project: &ProjectDto) -> Vec<FeedbackDto> {
+        self.learns(ReadFeedback {
+            actor: actor.clone(),
+            project: project.id.clone(),
+        })
+        .await
+        .expect("read")
+        .feedback
+    }
+
+    async fn testimonials(&self) -> Vec<TestimonialDto> {
+        self.learns(ListTestimonials).await.expect("read")
+    }
+}
+
+#[tokio::test]
+async fn a_feedback_becomes_a_testimonial_with_its_author_s_agreement_only() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+    let project = world.project(&acme).await;
+    world
+        .does(feedback(&grace, &project, false))
+        .await
+        .expect("given");
+    let id = world.said(&owner(), &project).await[0].id.clone();
+    let show = |actor: Actor| ShowFeedback {
+        actor,
+        project: project.id.clone(),
+        id: id.clone(),
+        shown: true,
+    };
+
+    assert!(matches!(
+        world.does(show(owner())).await,
+        Err(ClientError::Invalid(ValidationError::NotAgreed))
+    ));
+
+    world
+        .does(feedback(&grace, &project, true))
+        .await
+        .expect("agreed");
+    assert!(matches!(
+        world.does(show(grace.clone())).await,
+        Err(ClientError::Denied(_))
+    ));
+    world.does(show(owner())).await.expect("shown");
+
+    let shown = world.testimonials().await;
+    assert_eq!(shown.len(), 1);
+    assert_eq!(shown[0].organisation.as_deref(), Some("Acme"));
+    assert!(world.said(&owner(), &project).await[0].agreed_at.is_some());
+
+    // Taken back, it leaves the site at once.
+    world
+        .does(feedback(&grace, &project, false))
+        .await
+        .expect("taken back");
+    assert_eq!(world.testimonials().await, []);
+    assert!(matches!(
+        world.learns(GetTestimonial { id: id.clone() }).await,
+        Err(ClientError::UnknownFeedback)
+    ));
+}
+
+#[tokio::test]
+async fn a_feedback_is_read_by_its_author_and_the_owner_only() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+    let (_, ada) = world.client("Other", "ada@example.com").await;
+    let project = world.project(&acme).await;
+    world
+        .does(feedback(&grace, &project, true))
+        .await
+        .expect("given");
+
+    assert_eq!(world.said(&grace, &project).await.len(), 1);
+    assert!(matches!(
+        world.does(feedback(&ada, &project, true)).await,
+        Err(ClientError::UnknownProject)
+    ));
+    assert!(matches!(
+        world.does(feedback(&owner(), &project, true)).await,
+        Err(ClientError::UnknownMember)
+    ));
+
+    world
+        .does(RemoveFeedback {
+            actor: grace.clone(),
+            project: project.id.clone(),
+        })
+        .await
+        .expect("removed");
+    assert_eq!(world.said(&grace, &project).await, []);
+}
+
+#[tokio::test]
+async fn a_project_is_told_while_its_client_agrees() {
+    let world = world();
+    let (acme, grace) = world.client("Acme", "grace@example.com").await;
+    let project = world.project(&acme).await;
+    let answer = |actor: &Actor, agrees| AnswerStory {
+        actor: actor.clone(),
+        project: project.id.clone(),
+        agrees,
+        kept_private: vec!["Acme".to_owned(), String::new()],
+    };
+    let ask = || AskStory {
+        actor: owner(),
+        project: project.id.clone(),
+    };
+    let read = ReadStory {
+        project: project.id.parse().expect("an identifier"),
+    };
+
+    assert!(matches!(
+        world.does(answer(&grace, true)).await,
+        Err(ClientError::UnknownProject)
+    ));
+    world.does(ask()).await.expect("asked");
+    assert_eq!(world.learns(read).await.expect("read"), None);
+    assert!(matches!(
+        world.does(answer(&owner(), true)).await,
+        Err(ClientError::UnknownMember)
+    ));
+
+    world.does(answer(&grace, true)).await.expect("agreed");
+    world.does(ask()).await.expect("asked twice");
+    assert_eq!(
+        world.learns(read).await.expect("read"),
+        Some(vec!["Acme".to_owned()]),
+        "asking twice loses no agreement"
+    );
+
+    world.does(answer(&grace, false)).await.expect("declined");
+    assert_eq!(world.learns(read).await.expect("read"), None);
 }

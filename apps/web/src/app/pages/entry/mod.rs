@@ -14,7 +14,7 @@ use leptos::prelude::*;
 pub(crate) use self::form::{
     Entry, EntryChoice, EntryField, Form, LanguageSwitch, Place, at, within,
 };
-pub(crate) use self::panel::EntryPanel;
+pub(crate) use self::panel::{EntryPanel, incomplete};
 pub(crate) use self::person::{HoldsPerson, PersonFields};
 pub(crate) use self::table::{EntrySection, EntryTable};
 use crate::features::library::Way;

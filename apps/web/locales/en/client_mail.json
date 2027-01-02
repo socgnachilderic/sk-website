@@ -18,5 +18,9 @@
   "news_resumed": "The collaboration resumes, starting with a review",
   "news_reviewed": "The review is over, work resumes",
   "news_deposited": "{{ name }} added “{{ document }}”",
-  "news_renewed": "{{ name }} added version {{ version }} of “{{ document }}”"
+  "news_renewed": "{{ name }} added version {{ version }} of “{{ document }}”",
+  "news_feedback": "{{ name }} gave their feedback on the collaboration",
+  "news_story_asked": "Your agreement is asked for, to tell the project as a case study",
+  "news_story_agreed": "{{ name }} agrees to the project being told as a case study",
+  "news_story_declined": "{{ name }} prefers the project not to be told as a case study"
 }

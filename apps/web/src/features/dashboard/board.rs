@@ -5,6 +5,7 @@
 use std::cmp::Reverse;
 
 use chrono::{DateTime, Duration, Utc};
+use client_application::ContactRequestDto;
 use identity_application::invitations::InvitationDto;
 use resume_application::presentation::PresentationDto;
 use resume_application::sent::SentSummaryDto;
@@ -33,6 +34,28 @@ pub(crate) struct Ledger {
     pub(crate) sent: Vec<(String, SentSummaryDto)>,
     pub(crate) invitations: Vec<InvitationDto>,
     pub(crate) site: SiteView,
+    pub(crate) waiting: Waiting,
+}
+
+/// The people who wrote and wait for the owner.
+#[derive(Debug, Default)]
+pub(crate) struct Waiting {
+    /// Every request, answered or not.
+    pub(crate) requests: Vec<ContactRequestDto>,
+    pub(crate) threads: Vec<UnreadThread>,
+    /// Comments waiting to be published.
+    pub(crate) comments: usize,
+    /// Comments readers reported.
+    pub(crate) reported: usize,
+}
+
+/// A project's thread, and how much of it the owner has not read.
+#[derive(Debug)]
+pub(crate) struct UnreadThread {
+    pub(crate) project: String,
+    pub(crate) name: String,
+    pub(crate) organisation: String,
+    pub(crate) count: usize,
 }
 
 /// An invitation with the visits made through it, the latest first.
@@ -230,12 +253,46 @@ fn todo(ledger: &Ledger, followed: &[Followed<'_>], now: DateTime<Utc>) -> Vec<T
         title: presentation.title.clone(),
     });
     let unstated = (!ledger.site.availability_stated).then_some(TodoView::Unstated);
-    returns
+    waiting(&ledger.waiting)
+        .chain(returns)
         .chain(ending)
         .chain(unopened)
         .chain(drafts)
         .chain(unstated)
         .collect()
+}
+
+/// Who waits for an answer: a prospect first, the one who has waited the
+/// longest before the others, then the clients, then the readers.
+fn waiting(waiting: &Waiting) -> impl Iterator<Item = TodoView> {
+    let mut requests: Vec<&ContactRequestDto> = waiting
+        .requests
+        .iter()
+        .filter(|request| request.state == "received")
+        .collect();
+    requests.sort_unstable_by_key(|request| request.received_at);
+    let requests = requests.into_iter().map(|request| TodoView::Request {
+        person: format!("{} {}", request.first_name, request.last_name),
+        company: request.company.clone(),
+        received: Date::from(request.received_at),
+    });
+    let threads = waiting
+        .threads
+        .iter()
+        .filter(|thread| thread.count > 0)
+        .map(|thread| TodoView::Messages {
+            project: thread.project.clone(),
+            name: thread.name.clone(),
+            organisation: thread.organisation.clone(),
+            count: thread.count,
+        });
+    let reported = (waiting.reported > 0).then_some(TodoView::Reported {
+        count: waiting.reported,
+    });
+    let comments = (waiting.comments > 0).then_some(TodoView::Comments {
+        count: waiting.comments,
+    });
+    requests.chain(threads).chain(reported).chain(comments)
 }
 
 fn journal(ledger: &Ledger, followed: &[Followed<'_>]) -> Vec<EntryView> {
@@ -398,6 +455,7 @@ mod tests {
                 catalogue: 14,
                 books: 3,
             },
+            waiting: Waiting::default(),
         }
     }
 
@@ -423,6 +481,10 @@ mod tests {
             .todo
             .iter()
             .map(|todo| match todo {
+                TodoView::Request { .. }
+                | TodoView::Messages { .. }
+                | TodoView::Reported { .. }
+                | TodoView::Comments { .. } => "someone waits",
                 TodoView::Reread { .. } => "reread",
                 TodoView::Expiring { .. } => "expiring",
                 TodoView::Unopened { .. } => "unopened",
@@ -437,6 +499,55 @@ mod tests {
         };
 
         assert_eq!((*visits, last.day), (2, 18));
+    }
+
+    #[test]
+    fn whoever_waits_for_an_answer_comes_before_the_applications() {
+        let request = |name: &str, day, state| ContactRequestDto {
+            id: name.to_owned(),
+            first_name: name.to_owned(),
+            last_name: "Hopper".to_owned(),
+            email: "someone@example.com".to_owned(),
+            company: None,
+            need: "A tool".to_owned(),
+            language: Language::English,
+            received_at: at(day, 9),
+            state,
+            decided_at: None,
+            organisation: None,
+        };
+        let thread = |project: &str, count| UnreadThread {
+            project: project.to_owned(),
+            name: "Stock".to_owned(),
+            organisation: "Acme".to_owned(),
+            count,
+        };
+        let mut ledger = ledger();
+        ledger.waiting = Waiting {
+            requests: vec![
+                request("Late", 17, "received"),
+                request("Early", 12, "received"),
+                request("Answered", 11, "accepted"),
+            ],
+            threads: vec![thread("read", 0), thread("unread", 2)],
+            comments: 3,
+            reported: 1,
+        };
+
+        let board = draw(&ledger, at(18, 12));
+
+        assert!(
+            matches!(&board.todo[0], TodoView::Request { person, .. } if person == "Early Hopper")
+        );
+        assert!(
+            matches!(&board.todo[1], TodoView::Request { person, .. } if person == "Late Hopper")
+        );
+        assert!(
+            matches!(&board.todo[2], TodoView::Messages { project, count: 2, .. } if project == "unread")
+        );
+        assert_eq!(board.todo[3], TodoView::Reported { count: 1 });
+        assert_eq!(board.todo[4], TodoView::Comments { count: 3 });
+        assert!(matches!(&board.todo[5], TodoView::Reread { .. }));
     }
 
     #[test]

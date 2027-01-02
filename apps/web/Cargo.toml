@@ -69,6 +69,9 @@ blog_infrastructure = { workspace = true, optional = true }
 client_application = { workspace = true, optional = true }
 client_domain = { workspace = true, optional = true }
 client_infrastructure = { workspace = true, optional = true }
+discussion_application = { workspace = true, optional = true }
+discussion_domain = { workspace = true, optional = true }
+discussion_infrastructure = { workspace = true, optional = true }
 axum = { workspace = true, optional = true }
 base64 = { workspace = true, optional = true }
 dotenvy = { workspace = true, optional = true }
@@ -135,6 +138,9 @@ ssr = [
     "dep:client_application",
     "dep:client_domain",
     "dep:client_infrastructure",
+    "dep:discussion_application",
+    "dep:discussion_domain",
+    "dep:discussion_infrastructure",
     "dep:axum",
     "dep:base64",
     "dep:sha2",

@@ -12,7 +12,8 @@ use super::rows::{
 macro_rules! select_case_studies {
     ($clause:literal) => {
         concat!(
-            "SELECT case_study_id, slug, kind, started, ended, team_size, visibility, visual ",
+            "SELECT case_study_id, slug, kind, started, ended, team_size, visibility, visual, ",
+            "client_project ",
             "FROM case_studies ",
             $clause,
         )
@@ -99,16 +100,20 @@ impl PortfolioRepository for PgPortfolioRepository {
         .collect()
     }
 
+    /// An import knows nothing of the client's project: it never unties one.
     async fn save_case_study(&self, case_study: &CaseStudy) -> Result<(), RepositoryError> {
         let mut transaction = self.pool.begin().await.map_err(RepositoryError::storage)?;
         let period = case_study.period();
         let id: Uuid = sqlx::query_scalar(
-            "INSERT INTO case_studies (slug, kind, started, ended, team_size, visibility, visual) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7) \
+            "INSERT INTO case_studies (slug, kind, started, ended, team_size, visibility, visual, \
+                 client_project) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8) \
              ON CONFLICT (slug) DO UPDATE SET kind = EXCLUDED.kind, \
                  started = EXCLUDED.started, ended = EXCLUDED.ended, \
                  team_size = EXCLUDED.team_size, visibility = EXCLUDED.visibility, \
-                 visual = EXCLUDED.visual, updated_at = now() \
+                 visual = EXCLUDED.visual, \
+                 client_project = COALESCE(EXCLUDED.client_project, case_studies.client_project), \
+                 updated_at = now() \
              RETURNING case_study_id",
         )
         .bind(case_study.slug().as_str())
@@ -118,6 +123,7 @@ impl PortfolioRepository for PgPortfolioRepository {
         .bind(i16::try_from(case_study.team_size()).unwrap_or(i16::MAX))
         .bind(case_study.visibility().code())
         .bind(case_study.visual().as_str())
+        .bind(case_study.client_project())
         .fetch_one(&mut *transaction)
         .await
         .map_err(RepositoryError::storage)?;

@@ -11,10 +11,11 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use chrono::{DateTime, Utc};
 use client_domain::{
-    ActivityRepository, Board, BoardRepository, Column, ContactRequest, ContactRequestRepository,
-    Document, DocumentRepository, FollowingRepository, Member, Message, MessageRepository, News,
-    NewsTopic, Organisation, OrganisationId, OrganisationRepository, Person, Project, ProjectId,
-    ProjectRepository, Reader, RequestId, RequestState, Saved, What,
+    ActivityRepository, Author, Board, BoardRepository, Column, ContactRequest,
+    ContactRequestRepository, Document, DocumentRepository, Feedback, FeedbackId,
+    FeedbackRepository, FollowingRepository, Member, Message, MessageRepository, News, NewsTopic,
+    Organisation, OrganisationId, OrganisationRepository, Person, Project, ProjectId,
+    ProjectRepository, Reader, RequestId, RequestState, Saved, StoryAgreement, What,
 };
 use sk_kernel::{Actor, Language, RepositoryError};
 use uuid::Uuid;
@@ -38,6 +39,8 @@ pub(crate) struct InMemoryClients {
     messages: Mutex<Vec<(ProjectId, Message)>>,
     documents: Mutex<Vec<Document>>,
     files: Mutex<HashMap<String, Vec<u8>>>,
+    feedback: Mutex<Vec<Feedback>>,
+    stories: Mutex<Vec<StoryAgreement>>,
     read: Mutex<Marks>,
     told: Mutex<Marks>,
     wanted: Mutex<HashMap<Uuid, Vec<NewsTopic>>>,
@@ -289,6 +292,21 @@ impl ActivityRepository for InMemoryClients {
                     )
                 })
         }));
+        news.extend(lock(&self.feedback).iter().map(|feedback| {
+            let by = Author::Client {
+                account: feedback.by().account,
+                name: feedback.by().name.clone(),
+            };
+            let what = What::GaveFeedback;
+            (
+                feedback.project(),
+                News {
+                    at: feedback.written_at(),
+                    by,
+                    what,
+                },
+            )
+        }));
         news.retain(|(_, news)| news.at > since);
         news.sort_by_key(|(_, news)| news.at);
         Ok(news)
@@ -316,6 +334,57 @@ impl DocumentRepository for InMemoryClients {
             .filter(|document| document.project() == project)
             .cloned()
             .collect())
+    }
+}
+
+impl FeedbackRepository for InMemoryClients {
+    async fn save(&self, feedback: &Feedback) -> Result<(), RepositoryError> {
+        let mut kept = lock(&self.feedback);
+        kept.retain(|kept| kept.id() != feedback.id());
+        kept.push(feedback.clone());
+        Ok(())
+    }
+
+    async fn remove(&self, id: FeedbackId) -> Result<(), RepositoryError> {
+        lock(&self.feedback).retain(|kept| kept.id() != id);
+        Ok(())
+    }
+
+    async fn find(&self, id: FeedbackId) -> Result<Option<Feedback>, RepositoryError> {
+        Ok(lock(&self.feedback)
+            .iter()
+            .find(|kept| kept.id() == id)
+            .cloned())
+    }
+
+    async fn of_project(&self, project: ProjectId) -> Result<Vec<Feedback>, RepositoryError> {
+        Ok(lock(&self.feedback)
+            .iter()
+            .filter(|kept| kept.project() == project)
+            .cloned()
+            .collect())
+    }
+
+    async fn published(&self) -> Result<Vec<Feedback>, RepositoryError> {
+        Ok(lock(&self.feedback)
+            .iter()
+            .filter(|kept| kept.published_at().is_some())
+            .cloned()
+            .collect())
+    }
+
+    async fn story(&self, project: ProjectId) -> Result<Option<StoryAgreement>, RepositoryError> {
+        Ok(lock(&self.stories)
+            .iter()
+            .find(|story| story.project() == project)
+            .cloned())
+    }
+
+    async fn save_story(&self, story: &StoryAgreement) -> Result<(), RepositoryError> {
+        let mut stories = lock(&self.stories);
+        stories.retain(|kept| kept.project() != story.project());
+        stories.push(story.clone());
+        Ok(())
     }
 }
 

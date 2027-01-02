@@ -58,6 +58,19 @@ impl PortfolioRepository for InMemoryPortfolio {
     }
 }
 
+/// What every client answers: the words they keep private, or no.
+#[derive(Debug)]
+pub(crate) struct Agreements(pub(crate) Option<Vec<String>>);
+
+impl crate::ClientAgreements for Agreements {
+    async fn kept_private(
+        &self,
+        _project: uuid::Uuid,
+    ) -> Result<Option<Vec<String>>, RepositoryError> {
+        Ok(self.0.clone())
+    }
+}
+
 fn slug(value: &str) -> Slug {
     value.parse().expect("a slug")
 }

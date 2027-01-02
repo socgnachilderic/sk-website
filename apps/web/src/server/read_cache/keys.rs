@@ -4,6 +4,7 @@
 //! the reader.
 
 use blog_application::queries::{FeaturedArticles, GetArticle, ListArticles};
+use client_application::{GetTestimonial, ListTestimonials};
 use identity_application::queries::GetOwnerProfile;
 use portfolio_application::queries::{GetCaseStudy, GetTechnology, ListCaseStudies};
 use resume_application::catalogue::{GetProfile, GetResume};
@@ -115,6 +116,22 @@ impl Cacheable for GetOwnerProfile {
 
     fn key(&self) -> String {
         String::new()
+    }
+}
+
+impl Cacheable for ListTestimonials {
+    const TOPIC: ContentTopic = ContentTopic::Site;
+
+    fn key(&self) -> String {
+        "testimonials".to_owned()
+    }
+}
+
+impl Cacheable for GetTestimonial {
+    const TOPIC: ContentTopic = ContentTopic::Site;
+
+    fn key(&self) -> String {
+        format!("testimonial/{}", self.id)
     }
 }
 

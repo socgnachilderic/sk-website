@@ -6,8 +6,8 @@ use sk_kernel::RepositoryError;
 use uuid::Uuid;
 
 use crate::{
-    Board, ContactRequest, Document, Member, Message, News, NewsTopic, Organisation,
-    OrganisationId, Project, ProjectId, Reader, RequestId,
+    Board, ContactRequest, Document, Feedback, FeedbackId, Member, Message, News, NewsTopic,
+    Organisation, OrganisationId, Project, ProjectId, Reader, RequestId, StoryAgreement,
 };
 
 /// Persistence port for the [`ContactRequest`]s.
@@ -229,4 +229,39 @@ pub trait BoardRepository: Send + Sync {
 
     /// Keeps the board, unless it was saved since it was read.
     fn save(&self, board: &Board) -> impl Future<Output = Result<Saved, RepositoryError>> + Send;
+}
+
+/// Persistence port for what clients say about the collaboration, and agree
+/// to show of it.
+pub trait FeedbackRepository: Send + Sync {
+    /// Keeps the feedback, replacing its author's on that project.
+    fn save(&self, feedback: &Feedback)
+    -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    fn remove(&self, id: FeedbackId) -> impl Future<Output = Result<(), RepositoryError>> + Send;
+
+    fn find(
+        &self,
+        id: FeedbackId,
+    ) -> impl Future<Output = Result<Option<Feedback>, RepositoryError>> + Send;
+
+    /// What was said about a project, the oldest first.
+    fn of_project(
+        &self,
+        project: ProjectId,
+    ) -> impl Future<Output = Result<Vec<Feedback>, RepositoryError>> + Send;
+
+    /// The testimonials: what is published, the latest first.
+    fn published(&self) -> impl Future<Output = Result<Vec<Feedback>, RepositoryError>> + Send;
+
+    /// Whether the project may be told, once the owner asked.
+    fn story(
+        &self,
+        project: ProjectId,
+    ) -> impl Future<Output = Result<Option<StoryAgreement>, RepositoryError>> + Send;
+
+    fn save_story(
+        &self,
+        story: &StoryAgreement,
+    ) -> impl Future<Output = Result<(), RepositoryError>> + Send;
 }

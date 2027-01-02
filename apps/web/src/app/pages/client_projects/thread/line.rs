@@ -1,7 +1,8 @@
 use leptos::prelude::*;
+use sk_document::web_runs;
 
 use super::desk::ThreadLine;
-use crate::features::clients::{runs, signed};
+use crate::features::clients::signed;
 use crate::i18n::{t_string, use_i18n};
 
 /// A message: who wrote it and when, over what they wrote.
@@ -23,15 +24,18 @@ pub(super) fn Line(line: ThreadLine) -> impl IntoView {
 
         signed(client.as_deref(), i18n.get_locale())
     };
-    let text = runs(&message.text)
+    let text = web_runs(&message.text)
         .into_iter()
         .map(|run| {
             if run.is_link {
-                let href = run.text.clone();
-                view! { <a href=href target="_blank" rel="noopener noreferrer nofollow">{run.text}</a> }
-                    .into_any()
+                let address = run.text.to_owned();
+                let shown = address.clone();
+                view! {
+                    <a href=address target="_blank" rel="noopener noreferrer nofollow">{shown}</a>
+                }
+                .into_any()
             } else {
-                run.text.into_any()
+                run.text.to_owned().into_any()
             }
         })
         .collect_view();

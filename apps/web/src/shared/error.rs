@@ -13,6 +13,7 @@ use leptos::server_fn::error::{FromServerFnError, ServerFnErrorErr};
 use serde::{Deserialize, Serialize};
 
 use crate::i18n::{Locale, td_string};
+use crate::shared::i18n::Moment;
 
 /// Why a server function did not succeed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -46,6 +47,14 @@ pub(crate) enum Refusal {
     Unreadable,
     /// Too many messages from the same place: later.
     TooOften,
+    /// Ten comments within the hour: when the next may be written.
+    CommentsUntil(Moment),
+    /// A comment holds an image, HTML, a heading: more than it may.
+    CommentMarkup,
+    /// The time to correct a comment has passed.
+    TooLate,
+    /// The owner keeps this account from commenting.
+    Blocked,
     /// This person already belongs to the organisation.
     AlreadyMember,
     /// What it was about changed since the page was read.
@@ -56,6 +65,14 @@ pub(crate) enum Refusal {
     BrokenFigure(String),
     /// A figure weighs more than a page can carry, in kilobytes.
     HeavyFigure(usize),
+    /// The person concerned did not agree to it being published.
+    NotAgreed,
+    /// The words to keep private are too short, too long or too many.
+    PrivateWords,
+    /// The address tells something the client keeps private.
+    PrivateAddress,
+    /// Another page is already at this address.
+    AddressTaken,
     /// Another rule, as the domain states it. Only the owner's workshop
     /// shows it.
     Rule(String),
@@ -81,12 +98,30 @@ impl AppError {
             }
             Self::Refused(Refusal::Unreadable) => td_string!(locale, errors.unreadable).to_owned(),
             Self::Refused(Refusal::TooOften) => td_string!(locale, errors.too_often).to_owned(),
+            Self::Refused(Refusal::CommentsUntil(again)) => {
+                td_string!(locale, errors.comments_until, time = again.local().time()).to_string()
+            }
+            Self::Refused(Refusal::CommentMarkup) => {
+                td_string!(locale, errors.comment_markup).to_owned()
+            }
+            Self::Refused(Refusal::TooLate) => td_string!(locale, errors.too_late).to_owned(),
+            Self::Refused(Refusal::Blocked) => td_string!(locale, errors.blocked).to_owned(),
             Self::Refused(Refusal::AlreadyMember) => {
                 td_string!(locale, errors.already_member).to_owned()
             }
             Self::Refused(Refusal::Outdated) => td_string!(locale, errors.outdated).to_owned(),
             Self::Refused(Refusal::InvalidLink) => {
                 td_string!(locale, errors.invalid_link).to_owned()
+            }
+            Self::Refused(Refusal::NotAgreed) => td_string!(locale, errors.not_agreed).to_owned(),
+            Self::Refused(Refusal::PrivateWords) => {
+                td_string!(locale, errors.private_words).to_owned()
+            }
+            Self::Refused(Refusal::PrivateAddress) => {
+                td_string!(locale, errors.private_address).to_owned()
+            }
+            Self::Refused(Refusal::AddressTaken) => {
+                td_string!(locale, errors.address_taken).to_owned()
             }
             Self::Refused(Refusal::BrokenFigure(why)) => {
                 td_string!(locale, errors.broken_figure, why = why).to_string()
@@ -115,9 +150,17 @@ impl fmt::Display for AppError {
             Self::Refused(Refusal::GroupInUse) => formatter.write_str("the group holds skills"),
             Self::Refused(Refusal::Unreadable) => formatter.write_str("unreadable text"),
             Self::Refused(Refusal::TooOften) => formatter.write_str("too many messages"),
+            Self::Refused(Refusal::CommentsUntil(_)) => formatter.write_str("too many comments"),
+            Self::Refused(Refusal::CommentMarkup) => formatter.write_str("unsupported markup"),
+            Self::Refused(Refusal::TooLate) => formatter.write_str("too late"),
+            Self::Refused(Refusal::Blocked) => formatter.write_str("blocked"),
             Self::Refused(Refusal::AlreadyMember) => formatter.write_str("already a member"),
             Self::Refused(Refusal::Outdated) => formatter.write_str("changed since it was read"),
             Self::Refused(Refusal::InvalidLink) => formatter.write_str("invalid link"),
+            Self::Refused(Refusal::NotAgreed) => formatter.write_str("not agreed to"),
+            Self::Refused(Refusal::PrivateWords) => formatter.write_str("invalid private words"),
+            Self::Refused(Refusal::PrivateAddress) => formatter.write_str("address kept private"),
+            Self::Refused(Refusal::AddressTaken) => formatter.write_str("address taken"),
             Self::Refused(Refusal::BrokenFigure(why)) => write!(formatter, "broken figure: {why}"),
             Self::Refused(Refusal::HeavyFigure(weight)) => {
                 write!(formatter, "figure of {weight} kB")

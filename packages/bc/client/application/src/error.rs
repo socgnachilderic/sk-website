@@ -21,6 +21,10 @@ pub enum ClientError {
     #[error("no such document")]
     UnknownDocument,
 
+    /// Also the answer about a feedback nobody published.
+    #[error("no such feedback")]
+    UnknownFeedback,
+
     #[error("no such member")]
     UnknownMember,
 

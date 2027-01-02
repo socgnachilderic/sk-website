@@ -36,9 +36,73 @@ pub(crate) async fn fetch_dashboard(language: Locale) -> Result<DashboardView, A
         presentations,
         sent,
         invitations,
-        site: site(actor, language).await?,
+        site: site(actor.clone(), language).await?,
+        waiting: waiting(actor, language).await?,
     };
     Ok(draw(&ledger, chrono::Utc::now()))
+}
+
+/// Who wrote and waits for the owner.
+#[cfg(feature = "ssr")]
+async fn waiting(
+    actor: sk_kernel::Actor,
+    language: sk_kernel::Language,
+) -> Result<super::board::Waiting, AppError> {
+    use client_application::{CountUnread, ListContactRequests, ListProjects};
+    use discussion_application::ListComments;
+    use discussion_domain::State;
+    use sk_kernel::QueryHandler;
+
+    use super::board::{UnreadThread, Waiting};
+    use crate::server::session::app_state;
+
+    let state = app_state()?;
+    let requests = state
+        .clients
+        .handle(ListContactRequests {
+            actor: actor.clone(),
+        })
+        .await
+        .map_err(|error| failed(error, "the contact requests"))?;
+    let unread = state
+        .conversations
+        .handle(CountUnread {
+            actor: actor.clone(),
+        })
+        .await
+        .map_err(|error| failed(error, "the clients' messages"))?;
+    let projects = state
+        .projects
+        .handle(ListProjects {
+            actor: actor.clone(),
+        })
+        .await
+        .map_err(|error| failed(error, "the clients' projects"))?;
+    let comments = state
+        .discussions
+        .handle(ListComments { actor, language })
+        .await
+        .map_err(|error| failed(error, "the comments"))?;
+    Ok(Waiting {
+        requests,
+        threads: projects
+            .into_iter()
+            .map(|project| UnreadThread {
+                count: unread.get(&project.id).copied().unwrap_or_default(),
+                project: project.id,
+                name: project.name,
+                organisation: project.organisation_name,
+            })
+            .collect(),
+        comments: comments
+            .iter()
+            .filter(|line| line.state == State::Waiting)
+            .count(),
+        reported: comments
+            .iter()
+            .filter(|line| !line.reports.is_empty())
+            .count(),
+    })
 }
 
 /// What the public site shows now.

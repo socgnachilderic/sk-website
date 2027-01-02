@@ -8,6 +8,7 @@ mod board;
 mod conversation;
 mod conversation_api;
 mod documents;
+mod feedback;
 mod model;
 mod project;
 mod project_api;
@@ -18,12 +19,16 @@ pub(crate) use api::{
     remove_member, resend_member_invitation,
 };
 pub(crate) use board::{Arrow, BoardEntry, BoardView, Column, TaskView};
-pub(crate) use conversation::{MessageView, NewsTopic, ThreadView, runs};
+pub(crate) use conversation::{MessageView, NewsTopic, ThreadView};
 pub(crate) use conversation_api::{
     choose_news, fetch_thread, fetch_wanted_news, mark_thread_read, send_message,
 };
 pub(crate) use documents::{
     DocumentView, FILES_PATH, HEAVIEST_FILE, SENT_AS, TAKEN, VersionView, told_refusal,
+};
+pub(crate) use feedback::{
+    FeedbackDeskView, FeedbackEntry, FeedbackView, StoryAnswerView, StoryView, answer_story,
+    ask_story, fetch_feedback, give_feedback, remove_feedback, show_feedback,
 };
 pub(crate) use model::{
     AcceptEntry, MemberView, OrganisationView, PersonEntry, RequestState, RequestView, SpaceView,

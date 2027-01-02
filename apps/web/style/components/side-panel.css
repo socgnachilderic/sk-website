@@ -116,6 +116,13 @@
   :where(.workshop) .side-panel .failure:empty {
     display: none;
   }
+  /* A refusal is told above the actions, even from the top of the form. */
+  :where(.workshop) .side-panel form > .alert[data-tone="error"] {
+    position: sticky;
+    bottom: 84px;
+    z-index: 1;
+    background: color-mix(in oklab, var(--accent) 9%, var(--surface));
+  }
   :where(.workshop) .side-panel-foot {
     position: sticky;
     bottom: 0;

@@ -9,7 +9,7 @@
 use pulldown_cmark::{CodeBlockKind, Event, HeadingLevel, Options, Parser, Tag, TagEnd};
 use sk_kernel::Visibility;
 
-use crate::{Block, Document, DocumentError, Inline};
+use crate::{Block, Document, DocumentError, Inline, web_runs};
 
 /// Why a text cannot become a document.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -42,6 +42,69 @@ pub fn to_document(markdown: &str) -> Result<Document, MarkdownError> {
     Ok(Document::new(reader.blocks)?)
 }
 
+/// Reads what a reader of the site writes: paragraphs, lists, quotes, links,
+/// code, and formulas between `$$`. A line break is kept, and a web address
+/// becomes a link.
+///
+/// # Errors
+///
+/// [`MarkdownError`] for what only the owner's texts hold (headings, images),
+/// for raw HTML, and for a link that leads elsewhere than to the web.
+pub fn to_comment(markdown: &str) -> Result<Document, MarkdownError> {
+    let mut reader = Reader {
+        is_comment: true,
+        ..Reader::default()
+    };
+    let options = Options::ENABLE_TABLES | Options::ENABLE_MATH;
+
+    for event in Parser::new_ext(markdown, options) {
+        reader.read(event)?;
+    }
+
+    for block in &mut reader.blocks {
+        match block {
+            Block::Paragraph { children } | Block::Quote { children } => link_addresses(children),
+            Block::List { items, .. } => items.iter_mut().for_each(link_addresses),
+            _ => {}
+        }
+    }
+
+    Ok(Document::new(reader.blocks)?)
+}
+
+/// Makes a link of each web address written in the text itself.
+fn link_addresses(inlines: &mut Vec<Inline>) {
+    let written = std::mem::take(inlines);
+
+    for inline in written {
+        match inline {
+            Inline::Text { text } => inlines.extend(web_runs(&text).into_iter().map(|run| {
+                let text = Inline::Text {
+                    text: run.text.to_owned(),
+                };
+
+                if run.is_link {
+                    Inline::Link {
+                        href: run.text.to_owned(),
+                        children: vec![text],
+                    }
+                } else {
+                    text
+                }
+            })),
+            Inline::Strong { mut children } => {
+                link_addresses(&mut children);
+                inlines.push(Inline::Strong { children });
+            }
+            Inline::Emphasis { mut children } => {
+                link_addresses(&mut children);
+                inlines.push(Inline::Emphasis { children });
+            }
+            Inline::Code { .. } | Inline::Link { .. } => inlines.push(inline),
+        }
+    }
+}
+
 /// An open element whose inline content is being gathered.
 #[derive(Debug)]
 enum Open {
@@ -52,6 +115,8 @@ enum Open {
 
 #[derive(Debug, Default)]
 struct Reader {
+    /// Whether a reader of the site wrote the text, not the owner.
+    is_comment: bool,
     blocks: Vec<Block>,
     /// The inlines of the paragraph, heading or item being read, and the
     /// elements open within it.
@@ -117,21 +182,63 @@ impl Reader {
                 Ok(())
             }
             Event::SoftBreak | Event::HardBreak => {
-                self.text(" ");
+                self.text(if self.is_comment { "\n" } else { " " });
                 Ok(())
             }
             Event::Html(_) | Event::InlineHtml(_) => Err(MarkdownError::Unsupported("raw HTML")),
             Event::Rule => Err(MarkdownError::Unsupported("a horizontal rule")),
             Event::FootnoteReference(_) => Err(MarkdownError::Unsupported("a footnote")),
             Event::TaskListMarker(_) => Err(MarkdownError::Unsupported("a task list")),
-            Event::InlineMath(_) | Event::DisplayMath(_) => {
-                Err(MarkdownError::Unsupported("a formula"))
+            Event::DisplayMath(source) => {
+                self.formula(&source);
+                Ok(())
+            }
+            // A dollar alone is a price more often than a formula.
+            Event::InlineMath(source) => {
+                self.text(&format!("${source}$"));
+                Ok(())
             }
         }
     }
 
+    /// A formula is a block: the paragraph it stands in stops before it, and
+    /// goes on after. Elsewhere it stays as written.
+    fn formula(&mut self, source: &str) {
+        if self.in_item || self.quote.is_some() || !self.open.is_empty() {
+            self.text(&format!("$${source}$$"));
+            return;
+        }
+
+        let before = self.take_inlines();
+
+        if !Inline::plain(&before).trim().is_empty() {
+            self.blocks.push(Block::Paragraph { children: before });
+        }
+
+        self.blocks.push(Block::Formula {
+            source: source.trim().to_owned(),
+            caption: None,
+        });
+    }
+
     fn start(&mut self, tag: Tag<'_>) -> Result<(), MarkdownError> {
         match tag {
+            Tag::Heading { .. } if self.is_comment => {
+                return Err(MarkdownError::Unsupported("a heading"));
+            }
+            Tag::Image { .. } if self.is_comment => {
+                return Err(MarkdownError::Unsupported("an image"));
+            }
+            Tag::Link { ref dest_url, .. }
+                if self.is_comment
+                    && !dest_url.starts_with("https://")
+                    && !dest_url.starts_with("http://") =>
+            {
+                return Err(DocumentError::InvalidLink {
+                    href: dest_url.to_string(),
+                }
+                .into());
+            }
             Tag::Paragraph => {}
             Tag::Heading {
                 level,
@@ -272,6 +379,11 @@ impl Reader {
         }
 
         let children = self.take_inlines();
+
+        // All of it was a formula.
+        if self.is_comment && Inline::plain(&children).trim().is_empty() {
+            return Ok(());
+        }
 
         if let Some(quote) = &mut self.quote {
             if !quote.is_empty() {
@@ -487,6 +599,65 @@ mod tests {
             "[click](javascript:alert(1))\n",
         ] {
             assert!(to_document(markdown).is_err(), "{markdown}");
+        }
+    }
+
+    #[test]
+    fn a_comment_holds_text_links_code_and_formulas() {
+        let document = to_comment(
+            "Look at https://example.com/a, line one\nline two: $$x^2$$ for $5.\n\n\
+             ```rust\nlet a = 1;\n```\n\n- `Vec<T>`\n",
+        )
+        .expect("a comment");
+
+        assert_eq!(
+            document.blocks(),
+            [
+                Block::Paragraph {
+                    children: vec![
+                        text("Look at "),
+                        Inline::Link {
+                            href: "https://example.com/a".to_owned(),
+                            children: vec![text("https://example.com/a")]
+                        },
+                        text(", line one\nline two: "),
+                    ]
+                },
+                Block::Formula {
+                    source: "x^2".to_owned(),
+                    caption: None
+                },
+                Block::Paragraph {
+                    children: vec![text(" for $5.")]
+                },
+                Block::Code {
+                    language: Some("rust".to_owned()),
+                    source: "let a = 1;".to_owned()
+                },
+                Block::List {
+                    ordered: false,
+                    items: vec![vec![Inline::Code {
+                        text: "Vec<T>".to_owned()
+                    }]]
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn a_comment_holds_neither_images_nor_html() {
+        for markdown in [
+            "![a cat](https://example.com/cat.png)",
+            "![a cat](cat.svg)",
+            "<script>alert(1)</script>",
+            "Hello <b>you</b>",
+            "## Title",
+            "| a |\n|---|\n| 1 |",
+            "[click](javascript:alert(1))",
+            "[here](/fr/admin)",
+            "",
+        ] {
+            assert!(to_comment(markdown).is_err(), "{markdown}");
         }
     }
 

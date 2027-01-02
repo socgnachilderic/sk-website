@@ -12,6 +12,18 @@ pub(crate) fn DocumentBlocks(blocks: Vec<BlockView>) -> impl IntoView {
     blocks.into_iter().map(block).collect_view()
 }
 
+/// Says that what is drawn below was written by a reader of the site: the
+/// owner does not vouch for its links.
+#[derive(Debug, Clone, Copy)]
+struct WrittenByReader;
+
+/// What a reader wrote, drawn like the rest. Put it in a `.prose` element.
+#[component]
+pub(crate) fn ReaderBlocks(blocks: Vec<BlockView>) -> impl IntoView {
+    provide_context(WrittenByReader);
+    view! { <DocumentBlocks blocks /> }
+}
+
 /// Who a section is kept for, beside its title: the owner sees it on every
 /// section the public does not, a recruiter on those meant for them.
 #[component]
@@ -248,9 +260,15 @@ fn inline(inline: Inline) -> AnyView {
         Inline::Emphasis { children } => view! { <em>{inlines(children)}</em> }.into_any(),
         Inline::Code { text } => view! { <code>{text}</code> }.into_any(),
         Inline::Link { href, children } => {
-            let outside = href.starts_with("http");
+            let rel = href.starts_with("http").then(|| {
+                if use_context::<WrittenByReader>().is_some() {
+                    "noopener noreferrer nofollow ugc"
+                } else {
+                    "noopener noreferrer"
+                }
+            });
             view! {
-                <a href=href rel=outside.then_some("noopener noreferrer")>
+                <a href=href rel=rel>
                     {inlines(children)}
                 </a>
             }

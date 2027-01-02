@@ -245,6 +245,14 @@ impl Document {
         &self.blocks
     }
 
+    /// The same document with other blocks, made from its own.
+    pub(crate) fn with_blocks(&self, blocks: Vec<Block>) -> Self {
+        Self {
+            version: self.version,
+            blocks,
+        }
+    }
+
     /// The document as `actor` may read it: the sections kept from them are
     /// left out, as if they had never been written.
     #[must_use]
@@ -267,10 +275,7 @@ impl Document {
             })
             .cloned()
             .collect();
-        Self {
-            version: self.version,
-            blocks,
-        }
+        self.with_blocks(blocks)
     }
 
     /// The names of the drawings the document shows.

@@ -46,6 +46,7 @@ impl<R: PortfolioRepository> QueryHandler<OwnerCaseStudies> for PortfolioQueryHa
                     .collect(),
                 visibility: case_study.visibility(),
                 started: case_study.period().start().to_string(),
+                client_project: case_study.client_project(),
                 slug: case_study.slug().clone(),
             })
             .collect())

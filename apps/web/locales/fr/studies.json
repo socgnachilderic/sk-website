@@ -13,6 +13,12 @@
   "back": "Toutes les études de cas",
   "languages": "Langues de l'étude de cas",
   "view": "Voir la page",
-  "import_note": "Seul le texte se modifie ici\u202f; chiffres, technologies et schémas viennent de l'import. Un nouvel import remplace aussi ce texte.",
-  "saved_toast": "Étude de cas enregistrée."
+  "import_note": "Le texte et les lecteurs se modifient ici\u202f; chiffres, technologies et schémas viennent de l'import. Un nouvel import les remplace, lecteurs compris, mais garde un texte réécrit ici.",
+  "saved_toast": "Étude de cas enregistrée.",
+  "section_need": "Le besoin",
+  "section_answer": "Les choix",
+  "section_result": "Le résultat",
+  "first_drawing": "Une ligne qui monte par quatre étapes, la dernière atteinte",
+  "readers": "Lecteurs",
+  "readers_toast": "Lecteurs modifiés."
 }

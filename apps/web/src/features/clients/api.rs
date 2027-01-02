@@ -26,6 +26,7 @@ pub(super) fn failure(error: client_application::ClientError, doing: &str) -> Ap
         | ClientError::UnknownOrganisation
         | ClientError::UnknownProject
         | ClientError::UnknownDocument
+        | ClientError::UnknownFeedback
         | ClientError::Invalid(ValidationError::UnknownTask)
         | ClientError::UnknownMember => AppError::not_found(),
         ClientError::TooManyRequests => AppError::refused(Refusal::TooOften),
@@ -46,6 +47,11 @@ pub(super) fn failure(error: client_application::ClientError, doing: &str) -> Ap
             | ValidationError::TooLong { .. }
             | ValidationError::NeedTooShort { .. },
         ) => AppError::refused(Refusal::Unreadable),
+        ClientError::Invalid(ValidationError::NotAgreed) => AppError::refused(Refusal::NotAgreed),
+        ClientError::Invalid(
+            ValidationError::PrivateWordsTooShort { .. }
+            | ValidationError::TooManyPrivateWords { .. },
+        ) => AppError::refused(Refusal::PrivateWords),
         ClientError::NobodyInvited | ClientError::Invalid(_) => AppError::rule(&error),
         ClientError::Store(error) => AppError::failed(&error, doing),
         ClientError::Repository(error) => AppError::failed(&error, doing),

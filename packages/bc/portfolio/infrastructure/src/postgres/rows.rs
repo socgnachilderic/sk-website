@@ -42,6 +42,7 @@ pub(super) struct CaseStudyRow {
     pub(super) team_size: i16,
     pub(super) visibility: String,
     pub(super) visual: String,
+    pub(super) client_project: Option<Uuid>,
 }
 
 #[derive(Debug, sqlx::FromRow)]
@@ -214,6 +215,10 @@ impl Parts {
             diagrams,
             translations,
         )
+        .map(|case_study| match row.client_project {
+            Some(project) => case_study.drawn_from(project),
+            None => case_study,
+        })
         .map_err(corrupted)
     }
 }

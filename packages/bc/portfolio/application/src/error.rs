@@ -16,6 +16,12 @@ pub enum PortfolioError {
     #[error("the case study `{0}` is listed twice")]
     DuplicateCaseStudy(Slug),
 
+    #[error("the client did not agree to their project being told")]
+    NotAgreed,
+
+    #[error("the address `{0}` tells what the client keeps private")]
+    PrivateSlug(Slug),
+
     #[error("the technology `{0}` is listed twice")]
     DuplicateTechnology(Slug),
 

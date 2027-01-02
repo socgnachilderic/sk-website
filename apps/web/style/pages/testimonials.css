@@ -1,0 +1,66 @@
+/* What clients say: each testimonial a card of its own words, signed; on
+   its page, the same words on the article's columns. */
+
+@layer components {
+  .testimonial-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 20px;
+  }
+  .testimonial {
+    display: grid;
+    align-content: start;
+    gap: 18px;
+    padding: clamp(22px, 3vw, 32px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+  .testimonial > a {
+    justify-self: start;
+    font-weight: 700;
+  }
+  .testimonial-words {
+    margin: 0;
+    font: 500 1.15rem/1.6 var(--font-sans);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .article-body > .testimonial-words {
+    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  }
+  .testimonial-by {
+    display: grid;
+    gap: 4px;
+    overflow-wrap: anywhere;
+  }
+  .testimonial-by :is(span, time) {
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+
+  .feedback-list {
+    display: grid;
+    gap: 24px;
+  }
+  .feedback-list > li {
+    display: grid;
+    gap: 12px;
+  }
+  .feedback-list > li + li {
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .kept-out {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .kept-out li {
+    padding: 5px 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+}

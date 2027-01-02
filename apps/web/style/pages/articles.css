@@ -131,12 +131,11 @@
   /* An article: its heading across the page, then its text beside a margin
      that says when it was written and what it is about. */
   .article-page {
-    padding-top: 48px;
     padding-bottom: 96px;
   }
-  /* No way back above its title: the room is kept. */
-  .article-page:not(:has(.back-link)) {
-    padding-top: calc(var(--nav-height) + 32px);
+  /* The bar's own rule keeps its height free; this is the air below it. */
+  .article-page > :first-child {
+    padding-top: 32px;
   }
   .article-columns {
     display: grid;

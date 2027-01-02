@@ -50,6 +50,12 @@ pub enum What {
     Stopped,
     Resumed,
     Reviewed,
+    /// A member said what they think of the collaboration.
+    GaveFeedback,
+    /// The owner would like to tell the project as a case study.
+    StoryAsked,
+    StoryAgreed,
+    StoryDeclined,
 }
 
 /// Something that happened on a project, worth telling its people.

@@ -32,7 +32,9 @@
     "profile": "Profil",
     "contact_request": "Demandes",
     "organisation": "Clients",
-    "project": "Projets"
+    "project": "Projets",
+    "comment": "Commentaires",
+    "commenter": "Membres bloqués"
   },
   "kind": {
     "article": "Article",
@@ -50,7 +52,9 @@
     "profile": "Profil",
     "contact_request": "Demande",
     "organisation": "Client",
-    "project": "Projet"
+    "project": "Projet",
+    "comment": "Commentaire",
+    "commenter": "Membre"
   },
   "actions": {
     "created": "Créé",
@@ -88,6 +92,18 @@
     "changes_asked": "Changements demandés",
     "tasks_changed": "Tâches modifiées",
     "message_sent": "Message envoyé",
-    "document_deposited": "Document déposé"
+    "document_deposited": "Document déposé",
+    "hidden": "Masqué",
+    "blocked": "Bloqué",
+    "unblocked": "Débloqué",
+    "restricted": "Montrée aux recruteurs",
+    "feedback_given": "Avis donné",
+    "feedback_agreed": "Avis donné, avec accord de publication",
+    "feedback_removed": "Avis supprimé",
+    "testimonial_published": "Témoignage publié",
+    "testimonial_removed": "Témoignage retiré",
+    "story_asked": "Accord demandé pour une étude de cas",
+    "story_agreed": "Étude de cas acceptée",
+    "story_declined": "Étude de cas refusée"
   }
 }

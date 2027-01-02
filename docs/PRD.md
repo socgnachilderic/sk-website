@@ -159,6 +159,9 @@ Un site personnel multipage, en français et en anglais, qui sert à la fois de 
 
 - US-93 : En tant que propriétaire, je veux un tableau de bord qui résume l'activité (invitations consultées, commentaires à modérer, demandes de contact, messages clients), afin de savoir quoi traiter en priorité.
 - US-94 : En tant que propriétaire, je veux gérer l'administration depuis mon téléphone pour les actions courantes, afin de répondre même loin de mon ordinateur.
+- US-95 : En tant que propriétaire, je veux une fiche par recruteur (entreprise, invitations reçues, visites, lectures), afin de retrouver tout notre échange au même endroit.
+- US-96 : En tant que propriétaire, je veux créer et modifier les fiches de technologies depuis l'administration, afin de tenir mon portfolio à jour sans importer de fichiers.
+- US-97 : En tant que propriétaire, je veux créer une étude de cas de zéro depuis l'administration, afin de publier un projet sans importer de fichiers.
 
 ## Critères de succès
 

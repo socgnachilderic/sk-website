@@ -229,6 +229,7 @@ async fn readings_are_totalled_per_reader_and_spot(pool: PgPool) {
         account: reader,
         first_name: "Grace".to_owned(),
         last_name: "Hopper".to_owned(),
+        shown_name: "Grace Hopper".to_owned(),
         email: "grace@example.com".to_owned(),
     };
     let gathered = records.gather(&person).await.expect("gathered");

@@ -3,16 +3,17 @@
 
 use chrono::{DateTime, TimeDelta, Utc};
 use client_domain::{
-    ActivityRepository, Author, Board, BoardRepository, Column, ContactRequest,
-    ContactRequestRepository, Deliverable, Document, DocumentRepository, FollowingRepository,
-    Member, Message, MessageRepository, Need, News, NewsTopic, Note, Organisation,
-    OrganisationRepository, Person, Phase, Project, ProjectRepository, Reader, RequestState, Saved,
-    SentFile, Task, TaskId, What,
+    ActivityRepository, Agreement, Author, Board, BoardRepository, Column, ContactRequest,
+    ContactRequestRepository, Deliverable, Document, DocumentRepository, Feedback, FeedbackAuthor,
+    FeedbackRepository, FollowingRepository, KeptPrivate, Member, Message, MessageRepository, Need,
+    News, NewsTopic, Note, Organisation, OrganisationRepository, Person, Phase, Project,
+    ProjectRepository, Reader, RequestState, Saved, SentFile, StoryAgreement, StoryAnswer,
+    StoryDecision, Task, TaskId, What,
 };
 use client_infrastructure::postgres::{
     PgActivityRepository, PgBoardRepository, PgClientRecords, PgContactRequestRepository,
-    PgDocumentRepository, PgFollowingRepository, PgMessageRepository, PgOrganisationRepository,
-    PgProjectRepository,
+    PgDocumentRepository, PgFeedbackRepository, PgFollowingRepository, PgMessageRepository,
+    PgOrganisationRepository, PgProjectRepository,
 };
 use sk_kernel::{Language, PersonalRecords};
 use sqlx::PgPool;
@@ -459,11 +460,27 @@ async fn whoever_leaves_takes_a_copy_and_their_name(pool: PgPool) {
         .await
         .expect("saved");
 
+    let feedback = PgFeedbackRepository::new(pool.clone());
+    let said = Feedback::give(
+        project.id(),
+        FeedbackAuthor {
+            account: grace.account,
+            name: grace.person.full_name(),
+        },
+        "Clear from end to end.",
+        Language::English,
+        None,
+        now,
+    )
+    .expect("a feedback");
+    feedback.save(&said).await.expect("kept");
+
     let records = PgClientRecords::new(pool.clone());
     let person = sk_kernel::Person {
         account: grace.account,
         first_name: "Grace".to_owned(),
         last_name: "Murray".to_owned(),
+        shown_name: "Grace Murray".to_owned(),
         email: "grace@example.com".to_owned(),
     };
     let count = |records: &sk_kernel::Records, share: &str| records[share].as_array().map(Vec::len);
@@ -480,6 +497,9 @@ async fn whoever_leaves_takes_a_copy_and_their_name(pool: PgPool) {
     assert_eq!(count(&gathered, "project_messages"), Some(1));
     assert_eq!(count(&gathered, "project_documents"), Some(1));
     assert_eq!(count(&gathered, "contact_requests"), Some(1));
+    assert_eq!(count(&gathered, "feedback"), Some(1));
+    let named = feedback.find(said.id()).await.expect("read");
+    assert_eq!(named.expect("found").by().name, "Grace Murray");
     assert_eq!(gathered["organisations"][0]["name"], "Acme");
 
     records.erase(&person).await.expect("erased");
@@ -502,4 +522,82 @@ async fn whoever_leaves_takes_a_copy_and_their_name(pool: PgPool) {
     );
     let left = organisations.find(acme.id()).await.expect("read");
     assert_eq!(left.expect("found").members(), []);
+}
+
+#[ignore = "requires PostgreSQL: set DATABASE_URL"]
+#[sqlx::test(migrations = "../../../../migrations")]
+async fn what_a_client_says_and_agrees_to_is_read_back(pool: PgPool) {
+    let grace = member(&pool, "grace@example.com").await;
+    let now = now();
+    let mut acme = Organisation::open("Acme", now).expect("an organisation");
+    acme.join(grace.clone()).expect("joined");
+    PgOrganisationRepository::new(pool.clone())
+        .open_for(&acme, &request("grace@example.com", now))
+        .await
+        .expect("opened");
+    let project = Project::open(acme.id(), "Stock", None, Phase::Needs, now).expect("a project");
+    PgProjectRepository::new(pool.clone())
+        .save(&project, 0)
+        .await
+        .expect("saved");
+    let repository = PgFeedbackRepository::new(pool.clone());
+    let mut said = Feedback::give(
+        project.id(),
+        FeedbackAuthor {
+            account: grace.account,
+            name: grace.person.full_name(),
+        },
+        "Clear from end to end.",
+        Language::French,
+        Some(Agreement {
+            at: now,
+            organisation: Some("Acme".to_owned()),
+        }),
+        now,
+    )
+    .expect("a feedback");
+    repository.save(&said).await.expect("kept");
+    assert_eq!(repository.published().await.expect("read"), []);
+
+    said.show(true, now).expect("agreed to");
+    repository.save(&said).await.expect("kept");
+    assert_eq!(repository.published().await.expect("read"), [said.clone()]);
+    assert_eq!(
+        repository.find(said.id()).await.expect("read"),
+        Some(said.clone())
+    );
+
+    let mut story = StoryAgreement::ask(project.id(), now);
+    repository.save_story(&story).await.expect("asked");
+    assert_eq!(
+        repository.story(project.id()).await.expect("read"),
+        Some(story.clone())
+    );
+    story.answer(StoryAnswer {
+        by: Author::Client {
+            account: grace.account,
+            name: grace.person.full_name(),
+        },
+        at: now,
+        decision: StoryDecision::Agreed(
+            KeptPrivate::new(["Acme".to_owned()]).expect("words to keep"),
+        ),
+    });
+    repository.save_story(&story).await.expect("answered");
+    assert_eq!(
+        repository.story(project.id()).await.expect("read"),
+        Some(story)
+    );
+
+    let told: Vec<_> = PgActivityRepository::new(pool)
+        .of_project(project.id())
+        .await
+        .expect("read")
+        .into_iter()
+        .map(|news| news.what)
+        .collect();
+    assert!(told.contains(&What::GaveFeedback) && told.contains(&What::StoryAgreed));
+
+    repository.remove(said.id()).await.expect("removed");
+    assert_eq!(repository.of_project(project.id()).await.expect("read"), []);
 }

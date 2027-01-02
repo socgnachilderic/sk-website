@@ -279,6 +279,8 @@ pub(crate) async fn delete_account(email: String) -> Result<(), AppError> {
         })
         .await
         .map_err(|error| failure(error, "delete an account"))?;
+    // Their testimonial left with them.
+    state.cache.forget(sk_kernel::ContentTopic::Site);
     session::send(&session::clear(session::SESSION, state.site().is_secure()));
     tracing::info!("an account was deleted");
     Ok(())

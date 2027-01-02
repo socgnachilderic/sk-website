@@ -9,6 +9,7 @@
 mod board;
 mod document;
 mod error;
+mod feedback;
 mod message;
 mod news;
 mod organisation;
@@ -16,10 +17,12 @@ mod person;
 mod project;
 mod repository;
 mod request;
+mod story;
 
 pub use board::{Board, Column, Task, TaskId, UnknownColumn};
 pub use document::{Document, DocumentId, FileFormat, SentFile, Version};
 pub use error::ValidationError;
+pub use feedback::{Agreement, Feedback, FeedbackAuthor, FeedbackId, FeedbackRecord};
 pub use message::{Message, MessageId};
 pub use news::{Digest, Following, News, NewsTopic, Reader, What};
 pub use organisation::{Member, Organisation, OrganisationId};
@@ -30,6 +33,8 @@ pub use project::{
 };
 pub use repository::{
     ActivityRepository, BoardRepository, ContactRequestRepository, DocumentRepository,
-    FollowingRepository, MessageRepository, OrganisationRepository, ProjectRepository, Saved,
+    FeedbackRepository, FollowingRepository, MessageRepository, OrganisationRepository,
+    ProjectRepository, Saved,
 };
 pub use request::{ContactRequest, ContactRequestRecord, Need, RequestId, RequestState};
+pub use story::{KeptPrivate, StoryAgreement, StoryAnswer, StoryDecision};

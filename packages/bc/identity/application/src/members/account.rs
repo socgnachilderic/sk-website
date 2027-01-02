@@ -41,6 +41,7 @@ fn person(account: &Account) -> Person {
         account: *account.id().as_uuid(),
         first_name: profile.name.first_name().to_owned(),
         last_name: profile.name.last_name().to_owned(),
+        shown_name: account.shown_name(),
         email: profile.email.to_string(),
     }
 }

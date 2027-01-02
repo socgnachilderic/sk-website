@@ -48,6 +48,8 @@ pub(crate) enum Page {
     About,
     /// What the owner offers clients; found once published.
     Services,
+    /// What clients say of the collaboration; found once one is published.
+    Testimonials,
     /// The form a prospect describes their need with.
     Contact,
     /// Who publishes the site, who hosts it, and the rights on its work.
@@ -94,13 +96,15 @@ pub(crate) enum Page {
     AdminRequests,
     /// The organisations the owner works for, and their people.
     AdminClients,
+    /// The readers' comments, to accept, hide or remove.
+    AdminComments,
     /// The journal of the owner's changes.
     AdminJournal,
 }
 
 impl Page {
     #[cfg(any(test, feature = "ssr"))]
-    pub(crate) const ALL: [Self; 34] = [
+    pub(crate) const ALL: [Self; 36] = [
         Self::Home,
         Self::Projects,
         Self::Resume,
@@ -110,6 +114,7 @@ impl Page {
         Self::Reading,
         Self::About,
         Self::Services,
+        Self::Testimonials,
         Self::Contact,
         Self::Legal,
         Self::Privacy,
@@ -134,6 +139,7 @@ impl Page {
         Self::AdminPages,
         Self::AdminRequests,
         Self::AdminClients,
+        Self::AdminComments,
         Self::AdminJournal,
     ];
 
@@ -150,6 +156,7 @@ impl Page {
             Self::Reading => "reading",
             Self::About => "about",
             Self::Services => "services",
+            Self::Testimonials => "testimonials",
             Self::Contact => "contact",
             Self::Legal => "legal",
             Self::Privacy => "privacy",
@@ -174,6 +181,7 @@ impl Page {
             Self::AdminPages => "admin/pages",
             Self::AdminRequests => "admin/requests",
             Self::AdminClients => "admin/clients",
+            Self::AdminComments => "admin/comments",
             Self::AdminJournal => "admin/journal",
         }
     }
@@ -198,6 +206,7 @@ impl Page {
                 | Self::Reading
                 | Self::About
                 | Self::Services
+                | Self::Testimonials
                 | Self::Contact
                 | Self::Legal
                 | Self::Privacy
@@ -231,6 +240,8 @@ pub(crate) enum Detail {
     Article,
     /// A workshop in one language, like an article.
     Workshop,
+    /// What a client said, where readers comment it, by its identifier.
+    Testimonial,
     AdminPresentation,
     /// An article or a workshop in the editor, by its identifier.
     AdminArticle,
@@ -248,11 +259,12 @@ pub(crate) enum Detail {
 
 impl Detail {
     #[cfg(all(test, feature = "ssr"))]
-    pub(crate) const ALL: [Self; 11] = [
+    pub(crate) const ALL: [Self; 12] = [
         Self::CaseStudy,
         Self::Technology,
         Self::Article,
         Self::Workshop,
+        Self::Testimonial,
         Self::AdminPresentation,
         Self::AdminArticle,
         Self::AdminCaseStudy,
@@ -269,6 +281,7 @@ impl Detail {
             Self::Technology => "technologies",
             Self::Article => "articles",
             Self::Workshop => "workshops",
+            Self::Testimonial => "testimonials",
             Self::AdminPresentation => "admin/presentations",
             Self::AdminArticle => "admin/articles",
             Self::AdminCaseStudy => "admin/case-studies",
@@ -397,7 +410,7 @@ pub(crate) fn counted_page(path: &str) -> Option<String> {
             .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-');
     (matches!(
         section,
-        "projects" | "technologies" | "articles" | "workshops"
+        "projects" | "technologies" | "articles" | "workshops" | "testimonials"
     ) && slug_like)
         .then(|| format!("/{segments}"))
 }
@@ -424,6 +437,7 @@ mod tests {
                 Page::Reading,
                 Page::About,
                 Page::Services,
+                Page::Testimonials,
                 Page::Contact,
                 Page::Legal,
                 Page::Privacy,

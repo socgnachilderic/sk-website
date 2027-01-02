@@ -2,7 +2,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::str::FromStr;
 
+use sk_document::Mask;
 use sk_kernel::{Language, Visibility};
+use uuid::Uuid;
 
 use crate::error::non_empty;
 use crate::{Document, Period, Slug, Svg, ValidationError};
@@ -198,6 +200,7 @@ pub struct CaseStudy {
     technologies: Vec<UsedTechnology>,
     diagrams: Vec<Diagram>,
     translations: BTreeMap<Language, CaseStudyTranslation>,
+    client_project: Option<Uuid>,
 }
 
 impl CaseStudy {
@@ -239,7 +242,63 @@ impl CaseStudy {
             technologies,
             diagrams,
             translations,
+            client_project: None,
         })
+    }
+
+    /// The same case study, drawn from a client's project: others read it
+    /// only while that client agrees.
+    #[must_use]
+    pub fn drawn_from(mut self, project: Uuid) -> Self {
+        self.client_project = Some(project);
+        self
+    }
+
+    /// The client's project it tells, when it tells one followed here.
+    pub fn client_project(&self) -> Option<Uuid> {
+        self.client_project
+    }
+
+    /// The same case study, for other readers.
+    #[must_use]
+    pub fn shown_to(mut self, visibility: Visibility) -> Self {
+        self.visibility = visibility;
+        self
+    }
+
+    /// The case study without the words `mask` hides: in its texts, its
+    /// figures and its drawings.
+    #[must_use]
+    pub fn without(mut self, mask: &Mask) -> Self {
+        if mask.is_empty() {
+            return self;
+        }
+
+        self.visual = self.visual.without(mask);
+
+        for diagram in &mut self.diagrams {
+            diagram.svg = diagram.svg.without(mask);
+        }
+
+        for text in self.translations.values_mut() {
+            for words in [
+                &mut text.title,
+                &mut text.tagline,
+                &mut text.role,
+                &mut text.visual_alt,
+            ] {
+                *words = mask.text(words);
+            }
+
+            for figure in &mut text.figures {
+                figure.value = mask.text(&figure.value);
+                figure.label = mask.text(&figure.label);
+            }
+
+            text.body = mask.document(&text.body);
+        }
+
+        self
     }
 
     pub fn slug(&self) -> &Slug {

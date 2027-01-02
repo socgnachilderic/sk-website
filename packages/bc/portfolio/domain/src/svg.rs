@@ -1,3 +1,5 @@
+use sk_document::Mask;
+
 use crate::ValidationError;
 
 /// An SVG drawing written by the owner, put as is in the page so that it
@@ -55,6 +57,32 @@ impl Svg {
     pub fn as_str(&self) -> &str {
         &self.0
     }
+
+    /// The drawing without the words `mask` hides: in what it writes, and in
+    /// what it says to those who cannot see it.
+    #[must_use]
+    pub(crate) fn without(&self, mask: &Mask) -> Self {
+        let mut shown = String::with_capacity(self.0.len());
+
+        for part in self.0.split_inclusive('>') {
+            let (words, tag) = part.split_at(part.find('<').unwrap_or(part.len()));
+            shown.push_str(&mask.text(words));
+
+            match tag.split_once("aria-label=\"") {
+                Some((before, rest)) => {
+                    let (label, after) = rest.split_once('"').unwrap_or((rest, ""));
+                    shown.push_str(before);
+                    shown.push_str("aria-label=\"");
+                    shown.push_str(&mask.text(label));
+                    shown.push('"');
+                    shown.push_str(after);
+                }
+                None => shown.push_str(tag),
+            }
+        }
+
+        Self(shown)
+    }
 }
 
 /// Whether an attribute named `on…` appears: ` onload=`, `\tonclick =`.
@@ -73,6 +101,19 @@ fn has_event_attribute(lower: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hidden_words_leave_the_drawing_and_its_lines_alone() {
+        let drawn = Svg::parse(
+            r#"<svg viewBox="0 0 4 4" aria-label="Acme's plan"><path d="M0 0h4"/><text class="acme">Acme</text></svg>"#,
+        )
+        .expect("a drawing");
+
+        assert_eq!(
+            drawn.without(&Mask::new(["Acme"])).as_str(),
+            r#"<svg viewBox="0 0 4 4" aria-label="•••'s plan"><path d="M0 0h4"/><text class="acme">•••</text></svg>"#
+        );
+    }
 
     #[test]
     fn keeps_a_plain_drawing() {

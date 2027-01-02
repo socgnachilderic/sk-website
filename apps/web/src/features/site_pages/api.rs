@@ -51,6 +51,7 @@ pub(crate) fn failure(error: site_application::SiteError, doing: &'static str) -
 /// The lines the owner rewrote and the pages they published.
 #[server]
 pub(crate) async fn fetch_site_words() -> Result<SiteWords, AppError> {
+    use client_application::ListTestimonials;
     use site_application::queries::{GetCopy, PublishedPages};
     use sk_kernel::QueryHandler;
 
@@ -67,6 +68,11 @@ pub(crate) async fn fetch_site_words() -> Result<SiteWords, AppError> {
         .handle(PublishedPages)
         .await
         .map_err(|error| failure(error, "list the published pages"))?;
+    let testimonials = state
+        .testimonials
+        .handle(ListTestimonials)
+        .await
+        .map_err(|error| AppError::failed(&error, "list the testimonials"))?;
     Ok(SiteWords {
         lines: lines
             .into_iter()
@@ -77,6 +83,7 @@ pub(crate) async fn fetch_site_words() -> Result<SiteWords, AppError> {
             })
             .collect(),
         pages: pages.into_iter().map(WrittenPage::from).collect(),
+        testimonials: !testimonials.is_empty(),
     })
 }
 

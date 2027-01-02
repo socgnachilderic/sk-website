@@ -18,5 +18,9 @@
   "news_resumed": "La collaboration reprend, avec un état des lieux",
   "news_reviewed": "L'état des lieux est terminé, le travail reprend",
   "news_deposited": "{{ name }} a déposé «\u202f{{ document }}\u202f»",
-  "news_renewed": "{{ name }} a déposé la version {{ version }} de «\u202f{{ document }}\u202f»"
+  "news_renewed": "{{ name }} a déposé la version {{ version }} de «\u202f{{ document }}\u202f»",
+  "news_feedback": "{{ name }} a donné son avis sur la collaboration",
+  "news_story_asked": "Votre accord est demandé pour raconter le projet dans une étude de cas",
+  "news_story_agreed": "{{ name }} accepte que le projet soit raconté dans une étude de cas",
+  "news_story_declined": "{{ name }} préfère que le projet ne soit pas raconté dans une étude de cas"
 }

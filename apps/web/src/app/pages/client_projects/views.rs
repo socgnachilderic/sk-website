@@ -4,10 +4,12 @@ use serde::{Deserialize, Serialize};
 
 use super::board::Board;
 use super::documents::Documents;
+use super::feedback::Feedback;
 use super::thread::Thread;
 use crate::app::routes::Detail;
 use crate::features::clients::{
-    BoardView, DocumentView, ThreadView, fetch_board, fetch_documents, fetch_thread,
+    BoardView, DocumentView, FeedbackDeskView, ThreadView, fetch_board, fetch_documents,
+    fetch_feedback, fetch_thread,
 };
 use crate::i18n::{t_string, use_i18n};
 use crate::shared::components::{Tab, Tabs};
@@ -21,6 +23,8 @@ pub(super) enum View {
     Follow,
     Messages,
     Documents,
+    /// What the client says of the collaboration.
+    Feedback,
     /// The owner's board.
     Tasks,
 }
@@ -32,6 +36,7 @@ impl View {
             Self::Follow => None,
             Self::Messages => Some("messages"),
             Self::Documents => Some("documents"),
+            Self::Feedback => Some("feedback"),
             Self::Tasks => Some("tasks"),
         }
     }
@@ -55,6 +60,7 @@ pub(super) enum Shown {
     Follow,
     Thread(ThreadView),
     Documents(Vec<DocumentView>),
+    Feedback(FeedbackDeskView),
     Tasks(BoardView),
 }
 
@@ -66,6 +72,7 @@ impl Shown {
             View::Follow => Self::Follow,
             View::Messages => Self::Thread(fetch_thread(id, None).await?),
             View::Documents => Self::Documents(fetch_documents(id).await?),
+            View::Feedback => Self::Feedback(fetch_feedback(id).await?),
             View::Tasks => Self::Tasks(fetch_board(id).await?),
         })
     }
@@ -75,6 +82,7 @@ impl Shown {
             Self::Follow => View::Follow,
             Self::Thread(_) => View::Messages,
             Self::Documents(_) => View::Documents,
+            Self::Feedback(_) => View::Feedback,
             Self::Tasks(_) => View::Tasks,
         }
     }
@@ -89,6 +97,7 @@ impl Shown {
             Self::Documents(documents) => {
                 view! { <Documents project documents changed /> }.into_any()
             }
+            Self::Feedback(desk) => view! { <Feedback project desk changed /> }.into_any(),
             Self::Tasks(board) => view! { <Board project board /> }.into_any(),
         })
     }
@@ -122,6 +131,7 @@ pub(super) fn Views(
                         View::Follow => t_string!(i18n, board.follow),
                         View::Messages => t_string!(i18n, messages.heading),
                         View::Documents => t_string!(i18n, documents.heading),
+                        View::Feedback => t_string!(i18n, feedback.heading),
                         View::Tasks => t_string!(i18n, board.tasks),
                     }
                     .to_owned()

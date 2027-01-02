@@ -6,6 +6,7 @@ mod editing;
 mod featured_articles;
 mod get_article;
 mod list_articles;
+mod name_writing;
 
 use std::sync::Arc;
 
@@ -17,6 +18,7 @@ pub use editing::{EditArticle, OwnerArticles, OwnerTopics};
 pub use featured_articles::FeaturedArticles;
 pub use get_article::GetArticle;
 pub use list_articles::ListArticles;
+pub use name_writing::{NameWriting, WritingName};
 
 use crate::{ArticleCard, BlogError, TopicDto};
 

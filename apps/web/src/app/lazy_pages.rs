@@ -13,13 +13,14 @@ use leptos_router::{LazyRoute, lazy_route};
 
 use super::pages::{
     AboutPage, AccountPage, AdminArticlesPage, AdminAvailabilityPage, AdminCaseStudiesPage,
-    AdminCataloguePage, AdminClientsPage, AdminJournalPage, AdminPagesPage, AdminPostsPage,
-    AdminProfilePage, AdminProjectPage, AdminQuotesPage, AdminReadingPage, AdminRequestsPage,
-    AdminTopicsPage, AdminWorkshopsPage, ArticleEditorPage, ArticlePage, ArticlesPage,
-    CaseStudyEditorPage, ClientProjectPage, ClientSpacePage, ContactPage, DashboardPage,
-    InvitationsPage, JoinPage, LegalPage, MethodPage, PageEditorPage, PresentationEditorPage,
-    PresentationPage, PresentationsPage, PrivacyPage, ReadingPage, ServicesPage, SetUpPage,
-    SignInPage, TechnologyPage, WorkshopPage, WorkshopsPage,
+    AdminCataloguePage, AdminClientsPage, AdminCommentsPage, AdminJournalPage, AdminPagesPage,
+    AdminPostsPage, AdminProfilePage, AdminProjectPage, AdminQuotesPage, AdminReadingPage,
+    AdminRequestsPage, AdminTopicsPage, AdminWorkshopsPage, ArticleEditorPage, ArticlePage,
+    ArticlesPage, CaseStudyEditorPage, ClientProjectPage, ClientSpacePage, ContactPage,
+    DashboardPage, InvitationsPage, JoinPage, LegalPage, MethodPage, PageEditorPage,
+    PresentationEditorPage, PresentationPage, PresentationsPage, PrivacyPage, ReadingPage,
+    ServicesPage, SetUpPage, SignInPage, TechnologyPage, TestimonialPage, TestimonialsPage,
+    WorkshopPage, WorkshopsPage,
 };
 
 /// A route that loads `$page` on demand. The page fetches its own data.
@@ -43,12 +44,24 @@ macro_rules! lazy_page {
 }
 
 lazy_page!(
+    /// `/{lang}/testimonials`.
+    TestimonialsRoute => TestimonialsPage
+);
+lazy_page!(
+    /// `/{lang}/testimonials/{id}`.
+    TestimonialRoute => TestimonialPage
+);
+lazy_page!(
     /// `/{lang}/sign-in`.
     SignInRoute => SignInPage
 );
 lazy_page!(
     /// `/{lang}/setup`.
     SetUpRoute => SetUpPage
+);
+lazy_page!(
+    /// `/{lang}/admin/comments`.
+    AdminCommentsRoute => AdminCommentsPage
 );
 lazy_page!(
     /// `/{lang}/admin`, the owner's dashboard.

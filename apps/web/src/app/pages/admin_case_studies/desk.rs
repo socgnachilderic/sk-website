@@ -1,13 +1,15 @@
 use leptos::prelude::*;
+use leptos::task::spawn_local;
 use sk_document::ContentKind;
+use sk_kernel::Visibility;
 
 use super::visibility_pill;
 use crate::app::pages::on_demand::{OnDemand, SaveButton, SaveStatus};
 use crate::app::routes::{Detail, Page};
 use crate::features::document::editor::{BlockEditor, Editing};
-use crate::features::portfolio::{CaseStudyEditorView, save_case_study};
+use crate::features::portfolio::{CaseStudyEditorView, save_case_study, show_case_study};
 use crate::i18n::{Locale, t_string, td_string, use_i18n};
-use crate::shared::components::{Tab, Tabs, Toaster};
+use crate::shared::components::{Segmented, Tab, Tabs, Toaster};
 use crate::shared::error::{AppError, Refusal};
 use crate::shared::leave_guard::LeaveConfirm;
 
@@ -76,9 +78,7 @@ pub(super) fn CaseStudyDesk(
         <header class="page-head article-editor-head">
             <Tabs label=move || t_string!(i18n, studies.languages).to_owned() tabs />
             <div class="actions publish-bar">
-                <span class="publish-status" class:live=move || visibility == sk_kernel::Visibility::Public>
-                    {move || visibility_pill(i18n.get_locale(), visibility).0}
-                </span>
+                <Readers slug visibility />
                 <a class="btn btn-line" href=page target="_blank">{move || t_string!(i18n, studies.view)}</a>
                 <SaveButton saving save />
             </div>
@@ -95,5 +95,60 @@ pub(super) fn CaseStudyDesk(
         <a class="more-link" href=move || Page::AdminCaseStudies.path(i18n.get_locale())>
             {move || t_string!(i18n, studies.back)}
         </a>
+    }
+}
+
+/// Who reads the case study, changed at once. The choice goes back when the
+/// server refuses it: a client's agreement may be missing.
+#[component]
+fn Readers(slug: StoredValue<String>, visibility: Visibility) -> impl IntoView {
+    let i18n = use_i18n();
+    let toaster = Toaster::use_toaster();
+    let kept = RwSignal::new(visibility);
+    let chosen = RwSignal::new(visibility.code().to_owned());
+    let options = Signal::derive(move || {
+        [
+            Visibility::Private,
+            Visibility::Restricted,
+            Visibility::Public,
+        ]
+        .map(|visibility| {
+            let (label, _) = visibility_pill(i18n.get_locale(), visibility);
+            (visibility.code().to_owned(), label.to_owned())
+        })
+        .to_vec()
+    });
+    Effect::new(move |_| {
+        let Ok(visibility) = chosen.with(|code| code.parse::<Visibility>()) else {
+            return;
+        };
+
+        if visibility == kept.get_untracked() {
+            return;
+        }
+
+        let locale = i18n.get_locale_untracked();
+        spawn_local(async move {
+            match show_case_study(slug.get_value(), visibility).await {
+                Ok(()) => {
+                    kept.try_set(visibility);
+                    toaster.say(td_string!(locale, studies.readers_toast).to_owned());
+                }
+                Err(error) => {
+                    if let Some(kept) = kept.try_get_untracked() {
+                        chosen.try_set(kept.code().to_owned());
+                    }
+
+                    toaster.fail(error.message(locale));
+                }
+            }
+        });
+    });
+    view! {
+        <Segmented
+            value=chosen
+            options
+            label=Signal::derive(move || t_string!(i18n, studies.readers).to_owned())
+        />
     }
 }

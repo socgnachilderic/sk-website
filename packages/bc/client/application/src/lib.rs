@@ -14,6 +14,7 @@ mod conversation;
 mod documents;
 mod dto;
 mod error;
+mod feedback;
 mod news;
 mod ports;
 mod projects;
@@ -38,10 +39,15 @@ pub use documents::{
     DepositDocument, DepositedDocument, DocumentHandler, ListDocuments, OpenDocument, OpenedFile,
 };
 pub use dto::{
-    AcceptedDto, BoardDto, ContactRequestDto, DeliverableDto, DocumentDto, EventDto, MemberDto,
-    MessageDto, OrganisationDto, PhaseDto, ProjectDto, TaskDto, ThreadDto, VersionDto,
+    AcceptedDto, BoardDto, ContactRequestDto, DeliverableDto, DocumentDto, EventDto,
+    FeedbackDeskDto, FeedbackDto, MemberDto, MessageDto, OrganisationDto, PhaseDto, ProjectDto,
+    StoryDto, TaskDto, TestimonialDto, ThreadDto, VersionDto,
 };
 pub use error::ClientError;
+pub use feedback::{
+    AnswerStory, AskStory, FeedbackHandler, FeedbackName, GetTestimonial, GiveFeedback,
+    ListTestimonials, NameFeedback, ReadFeedback, ReadStory, RemoveFeedback, ShowFeedback,
+};
 pub use news::{NewsHandler, NewsSent, SendNews};
 pub use ports::{
     ClientAccountError, ClientAccounts, ClientMailer, DeclinedMessage, DocumentStore,

@@ -18,7 +18,13 @@ use crate::shared::hydration::use_hydrated;
 use crate::shared::navigation::use_navigator;
 
 /// What the owner's side shows of a project.
-const SIDE: &[View] = &[View::Follow, View::Messages, View::Documents, View::Tasks];
+const SIDE: &[View] = &[
+    View::Follow,
+    View::Messages,
+    View::Documents,
+    View::Feedback,
+    View::Tasks,
+];
 
 /// `/{lang}/admin/clients/{id}`: a project the owner leads: its phases or,
 /// with `?view=…`, its messages or its board.

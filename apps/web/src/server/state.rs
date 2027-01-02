@@ -7,13 +7,15 @@ use blog_application::queries::BlogQueryHandler;
 use blog_infrastructure::postgres::PgBlogRepository;
 use client_application::{
     BoardHandler, ClientCommandHandler, ClientQueryHandler, ConversationHandler, DocumentHandler,
-    NewsHandler, ProjectCommandHandler, ProjectQueryHandler,
+    FeedbackHandler, NewsHandler, ProjectCommandHandler, ProjectQueryHandler,
 };
 use client_infrastructure::postgres::{
     PgActivityRepository, PgBoardRepository, PgClientRecords, PgContactRequestRepository,
-    PgDocumentRepository, PgFollowingRepository, PgMessageRepository, PgOrganisationRepository,
-    PgProjectRepository,
+    PgDocumentRepository, PgFeedbackRepository, PgFollowingRepository, PgMessageRepository,
+    PgOrganisationRepository, PgProjectRepository,
 };
+use discussion_application::{DiscussionCommandHandler, DiscussionQueryHandler};
+use discussion_infrastructure::postgres::{PgDiscussionRecords, PgDiscussionRepository};
 use geography_application::queries::{
     ResolvePlaceHandler, SearchCitiesHandler, SearchCountriesHandler,
 };
@@ -38,6 +40,7 @@ use identity_infrastructure::postgres::{
     PgSignUpRepository, PgThrottleRepository,
 };
 use identity_infrastructure::webauthn::{InvalidRelyingParty, WebauthnCeremony};
+use portfolio_application::Agreed;
 use portfolio_application::commands::PortfolioCommandHandler;
 use portfolio_application::queries::PortfolioQueryHandler;
 
@@ -70,8 +73,10 @@ use sk_media::s3::S3Store;
 use sk_search::PgSearchIndex;
 use sqlx::PgPool;
 
+use super::agreements::SiteAgreements;
 use super::client_files::ClientFiles;
 use super::clients::SiteClients;
+use super::discussions::SiteDiscussions;
 use super::figures::SiteFigures;
 use super::flood_guard::FloodGuard;
 use super::media::Media;
@@ -125,7 +130,7 @@ pub(crate) type Membership =
 /// Everything the site keeps about a person, each context its share. The
 /// account goes last: the others are found by it.
 pub(crate) type SiteRecords = (
-    (PgClientRecords, PgReadingRecords),
+    (PgClientRecords, (PgReadingRecords, PgDiscussionRecords)),
     (
         (PgJournalRecords, DirectoryRecords<PgSearchIndex>),
         PgAccountRecords,
@@ -153,12 +158,24 @@ pub(crate) type Newsroom = NewsHandler<
     SiteClients,
 >;
 
+/// What readers write, then what the owner decides about it.
+pub(crate) type DiscussionWriter =
+    DiscussionCommandHandler<PgDiscussionRepository, SiteDiscussions>;
+
 /// The owner's boards of tasks, one per project.
 pub(crate) type Boards =
     BoardHandler<PgBoardRepository, PgProjectRepository, PgOrganisationRepository>;
 
-/// The case studies, answered from memory when they can be.
-pub(crate) type Portfolio = Cached<PortfolioQueryHandler<PgPortfolioRepository>>;
+/// What clients say of the collaboration, and agree to show of it.
+pub(crate) type Feedbacks =
+    FeedbackHandler<PgFeedbackRepository, PgProjectRepository, PgOrganisationRepository>;
+
+/// The case studies as their clients let them be read, answered from memory
+/// when they can be.
+pub(crate) type Portfolio =
+    Cached<PortfolioQueryHandler<Agreed<PgPortfolioRepository, SiteAgreements>>>;
+type PortfolioWriter =
+    Recorded<PortfolioCommandHandler<PgPortfolioRepository, SiteAgreements>, PgAuditTrail>;
 pub(crate) type Blog = Cached<BlogQueryHandler<PgBlogRepository>>;
 
 /// `handler`, answering from `cache` what it already read.
@@ -213,10 +230,10 @@ pub struct AppState {
     pub(crate) search_cities: Arc<SearchCitiesHandler<PgCityRepository>>,
     pub(crate) resolve_place: Arc<ResolvePlaceHandler<KeshvarCountries, PgCityRepository>>,
     pub(crate) portfolio: Arc<Portfolio>,
-    /// The owner's reads of the case studies, every section: never cached.
+    /// The owner's reads of the case studies, every section and every word:
+    /// never cached.
     pub(crate) portfolio_desk: Arc<PortfolioQueryHandler<PgPortfolioRepository>>,
-    pub(crate) portfolio_writer:
-        Arc<Recorded<PortfolioCommandHandler<PgPortfolioRepository>, PgAuditTrail>>,
+    pub(crate) portfolio_writer: Arc<PortfolioWriter>,
     pub(crate) blog: Arc<Blog>,
     /// The owner's reads of the articles, drafts included: never cached.
     pub(crate) blog_desk: Arc<BlogQueryHandler<PgBlogRepository>>,
@@ -257,7 +274,15 @@ pub struct AppState {
     pub(crate) news: Arc<Newsroom>,
     pub(crate) documents: Arc<Documents>,
     pub(crate) document_writer: Arc<Recorded<Documents, PgAuditTrail>>,
+    pub(crate) feedback: Arc<Feedbacks>,
+    pub(crate) feedback_writer: Arc<Recorded<Feedbacks, PgAuditTrail>>,
+    /// What clients agreed to publish, for everyone.
+    pub(crate) testimonials: Arc<Cached<Feedbacks>>,
     pub(crate) board_writer: Arc<Recorded<Boards, PgAuditTrail>>,
+    pub(crate) discussions: Arc<DiscussionQueryHandler<PgDiscussionRepository, SiteDiscussions>>,
+    pub(crate) discussion_writer: Arc<Recorded<DiscussionWriter, PgAuditTrail>>,
+    /// Counts the comments visitors report.
+    pub(crate) report_guard: FloodGuard,
     pub(crate) contact_guard: FloodGuard,
     /// Counts the links new members ask for.
     pub(crate) join_guard: FloodGuard,
@@ -333,12 +358,22 @@ impl AppState {
         let files = Arc::new(ClientFiles(media.clone()));
         let following = Arc::new(PgFollowingRepository::new(pool.clone()));
         let case_studies = Arc::new(PgPortfolioRepository::new(pool.clone()));
+        let said = Arc::new(PgFeedbackRepository::new(pool.clone()));
+        let feedback = Arc::new(FeedbackHandler::new(
+            said.clone(),
+            client_projects.clone(),
+            organisations.clone(),
+        ));
+        let agreements = Arc::new(SiteAgreements(feedback.clone()));
         let portfolio_desk = Arc::new(PortfolioQueryHandler::new(case_studies.clone()));
         let portfolio_writer = Arc::new(Recorded::new(
-            PortfolioCommandHandler::new(case_studies, figures.clone()),
+            PortfolioCommandHandler::new(case_studies.clone(), figures.clone(), agreements.clone()),
             trail.clone(),
         ));
-        let portfolio = Arc::new(Cached::new(portfolio_desk.clone(), cache.clone()));
+        let portfolio = cached(
+            PortfolioQueryHandler::new(Arc::new(Agreed::new(case_studies, agreements))),
+            &cache,
+        );
         let projects = Arc::new(PortfolioProjects::new(portfolio.clone()));
         let readers = Arc::new(InvitedReaders::new(invitation_queries.clone()));
         let countries = Arc::new(KeshvarCountries);
@@ -360,6 +395,13 @@ impl AppState {
         let site_clients = Arc::new(SiteClients::new(
             invite.clone(),
             accounts.clone(),
+            links.clone(),
+        ));
+        let discussions = Arc::new(PgDiscussionRepository::new(pool.clone()));
+        let site_discussions = Arc::new(SiteDiscussions::new(
+            accounts.clone(),
+            blog_desk.clone(),
+            feedback.clone(),
             links.clone(),
         ));
         let sessions = Arc::new(SessionHandler::new(access.clone()));
@@ -494,6 +536,12 @@ impl AppState {
                 site_clients.clone(),
                 site_clients.clone(),
             )),
+            testimonials: Arc::new(Cached::new(feedback.clone(), cache.clone())),
+            feedback,
+            feedback_writer: Arc::new(Recorded::new(
+                FeedbackHandler::new(said, client_projects.clone(), organisations.clone()),
+                trail.clone(),
+            )),
             boards: Arc::new(BoardHandler::new(
                 boards.clone(),
                 client_projects.clone(),
@@ -525,6 +573,15 @@ impl AppState {
                 ),
                 trail.clone(),
             )),
+            discussions: Arc::new(DiscussionQueryHandler::new(
+                discussions.clone(),
+                site_discussions.clone(),
+            )),
+            discussion_writer: Arc::new(Recorded::new(
+                DiscussionCommandHandler::new(discussions, site_discussions),
+                trail.clone(),
+            )),
+            report_guard: FloodGuard::default(),
             contact_guard: FloodGuard::default(),
             join_guard: FloodGuard::default(),
             membership: Arc::new(MembershipHandler::new(
@@ -541,7 +598,10 @@ impl AppState {
                 Arc::new((
                     (
                         PgClientRecords::new(pool.clone()),
-                        PgReadingRecords::new(pool.clone()),
+                        (
+                            PgReadingRecords::new(pool.clone()),
+                            PgDiscussionRecords::new(pool.clone()),
+                        ),
                     ),
                     (
                         (
@@ -590,6 +650,7 @@ impl AppState {
     pub(crate) async fn purge_trash(&self) {
         use blog_application::commands::PurgeTrash;
         use client_application::EraseOldRequests;
+        use discussion_application::TidyDiscussions;
         use identity_application::members::EraseOldSignUps;
         use resume_application::presentation::PurgePresentationTrash;
         use sk_kernel::CommandHandler;
@@ -625,6 +686,15 @@ impl AppState {
             Ok(0) => {}
             Ok(count) => tracing::info!(count, "old contact requests erased"),
             Err(error) => tracing::error!(%error, "cannot erase the old contact requests"),
+        }
+
+        if let Err(error) = self
+            .discussion_writer
+            .inner()
+            .handle(TidyDiscussions { now })
+            .await
+        {
+            tracing::error!(%error, "cannot erase the discussions nobody needs");
         }
 
         if let Err(error) = self.membership.handle(EraseOldSignUps { now }).await {

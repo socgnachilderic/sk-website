@@ -116,6 +116,12 @@ fn Explore() -> impl IntoView {
                 <li>
                     <a href=page(Page::Reading)>{move || t_string!(i18n, footer.reading)}</a>
                 </li>
+                // Once a client's words are published.
+                <Show when=move || copy.has_testimonials()>
+                    <li>
+                        <a href=page(Page::Testimonials)>{move || t_string!(i18n, footer.testimonials)}</a>
+                    </li>
+                </Show>
                 // The pages the owner writes, once published.
                 {WrittenPage::ALL
                     .map(|written| {

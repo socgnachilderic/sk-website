@@ -58,54 +58,6 @@ impl NewsTopic {
     pub(crate) const ALL: [Self; 3] = [Self::Messages, Self::Phases, Self::Documents];
 }
 
-/// A run of text, and whether it is an address to follow.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct Run {
-    pub(crate) text: String,
-    pub(crate) is_link: bool,
-}
-
-/// Cuts a message at its web addresses, so that they can be followed.
-pub(crate) fn runs(text: &str) -> Vec<Run> {
-    let mut runs = Vec::new();
-    let mut rest = text;
-
-    while let Some(start) = ["https://", "http://"]
-        .iter()
-        .filter_map(|scheme| rest.find(scheme))
-        .min()
-    {
-        let address = &rest[start..];
-        let end = address
-            .find(|letter: char| letter.is_whitespace() || "<>\"«»“”".contains(letter))
-            .unwrap_or(address.len());
-        // What closes the sentence is not part of the address.
-        let address = address[..end].trim_end_matches(['.', ',', ';', ':', '!', '?', ')', '\'']);
-
-        if start > 0 {
-            runs.push(Run {
-                text: rest[..start].to_owned(),
-                is_link: false,
-            });
-        }
-
-        runs.push(Run {
-            text: address.to_owned(),
-            is_link: true,
-        });
-        rest = &rest[start + address.len()..];
-    }
-
-    if !rest.is_empty() {
-        runs.push(Run {
-            text: rest.to_owned(),
-            is_link: false,
-        });
-    }
-
-    runs
-}
-
 #[cfg(feature = "ssr")]
 mod from_the_context {
     use client_application::{MessageDto, ThreadDto};
@@ -188,22 +140,5 @@ mod tests {
             .collect();
         assert_eq!(ids, ["a", "b", "c", "d"]);
         assert_eq!(thread.first_new().map(|new| new.id.as_str()), Some("c"));
-    }
-
-    #[test]
-    fn addresses_are_told_from_the_text_around_them() {
-        let cut = runs("See https://example.com/a?b=1, then (http://example.org).");
-        let links: Vec<_> = cut
-            .iter()
-            .filter(|run| run.is_link)
-            .map(|run| run.text.as_str())
-            .collect();
-        assert_eq!(links, ["https://example.com/a?b=1", "http://example.org"]);
-        let whole: String = cut.iter().map(|run| run.text.as_str()).collect();
-        assert_eq!(
-            whole,
-            "See https://example.com/a?b=1, then (http://example.org)."
-        );
-        assert_eq!(runs("Hello").len(), 1);
     }
 }

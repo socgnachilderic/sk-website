@@ -5,8 +5,8 @@
 use icondata_core::Icon;
 use icondata_lu::{
     LuBookOpen, LuBriefcaseBusiness, LuBuilding2, LuCalendarClock, LuCpu, LuFileText, LuFolder,
-    LuHistory, LuInbox, LuLayoutDashboard, LuPenLine, LuQuote, LuRoute, LuShare2, LuShieldCheck,
-    LuUser, LuUsers,
+    LuHistory, LuInbox, LuLayoutDashboard, LuMessageSquareText, LuPenLine, LuQuote, LuRoute,
+    LuShare2, LuShieldCheck, LuUser, LuUsers,
 };
 
 use crate::app::routes::Page;
@@ -82,6 +82,8 @@ pub(crate) enum Section {
     /// The publications put forward on the home page.
     Posts,
     Articles,
+    /// The readers' comments.
+    Comments,
     /// The site's own pages: home, method, about, services.
     Pages,
     Availability,
@@ -91,7 +93,7 @@ pub(crate) enum Section {
 }
 
 impl Section {
-    pub(crate) const ALL: [Self; 17] = [
+    pub(crate) const ALL: [Self; 18] = [
         Self::Dashboard,
         Self::Applications,
         Self::Recruiters,
@@ -105,6 +107,7 @@ impl Section {
         Self::Epigraphs,
         Self::Posts,
         Self::Articles,
+        Self::Comments,
         Self::Pages,
         Self::Availability,
         Self::Security,
@@ -119,9 +122,12 @@ impl Section {
             Self::Requests | Self::Clients => Some(Group::Clients),
             Self::Catalogue | Self::Profile => Some(Group::Path),
             Self::CaseStudies | Self::Technologies => Some(Group::Portfolio),
-            Self::Reading | Self::Epigraphs | Self::Posts | Self::Articles | Self::Pages => {
-                Some(Group::Contents)
-            }
+            Self::Reading
+            | Self::Epigraphs
+            | Self::Posts
+            | Self::Articles
+            | Self::Comments
+            | Self::Pages => Some(Group::Contents),
             Self::Availability | Self::Security | Self::Journal => Some(Group::Settings),
         }
     }
@@ -134,6 +140,7 @@ impl Section {
             Self::Availability => Some(Page::AdminAvailability),
             Self::Security => Some(Page::Account),
             Self::Articles => Some(Page::AdminArticles),
+            Self::Comments => Some(Page::AdminComments),
             Self::CaseStudies => Some(Page::AdminCaseStudies),
             Self::Journal => Some(Page::AdminJournal),
             Self::Requests => Some(Page::AdminRequests),
@@ -163,6 +170,7 @@ impl Section {
             Self::Epigraphs => LuQuote,
             Self::Posts => LuShare2,
             Self::Articles => LuPenLine,
+            Self::Comments => LuMessageSquareText,
             Self::Pages => LuFileText,
             Self::Availability => LuCalendarClock,
             Self::Security => LuShieldCheck,
@@ -185,6 +193,7 @@ impl Section {
             Self::Epigraphs => td_string!(locale, admin.sections.epigraphs),
             Self::Posts => td_string!(locale, admin.sections.posts),
             Self::Articles => td_string!(locale, admin.sections.articles),
+            Self::Comments => td_string!(locale, admin.sections.comments),
             Self::Pages => td_string!(locale, admin.sections.pages),
             Self::Availability => td_string!(locale, admin.sections.availability),
             Self::Security => td_string!(locale, admin.sections.security),

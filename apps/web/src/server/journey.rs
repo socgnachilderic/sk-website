@@ -12,10 +12,12 @@ use axum::http::{Request, StatusCode};
 use axum::response::Response;
 use chrono::Utc;
 use client_domain::{
-    ContactRequest, Member, Need, Organisation, OrganisationRepository, Person, Phase, Project,
-    ProjectRepository,
+    Agreement, ContactRequest, Feedback, FeedbackAuthor, FeedbackRepository, Member, Need,
+    Organisation, OrganisationRepository, Person, Phase, Project, ProjectRepository,
 };
-use client_infrastructure::postgres::{PgOrganisationRepository, PgProjectRepository};
+use client_infrastructure::postgres::{
+    PgFeedbackRepository, PgOrganisationRepository, PgProjectRepository,
+};
 use identity_domain::access::{AccessRepository, Session};
 use identity_domain::value_objects::{Email, PersonName};
 use identity_domain::{Account, AccountRepository, Profile};
@@ -174,12 +176,16 @@ fn heading(page: &str) -> Option<&str> {
     after.split("</h1>").next()
 }
 
-/// The pages anyone finds. « About » and « Services » are linked once the
-/// owner published them.
+/// Whether the page is linked only once something is published on it.
+fn is_awaited(page: Page) -> bool {
+    matches!(page, Page::About | Page::Services | Page::Testimonials)
+}
+
+/// The pages anyone finds from the first day.
 fn public_pages() -> impl Iterator<Item = Page> {
     Page::ALL
         .into_iter()
-        .filter(|page| page.is_public() && !matches!(page, Page::About | Page::Services))
+        .filter(|page| page.is_public() && !is_awaited(*page))
         .chain([Page::SignIn, Page::Join, Page::ClientSpace])
 }
 
@@ -281,10 +287,30 @@ async fn the_owner_and_the_client_find_the_whole_of_their_side(pool: PgPool) {
         .await
         .expect("opened");
     let project = Project::open(acme.id(), "Stock", None, Phase::Needs, now).expect("a project");
-    PgProjectRepository::new(pool)
+    PgProjectRepository::new(pool.clone())
         .save(&project, 0)
         .await
         .expect("saved");
+    let mut said = Feedback::give(
+        project.id(),
+        FeedbackAuthor {
+            account: *account.id().as_uuid(),
+            name: "Grace Hopper".to_owned(),
+        },
+        "Clear from end to end.",
+        Language::English,
+        Some(Agreement {
+            at: now,
+            organisation: None,
+        }),
+        now,
+    )
+    .expect("a feedback");
+    said.show(true, now).expect("agreed to");
+    PgFeedbackRepository::new(pool)
+        .save(&said)
+        .await
+        .expect("published");
     let project = project.id().to_string();
 
     let found = site.browse(&session).await;
@@ -293,15 +319,21 @@ async fn the_owner_and_the_client_find_the_whole_of_their_side(pool: PgPool) {
     let followed = Detail::ClientProject.path(Locale::fr, &project);
     assert!(found.contains(&followed), "{followed}");
 
+    // Once published, a testimonial is found by anyone, its organisation
+    // untold.
+    let found = site.browse("").await;
+    assert_eq!(missing(&found, [Page::Testimonials]), []);
+    let testimonial = Detail::Testimonial.path(Locale::fr, &said.id().to_string());
+    assert!(found.contains(&testimonial), "{testimonial}");
+    let (_, page) = site.ask(&testimonial, "").await;
+    assert!(page.contains("Clear from end to end.") && !page.contains("Acme"));
+
     let found = site.browse(&owner).await;
     // Setting up is over once there is an owner, and signed in, nobody is
     // asked to join.
-    let pages = Page::ALL.into_iter().filter(|page| {
-        !matches!(
-            page,
-            Page::SetUp | Page::Join | Page::About | Page::Services
-        )
-    });
+    let pages = Page::ALL
+        .into_iter()
+        .filter(|page| !matches!(page, Page::SetUp | Page::Join) && !is_awaited(*page));
     assert_eq!(missing(&found, pages), []);
     let led = Detail::AdminProject.path(Locale::fr, &project);
     assert!(found.contains(&led), "{led}");

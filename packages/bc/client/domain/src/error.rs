@@ -55,6 +55,15 @@ pub enum ValidationError {
     #[error("the file is too heavy")]
     FileTooHeavy,
 
+    #[error("its author did not agree to it being published")]
+    NotAgreed,
+
+    #[error("the words kept private take at least {least} characters")]
+    PrivateWordsTooShort { least: usize },
+
+    #[error("{most} words at most are kept private")]
+    TooManyPrivateWords { most: usize },
+
     #[error("a project holds {most} files at most")]
     TooManyFiles { most: usize },
 }

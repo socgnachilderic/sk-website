@@ -56,6 +56,14 @@ fn told(locale: Locale, event: &EventView) -> String {
             version = version
         )
         .to_string(),
+        EventKind::Feedback => td_string!(locale, client_projects.events.feedback).to_owned(),
+        EventKind::StoryAsked => td_string!(locale, client_projects.events.story_asked).to_owned(),
+        EventKind::StoryAgreed => {
+            td_string!(locale, client_projects.events.story_agreed).to_owned()
+        }
+        EventKind::StoryDeclined => {
+            td_string!(locale, client_projects.events.story_declined).to_owned()
+        }
         EventKind::Messages(1) => td_string!(locale, client_projects.events.message).to_owned(),
         EventKind::Messages(count) => {
             td_string!(locale, client_projects.events.messages, count = count).to_string()

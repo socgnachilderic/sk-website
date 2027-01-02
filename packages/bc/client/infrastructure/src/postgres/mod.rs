@@ -3,6 +3,7 @@
 mod activity_repository;
 mod board_repository;
 mod document_repository;
+mod feedback_repository;
 mod following_repository;
 mod message_repository;
 mod organisation_repository;
@@ -13,6 +14,7 @@ mod request_repository;
 pub use activity_repository::PgActivityRepository;
 pub use board_repository::PgBoardRepository;
 pub use document_repository::PgDocumentRepository;
+pub use feedback_repository::PgFeedbackRepository;
 pub use following_repository::PgFollowingRepository;
 pub use message_repository::PgMessageRepository;
 pub use organisation_repository::PgOrganisationRepository;
